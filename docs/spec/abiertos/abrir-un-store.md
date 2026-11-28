@@ -1,7 +1,7 @@
 # Abierto: abrir un store migra solo
 
-Clase de página: abierto. Fecha: 2026-11-28. Espera una decisión de JP. De ella dependen 48 de
-las 126 entradas de deuda de anillos.
+Clase de página: abierto. Fecha: 2026-11-28. **Resuelto por JP el 2026-11-28**: ver el final.
+De esto dependen 48 de las 125 entradas de deuda de anillos.
 
 ## Lo que pasa hoy
 
@@ -62,3 +62,18 @@ Así que para bajar las 48 entradas hacen falta las dos decisiones:
 
 Elegir B en la primera sin resolver la segunda no baja ninguna entrada de deuda. Sí cambia el
 comportamiento: una consulta deja de reescribir índices.
+
+## Resuelto (JP, 2026-11-28)
+
+Las dos preguntas dejan de tener sentido con dos cosas que JP fijó:
+
+1. **Los stores se registran en un registro central.** Desde cualquier store se llega a otro a
+   través de ese registro, además de por enlace directo. Las direcciones globales (`gst`, `gse`:
+   una `g` antes de la estructural o de la semántica) llegan siempre. Hoy no es así, y es lo que
+   falta. Un store no es un esquema de base de datos: se parece a un espacio de nombres de
+   código. Ver [`../mecanismos/stores-y-registro.md`](../mecanismos/stores-y-registro.md).
+2. **Migrar es tarea aparte**: un servicio que lo automatice.
+
+Consecuencia: consultar el registro central es parte de encontrar un store, así que el catálogo
+baja al centro junto con abrir. La migración sale de abrir cuando exista ese servicio; hasta
+entonces se queda donde está.

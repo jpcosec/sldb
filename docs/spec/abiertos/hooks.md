@@ -37,6 +37,49 @@ ser posterior al core.
 - Las mismas reglas por cualquier puerta.
 - sldb no sabe de qué trata el proyecto: qué hace un hook es contenido de quien lo declara.
 
-## Sin responder
+## Definición
 
-Las cuatro preguntas de arriba. No hay propuesta todavía.
+Del agente, por encargo de JP (2026-11-28: no preguntar más por esto). Usa solo lo que los
+niveles 1 y 2 ya dicen.
+
+**Qué es.** Un hook es un nodo que lleva algo que se ejecuta. Como todo nodo, tiene autor, y
+tiene relaciones hacia tres cosas:
+
+- **qué lo dispara**: un hecho. Los que hay: se detectó un cambio en algo anclado; alguien pidió
+  escribir; un nodo cambió de estado; o alguien lo pidió a mano;
+- **su condición**: una consulta. Si no se cumple, no corre;
+- **su efecto**: lo que puede hacer, que es una de cuatro cosas, de menor a mayor consecuencia:
+  calcular algo; observar algo y anclar el resultado; proponer un cambio; o rechazar una
+  escritura que se pidió.
+
+Corre antes o después. Antes de una escritura puede rechazarla. Después de un hecho, reacciona.
+
+**Con qué funciona.** El módulo Acción del kernel hace tres cosas y nada más: evalúa la
+condición con Consulta, hace correr lo ejecutable por Puertos, y registra el resultado como un
+hecho con su origen. Dónde corre y cómo corre lo dice cada hook.
+
+**Qué lo frena.** Cuatro compuertas, todas dichas en el propio nodo:
+
+1. la condición;
+2. el autor: el hook actúa con la autoridad de quien lo declaró, no con más;
+3. el alcance: qué puede tocar. Solo calcular; escribir adentro; o escribir afuera;
+4. el origen de lo que produce: lo que un hook calcula es calculado, y lo que observa es
+   observado. Nunca queda como declarado por una persona.
+
+**La persona en el medio, sin estorbar.** Un hook no se detiene a pedir permiso. Cuando su
+efecto tiene consecuencia (escribir afuera, o decir algo en nombre de alguien), no lo hace:
+deja una propuesta. La persona entra igual que en todo lo demás, declarando o descartando. Los
+hooks que solo calculan u observan corren solos. Así la persona aparece solo donde hay algo que
+decidir, y el hook nunca queda esperando.
+
+**Lo que resuelve.** Las cuatro apariciones de la palabra son el mismo mecanismo:
+
+| Aparición | Cómo queda |
+|---|---|
+| Tipo de relación "hook" | La relación entre un nodo y el hook que lo vigila o lo sigue. |
+| Ancla a un resultado ejecutado | Un hook de efecto "observar": corre algo y ancla su resultado con huella. |
+| Primera etapa de la automatización | Hooks disparados por "se detectó un cambio" y por "alguien pidió escribir". |
+| Máquina de estados | Estados y pasos como nodos y relaciones; cada paso lleva su condición y sus hooks. |
+
+**Fuera de esta definición**: en qué lenguaje se escribe lo ejecutable, y cómo se aísla al
+correr. Es del nivel 3.
