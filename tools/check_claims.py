@@ -76,6 +76,12 @@ GONE = re.compile(r"<!--\s*gone\s*-->")
 #: las cifras marcadas con `verify`, que sí son una afirmación sobre hoy.
 HISTORICAL = {"CHANGELOG.md", "docs/spec/mecanismos/contrato-de-ejes-anterior.md"}
 
+#: Carpetas de evidencia: fichas extraídas de otras fuentes y versiones de trabajo de un
+#: concilio. Citan rutas de otros repos y de documentos que ya no existen, porque eso es lo
+#: que registran. Se tratan igual que un documento histórico.
+HISTORICAL_DIRS = ("docs/spec/principios/fichas/", "docs/spec/principios/taxonomias/",
+                   "docs/spec/principios/concilio/")
+
 #: Tokens que PATH_REF lee como ruta y no lo son: códigos de error del sobre
 #: (`docs/missing`), la forma de una dirección (`docs/Model/doc/field`) y el
 #: puntos suspensivos de un ejemplo (`docs/...`). Viven bajo el prefijo `docs/`
@@ -189,7 +195,7 @@ def main() -> int:
     for doc in targets:
         text = doc.read_text(encoding="utf-8", errors="ignore")
         where = doc.relative_to(ROOT)
-        historical = where.as_posix() in HISTORICAL
+        historical = where.as_posix() in HISTORICAL or where.as_posix().startswith(HISTORICAL_DIRS)
 
         for match in ([] if historical else PATH_REF.finditer(text)):
             counted += 1
