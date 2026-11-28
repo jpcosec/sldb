@@ -364,10 +364,6 @@ file = "api/model_registry/federated_lookup.py"
 module = "store.link_path"
 
 [[import]]
-file = "api/model_registry/federated_lookup.py"
-module = "store.resolver"
-
-[[import]]
 file = "api/model_registry/federated_registration.py"
 module = "api.stores.declaration_sync"
 

@@ -69,6 +69,19 @@ SKIP = {"build", "dist", "__pycache__", ".git", "node_modules", "runs"}
 #: Un bloque cercado se marca entero con `<!-- gone -->` sola en la línea anterior.
 GONE = re.compile(r"<!--\s*gone\s*-->")
 
+#: Documentos que cuentan lo que pasó y no lo que hay: el registro de cambios
+#: nombra con razón rutas y comandos que existían cuando se escribió cada
+#: entrada y que después se movieron, se borraron o cambiaron de nombre. Exigirle
+#: que hoy existan obligaría a reescribir su historia. De ellos solo se comprueban
+#: las cifras marcadas con `verify`, que sí son una afirmación sobre hoy.
+HISTORICAL = {"CHANGELOG.md"}
+
+#: Tokens que PATH_REF lee como ruta y no lo son: códigos de error del sobre
+#: (`docs/missing`), la forma de una dirección (`docs/Model/doc/field`) y el
+#: puntos suspensivos de un ejemplo (`docs/...`). Viven bajo el prefijo `docs/`
+#: por su espacio de nombres, no porque nombren un archivo.
+NOT_PATHS = {"docs/missing", "docs/ambiguous", "docs/Model/doc/field", "docs/..."}
+
 
 def marked_gone(text: str, position: int) -> bool:
     """Si la referencia que termina en `position` lleva la marca de inexistente.
@@ -176,21 +189,24 @@ def main() -> int:
     for doc in targets:
         text = doc.read_text(encoding="utf-8", errors="ignore")
         where = doc.relative_to(ROOT)
+        historical = where.as_posix() in HISTORICAL
 
-        for match in PATH_REF.finditer(text):
+        for match in ([] if historical else PATH_REF.finditer(text)):
             counted += 1
             ref = match.group(1)
+            if ref in NOT_PATHS:
+                continue
             if not (ROOT / ref).exists() and not marked_gone(text, match.start()):
                 problems.append(f"{where}: la ruta `{ref}` no existe")
 
-        for match in MODULE_REF.finditer(text):
+        for match in ([] if historical else MODULE_REF.finditer(text)):
             counted += 1
             ref = match.group(1)
             if resolves(ref, known_pkgs) or marked_gone(text, match.start()):
                 continue
             problems.append(f"{where}: el módulo `{ref}` no existe")
 
-        if known_cmds:
+        if known_cmds and not historical:
             tops = {path[0] for path in known_cmds}
             # Un comando que no abre subcomandos recibe argumentos libres, y esos
             # no se comprueban contra nada: `find type.x.y` pasa un término de

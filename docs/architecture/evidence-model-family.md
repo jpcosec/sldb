@@ -241,7 +241,7 @@ Compartir campos y validadores sin repetirlos exige un mixin. Si el mixin es una
 (`src/sldb/api/model_registry/model_lineage.py:36-39`), así que no hay `model <=` sobre él.
 
 Lo que da: `ModelsIndex.family = "evidence"` en los tres índices, visible en
-`sldb models describe`/`list` y en el export; en pron, `@family/evidence`. Lo que **no** da:
+`sldb models show`/`list` y en el export; en pron, `@family/evidence`. Lo que **no** da:
 ninguna consulta ni regla de sldb sobre "la familia evidence". La regla de 2.1 tiene que
 enumerar modelos, y `subject` no admite `or` (`src/sldb/models/rule_doc.py:67-71`), así que
 son **una RuleDoc por modelo** (o el filtro va a `where` con `model <= TestDoc or model <=

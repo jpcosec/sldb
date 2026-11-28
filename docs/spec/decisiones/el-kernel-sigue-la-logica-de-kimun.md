@@ -46,8 +46,8 @@ refactor.
 
 ## Preguntas abiertas del spec que esta lógica contesta
 
-Leído en `~/proyectos/kimun` (`370beaff`): `docs/v2/00-nucleo.md`, `docs/v2/14-juego-del-lenguaje.md`
-§18 y §21, `docs/v2/drafts/diseno-nucleo-sldb.md`. "Dueño" es texto de JP en kimun; "concilio" y
+Leído en `~/proyectos/kimun` (`370beaff`): `docs/v2/00-nucleo.md`, `docs/v2/14-juego-del-lenguaje.md` <!-- gone -->
+§18 y §21, `docs/v2/drafts/diseno-nucleo-sldb.md`. "Dueño" es texto de JP en kimun; "concilio" y <!-- gone -->
 "equipo" son inferencias registradas allá como tales; "borrador" es elección del borrador de kimun
 como núcleo de sldb, sin confirmar.
 
