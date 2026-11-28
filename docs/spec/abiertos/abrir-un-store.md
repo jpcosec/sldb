@@ -41,3 +41,24 @@ aviso en el registro de cambios, porque cambia lo que le pasa a un store viejo.
 
 Lo que no sé: cuántos stores con layout viejo quedan en uso. En el workspace, `marcado` tenía
 shards bajo el layout anterior.
+
+## Segundo freno, encontrado el 2026-11-28
+
+La migración no es lo único que impide bajar `open_store` al centro. Hay una segunda cadena:
+
+- `open_store` usa `api/stores/store_discovery.py` para encontrar el store;
+- ese archivo usa `resolve_link` de `store/link_path.py` para seguir un enlace a otro store;
+- y `resolve_link`, cuando en la ruta anotada no hay un store, busca el nombre en el catálogo de
+  la máquina (`store/catalog.py`), que es del anillo 2. Lo hace con un import escondido dentro de
+  la función.
+
+Así que para bajar las 48 entradas hacen falta las dos decisiones:
+
+1. Si abrir migra solo o migrar se pide (las opciones de arriba).
+2. Si encontrar un store puede consultar el catálogo de la máquina. Un store enlazado que no
+   está en su ruta se busca hoy por nombre en un registro global. O eso es parte de abrir, y
+   entonces el catálogo baja al centro; o es un paso aparte de "varios stores", y abrir solo
+   conoce rutas.
+
+Elegir B en la primera sin resolver la segunda no baja ninguna entrada de deuda. Sí cambia el
+comportamiento: una consulta deja de reescribir índices.
