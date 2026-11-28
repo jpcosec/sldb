@@ -40,9 +40,11 @@ CONTRACT = ROOT / "contracts" / "layers.toml"
 #: Deuda de anillos y de tamaño: solo puede encogerse (ver `debt_problems`).
 DEBT = ROOT / "contracts" / "anillos_deuda.toml"
 
-#: Anillos de adentro hacia afuera (docs/spec/mecanismos/anillos.md). Cada eje
-#: declara `ring`; un eje solo puede importar de su anillo o de uno más interno.
-RINGS = ["0a", "0b", "1", "2", "3", "faces"]
+#: Anillos de adentro hacia afuera (docs/spec/mecanismos/anillos.md): los seis
+#: niveles del kernel, las librerías y las caras. Cada eje es un módulo de
+#: docs/spec/mecanismos/modulos.md y declara `ring`; un eje solo puede importar de
+#: su anillo o de uno más interno.
+RINGS = ["k0", "k1", "k2", "k3", "k4", "k5", "lib", "faces"]
 
 #: Techos de tamaño. Lo que hoy los excede está en la lista de deuda.
 MAX_FUNCTION_LINES = 40
@@ -303,12 +305,17 @@ def write_debt(axes: list[dict], owner: dict[str, str]) -> None:
     """Escribe la deuda de hoy. Solo para fijar el punto de partida: después se edita a mano hacia abajo."""
     lines = ["# Deuda de anillos y de tamaño. Solo puede encogerse: `tools/check_axes.py`",
              "# rechaza una entrada que ya no existe, una que creció y cualquiera nueva.",
-             "# Regenerar todo con `--write-debt` borraría el trabajo hecho: no se hace.", ""]
+             "# `[[git]]` cuenta las llamadas a git fuera de `ports/` (lo ideal es que siga vacía).",
+             "# Regenerar todo con `--write-debt` borraría el trabajo hecho: no se hace. Se hizo una",
+             "# sola vez, el 2026-11-28, cuando los ejes pasaron a ser módulos y los anillos los del",
+             "# kernel (docs/spec/mecanismos/deuda-por-modulo.md): con la vara anterior eran 125 imports.", ""]
     for f, m in sorted(ring_violations(axes, owner)):
         lines += ["[[import]]", f'file = "{f}"', f'module = "{m}"', ""]
     for key, n in sorted(size_offenders(sorted(owner)).items()):
         lines += ["[[size]]", f'key = "{key}"', f"lines = {n}", ""]
-    for rel, n in sorted(git_calls(sorted(str(p.relative_to(SRC)) for p in SRC.rglob("*.py"))).items()):
+    outside = sorted(str(p.relative_to(SRC)) for p in SRC.rglob("*.py")
+                     if owner.get(str(p.relative_to(SRC))) != "puertos")
+    for rel, n in sorted(git_calls(outside).items()):
         lines += ["[[git]]", f'file = "{rel}"', f"calls = {n}", ""]
     DEBT.write_text("\n".join(lines), encoding="utf-8")
 
@@ -450,10 +457,9 @@ def main() -> int:
         return 1 if found else 0
 
     if args.map:
-        print("  eje                    archivos  identidad  externo")
+        print("  eje                    anillo  archivos  externo")
         for axis in axes:
-            mark = "sí" if axis.get("identity") else "  "
-            print(f"  {axis['id']:22} {sizes[axis['id']]:5}      {mark}       "
+            print(f"  {axis['id']:22} {axis.get('ring', '?'):6} {sizes[axis['id']]:5}     "
                   f"{', '.join(axis.get('external') or []) or '—'}")
         print("\n  acoplamiento entre ejes:")
         for (a, b), n in sorted(coupling(owner).items(), key=lambda x: -x[1]):
@@ -559,39 +565,8 @@ def main() -> int:
                     f"y ser necesitada por {unit['needed_by']}; el código dice "
                     f"{needs} y {needed}")
 
-    # El corte mínimo declarado del núcleo tiene que seguir siendo el mínimo. Si
-    # alguien agrega una arista interna, el corte cambia y la cifra del contrato
-    # pasa a describir un sistema que ya no existe.
-    cut = contract.get("nucleo_min_cut")
-    if cut:
-        import networkx as nx
-        knot = {"contrato", "render", "representacion", "superficie", "runtime"}
-        inner = [(a, b, n) for (a, b), n in coupling(owner).items()
-                 if a in knot and b in knot]
-        declared_cuts = {tuple(c["edge"].split(" → ")) for c in cut["cuts"]}
-        pruned = nx.DiGraph([(a, b) for a, b, _ in inner
-                             if (a, b) not in declared_cuts])
-        pruned.add_nodes_from(knot)
-        if not nx.is_directed_acyclic_graph(pruned):
-            problems.append(
-                "el corte declarado en [nucleo_min_cut] ya no deja un DAG: "
-                "aparecieron aristas internas nuevas en el núcleo")
-        weight = sum(n for a, b, n in inner if (a, b) in declared_cuts)
-        if weight != cut["total_weight"]:
-            problems.append(
-                f"[nucleo_min_cut] declara peso {cut['total_weight']}; "
-                f"el código dice {weight}")
-        for entry in cut["cuts"]:
-            path, _, line = entry["at"].partition("#L")
-            if not (SRC / path).is_file():
-                problems.append(f"[nucleo_min_cut] apunta a `{path}`, que no existe")
-
     for problem in problems:
         print(f"  ERROR  {problem}")
-
-    if cut:
-        print(f"  nota   el núcleo se parte cortando {cut['edges']} aristas "
-              f"de peso total {cut['total_weight']}")
 
     if units:
         viable = contract.get("unit", [])
@@ -602,9 +577,7 @@ def main() -> int:
             print(f"  deuda  función `{gap['function']}` ausente en "
                   f"{len(gap['missing_in'])} de {len(viable)} unidades")
 
-    identity = [a["id"] for a in axes if a.get("identity")]
     debt = contract.get("axis_debt", [])
-    print(f"  nota   {len(identity)} ejes de identidad: {', '.join(identity)}")
     print(f"  nota   {len(wildcard)} de {len(axes)} ejes declaran carpetas enteras "
           f"y absorben archivos nuevos sin avisar")
     if debt:

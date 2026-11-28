@@ -8,7 +8,7 @@ _spec = importlib.util.spec_from_file_location("check_axes", ROOT / "tools" / "c
 check_axes = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_axes)
 
-AXES = [{"id": "dentro", "ring": "0a"}, {"id": "fuera", "ring": "2"}]
+AXES = [{"id": "dentro", "ring": "k0"}, {"id": "fuera", "ring": "lib"}]
 NO_DEBT = {"import": {}, "size": {}}
 
 
