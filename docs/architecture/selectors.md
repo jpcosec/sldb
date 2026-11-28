@@ -63,7 +63,7 @@ splits the `ref`'s alias as `doc_status` does, and turns `expect="one"` into the
 The store cannot import `sldb.api` (`tests/test_store_seams.py`), which is why the core sits
 below the API.
 
-`glob_structural` and `find_structural` (`sldb query glob|find` over `st.{Model}`,
+`glob_structural` and `find_structural` (`sldb glob` and `sldb find` over `st.{Model}`,
 `st.{Model+}` and `alias:st.…`) choose the documents of their scope through the same core (the
 model, exact or family); the name pattern, the expansion to fields, the address form of the
 results (`st.{M+}.doc.field`) and `find`'s `--where` stay in `structural_queries`. Their output
