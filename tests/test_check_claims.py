@@ -12,6 +12,7 @@ OLD = "- Movió `docs/viejo/borrado.md` y `src/sldb/ya_no.py`.\n"
 
 
 def _run(tmp_path, monkeypatch, capsys, name: str, text: str):
+    (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
     (tmp_path / name).write_text(text, encoding="utf-8")
     monkeypatch.setattr(check_claims, "ROOT", tmp_path)
     monkeypatch.setattr(check_claims, "subcommands", lambda: set())
@@ -32,4 +33,9 @@ def test_any_other_document_still_fails_on_a_missing_path(tmp_path, monkeypatch,
 
 def test_error_codes_under_docs_are_not_paths(tmp_path, monkeypatch, capsys):
     code, out = _run(tmp_path, monkeypatch, capsys, "README.md", "Errores: `docs/missing` y `docs/ambiguous`.\n")
+    assert code == 0, out
+
+
+def test_evidence_folders_may_cite_paths_of_other_repos(tmp_path, monkeypatch, capsys):
+    code, out = _run(tmp_path, monkeypatch, capsys, "docs/spec/principios/fichas/kimun.md", OLD)
     assert code == 0, out
