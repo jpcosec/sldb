@@ -15,7 +15,7 @@ Qué rechaza:
 - un eje marcado `extractable` que empezó a importar de fuera
 - un archivo reclamado por dos ejes
 
-Con `--ports`: una llamada a `subprocess` con `git` fuera del eje `puertos`.
+Con `--ports`: una llamada a `subprocess` con `git` fuera de la carpeta `ports/`.
 
 Qué no ve: si la descripción de lo que un eje «sabe hacer» es buena. Eso es prosa
 y queda para revisión humana.
@@ -45,6 +45,7 @@ DEBT = ROOT / "contracts" / "anillos_deuda.toml"
 #: docs/spec/mecanismos/modulos.md y declara `ring`; un eje solo puede importar de
 #: su anillo o de uno más interno.
 RINGS = ["k0", "k1", "k2", "k3", "k4", "k5", "lib", "faces"]
+PORTS_DIR = "ports/"
 
 #: Techos de tamaño. Lo que hoy los excede está en la lista de deuda.
 MAX_FUNCTION_LINES = 40
@@ -268,9 +269,13 @@ def git_calls(rels: list[str]) -> dict[str, int]:
 
 
 def ports_problems(owner: dict[str, str], debt: dict[str, dict[str, int]]) -> list[str]:
-    """`git` solo se corre desde el eje `puertos`; lo que queda fuera, contra la lista de deuda."""
+    """`git` solo se corre desde `ports/`; lo que queda fuera, contra la lista de deuda.
+
+    Se mira la carpeta y no el eje: el eje `puertos` puede crecer con otras interfaces hacia
+    afuera, y eso no les da permiso para correr git.
+    """
     rels = sorted(str(p.relative_to(SRC)) for p in SRC.rglob("*.py")
-                  if owner.get(str(p.relative_to(SRC))) != "puertos")
+                  if not str(p.relative_to(SRC)).startswith(PORTS_DIR))
     return debt_problems(git_calls(rels), debt["git"], "llamada a git fuera de los puertos")
 
 
@@ -314,7 +319,7 @@ def write_debt(axes: list[dict], owner: dict[str, str]) -> None:
     for key, n in sorted(size_offenders(sorted(owner)).items()):
         lines += ["[[size]]", f'key = "{key}"', f"lines = {n}", ""]
     outside = sorted(str(p.relative_to(SRC)) for p in SRC.rglob("*.py")
-                     if owner.get(str(p.relative_to(SRC))) != "puertos")
+                     if not str(p.relative_to(SRC)).startswith(PORTS_DIR))
     for rel, n in sorted(git_calls(outside).items()):
         lines += ["[[git]]", f'file = "{rel}"', f"calls = {n}", ""]
     DEBT.write_text("\n".join(lines), encoding="utf-8")
@@ -417,7 +422,7 @@ def main() -> int:
     modes.add_argument("--size", action="store_true",
                         help="solo la puerta de tamaño: funciones y archivos sobre el techo")
     modes.add_argument("--ports", action="store_true",
-                       help="solo la puerta de puertos: git se corre solo desde el eje `puertos`")
+                       help="solo la puerta de puertos: git se corre solo desde `ports/`")
     modes.add_argument("--write-debt", action="store_true",
                         help="escribe la deuda actual en contracts/anillos_deuda.toml")
     modes.add_argument("--units", action="store_true",
