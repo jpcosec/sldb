@@ -21,5 +21,6 @@ def extract_payload(template: str, markdown: str) -> dict[str, Any]:
 
 
 def render_markdown(template: str, data: dict[str, Any]) -> str:
-    R = type("_R", (), {"__template__": template, "model_dump": lambda s, mode="json": data})
-    return SLDBRenderer().render(R())
+    """The renderer reads `__template__` and `render_payload()` from the model: a stand-in gives it both."""
+    stand_in = type("_Payload", (), {"__template__": template, "render_payload": lambda self: data})
+    return SLDBRenderer().render(stand_in())

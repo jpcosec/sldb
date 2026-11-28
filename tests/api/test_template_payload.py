@@ -17,3 +17,10 @@ def test_extract_payload_reads_a_document_from_its_template_alone(api_store):
     model_type = resolve_model_ref(f"{MODULE}:TicketDoc", api_store.pythonpath)
     markdown = (api_store.root / "login.md").read_text(encoding="utf-8")
     assert template_payload.extract_payload(model_type.__template__, markdown)["title"] == PAYLOAD["title"]
+
+
+def test_render_markdown_round_trips_with_extract_payload():
+    template = "# ⸢rev•title⸥\n\nStatus: ⸢rev•status⸥\n\n## Tags\n\n- ⸢rev,list•tags⸥"
+    data = {"title": "Broken login", "status": "open", "tags": ["auth", "ui"]}
+    markdown = template_payload.render_markdown(template, data)
+    assert template_payload.extract_payload(template, markdown) == data
