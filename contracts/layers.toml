@@ -1335,23 +1335,246 @@ external = ["mcp"]
 does = "el servidor MCP: servir un store a un cliente MCP por stdio, sobre sldb.api"
 
 # ---------------------------------------------------------------------------
-# Tablas del contrato anterior que todavía nombran los ejes viejos. Se adaptan o se
-# mueven a docs/ en el paso siguiente.
+# Unidades
+#
+# Una unidad por módulo. `needs` es a cuántos otros módulos importa y `needed_by`
+# cuántos lo importan a él; se escriben a mano y la puerta los compara con el código
+# (imports absolutos `from sldb.x import`), para que un acoplamiento nuevo entre
+# módulos no entre sin que alguien lo vea. `extractable_today` es verdadero solo si
+# el módulo no importa a ningún otro: hoy ninguno. Un eje puede además declarar
+# `extractable = true`, y entonces la puerta rechaza que importe de fuera; hoy ninguno
+# lo declara.
+#
+# Las unidades del contrato anterior agrupaban varios ejes (nucleo, persistencia,
+# operacion…). Están en docs/spec/mecanismos/contrato-de-ejes-anterior.md.
+#
+# [nucleo_min_cut] y [pins] se retiraron en c875dfd72 (2026-11-28): medían el nudo de
+# cinco ejes viejos (contrato, render, representacion, superficie, runtime) que ya no existen.
 # ---------------------------------------------------------------------------
 
-[[axis_boundary_debt]]
-axis = "grafo"
-files = ["store/graph/convert.py", "store/graph/node_view.py", "store/graph/traversal.py", "store/graph/analysis/relations.py"]
-imports = ["store/edge_index", "store/models", "models"]
-repair = """
-El motor debería recibir nodos y aristas en su propio formato. Hoy sabe leer el
-del índice. Mover la conversión al índice —que ya depende del motor— deja el
-motor sin dependencias y lo vuelve extraíble de verdad.
-"""
+[[unit]]
+id = "puertos"
+axes = ["puertos"]
+needs = 2
+needed_by = 12
+extractable_today = false
+why = "lo llaman doce módulos; lo que importa de grafo y documentos es deuda de anillos"
+
+[[unit]]
+id = "errores"
+axes = ["errores"]
+needs = 0
+needed_by = 22
+extractable_today = false
+why = "el vocabulario común: lo usan 22 módulos. La puerta le cuenta 0 porque solo ve imports absolutos; tiene uno relativo hacia grafo (core/exceptions/sldb_store_error.py → store_error.py, que el clasificador puso en grafo) y por eso no es extraíble todavía"
+
+[[unit]]
+id = "grafo"
+axes = ["grafo"]
+needs = 13
+needed_by = 24
+extractable_today = false
+why = "el centro: 24 módulos lo usan"
+
+[[unit]]
+id = "consulta"
+axes = ["consulta"]
+needs = 8
+needed_by = 14
+extractable_today = false
+why = "el lenguaje de preguntas sobre el grafo"
+
+[[unit]]
+id = "arboles"
+axes = ["arboles"]
+needs = 8
+needed_by = 7
+extractable_today = false
+why = "leer y escribir fuentes; todavía depende de los modelos (etapa 3)"
+
+[[unit]]
+id = "anclaje"
+axes = ["anclaje"]
+needs = 14
+needed_by = 12
+extractable_today = false
+why = "atar a fuentes; todavía depende de los modelos (etapa 3)"
+
+[[unit]]
+id = "proyeccion"
+axes = ["proyeccion"]
+needs = 11
+needed_by = 11
+extractable_today = false
+why = "render y escritura; todavía depende de los modelos (etapa 3)"
+
+[[unit]]
+id = "sosten"
+axes = ["sosten"]
+needs = 6
+needed_by = 1
+extractable_today = false
+why = "un solo archivo: el módulo casi no existe"
+
+[[unit]]
+id = "accion"
+axes = ["accion"]
+needs = 4
+needed_by = 4
+extractable_today = false
+why = "tres archivos: el módulo casi no existe"
+
+[[unit]]
+id = "modelos_base"
+axes = ["modelos_base"]
+needs = 6
+needed_by = 16
+extractable_today = false
+why = "el centro equivocado de hoy: 16 módulos dependen de él, kernel incluido"
+
+[[unit]]
+id = "documentos"
+axes = ["documentos"]
+needs = 19
+needed_by = 21
+extractable_today = false
+why = "el más usado de las librerías y el que más usa"
+
+[[unit]]
+id = "lotes"
+axes = ["lotes"]
+needs = 11
+needed_by = 6
+extractable_today = false
+why = "una forma de usar proyección y documentos"
+
+[[unit]]
+id = "modelos"
+axes = ["modelos"]
+needs = 13
+needed_by = 15
+extractable_today = false
+why = "registro y esquema; lo usan 15 módulos"
+
+[[unit]]
+id = "codigo_de_modelo"
+axes = ["codigo_de_modelo"]
+needs = 7
+needed_by = 1
+extractable_today = false
+why = "punta: solo un módulo lo usa"
+
+[[unit]]
+id = "relaciones"
+axes = ["relaciones"]
+needs = 15
+needed_by = 9
+extractable_today = false
+why = "relaciones declaradas sobre documentos"
+
+[[unit]]
+id = "semantica"
+axes = ["semantica"]
+needs = 7
+needed_by = 11
+extractable_today = false
+why = "etiquetas; la usan 11 módulos"
+
+[[unit]]
+id = "reglas"
+axes = ["reglas"]
+needs = 15
+needed_by = 8
+extractable_today = false
+why = "reglas y política sobre consulta y documentos"
+
+[[unit]]
+id = "analisis_de_grafo"
+axes = ["analisis_de_grafo"]
+needs = 8
+needed_by = 6
+extractable_today = false
+why = "el único que carga networkx"
+
+[[unit]]
+id = "grafo_de_proyecto"
+axes = ["grafo_de_proyecto"]
+needs = 6
+needed_by = 4
+extractable_today = false
+why = "punta: grafo de un repositorio"
+
+[[unit]]
+id = "enlaces"
+axes = ["enlaces"]
+needs = 7
+needed_by = 2
+extractable_today = false
+why = "punta: enlaces en el texto"
+
+[[unit]]
+id = "notacion"
+axes = ["notacion"]
+needs = 19
+needed_by = 11
+extractable_today = false
+why = "la librería más grande; contenido que va a specIR"
+
+[[unit]]
+id = "codigo_a_documentos"
+axes = ["codigo_a_documentos"]
+needs = 8
+needed_by = 3
+extractable_today = false
+why = "punta: deriva documentos de código y de argparse"
+
+[[unit]]
+id = "similitud"
+axes = ["similitud"]
+needs = 10
+needed_by = 4
+extractable_today = false
+why = "punta: similitud y corpus"
+
+[[unit]]
+id = "varios_stores"
+axes = ["varios_stores"]
+needs = 10
+needed_by = 10
+extractable_today = false
+why = "enlazar stores y migrar formatos"
+
+[[unit]]
+id = "git_encima"
+axes = ["git_encima"]
+needs = 4
+needed_by = 3
+extractable_today = false
+why = "lo que se hace con git por encima del puerto"
+
+[[unit]]
+id = "admin_del_store"
+axes = ["admin_del_store"]
+needs = 19
+needed_by = 14
+extractable_today = false
+why = "punta: compone casi todo lo demás"
+
+[[unit]]
+id = "mcp"
+axes = ["mcp"]
+needs = 8
+needed_by = 7
+extractable_today = false
+why = "cara: lo que otros módulos importan de ella es deuda de anillos"
+
+# ---------------------------------------------------------------------------
+# Deuda de ejes: lo que un módulo tiene mal y no es un import
+# ---------------------------------------------------------------------------
 
 [[axis_debt]]
 id = "adaptador-sin-uso"
-between = ["adaptadores"]
+between = ["codigo_a_documentos"]
 what = """
 `selfdoc/click_scanner.py` está escrito completo y no se referencia desde `src/`
 ni desde `tests/`. Ningún documento del almacén viene de él.
@@ -1375,7 +1598,7 @@ capacidad y es un error de importación esperando.
 
 [[axis_debt]]
 id = "superficie-autorada-unica"
-between = ["superficie"]
+between = ["arboles"]
 what = """
 `MarkdownASTHandler` es la única implementación concreta de `BaseASTHandler` tras
 317 commits. La abstracción está ejercitada por tres adaptadores derivados y por
@@ -1386,40 +1609,20 @@ Una segunda superficie autorada — o la declaración de que la abstracción es 
 superficies derivadas y Markdown es la única autorada por diseño.
 """
 
-[adaptadores_recursion]
-answer = "R2 existe acá"
-evidence = """
-Dos ramas que no comparten código de extracción: 8 archivos `python_*` que leen
-el AST de Python, 7 que leen argparse y click. Lo único compartido es
-`planned_document`, el contrato de salida, cuya docstring dice: «Declare the
-planned-document contract shared by planning, persistence, and inspection. It
-does not write files, register models, or decide which documents need saving.»
-"""
-subunits = [
-  { id = "python-ast", files = 8, absorbs = "cambios en el AST de Python" },
-  { id = "interfaz", files = 7, absorbs = "cambios en argparse y click" },
-]
-contract = "planned_document"
-why_it_is_recursion = """
-Un adaptador nuevo —otro lenguaje— se repara DENTRO de `adaptadores`: implementa
-el contrato y nada más cambia. Eso es absorber su propia variedad, que es la
-definición de unidad viable.
-"""
-
 # ---------------------------------------------------------------------------
-# Lo que falta para que las unidades sean viables
+# Lo que falta para que una unidad se sostenga sola
 #
-# Las cuatro tienen ejecución —es lo que hacen— y les faltan las mismas dos
-# funciones, por la misma razón: están organizadas fuera de ellas.
+# Dos funciones faltan en todas, por la misma razón: las pruebas y las reglas están
+# organizadas por paquete o para el repo entero, no por módulo.
 # ---------------------------------------------------------------------------
 
 [[unit_gap]]
 function = "auditoria"
-missing_in = ["nucleo", "persistencia", "grafo", "adaptadores", "recuperacion"]
+missing_in = ["puertos", "errores", "grafo", "consulta", "arboles", "anclaje", "proyeccion", "sosten", "accion", "modelos_base", "documentos", "lotes", "modelos", "codigo_de_modelo", "relaciones", "semantica", "reglas", "analisis_de_grafo", "grafo_de_proyecto", "enlaces", "notacion", "codigo_a_documentos", "similitud", "varios_stores", "git_encima", "admin_del_store", "mcp"]
 evidence = """
-`tests/` tiene 3 carpetas para 24 ejes y 26 archivos sueltos en la raíz.
-`tests/core/` no existe: el eje `representacion` —la idea central del sistema— no
-tiene ninguna prueba que lo ejercite directamente, igual que `bitacora`.
+Las pruebas están agrupadas por paquete (`tests/api`, `tests/store`, `tests/mcp`,
+`tests/ports`…) y hay más de 50 archivos sueltos en la raíz de `tests/`. Un módulo es una
+lista de rutas que cruza paquetes, así que ninguna carpeta de pruebas corresponde a un módulo.
 """
 criterion = """
 `tests/<unidad>/` corre sola y pasa, sin cargar las otras unidades. Hoy es
@@ -1428,80 +1631,9 @@ imposible: las pruebas no están agrupadas por unidad.
 
 [[unit_gap]]
 function = "regulacion"
-missing_in = ["nucleo", "persistencia", "grafo", "adaptadores", "recuperacion"]
+missing_in = ["puertos", "errores", "grafo", "consulta", "arboles", "anclaje", "proyeccion", "sosten", "accion", "modelos_base", "documentos", "lotes", "modelos", "codigo_de_modelo", "relaciones", "semantica", "reglas", "analisis_de_grafo", "grafo_de_proyecto", "enlaces", "notacion", "codigo_a_documentos", "similitud", "varios_stores", "git_encima", "admin_del_store", "mcp"]
 evidence = """
-Las tres reglas mecanizadas viven en `tests/test_clean_code_rules.py` y recorren
-`src/` entero: una clase por archivo, diez líneas por función, ochenta por
-archivo. Ninguna unidad tiene una regla que le aplique solo a ella.
+Las reglas mecanizadas viven en `tests/test_clean_code_rules.py` y recorren `src/` entero.
+Ninguna unidad tiene una regla que le aplique solo a ella.
 """
 criterion = "cada unidad declara sus reglas y algo las verifica solo contra ella"
-
-# ---------------------------------------------------------------------------
-# Los alfileres
-#
-# 32 imports de peso 1 o 2 sostienen los dos nudos. Mientras existan, cualquier
-# reorganización de carpetas es cosmética: el acoplamiento no está en la
-# estructura de directorios.
-#
-# Precedente medido: en la Fase 0, una arista de peso 1 costaba 46 módulos.
-# ---------------------------------------------------------------------------
-
-[pins]
-core_knot = 6
-operation_knot = 26
-note = """
-Ignorando las de peso ≤2 el nudo de 11 se parte en 3, el mayor de 4. Ese 4 es la
-fusión real; el resto es conveniencia acumulada.
-"""
-
-# ---------------------------------------------------------------------------
-# Lo que a `persistencia` le falta para absorber su variedad
-#
-# Hallazgo de propuesta/09-DUDAS-CERRADAS.md: no hay versionado del formato de
-# almacenamiento. La migración detecta versiones antiguas POR LA EXISTENCIA DE
-# ARCHIVOS:
-#
-#   # store/migration_legacy_layout.py:37
-#   if store_index_path(store_path).exists() or not legacy_store_index_path(...).exists():
-#       return False
-#
-#   «si existe el archivo nuevo, o no existe el viejo, no hay nada que migrar»
-#
-# Eso funciona y no escala: cada formato nuevo exige una función `legacy_*_path`
-# más, y que cada lector tolere ambas formas. Lo tercero escapa de la unidad, y
-# ahí es donde las reglas de compatibilidad terminan viviendo en comentarios.
-# ---------------------------------------------------------------------------
-
-[persistencia_gap]
-missing = "layout_version en el índice de almacén"
-detection_today = "por existencia de archivos"
-evidence_of_leak = """
-«tolerancia a almacenes escritos antes de `field_hashes`: absent is unknown,
-never no-fields» — una regla de compatibilidad de formato que vive en dos
-comentarios de código, encontrada por los diagnosticadores sin saber qué era.
-
-Con un número de versión sería una condición explícita en un solo lugar.
-"""
-consequence = """
-`persistencia` es una unidad —produce más de lo que consume— pero no absorbe
-cambios de formato: se propagan a cada lector. Es la única de las cinco unidades
-a la que le falta algo además de auditoría y regulación.
-"""
-
-# ---------------------------------------------------------------------------
-# Lo que falta como operación, no como diseño
-# ---------------------------------------------------------------------------
-
-[[missing_operation]]
-id = "lectura-de-indices"
-evidence = """
-deskops/deskops/operations.py:2801 encadena tres lecturas para recorrer un
-almacén: índice de almacén → índice de modelos → índice de documentos. Nadie
-debería conocer esa cadena.
-"""
-asymmetry = """
-La escritura SÍ existe como operación: `api/stores/update_store_indexes.py`.
-Hay operación para escribir los índices y no para leerlos, y por eso el
-consumidor bajó a `store/io`.
-"""
-repair = "una operación de lectura que oculte la cadena; entonces las tres funciones vuelven a ser internas"

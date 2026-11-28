@@ -74,7 +74,7 @@ GONE = re.compile(r"<!--\s*gone\s*-->")
 #: entrada y que después se movieron, se borraron o cambiaron de nombre. Exigirle
 #: que hoy existan obligaría a reescribir su historia. De ellos solo se comprueban
 #: las cifras marcadas con `verify`, que sí son una afirmación sobre hoy.
-HISTORICAL = {"CHANGELOG.md"}
+HISTORICAL = {"CHANGELOG.md", "docs/spec/mecanismos/contrato-de-ejes-anterior.md"}
 
 #: Tokens que PATH_REF lee como ruta y no lo son: códigos de error del sobre
 #: (`docs/missing`), la forma de una dirección (`docs/Model/doc/field`) y el

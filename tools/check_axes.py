@@ -337,11 +337,11 @@ def print_units(contract: dict, sizes: dict[str, int]) -> None:
         for unit in gap["missing_in"]:
             gaps.setdefault(unit, []).append(gap["function"])
 
-    print("  unidad          ejes  arch.  necesita  la necesitan  le falta")
+    print("  unidad                 ejes  arch.  necesita  la necesitan  le falta")
     for unit in units:
         total = sum(sizes.get(a, 0) for a in unit["axes"])
         mark = "·extraíble" if unit.get("extractable_today") else ""
-        print(f"  {unit['id']:15} {len(unit['axes']):3} {total:6} "
+        print(f"  {unit['id']:22} {len(unit['axes']):3} {total:6} "
               f"{unit['needs']:9} {unit['needed_by']:13}  "
               f"{', '.join(gaps.get(unit['id'], [])) or '—'} {mark}")
 
@@ -350,12 +350,6 @@ def print_units(contract: dict, sizes: dict[str, int]) -> None:
         print(f"\n  NO es unidad: {other['id']} ({total} archivos) — "
               f"{other['verdict']}")
         print(f"    necesita {other['needs']}, lo necesitan {other['needed_by']}")
-
-    pins = contract.get("pins", {})
-    if pins:
-        print(f"\n  alfileres: {pins['core_knot']} aristas de peso 1 cierran el "
-              f"nudo del núcleo, {pins['operation_knot']} de peso ≤2 el de operación")
-        print("  mientras existan, reorganizar carpetas es cosmético")
 
 
 def print_dag(axes: list[dict], owner: dict[str, str], sizes: dict[str, int]) -> None:
