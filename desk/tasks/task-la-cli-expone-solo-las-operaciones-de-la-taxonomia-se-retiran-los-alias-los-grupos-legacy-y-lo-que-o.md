@@ -1,12 +1,14 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-27T18:01:31Z'
+  at: '2026-11-30T04:36:17Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o
 status: draft
-summary: ''
+summary: 'En espera (2026-11-30): JP aprobó docs/spec/mecanismos/metodologia-rediseno-de-comandos.md,
+  que se aplica después del refactor a módulos en task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.
+  Ese rediseño probablemente reemplaza esta tarea; no se ejecuta mientras tanto.'
 tags: []
 current_node: ritual-execution
 history: []

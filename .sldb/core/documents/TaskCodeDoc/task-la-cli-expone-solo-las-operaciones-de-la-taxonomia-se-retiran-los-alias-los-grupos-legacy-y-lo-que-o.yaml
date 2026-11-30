@@ -1,12 +1,12 @@
 name: task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o
 path: desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
-source_hash: e7348fe9c5a9896f2575450bfc5c972f060d40b24e73a962dd5555f85befa027
-content_hash: 1fb18deaf816995f4991e1716277c2a746acd265175ceabdd32d9dc1a6819f8d
+source_hash: 7a4932c63b1ac45fe4d17865f961aed8907b954b909b53b2aab67bb342be770d
+content_hash: 5943422e025b1b0caa0b144aa284a0d442a106ef62d0316cf6fe4b619683efbe
 field_hashes:
   title: 63b2f07b374763ba94041ecc6008d43f9242e5dda88165c77c2ff15c2a4dbfc7
   id: f0f5adccc8233372ed40a740c7ab2487699677f8cf0b8696a2a7b7eab20d0abf
   status: 6ae048f08fcab44bfbc8463f074bfdb40f94c6bdf56d3aad9a7e1c05e5d5b5c1
-  summary: 12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126
+  summary: c0cab95adc0c3f149ca277f7ebec302f8496f07085fe4c19abd6d024a888f133
   tags: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
   current_node: ff5161892aac34735bf10c411f7230b62b7b56446e230a5d26fb75afde4704b6
   history: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
@@ -33,6 +33,6 @@ semantic_tags:
 - workspace.desk
 provenance:
   by: agent
-  at: '2026-11-27T18:01:31Z'
+  at: '2026-11-30T04:36:17Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
