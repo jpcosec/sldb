@@ -154,6 +154,27 @@ theorem cambio_es_local (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat)
   · right
     exact (notarCambio_mismo_retirado g au a hu _).mp hr
 
+/-- Notar un cambio no arregla nada: lo que estaba en duda sigue en duda. -/
+theorem cambio_no_arregla (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat)
+    (apoyo n : Ident) (hd : g.enDuda apoyo n) :
+    (g.paso (.suma (.notarCambio au a hu))).enDuda apoyo n := by
+  obtain ⟨x, hx, hc⟩ := hd
+  have hs := notarCambio_solo_observa g au a hu
+  have hx' : (g.paso (.suma (.notarCambio au a hu))).Alcanza apoyo n x :=
+    alcanza_congr _ g apoyo
+      (fun n m => (notarCambio_mismos_apoyos g au a hu apoyo n m).symm) n x hx
+  refine ⟨x, hx', ?_⟩
+  rcases hc with ⟨an, hv, f, hf, r1, r2, r3, r4⟩ | hr
+  · left
+    refine ⟨an, ?_, f, ?_, r1, r2, r3, r4⟩
+    · simp only [Grafo.anclaVigente] at hv ⊢
+      rw [hs.2.2.1]; exact hv
+    · rcases hs.2.2.2 with e | e <;> rw [e]
+      · exact hf
+      · exact List.mem_cons_of_mem _ hf
+  · right
+    exact (notarCambio_mismo_retirado g au a hu _).mpr hr
+
 /-! ## El estado no depende de lo calculado -/
 
 /-- Limpiar lo calculado no cambia qué está retirado. -/
@@ -191,7 +212,7 @@ theorem reanclar_no_movido (g : Grafo) (b : g.Bien) (au : Autor) (a : Ident)
     (donde contenido : String) (hu : Nat) (regla motivo : String) (ha : a ∈ g.nodos)
     (hau : au.esCalculo = false) :
     ¬ (g.paso (.suma (.reanclar au a donde contenido hu regla motivo))).movido a := by
-  intro ⟨an, hv, f, hf, _, _, _, r4⟩
+  intro ⟨an, hv, f, hf, _, r2, _, r4⟩
   have hnew := (reanclar_mismo_nodo g au a donde contenido hu regla motivo ha hau).2.1
   rw [hnew] at hv
   cases hv
@@ -199,7 +220,7 @@ theorem reanclar_no_movido (g : Grafo) (b : g.Bien) (au : Autor) (a : Ident)
   rcases hf with rfl | rfl | hf
   · exact absurd r4 (Nat.lt_irrefl _)
   · exact absurd r4 (Nat.lt_irrefl _)
-  · exact absurd r4 (Nat.lt_asymm (b.hechos_antes f hf))
+  · exact absurd r4 (Nat.lt_asymm (b.hechos_antes f hf (by rw [r2]; simp)))
 
 /-!
 ## Abierto
@@ -221,7 +242,13 @@ No se tradujo, a la espera de decisión:
 - si un cambio de huella que no cambia el sentido pone en duda. La respuesta natural es que
   lo decide la regla de lectura del ancla: si la regla normaliza el formato, la huella no
   cambia y no hay hecho (`misma_huella_no_es_cambio`);
-- medir cuánta certeza y cuánto desorden tiene una zona.
+- medir cuánta certeza y cuánto desorden tiene una zona;
+- **retirar el último apoyo saca de la duda** (concilio, segunda vuelta). Si un párrafo solo
+  alcanza una función caída por una relación de apoyo, y esa relación se retira, el párrafo
+  deja de tener camino a algo caído y `enDuda` dice que no está en duda. Es correcto para "en
+  duda" y es justo el caso en que el párrafo quedó sin ningún respaldo. Lo resuelven los
+  estados (firme, movido, suelto, sin apoyos), que están propuestos en el contrato del módulo
+  Sostén y no aprobados.
 -/
 
 /-- Tiene otro apoyo: se apoya directamente en algo que no está en duda. Es la definición

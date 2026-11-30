@@ -37,7 +37,12 @@ abbrev Eje := Consulta Ident
 
 /-- Una consulta honesta respecto de lo que pregunta (`cumple`): no inventa, y si dice que
     miró todo, no se le escapó nada. Es lo que impide responder "nada cambió" sin haber
-    tenido con qué comparar (`docs/spec/principios/criterios.md`, principio 8). -/
+    tenido con qué comparar (`docs/spec/principios/criterios.md`, principio 8).
+
+    Esto no impide ser evasivo: una consulta que responde siempre "no pude mirar" es honesta.
+    Cuándo una consulta está obligada a mirar depende de qué tiene a mano el motor (un índice
+    construido, una fuente legible), y eso es del contrato del módulo Consulta, no del modelo
+    (concilio, segunda vuelta). -/
 structure Consulta.Honesta {α : Type} (q : Consulta α) (cumple : Grafo → α → Prop) : Prop where
   no_inventa : ∀ g x, x ∈ (q g).hallado → cumple g x
   todo_es_todo : ∀ g, (q g).alcance = .todo → ∀ x, cumple g x → x ∈ (q g).hallado
@@ -89,6 +94,15 @@ theorem junta_nada (x y : Alcance) (h : (∃ p, x = .nada p) ∨ (∃ p, y = .na
   rcases h with ⟨p, rfl⟩ | ⟨p, rfl⟩
   · cases y <;> exact ⟨_, rfl⟩
   · cases x <;> exact ⟨_, rfl⟩
+
+/-- La clase de alcance que resulta no depende del orden en que se pregunte. Las causas son
+    las mismas, en otro orden: como listas no son iguales, y por eso el teorema habla de la
+    clase y no de la igualdad. -/
+theorem junta_no_depende_del_orden (x y : Alcance) :
+    (x.junta y = .todo ↔ y.junta x = .todo) ∧
+    ((∃ p, x.junta y = .nada p) ↔ (∃ p, y.junta x = .nada p)) ∧
+    ((∃ p, x.junta y = .parte p) ↔ (∃ p, y.junta x = .parte p)) := by
+  cases x <;> cases y <;> simp [Alcance.junta]
 
 /-- El cruce de dos ejes honestos es honesto respecto de cumplir las dos cosas. -/
 theorem cruce_honesto (a b : Eje) (ca cb : Grafo → Ident → Prop) (ha : a.Honesta ca)

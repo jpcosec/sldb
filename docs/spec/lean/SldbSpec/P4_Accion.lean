@@ -21,53 +21,50 @@ theorem regla_es_nodo (g : Grafo) (au : Autor) (hau : au.esCalculo = false) :
     (⟨.nodo g.siguiente, au, .declarado, g.reloj, .existe⟩ : Hecho) ∈ g'.hechos := by
   simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau]
 
-/-- Toda acción tiene autor, y es quien creó la regla. -/
-theorem actuar_autor (g : Grafo) (regla : Ident) (ef : Efecto) (s : Sujeto) (t : String)
-    (h : Hecho) (hh : h ∈ (g.paso (.suma (.actuar regla ef s t))).hechos) (hn : h ∉ g.hechos) :
-    g.creador regla = some h.autor ∧ h.como = ef.como ∧ h.sujeto = s := by
-  simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hh
-  split at hh
-  · simp [Delta.nada] at hh; exact absurd hh hn
+/-- Lo que deja una regla al actuar: nada, o una propuesta firmada por quien creó la regla. -/
+theorem actuar_delta (g : Grafo) (regla : Ident) (s : Sujeto) (t : String) :
+    ((OpSuma.actuar regla s t).delta g).hechos = [] ∨
+    ∃ au, g.creador regla = some au ∧ g.existe s ∧ ¬ g.retirado (.nodo regla) ∧
+      ((OpSuma.actuar regla s t).delta g).hechos = [⟨s, au, .propuesto, g.reloj, .texto t⟩] := by
+  simp only [OpSuma.delta]
+  split
+  · exact Or.inl rfl
   · rename_i au hc
-    split at hh
-    · simp at hh
-      rcases hh with rfl | hh
-      · exact ⟨hc, rfl, rfl⟩
-      · exact absurd hh hn
-    · simp [Delta.nada] at hh; exact absurd hh hn
+    split
+    · rename_i hg
+      exact Or.inr ⟨au, hc, hg.1, hg.2, rfl⟩
+    · exact Or.inl rfl
 
-/-- Una regla que nadie creó no actúa. -/
-theorem sin_autor_no_actua (g : Grafo) (regla : Ident) (ef : Efecto) (s : Sujeto) (t : String)
-    (hc : g.creador regla = none) :
-    (g.paso (.suma (.actuar regla ef s t))).hechos = g.hechos := by
-  simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hc, Delta.nada]
+/-- Toda acción tiene autor, y es quien creó la regla. Lo que deja es una propuesta. -/
+theorem actuar_autor (g : Grafo) (regla : Ident) (s : Sujeto) (t : String) (h : Hecho)
+    (hh : h ∈ (g.paso (.suma (.actuar regla s t))).hechos) (hn : h ∉ g.hechos) :
+    g.creador regla = some h.autor ∧ h.como = .propuesto ∧ h.sujeto = s := by
+  rcases suma_nada_o_aplica g (.actuar regla s t) with e | e <;> rw [e] at hh
+  · exact absurd hh hn
+  · simp [Grafo.aplicar] at hh
+    rcases hh with hh | hh
+    · rcases actuar_delta g regla s t with h0 | ⟨au, hc, _, _, h1⟩
+      · rw [h0] at hh; cases hh
+      · rw [h1] at hh; simp at hh; subst hh; exact ⟨hc, rfl, rfl⟩
+    · exact absurd hh hn
 
-/-- Una regla retirada deja de actuar. Lo que hizo antes sigue dicho (`paso_firmes`).
+/-- Una regla que nadie creó no actúa: el grafo queda igual. -/
+theorem sin_autor_no_actua (g : Grafo) (regla : Ident) (s : Sujeto) (t : String)
+    (hc : g.creador regla = none) : g.paso (.suma (.actuar regla s t)) = g := by
+  apply sin_delta_no_cambia
+  simp [OpSuma.delta, hc, Delta.nada]
+
+/-- Una regla retirada deja de actuar: el grafo queda igual. Lo que propuso antes sigue ahí.
 
     DECISIÓN PENDIENTE: el principio 4 dice que una acción "se sostiene o cae como los demás
     (principio 7)". Falta decir si lo que una regla dejó dicho queda en duda cuando la regla
-    se retira. -/
-theorem retirada_no_actua (g : Grafo) (regla : Ident) (ef : Efecto) (s : Sujeto) (t : String)
-    (hr : g.retirado (.nodo regla)) :
-    (g.paso (.suma (.actuar regla ef s t))).hechos = g.hechos := by
-  simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta]
-  split
-  · simp [Delta.nada]
-  · have : ¬ (g.existe s ∧ ¬ g.retirado (.nodo regla)) := fun ⟨_, h⟩ => h hr
-    simp [this, Delta.nada]
-
-/-- Una acción nunca deja un hecho declarado: a lo más propone. Sale de `Efecto`, que es una
-    decisión pendiente (ver `Operaciones.lean`). -/
-theorem actuar_no_declara (g : Grafo) (regla : Ident) (ef : Efecto) (s : Sujeto) (t : String) :
-    ∀ h ∈ ((OpSuma.actuar regla ef s t).delta g).hechos, h.como ≠ .declarado := by
-  intro h hh
-  simp only [OpSuma.delta] at hh
-  split at hh
-  · simp [Delta.nada] at hh
-  · split at hh
-    · simp at hh; subst hh
-      cases ef <;> simp [Efecto.como]
-    · simp [Delta.nada] at hh
+    se retira. Para eso el hecho tendría que decir qué regla lo produjo, y hoy no lo dice. -/
+theorem retirada_no_actua (g : Grafo) (regla : Ident) (s : Sujeto) (t : String)
+    (hr : g.retirado (.nodo regla)) : g.paso (.suma (.actuar regla s t)) = g := by
+  apply sin_delta_no_cambia
+  rcases actuar_delta g regla s t with h0 | ⟨_, _, _, hno, _⟩
+  · exact h0
+  · exact absurd hr hno
 
 /-!
 ## Abierto
@@ -80,10 +77,11 @@ theorem actuar_no_declara (g : Grafo) (regla : Ident) (ef : Efecto) (s : Sujeto)
   más grande que falta, y depende de aprobar `docs/spec/abiertos/hooks.md`.
 - **Corregir.** El principio 4 dice que el sistema detecta y corrige, y
   `docs/spec/principios/criterios.md` rechaza "un sistema que solo avisa y nunca puede
-  corregir". Con `Efecto` como está, una acción calcula, observa o propone, y no declara.
-  Si corregir exige declarar, hay que decir quién firma.
-- **Quién firma lo calculado por una regla.** Aquí, quien creó la regla. El concilio propone
-  que firme un cálculo y que el hecho enlace a la regla y a su autor.
+  corregir". Aquí una regla solo propone: sin una persona o un agente que acepte, nada
+  declarado cambia. Si corregir exige declarar, hay que decir quién firma y dentro de qué
+  alcance. Es de JP.
+- **Qué regla produjo un hecho.** La propuesta la firma quien creó la regla, pero no dice
+  cuál regla fue. `docs/spec/abiertos/hooks.md` pide registrar el resultado "con su origen".
 - Disparador, condición, y las puertas de un hook.
 -/
 

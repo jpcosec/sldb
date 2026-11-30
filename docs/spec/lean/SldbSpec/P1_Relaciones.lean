@@ -17,6 +17,27 @@ def Grafo.relsDeclaradas (g : Grafo) : Prop :=
   ∀ r ∈ g.relaciones, ∃ h ∈ g.hechos, h.sujeto = .relacion r.ident ∧ h.como = .declarado ∧
     h.dice = .existe
 
+theorem delta_relaciones (g : Grafo) (o : OpSuma) :
+    (o.delta g).relaciones = [] ∨ ∃ au t ori d, o = .relacionar au t ori d := by
+  cases o with
+  | relacionar au t ori d => exact Or.inr ⟨au, t, ori, d, rfl⟩
+  | crearNodo au => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
+  | anclar au d c h r => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
+  | decir au s p t => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
+  | retirar au s => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
+  | notarCambio au n hu =>
+    left; simp only [OpSuma.delta]
+    split
+    · simp [Delta.nada]
+    · split <;> simp [Delta.nada]
+  | reanclar au n d c h r m => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
+  | aceptar au h => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
+  | actuar regla s t =>
+    left; simp only [OpSuma.delta]
+    split
+    · simp [Delta.nada]
+    · split <;> simp [Delta.nada]
+
 /-- Una relación solo aparece con `relacionar`, pedida por una persona o un agente. Crear
     nodos, anclar, decir, notar cambios, retirar o rehacer cálculos no relacionan nada. -/
 theorem relacion_solo_por_relacionar (g : Grafo) (op : Op) (r : Relacion)
@@ -27,45 +48,25 @@ theorem relacion_solo_por_relacionar (g : Grafo) (op : Op) (r : Relacion)
       (⟨.relacion r.ident, au, .declarado, g.reloj, .existe⟩ : Hecho) ∈ (g.paso op).hechos) := by
   cases op with
   | suma o =>
-    cases o with
-    | relacionar au t o d =>
-      simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr ⊢
-      split at hr
-      · rename_i hc
-        simp at hr
-        rcases hr with rfl | hr
-        · right; exact ⟨au, rfl, hc.1, rfl, by simp [hc]⟩
-        · exact Or.inl hr
-      · simp [Delta.nada] at hr; exact Or.inl hr
-    | crearNodo au =>
-      left; simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr
-      split at hr <;> simpa [Delta.nada] using hr
-    | anclar au d c h r' =>
-      left; simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr
-      split at hr <;> simpa [Delta.nada] using hr
-    | decir au s p t =>
-      left; simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr
-      split at hr <;> simpa [Delta.nada] using hr
-    | retirar au s =>
-      left; simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr
-      split at hr <;> simpa [Delta.nada] using hr
-    | notarCambio au n hu =>
-      left; simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr
-      split at hr
-      · simpa [Delta.nada] using hr
-      · split at hr <;> simpa [Delta.nada] using hr
-    | reanclar au n d c h r' m =>
-      left; simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr
-      split at hr <;> simpa [Delta.nada] using hr
-    | aceptar au h =>
-      left; simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr
-      split at hr <;> simpa [Delta.nada] using hr
-    | actuar regla ef s t =>
-      left; simp only [Grafo.paso, Grafo.aplicar, OpSuma.delta] at hr
-      split at hr
-      · simpa [Delta.nada] using hr
-      · split at hr <;> simpa [Delta.nada] using hr
-  | descartar h => exact Or.inl hr
+    rcases suma_nada_o_aplica g o with e | e
+    · rw [e] at hr; exact Or.inl hr
+    · rw [e] at hr
+      simp [Grafo.aplicar] at hr
+      rcases hr with hr | hr
+      · rcases delta_relaciones g o with h0 | ⟨au, t, ori, d, rfl⟩
+        · rw [h0] at hr; cases hr
+        · simp only [OpSuma.delta] at hr
+          split at hr
+          · rename_i hc
+            simp at hr
+            subst hr
+            right
+            refine ⟨au, rfl, hc.1, rfl, ?_⟩
+            rw [e]
+            simp [Grafo.aplicar, OpSuma.delta, hc]
+          · simp [Delta.nada] at hr
+      · exact Or.inl hr
+  | descartar h => simp only [Grafo.paso] at hr; split at hr <;> exact Or.inl hr
   | limpiarCalculados => exact Or.inl hr
   | recalcular c => exact Or.inl hr
 
@@ -111,22 +112,14 @@ theorem anclar_igual_no_une (g : Grafo) (b : g.Bien) (au : Autor) (d c : String)
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau]
   · simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau]
-  · simp [Grafo.paso, Grafo.aplicar]
+  · simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau]
   · intro ⟨x, hx, _, _, hd, _⟩
     have hx' : x ∈ g.relaciones := by
       simpa [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau] using hx
     have := b.nodos_usados _ (b.extremos x hx').2.1
     rw [hd] at this
-    simp [Grafo.paso, Grafo.aplicar] at this
+    simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau] at this
     exact absurd (Nat.lt_of_succ_lt this) (Nat.lt_irrefl _)
-
-/-- Una equivalencia retirada deja de valer, y la relación sigue en el grafo. -/
-theorem misma_retirada_no_vale (g : Grafo) (misma a b : Ident) (r : Relacion)
-    (hunica : ∀ x ∈ g.relaciones, x.tipo = misma → x.origen = a → x.destino = b → x = r)
-    (hret : g.retirado (.relacion r.ident)) : ¬ g.mismaQue misma a b := by
-  intro ⟨x, hx, h1, h2, h3, h4⟩
-  rw [hunica x hx h1 h2 h3] at h4
-  exact h4 hret
 
 /-!
 ## Abierto

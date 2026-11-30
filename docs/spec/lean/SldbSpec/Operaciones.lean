@@ -29,7 +29,8 @@ structure Delta where
 def Delta.nada : Delta := {}
 
 /-- Aplicar un delta: agrega adelante, gasta una identidad y avanza el reloj. Gastar una
-    identidad aunque no se use es inofensivo: lo que no puede pasar es reutilizar una. -/
+    identidad aunque el delta no cree un nodo es inofensivo: lo que no puede pasar es
+    reutilizar una. Un delta vacío no se aplica (`Grafo.paso`). -/
 def Grafo.aplicar (g : Grafo) (d : Delta) : Grafo :=
   { nodos := d.nodos ++ g.nodos
     relaciones := d.relaciones ++ g.relaciones
@@ -38,25 +39,11 @@ def Grafo.aplicar (g : Grafo) (d : Delta) : Grafo :=
     siguiente := g.siguiente + 1
     reloj := g.reloj + 1 }
 
-/-- Lo que una acción del sistema puede dejar dicho.
-
-    DECISIÓN PENDIENTE (concilio, etapa 1): que una acción no pueda declarar. El principio 4
-    dice que el sistema también corrige; `docs/spec/abiertos/hooks.md`, sin aprobar, limita los
-    efectos a calcular, observar, proponer y rechazar. Aquí se sigue esa propuesta. -/
-inductive Efecto where
-  | calcular
-  | observar
-  | proponer
-  deriving DecidableEq, Repr
-
-def Efecto.como : Efecto → Como
-  | .calcular => .calculado
-  | .observar => .observado
-  | .proponer => .propuesto
-
-/-- Quién creó un nodo: el autor del hecho que dice que existe. -/
+/-- Quién creó un nodo: el autor del hecho declarado que dice que existe. Lo calculado no
+    puede cambiar esto: un cálculo no declara. -/
 def Grafo.creador (g : Grafo) (n : Ident) : Option Autor :=
-  (g.hechos.find? (fun h => h.sujeto == .nodo n && h.dice == .existe)).map (·.autor)
+  (g.hechos.find? (fun h => h.sujeto == .nodo n && h.dice == .existe &&
+    h.como == .declarado)).map (·.autor)
 
 /-- Las operaciones que solo agregan. -/
 inductive OpSuma where
@@ -77,8 +64,13 @@ inductive OpSuma where
       (regla motivo : String)
   /-- Aceptar una propuesta: nace un hecho declarado. -/
   | aceptar (au : Autor) (h : Hecho)
-  /-- Una regla actúa. -/
-  | actuar (regla : Ident) (ef : Efecto) (s : Sujeto) (t : String)
+  /-- Una regla actúa: deja una propuesta, firmada por quien creó la regla.
+
+      DECISIÓN PENDIENTE: lo único que una regla hace aquí es proponer. Los otros efectos que
+      nombra `docs/spec/abiertos/hooks.md` (sin aprobar) ya son operaciones propias: calcular
+      es `recalcular`, observar es `notarCambio` y rechazar es `Grafo.pedir`. Que una regla
+      pueda declarar, es decir corregir sola, es de JP. -/
+  | actuar (regla : Ident) (s : Sujeto) (t : String)
 
 /-- Qué agrega cada operación, dado el grafo. Si no cumple su condición, nada. -/
 def OpSuma.delta (g : Grafo) : OpSuma → Delta
@@ -122,12 +114,12 @@ def OpSuma.delta (g : Grafo) : OpSuma → Delta
     if h ∈ g.hechos ∧ h.como = .propuesto ∧ au.esCalculo = false then
       { hechos := [{ h with autor := au, como := .declarado, cuando := g.reloj }] }
     else .nada
-  | .actuar regla ef s t =>
+  | .actuar regla s t =>
     match g.creador regla with
     | none => .nada
     | some au =>
       if g.existe s ∧ ¬ g.retirado (.nodo regla) then
-        { hechos := [⟨s, au, ef.como, g.reloj, .texto t⟩] }
+        { hechos := [⟨s, au, .propuesto, g.reloj, .texto t⟩] }
       else .nada
 
 /-- Un cálculo: del grafo saca hechos calculados. Puede mirar nodos, relaciones, anclas y
@@ -138,8 +130,10 @@ structure Calculo where
   /-- No mira lo calculado: dos grafos que solo difieren en eso dan lo mismo. -/
   no_mira_calculados : ∀ g g' : Grafo, g.nodos = g'.nodos → g.relaciones = g'.relaciones →
     g.anclas = g'.anclas → g.noCalculados = g'.noCalculados → derivar g = derivar g'
-  /-- Habla de cosas que existen, y no del futuro. -/
-  de_algo : ∀ g, ∀ h ∈ derivar g, g.existe h.sujeto ∧ h.cuando ≤ g.reloj
+  /-- Habla de cosas que existen. -/
+  de_algo : ∀ g, ∀ h ∈ derivar g, g.existe h.sujeto
+  /-- Lo firma un cálculo, no una persona ni un agente. -/
+  por_calculo : ∀ g, ∀ h ∈ derivar g, h.autor.esCalculo = true
 
 /-- Todas las operaciones. -/
 inductive Op where
@@ -155,12 +149,14 @@ inductive Op where
 def Grafo.limpio (g : Grafo) : Grafo :=
   { g with hechos := g.noCalculados }
 
-/-- Un paso: lo único que le pasa al grafo. -/
+/-- Un paso: lo único que le pasa al grafo. Una operación que no cumple su condición deja el
+    grafo exactamente como estaba: no gasta una identidad ni avanza el reloj. -/
 def Grafo.paso (g : Grafo) : Op → Grafo
-  | .suma o => g.aplicar (o.delta g)
+  | .suma o => if (o.delta g).hechos = [] then g else g.aplicar (o.delta g)
   | .descartar h =>
-    { g with hechos := g.hechos.filter (fun x => !(x == h && x.como == .propuesto))
-             reloj := g.reloj + 1 }
+    if h ∈ g.hechos ∧ h.como = .propuesto then
+      { g with hechos := g.hechos.filter (fun x => !(x == h)), reloj := g.reloj + 1 }
+    else g
   | .limpiarCalculados => { g.limpio with reloj := g.reloj + 1 }
   | .recalcular c =>
     { g with hechos := c.derivar g.limpio ++ g.noCalculados, reloj := g.reloj + 1 }

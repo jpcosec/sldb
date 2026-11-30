@@ -144,8 +144,13 @@ structure Grafo.Bien (g : Grafo) : Prop where
   anclas_en_nodos : ∀ a ∈ g.anclas, a.nodo ∈ g.nodos
   /-- Todo hecho habla de algo que existe. -/
   hechos_de_algo : ∀ h ∈ g.hechos, g.existe h.sujeto
-  /-- Todo hecho y toda ancla son anteriores al reloj. -/
-  hechos_antes : ∀ h ∈ g.hechos, h.cuando < g.reloj
+  /-- Todo hecho que no es calculado, y toda ancla, son anteriores al reloj. La fecha de un
+      hecho calculado la pone el cálculo y no se le cree: lo calculado no tiene autoridad. -/
+  hechos_antes : ∀ h ∈ g.hechos, h.como ≠ .calculado → h.cuando < g.reloj
   anclas_antes : ∀ a ∈ g.anclas, a.cuando < g.reloj
+  /-- Una identidad nombra un solo nodo, y una sola relación (estructuras.md, "Nodo": "única
+      dentro de su store"). -/
+  nodos_unicos : g.nodos.Nodup
+  rels_unicas : (g.relaciones.map (·.ident)).Nodup
 
 end SldbSpec

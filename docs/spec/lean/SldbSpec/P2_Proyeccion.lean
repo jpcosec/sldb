@@ -19,8 +19,8 @@ import SldbSpec.Basico
 
 namespace SldbSpec
 
-/-- Una proyección hacia textos de tipo `T`. `salir` no devuelve un grafo: proyectar no
-    cambia la red. -/
+/-- Una proyección hacia textos de tipo `T`: una vista, una ficha, un resumen. `salir` no
+    devuelve un grafo: proyectar no cambia la red. -/
 structure Proyeccion (T : Type) where
   /-- Qué conserva del grafo: la parte que la proyección promete no perder. -/
   conserva : Grafo → Grafo
@@ -29,20 +29,17 @@ structure Proyeccion (T : Type) where
   /-- Leer un texto: lo que el texto, por sí solo, dice del grafo. Son las reglas con que se
       vuelve. -/
   leer : T → Grafo
-  /-- Volver a entrar un texto, quizá editado, sobre el grafo que había. -/
-  entrar : T → Grafo → Grafo
-  /-- Cuánto pierde al sacar un grafo. -/
+  /-- Cuánto pierde al sacar un grafo.
+
+      DECISIÓN PENDIENTE (concilio, etapa 1): cuál es la unidad de pérdida. Aquí solo se
+      exige que la medida sea cero justo cuando no se pierde nada; una medida que diga
+      siempre "uno" cuando algo se pierde cumple. -/
   perdida : Grafo → Nat
 
-/-- Lo que toda proyección cumple, pierda o no. -/
+/-- Lo que toda proyección cumple, pierda o no: es exacta sobre lo que dice conservar. -/
 structure Proyeccion.Comprobable {T : Type} (p : Proyeccion T) : Prop where
   /-- Lo conservado se recupera leyendo solo el texto que salió. -/
   se_recupera : ∀ g, p.leer (p.salir g) = p.conserva g
-  /-- Al entrar un texto, lo conservado pasa a ser lo que el texto dice. -/
-  entra_lo_leido : ∀ t g, p.conserva (p.entrar t g) = p.leer t
-  /-- Salir y volver a entrar sin tocar nada deja el grafo como estaba, con las mismas
-      identidades. -/
-  ida_y_vuelta : ∀ g, p.entrar (p.salir g) g = g
   /-- La medida de pérdida es cero justo cuando no se pierde nada. -/
   mide : ∀ g, p.perdida g = 0 ↔ p.conserva g = g
 
@@ -52,31 +49,47 @@ theorem mismo_texto_mismo_conservado {T : Type} (p : Proyeccion T) (h : p.Compro
     (g g' : Grafo) (e : p.salir g = p.salir g') : p.conserva g = p.conserva g' := by
   rw [← h.se_recupera g, ← h.se_recupera g', e]
 
-/-- Una proyección exacta no pierde nada. -/
-def Proyeccion.Exacta {T : Type} (p : Proyeccion T) : Prop :=
+/-- Una proyección por la que además se edita: se puede volver a entrar un texto, quizá
+    cambiado, sobre el grafo que había. Una vista de solo lectura no la tiene. -/
+structure ProyeccionEditable (T : Type) extends Proyeccion T where
+  entrar : T → Grafo → Grafo
+
+/-- Lo que cumple una proyección por la que se edita. -/
+structure ProyeccionEditable.Comprobable {T : Type} (p : ProyeccionEditable T) : Prop where
+  base : p.toProyeccion.Comprobable
+  /-- Al entrar un texto, lo conservado pasa a ser lo que el texto dice. -/
+  entra_lo_leido : ∀ t g, p.conserva (p.entrar t g) = p.leer t
+  /-- Salir y volver a entrar sin tocar nada deja el grafo como estaba, con las mismas
+      identidades. Lo que la proyección no conserva lo pone el grafo que había. -/
+  ida_y_vuelta : ∀ g, p.entrar (p.salir g) g = g
+
+/-- Una proyección total: conserva el grafo entero. -/
+def Proyeccion.Total {T : Type} (p : Proyeccion T) : Prop :=
   p.Comprobable ∧ ∀ g, p.conserva g = g
 
-/-- En una proyección exacta, el texto que sale basta para reconstruir el grafo entero. -/
-theorem exacta_reconstruye {T : Type} (p : Proyeccion T) (h : p.Exacta) (g : Grafo) :
+/-- En una proyección total, el texto que sale basta para reconstruir el grafo entero. -/
+theorem total_reconstruye {T : Type} (p : Proyeccion T) (h : p.Total) (g : Grafo) :
     p.leer (p.salir g) = g := by
   rw [h.1.se_recupera, h.2]
 
-/-- En una proyección exacta, dos grafos distintos nunca dan el mismo texto. -/
-theorem exacta_distingue {T : Type} (p : Proyeccion T) (h : p.Exacta) (g g' : Grafo)
+/-- En una proyección total, dos grafos distintos nunca dan el mismo texto. -/
+theorem total_distingue {T : Type} (p : Proyeccion T) (h : p.Total) (g g' : Grafo)
     (e : p.salir g = p.salir g') : g = g' := by
   have := mismo_texto_mismo_conservado p h.1 g g' e
   rw [h.2, h.2] at this
   exact this
 
-/-- En una proyección exacta, entrar un texto deja el grafo que ese texto dice. -/
-theorem exacta_entra {T : Type} (p : Proyeccion T) (h : p.Exacta) (t : T) (g : Grafo) :
-    p.entrar t g = p.leer t := by
-  rw [← h.2 (p.entrar t g), h.1.entra_lo_leido]
-
-/-- Una exacta mide pérdida cero siempre. -/
-theorem exacta_no_pierde {T : Type} (p : Proyeccion T) (h : p.Exacta) (g : Grafo) :
+/-- Una total mide pérdida cero siempre. -/
+theorem total_no_pierde {T : Type} (p : Proyeccion T) (h : p.Total) (g : Grafo) :
     p.perdida g = 0 :=
   (h.1.mide g).mpr (h.2 g)
+
+/-- Al editar por una proyección, lo que el texto no cubre no depende del texto: dos textos
+    que dicen lo mismo de lo conservado dejan lo mismo conservado. -/
+theorem editar_respeta_lo_leido {T : Type} (p : ProyeccionEditable T) (h : p.Comprobable)
+    (t t' : T) (g : Grafo) (e : p.leer t = p.leer t') :
+    p.conserva (p.entrar t g) = p.conserva (p.entrar t' g) := by
+  rw [h.entra_lo_leido, h.entra_lo_leido, e]
 
 /-! ## La proyección por la estructura original -/
 
@@ -97,23 +110,33 @@ def ProyeccionOriginal.Devuelve {D : Type} (p : ProyeccionOriginal D) : Prop :=
 
 /-! ## El contrato se puede cumplir, y no por descuido -/
 
-/-- La proyección que saca el grafo tal cual. Muestra que el contrato de exacta no es
-    imposible. No dice nada sobre proyectar a texto: eso es de cada proyección concreta. -/
-def Proyeccion.identidad : Proyeccion Grafo :=
-  { conserva := id, salir := id, leer := id, entrar := fun t _ => t, perdida := fun _ => 0 }
+/-- La proyección que saca el grafo tal cual. Muestra que el contrato no es imposible. No
+    dice nada sobre proyectar a texto: eso es de cada proyección concreta. -/
+def ProyeccionEditable.identidad : ProyeccionEditable Grafo :=
+  { conserva := id, salir := id, leer := id, perdida := fun _ => 0, entrar := fun t _ => t }
 
-theorem Proyeccion.identidad_exacta : Proyeccion.identidad.Exacta :=
-  ⟨{ se_recupera := fun _ => rfl
-     entra_lo_leido := fun _ _ => rfl
-     ida_y_vuelta := fun _ => rfl
-     mide := fun _ => ⟨fun _ => rfl, fun _ => rfl⟩ }, fun _ => rfl⟩
+theorem ProyeccionEditable.identidad_cumple : ProyeccionEditable.identidad.Comprobable :=
+  { base := { se_recupera := fun _ => rfl, mide := fun _ => ⟨fun _ => rfl, fun _ => rfl⟩ }
+    entra_lo_leido := fun _ _ => rfl
+    ida_y_vuelta := fun _ => rfl }
 
-/-- Una proyección que tira todo no es exacta: no puede recuperar un grafo que no sea el
-    que ella misma inventa al leer. Es el contraejemplo del concilio, ahora rechazado. -/
-theorem tirar_todo_no_es_exacta (p : Proyeccion Unit) (g g' : Grafo) (hd : g ≠ g') :
-    ¬ p.Exacta := by
+theorem ProyeccionEditable.identidad_total :
+    ProyeccionEditable.identidad.toProyeccion.Total :=
+  ⟨ProyeccionEditable.identidad_cumple.base, fun _ => rfl⟩
+
+/-- Una proyección que tira todo no es total: no puede distinguir dos grafos distintos. Es
+    el contraejemplo del concilio, ahora rechazado. -/
+theorem tirar_todo_no_es_total (p : Proyeccion Unit) (g g' : Grafo) (hd : g ≠ g') :
+    ¬ p.Total := by
   intro h
-  exact hd (exacta_distingue p h g g' rfl)
+  exact hd (total_distingue p h g g' rfl)
+
+/-- Y una proyección que tira todo y dice que conserva algo que distingue dos grafos no es
+    comprobable: lo conservado no se puede recuperar de un texto que es siempre el mismo. -/
+theorem tirar_todo_no_recupera (p : Proyeccion Unit) (g g' : Grafo)
+    (hd : p.conserva g ≠ p.conserva g') : ¬ p.Comprobable := by
+  intro h
+  exact hd (mismo_texto_mismo_conservado p h g g' rfl)
 
 /-!
 ## Abierto

@@ -25,9 +25,24 @@ theorem paso_firmes (g : Grafo) (op : Op) (h : Hecho) (hm : h ∈ g.hechos)
     (hf : h.firme = true) : h ∈ (g.paso op).hechos := by
   have hnc := firme_no_calculado h hf
   have hnp := firme_no_propuesto h hf
-  cases op <;>
-    simp [Grafo.paso, Grafo.aplicar, Grafo.limpio, Grafo.noCalculados, List.mem_filter,
-      hm, hnc, hnp]
+  cases op with
+  | suma o =>
+    rcases suma_nada_o_aplica g o with e | e <;> rw [e]
+    · exact hm
+    · simp [Grafo.aplicar, hm]
+  | descartar x =>
+    simp only [Grafo.paso]
+    split
+    · rename_i hc
+      refine List.mem_filter.mpr ⟨hm, ?_⟩
+      simp
+      intro e
+      exact hnp (e ▸ hc.2)
+    · exact hm
+  | limpiarCalculados =>
+    simp [Grafo.paso, Grafo.limpio, Grafo.noCalculados, List.mem_filter, hm, hnc]
+  | recalcular c =>
+    simp [Grafo.paso, Grafo.noCalculados, List.mem_filter, hm, hnc]
 
 /-- Tampoco una secuencia de pasos, por larga que sea. -/
 theorem pasos_firmes (g : Grafo) (ops : List Op) (h : Hecho) (hm : h ∈ g.hechos)
@@ -39,7 +54,9 @@ theorem pasos_firmes (g : Grafo) (ops : List Op) (h : Hecho) (hm : h ∈ g.hecho
 /-- Las operaciones que suman no quitan ningún hecho, firme o no. -/
 theorem suma_hechos (g : Grafo) (o : OpSuma) (h : Hecho) (hm : h ∈ g.hechos) :
     h ∈ (g.paso (.suma o)).hechos := by
-  simp [Grafo.paso, Grafo.aplicar, hm]
+  rcases suma_nada_o_aplica g o with e | e <;> rw [e]
+  · exact hm
+  · simp [Grafo.aplicar, hm]
 
 /-- Retirar no quita nada: agrega un hecho declarado que dice "retirado", y el sujeto queda
     retirado a la vista de cualquier consulta. -/
@@ -83,6 +100,13 @@ theorem recalcular_conserva (g : Grafo) (c : Calculo) :
     simp [Grafo.noCalculados, List.filter_filter]
   show ((c.derivar g.limpio ++ g.noCalculados).filter _) = g.noCalculados
   rw [List.filter_append, h1, h2, List.nil_append]
+
+/-- Rehacer lo calculado no toca nodos, relaciones ni anclas. -/
+theorem recalcular_conserva_resto (g : Grafo) (c : Calculo) :
+    (g.paso (.recalcular c)).nodos = g.nodos ∧
+    (g.paso (.recalcular c)).relaciones = g.relaciones ∧
+    (g.paso (.recalcular c)).anclas = g.anclas :=
+  ⟨rfl, rfl, rfl⟩
 
 /-- Lo que se deriva no depende de lo que ya estaba calculado. -/
 theorem derivar_de_limpio (g g' : Grafo) (c : Calculo) (hn : g.nodos = g'.nodos)

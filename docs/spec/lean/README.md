@@ -1,6 +1,6 @@
 # El spec de sldb en Lean
 
-Estado: segunda versión, rehecha después de la primera revisión del concilio. Sin revisar por
+Estado: tercera versión, después de dos revisiones del concilio. Sin revisar por
 JP. Fecha: 2026-11-30. Lean 4.36, sin dependencias.
 
 Traduce por partes los niveles 1, 2 y 3 del spec (`docs/spec/principios/fundamentos.md`,
@@ -15,7 +15,7 @@ cd docs/spec/lean
 lake build
 ```
 
-Si compila, todas las demostraciones valen. No hay ningún `sorry`. Son 83 teoremas.
+Si compila, todas las demostraciones valen. No hay ningún `sorry`. Son 107 teoremas, contando el contrato del módulo Grafo.
 
 ## Cómo está armado
 
@@ -33,16 +33,16 @@ No es cómo se implementa sldb ni kimun. Es contra qué se compara una implement
 |---|---|---|---|
 | `SldbSpec/Basico.lean` | estructuras: nodo, relación, hecho, ancla | las piezas; qué es un grafo bien formado | 0 |
 | `SldbSpec/Operaciones.lean` | nivel 2 | las operaciones, como conjunto cerrado | 0 |
-| `SldbSpec/Pasos.lean` | (base) | todo paso conserva un grafo bien formado | 7 |
+| `SldbSpec/Pasos.lean` | (base) | todo paso conserva un grafo bien formado | 9 |
 | `SldbSpec/P1_Relaciones.lean` | principio 1 | toda relación la declaró alguien; "es la misma que" solo se declara | 5 |
-| `SldbSpec/P2_Proyeccion.lean` | principio 2 | contrato: lo conservado se recupera leyendo solo el texto; la exacta distingue grafos | 7 |
-| `SldbSpec/P3_Identidad.lean` | principio 3 | ningún paso quita un nodo ni reutiliza una identidad; anclar crea un nodo; no hay reconexión sola; sin sensor no se siente | 12 |
+| `SldbSpec/P2_Proyeccion.lean` | principio 2 | contrato: lo conservado se recupera leyendo solo el texto; la exacta distingue grafos | 9 |
+| `SldbSpec/P3_Identidad.lean` | principio 3 | ningún paso quita un nodo ni reutiliza una identidad; anclar crea un nodo; no hay reconexión sola; sin sensor no se siente | 19 |
 | `SldbSpec/P4_Accion.lean` | principio 4 | la regla es un nodo; la acción la firma quien creó la regla; una regla retirada no actúa | 5 |
 | `SldbSpec/P5_Tipos.lean` | principio 5 | se puede anclar sin tipos. Casi todo lo demás espera decisión | 2 |
-| `SldbSpec/P6_Autoria.lean` | principio 6 | ningún paso deja una declaración de un cálculo; aceptar no reescribe la propuesta | 8 |
-| `SldbSpec/P7_NadaSeBorra.lean` | principio 7 | ningún paso quita lo observado ni lo declarado; lo calculado se rehace igual | 12 |
-| `SldbSpec/P7_Sosten.lean` | principio 7 | un cambio o un retiro bajan por los apoyos; un cambio es local; reanclar | 11 |
-| `SldbSpec/P8_Consulta.lean` | principio 8 | consulta honesta; el cruce de ejes es honesto y no depende del orden | 5 |
+| `SldbSpec/P6_Autoria.lean` | principio 6 | ningún paso deja una declaración de un cálculo; aceptar no reescribe la propuesta | 10 |
+| `SldbSpec/P7_NadaSeBorra.lean` | principio 7 | ningún paso quita lo observado ni lo declarado; lo calculado se rehace igual | 13 |
+| `SldbSpec/P7_Sosten.lean` | principio 7 | un cambio o un retiro bajan por los apoyos; un cambio es local; reanclar | 12 |
+| `SldbSpec/P8_Consulta.lean` | principio 8 | consulta honesta; el cruce de ejes es honesto y no depende del orden | 6 |
 | `SldbSpec/Nivel2_Edicion.lean` | nivel 2: editar | proponer, comprobar, escribir; fusión sobre la versión vista | 9 |
 
 ## Qué cambió con la primera revisión del concilio
@@ -61,6 +61,19 @@ Las tres revisiones están en `concilio/`. Coincidieron en defectos reales, y se
 | La fecha la ponía quien llamaba | el grafo tiene su reloj |
 | El sensor aceptaba cualquier cosa | sin ancla no se siente; la misma huella no es un cambio |
 | Varios teoremas eran triviales o hablaban de piezas sueltas | salieron (`Modelo` como lista, `Entrada`, `Direccion`) |
+
+## Qué cambió con la segunda revisión
+
+| Defecto | Corrección |
+|---|---|
+| Una operación que no cumplía su condición gastaba identidad y avanzaba el reloj | deja el grafo exactamente igual |
+| Una regla podía dejar un hecho "observado" que nadie vio | una regla solo propone; no hay observación sin sensor, y es invariante |
+| Lo calculado podía cambiar quién firmaba una regla | el creador sale de un hecho declarado |
+| Todo hecho calculado quedaba con fecha cero | la fecha de lo calculado no se acota; lo firma un cálculo, y es invariante |
+| Una proyección con pérdida tenía que poder editarse | se separó la de solo lectura de la editable |
+| Faltaba que una identidad nombre un solo nodo | es parte de un grafo bien formado, y todo paso lo conserva |
+| El cruce "no depende del orden" no estaba probado | probado para la clase de alcance; las causas salen en otro orden |
+| Faltaba que ningún paso quite un ancla | probado |
 
 ## Decisiones pendientes
 
@@ -87,6 +100,23 @@ el archivo. Son de JP.
     podría verlos.
 13. **La limpieza que quita nodos sin apoyo** ("aparte, posterior y pedida"): choca con que lo
     observado y lo declarado no se quitan. No está en el modelo.
+
+14. **La huella, ¿es función del contenido y de la regla, o la trae el sensor?** Hoy la trae
+    quien llama. El módulo Anclaje la fija como función.
+15. **Si lo de afuera vuelve a lo que se vio, ¿se anula el cambio?** Hoy no: solo anclar de
+    nuevo deja firme.
+16. **¿Qué hace de un nodo una regla?** Hoy cualquier nodo con creador puede "actuar".
+17. **Descartar una propuesta no tiene autor ni deja rastro.** Y aceptar la conserva, así que
+    se puede aceptar dos veces.
+18. **¿Un cálculo puede leer lo que otro calculó?** Hoy no.
+19. **Los hechos no tienen identidad:** aceptar y descartar los nombran por su valor.
+20. **¿Sobre algo retirado se puede seguir relacionando, anclando o notando cambios?** Hoy sí.
+21. **¿Aceptar y retirar los puede hacer un agente, o solo una persona?** Hoy los dos.
+22. **Una regla que no pasa al editar, ¿impide escribir o deja un hallazgo?** Hoy `pedir`
+    impide.
+23. **¿Cuál es la unidad de pérdida de una proyección?**
+24. **Retirar el último apoyo saca de la duda.** Lo resuelven los estados firme, movido,
+    suelto y sin apoyos, que están propuestos y no aprobados.
 
 ## Lo que no se pudo traducir
 

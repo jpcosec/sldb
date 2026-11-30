@@ -67,12 +67,11 @@ theorem delta_autoria (g : Grafo) (o : OpSuma) :
     simp only [OpSuma.delta]; split
     · rename_i hc; intro x hx _; simp at hx; subst hx; exact hc.2.2
     · simp [Delta.nada]
-  | actuar regla ef s t =>
+  | actuar regla s t =>
     simp only [OpSuma.delta]; split
     · simp [Delta.nada]
     · split
-      · intro h hh hd; simp at hh; subst hh
-        cases ef <;> simp [Efecto.como] at hd
+      · intro h hh hd; simp at hh; subst hh; simp at hd
       · simp [Delta.nada]
 
 /-- Ningún paso deja un hecho declarado por un cálculo. -/
@@ -80,13 +79,18 @@ theorem paso_autoria (g : Grafo) (op : Op) (ha : g.autoriaBien) : (g.paso op).au
   intro h hh hd
   cases op with
   | suma o =>
-    simp [Grafo.paso, Grafo.aplicar] at hh
-    rcases hh with hh | hh
-    · exact delta_autoria g o h hh hd
+    rcases suma_nada_o_aplica g o with e | e <;> rw [e] at hh
     · exact ha h hh hd
+    · simp [Grafo.aplicar] at hh
+      rcases hh with hh | hh
+      · exact delta_autoria g o h hh hd
+      · exact ha h hh hd
   | descartar x =>
-    simp [Grafo.paso, List.mem_filter] at hh
-    exact ha h hh.1 hd
+    simp only [Grafo.paso] at hh
+    split at hh
+    · simp [List.mem_filter] at hh
+      exact ha h hh.1 hd
+    · exact ha h hh hd
   | limpiarCalculados =>
     simp [Grafo.paso, Grafo.limpio, Grafo.noCalculados, List.mem_filter] at hh
     exact ha h hh.1 hd
@@ -106,6 +110,43 @@ theorem pasos_autoria (g : Grafo) (ops : List Op) (ha : g.autoriaBien) :
 theorem desde_vacio_autoria (ops : List Op) : (Grafo.vacio.pasos ops).autoriaBien :=
   pasos_autoria _ ops (by intro h hh; simp [Grafo.vacio] at hh)
 
+/-! ## Lo calculado lo firma un cálculo -/
+
+/-- Todo hecho calculado lo firma un cálculo: una persona o un agente no "calculan". -/
+def Grafo.calculoBien (g : Grafo) : Prop :=
+  ∀ h ∈ g.hechos, h.como = .calculado → h.autor.esCalculo = true
+
+/-- Ninguna operación que suma deja un hecho calculado: lo calculado solo entra al rehacer. -/
+theorem delta_no_calcula (g : Grafo) (o : OpSuma) :
+    ∀ h ∈ (o.delta g).hechos, h.como ≠ .calculado := by
+  cases o <;> simp only [OpSuma.delta] <;> (repeat' split) <;> simp [Delta.nada]
+
+theorem paso_calculoBien (g : Grafo) (op : Op) (ha : g.calculoBien) :
+    (g.paso op).calculoBien := by
+  intro h hh hd
+  cases op with
+  | suma o =>
+    rcases suma_nada_o_aplica g o with e | e <;> rw [e] at hh
+    · exact ha h hh hd
+    · simp [Grafo.aplicar] at hh
+      rcases hh with hh | hh
+      · exact absurd hd (delta_no_calcula g o h hh)
+      · exact ha h hh hd
+  | descartar x =>
+    simp only [Grafo.paso] at hh
+    split at hh
+    · simp [List.mem_filter] at hh
+      exact ha h hh.1 hd
+    · exact ha h hh hd
+  | limpiarCalculados =>
+    simp [Grafo.paso, Grafo.limpio, Grafo.noCalculados, List.mem_filter] at hh
+    exact ha h hh.1 hd
+  | recalcular c =>
+    simp [Grafo.paso, Grafo.noCalculados, List.mem_filter] at hh
+    rcases hh with hh | hh
+    · exact c.por_calculo _ h hh
+    · exact ha h hh.1 hd
+
 /-! ## Las propuestas -/
 
 /-- Aceptar una propuesta la deja en el grafo y agrega un hecho declarado por quien acepta.
@@ -123,7 +164,7 @@ theorem aceptar_solo_propuestas (g : Grafo) (au : Autor) (h : Hecho)
     (g.paso (.suma (.aceptar au h))).hechos = g.hechos := by
   have : ¬ (h ∈ g.hechos ∧ h.como = .propuesto ∧ au.esCalculo = false) :=
     fun ⟨a, b, _⟩ => hno ⟨a, b⟩
-  simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, this, Delta.nada]
+  simp [Grafo.paso, OpSuma.delta, this, Delta.nada]
 
 /-- Un cálculo puede proponer, y lo propuesto no es declarado hasta que alguien lo acepta. -/
 theorem calculo_propone (g : Grafo) (nombre t : String) (s : Sujeto) (hs : g.existe s) :
@@ -134,6 +175,6 @@ theorem calculo_propone (g : Grafo) (nombre t : String) (s : Sujeto) (hs : g.exi
 /-- Un cálculo que intenta declarar no deja nada. -/
 theorem calculo_no_declara (g : Grafo) (nombre t : String) (s : Sujeto) :
     (g.paso (.suma (.decir (.calculo nombre) s false t))).hechos = g.hechos := by
-  simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, Autor.esCalculo, Delta.nada]
+  simp [Grafo.paso, OpSuma.delta, Autor.esCalculo, Delta.nada]
 
 end SldbSpec
