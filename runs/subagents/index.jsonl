@@ -170,3 +170,4 @@
 {"task_id": "task-la-suite-de-sldb-vuelve-a-verde-cuatro-reglas-de-codigo-limpio-el-test-de-docs-create-contra-el-cwd", "run_id": "run-deskops-e-4bd1d7c961f8", "run_dir": "runs/subagents/exec-deskops-e-4bd1d7c961f8", "session_sha256": null, "commit": null}
 {"task_id": "task-docs-architecture-command-taxonomy-md-lista-cada-operacion-de-sldb-una-sola-vez-con-las-cuatro-caras", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-refactor-de-sldb-por-anillos-puerta-que-falle-cortar-el-nudo-borrar-y-mover-clean-code", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-reporte-determinista-de-gobernabilidad-por-modulo-de-sldb-metricas-de-radon-y-lizard-mas-tres-detect", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
