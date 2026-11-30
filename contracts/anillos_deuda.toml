@@ -150,10 +150,6 @@ file = "core/template_payload.py"
 module = "core.template_extractor"
 
 [[import]]
-file = "models/code_anchor_doc.py"
-module = "models.structured_doc"
-
-[[import]]
 file = "store/edge_index/acyclic.py"
 module = "store.graph.analysis.cycles"
 

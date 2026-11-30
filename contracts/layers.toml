@@ -498,7 +498,6 @@ paths = [
   "core/segments/canonical_alignment.py",
   "core/segments/unmatched_runs.py",
   "models/anchor_state.py",
-  "models/code_anchor_doc.py",
   "models/code_ref.py",
   "models/doc_anchor_value.py",
   "store/edge_index/doc_anchor_states.py",
@@ -549,7 +548,7 @@ does = "efectos y disparadores"
 [[axis]]
 id = "modelos_base"
 ring = "lib"
-libs = ["analisis_de_grafo", "documentos", "reglas", "semantica"]
+libs = ["analisis_de_grafo", "codigo_a_documentos", "documentos", "reglas", "semantica"]
 paths = [
   "api/model_registry/template_anchors.py",
   "core/contracts/__init__.py",
@@ -971,9 +970,8 @@ does = "enlaces en el texto y transclusión"
 [[axis]]
 id = "notacion"
 ring = "lib"
-libs = ["admin_del_store", "analisis_de_grafo", "codigo_a_documentos", "documentos", "grafo_de_proyecto", "modelos_base", "reglas", "relaciones", "similitud", "varios_stores"]
+libs = ["admin_del_store", "analisis_de_grafo", "codigo_a_documentos", "documentos", "grafo_de_proyecto", "modelos_base", "reglas", "relaciones", "varios_stores"]
 paths = [
-  "api/matching/spec_view_elements.py",
   "api/notations/__init__.py",
   "api/notations/catalog_paths.py",
   "api/notations/component_spec_build.py",
@@ -1093,6 +1091,7 @@ id = "codigo_a_documentos"
 ring = "lib"
 libs = ["documentos", "modelos_base", "notacion", "semantica"]
 paths = [
+  "models/code_anchor_doc.py",
   "api/code",
   "api/notations/component_spec_findings.py",
   "api/notations/component_spec_python.py",
@@ -1148,6 +1147,7 @@ id = "similitud"
 ring = "lib"
 libs = ["admin_del_store", "documentos", "modelos", "notacion", "semantica", "varios_stores"]
 paths = [
+  "api/matching/spec_view_elements.py",
   "api/corpus/__init__.py",
   "api/corpus/corpus.py",
   "api/corpus/corpus_entries.py",
@@ -1418,7 +1418,7 @@ why = "leer y escribir fuentes; todavía depende de los modelos (etapa 3)"
 [[unit]]
 id = "anclaje"
 axes = ["anclaje"]
-needs = 11
+needs = 10
 needed_by = 10
 extractable_today = false
 why = "atar a fuentes; todavía depende de los modelos (etapa 3)"
@@ -1450,10 +1450,10 @@ why = "un solo archivo (core/finding_route.py): el módulo casi no existe"
 [[unit]]
 id = "modelos_base"
 axes = ["modelos_base"]
-needs = 6
-needed_by = 15
+needs = 7
+needed_by = 14
 extractable_today = false
-why = "el centro equivocado de hoy: 15 módulos dependen de él, kernel incluido"
+why = "el centro equivocado de hoy: 14 módulos dependen de él, kernel incluido"
 
 [[unit]]
 id = "documentos"
@@ -1538,7 +1538,7 @@ why = "punta: enlaces en el texto"
 [[unit]]
 id = "notacion"
 axes = ["notacion"]
-needs = 13
+needs = 12
 needed_by = 4
 extractable_today = false
 why = "la librería más grande; contenido que va a specIR"
@@ -1547,7 +1547,7 @@ why = "la librería más grande; contenido que va a specIR"
 id = "codigo_a_documentos"
 axes = ["codigo_a_documentos"]
 needs = 8
-needed_by = 2
+needed_by = 3
 extractable_today = false
 why = "punta: deriva documentos de código y de argparse"
 
@@ -1555,7 +1555,7 @@ why = "punta: deriva documentos de código y de argparse"
 id = "similitud"
 axes = ["similitud"]
 needs = 8
-needed_by = 4
+needed_by = 3
 extractable_today = false
 why = "punta: similitud y corpus"
 
