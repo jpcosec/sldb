@@ -219,6 +219,11 @@ almacén los reexporte, como se hizo con `StoreError` en R2.
 #   ast             arboles, codigo_de_modelo y codigo_a_documentos
 #   argparse, click codigo_a_documentos
 #   mcp             mcp
+#
+# Entre librerías: un eje del anillo `lib` puede importar a otro eje `lib` solo si lo
+# nombra en su campo `libs` (`tools/check_axes.py --libs`). Lo declarado hoy es la línea
+# base: los pares que existían el 2026-11-30, tal como estaban. Un par nuevo sin declarar
+# falla; uno declarado que ya nadie usa solo se avisa, y se saca de la lista.
 # ---------------------------------------------------------------------------
 
 [axis_external]
@@ -549,6 +554,7 @@ does = "efectos y disparadores"
 [[axis]]
 id = "modelos_base"
 ring = "lib"
+libs = ["analisis_de_grafo", "documentos", "reglas", "semantica"]
 paths = [
   "api/model_registry/template_anchors.py",
   "core/contracts/__init__.py",
@@ -580,6 +586,7 @@ does = "qué es un documento tipado: clase base, esquema de campos, plantillas, 
 [[axis]]
 id = "documentos"
 ring = "lib"
+libs = ["admin_del_store", "enlaces", "lotes", "modelos", "modelos_base", "notacion", "reglas", "relaciones", "semantica", "similitud", "varios_stores"]
 paths = [
   "api/corpus/document_context.py",
   "api/documents/__init__.py",
@@ -681,6 +688,7 @@ does = "ciclo de vida y contenido de documentos con modelo"
 [[axis]]
 id = "lotes"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "modelos", "modelos_base", "reglas", "relaciones"]
 paths = [
   "api/documents/apply_batch.py",
   "api/documents/batch_edges.py",
@@ -704,6 +712,7 @@ does = "lotes, transacciones, deshacer"
 [[axis]]
 id = "modelos"
 ring = "lib"
+libs = ["admin_del_store", "codigo_de_modelo", "documentos", "lotes", "modelos_base", "relaciones", "semantica", "varios_stores"]
 paths = [
   "api/model_drafts/model_source.py",
   "api/model_registry/__init__.py",
@@ -736,6 +745,7 @@ does = "registro y esquema de modelos"
 [[axis]]
 id = "codigo_de_modelo"
 ring = "lib"
+libs = ["documentos", "modelos", "modelos_base"]
 paths = [
   "api/model_create/__init__.py",
   "api/model_create/create_model.py",
@@ -774,6 +784,7 @@ does = "editar el código de un modelo, borradores"
 [[axis]]
 id = "relaciones"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "notacion", "reglas", "varios_stores"]
 paths = [
   "api/edges/__init__.py",
   "api/edges/document_edge.py",
@@ -807,6 +818,7 @@ does = "relaciones declaradas entre documentos"
 [[axis]]
 id = "semantica"
 ring = "lib"
+libs = ["admin_del_store", "analisis_de_grafo", "documentos", "modelos", "modelos_base", "reglas"]
 paths = [
   "api/anchors/resolve_pointers.py",
   "api/anchors/tag_reach.py",
@@ -835,6 +847,7 @@ does = "etiquetas y su jerarquía"
 [[axis]]
 id = "reglas"
 ring = "lib"
+libs = ["admin_del_store", "analisis_de_grafo", "documentos", "modelos", "modelos_base", "relaciones", "semantica", "varios_stores"]
 paths = [
   "api/documents/on_write_gate.py",
   "api/edges/apply_effects.py",
@@ -870,6 +883,7 @@ does = "reglas, estados, política de escritura"
 [[axis]]
 id = "analisis_de_grafo"
 ring = "lib"
+libs = ["admin_del_store", "modelos"]
 paths = [
   "api/graph/__init__.py",
   "api/graph/analyze.py",
@@ -888,6 +902,7 @@ does = "caminos, ciclos, centralidad"
 [[axis]]
 id = "grafo_de_proyecto"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "relaciones"]
 paths = [
   "api/edges/project_graph/__init__.py",
   "api/edges/project_graph/declaration.py",
@@ -938,6 +953,7 @@ does = "grafo de un repositorio desde sus archivos"
 [[axis]]
 id = "enlaces"
 ring = "lib"
+libs = ["documentos"]
 paths = [
   "api/documents/move_path_links.py",
   "api/segments/composition_piece.py",
@@ -959,6 +975,7 @@ does = "enlaces en el texto y transclusión"
 [[axis]]
 id = "notacion"
 ring = "lib"
+libs = ["admin_del_store", "analisis_de_grafo", "codigo_a_documentos", "documentos", "grafo_de_proyecto", "modelos_base", "reglas", "relaciones", "similitud", "varios_stores"]
 paths = [
   "api/matching/spec_view_elements.py",
   "api/notations/__init__.py",
@@ -1078,6 +1095,7 @@ does = "notaciones, specs de diagrama, vistas"
 [[axis]]
 id = "codigo_a_documentos"
 ring = "lib"
+libs = ["documentos", "modelos_base", "notacion", "semantica"]
 paths = [
   "api/code",
   "api/notations/component_spec_findings.py",
@@ -1134,6 +1152,7 @@ does = "documentos y hechos derivados de código o de una línea de comandos"
 [[axis]]
 id = "similitud"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "modelos", "notacion", "semantica", "varios_stores"]
 paths = [
   "api/corpus/__init__.py",
   "api/corpus/corpus.py",
@@ -1172,6 +1191,7 @@ does = "similitud, corpus"
 [[axis]]
 id = "varios_stores"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "git_encima", "modelos", "modelos_base", "semantica"]
 paths = [
   "api/matching/store_documents.py",
   "api/model_registry/federated_lookup.py",
@@ -1197,6 +1217,7 @@ does = "enlazar stores, catálogo, migración"
 [[axis]]
 id = "git_encima"
 ring = "lib"
+libs = ["documentos"]
 paths = [
   "api/documents/document_history.py",
   "api/documents/document_history_versions.py",
@@ -1218,6 +1239,7 @@ does = "driver de merge, historia de un documento, política de gitignore"
 [[axis]]
 id = "admin_del_store"
 ring = "lib"
+libs = ["documentos", "git_encima", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "reglas", "relaciones", "semantica", "varios_stores"]
 paths = [
   "api/anchors/check_doc_anchors.py",
   "api/corpus/corpus_audit.py",
