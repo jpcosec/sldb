@@ -4,63 +4,136 @@
   "Cada hecho tiene autor: una persona, un agente o un cálculo. Registrar algo no lo vuelve
   cierto." (`docs/spec/principios/fundamentos.md`, principio 6)
 
-  Que todo hecho trae autor, forma de saberse y momento lo garantiza el tipo `Hecho`: no se
-  puede construir uno sin esos tres campos. Aquí va lo que el tipo no garantiza.
+  Que todo hecho trae autor, forma de saberse y momento lo garantiza el tipo `Hecho`. Aquí va
+  lo que el tipo no garantiza, como invariante que ningún paso rompe.
+
+  `docs/spec/principios/criterios.md`, principio 6: rechaza "una relación registrada sin
+  autor".
 -/
-import SldbSpec.Operaciones
+import SldbSpec.Pasos
+import SldbSpec.P7_NadaSeBorra
 
 namespace SldbSpec
 
-/-- Un autor que es un cálculo. -/
-def Autor.esCalculo : Autor → Bool
-  | .calculo _ => true
-  | _ => false
+/-- Un cálculo no declara. Declaran una persona o un agente (README, "Lo que resulta": "es una
+    relación que alguien declara, una persona o un agente [...] Un parecido que encuentra una
+    máquina es una sugerencia hasta que alguien lo declara").
 
-/-- Un cálculo no declara ni observa: lo que firma un cálculo es calculado o propuesto.
-    README, "Lo que resulta": decir que dos cosas son la misma "es una relación que alguien
-    declara, una persona o un agente"; "un parecido que encuentra una máquina es una
-    sugerencia hasta que alguien lo declara". -/
-def Hecho.autoriaBien (h : Hecho) : Prop :=
-  h.autor.esCalculo = true → (h.como = .calculado ∨ h.como = .propuesto)
-
+    DECISIÓN PENDIENTE (concilio, etapa 1): si un cálculo puede observar. Aquí sí: un sensor
+    del sistema que nota un cambio es un cálculo. Lo que no puede es declarar. -/
 def Grafo.autoriaBien (g : Grafo) : Prop :=
-  ∀ h ∈ g.hechos, h.autoriaBien
+  ∀ h ∈ g.hechos, h.como = .declarado → h.autor.esCalculo = false
 
-/-- Decir un hecho con autoría correcta conserva la autoría del grafo. -/
-theorem decir_autoria (g : Grafo) (h : Hecho) (hg : g.autoriaBien) (hh : h.autoriaBien) :
-    (g.decir h).autoriaBien := by
-  intro x hx
-  simp [Grafo.decir] at hx
-  rcases hx with rfl | hx
-  · exact hh
-  · exact hg x hx
+/-- Ningún hecho que agrega una operación es una declaración de un cálculo. -/
+theorem delta_autoria (g : Grafo) (o : OpSuma) :
+    ∀ h ∈ (o.delta g).hechos, h.como = .declarado → h.autor.esCalculo = false := by
+  cases o with
+  | crearNodo au =>
+    simp only [OpSuma.delta]; split
+    · simp [Delta.nada]
+    · rename_i hc; intro h hh _; simp at hh; subst hh; simpa using hc
+  | anclar au d c hu r =>
+    simp only [OpSuma.delta]; split
+    · simp [Delta.nada]
+    · rename_i hc; intro h hh _; simp at hh
+      rcases hh with rfl | rfl <;> simpa using hc
+  | relacionar au t o d =>
+    simp only [OpSuma.delta]; split
+    · rename_i hc; intro h hh _; simp at hh; subst hh; exact hc.1
+    · simp [Delta.nada]
+  | decir au s p t =>
+    simp only [OpSuma.delta]; split
+    · rename_i hc; intro h hh hd; simp at hh; subst hh
+      cases p with
+      | true => simp at hd
+      | false => exact hc.2 rfl
+    · simp [Delta.nada]
+  | retirar au s =>
+    simp only [OpSuma.delta]; split
+    · rename_i hc; intro h hh _; simp at hh; subst hh; exact hc.2
+    · simp [Delta.nada]
+  | notarCambio au n hu =>
+    simp only [OpSuma.delta]; split
+    · simp [Delta.nada]
+    · split
+      · intro h hh hd; simp at hh; subst hh; simp at hd
+      · simp [Delta.nada]
+  | reanclar au n d c hu r m =>
+    simp only [OpSuma.delta]; split
+    · rename_i hc; intro h hh _; simp at hh
+      rcases hh with rfl | rfl <;> exact hc.2
+    · simp [Delta.nada]
+  | aceptar au h =>
+    simp only [OpSuma.delta]; split
+    · rename_i hc; intro x hx _; simp at hx; subst hx; exact hc.2.2
+    · simp [Delta.nada]
+  | actuar regla ef s t =>
+    simp only [OpSuma.delta]; split
+    · simp [Delta.nada]
+    · split
+      · intro h hh hd; simp at hh; subst hh
+        cases ef <;> simp [Efecto.como] at hd
+      · simp [Delta.nada]
 
-/-- Retirar lo hace una persona o un agente, nunca un cálculo. -/
-theorem retirar_autoria (g : Grafo) (s : Sujeto) (au : Autor) (t : Nat)
-    (hg : g.autoriaBien) (hau : au.esCalculo = false) : (g.retirar s au t).autoriaBien := by
-  apply decir_autoria g _ hg
-  intro h
-  simp [hau] at h
+/-- Ningún paso deja un hecho declarado por un cálculo. -/
+theorem paso_autoria (g : Grafo) (op : Op) (ha : g.autoriaBien) : (g.paso op).autoriaBien := by
+  intro h hh hd
+  cases op with
+  | suma o =>
+    simp [Grafo.paso, Grafo.aplicar] at hh
+    rcases hh with hh | hh
+    · exact delta_autoria g o h hh hd
+    · exact ha h hh hd
+  | descartar x =>
+    simp [Grafo.paso, List.mem_filter] at hh
+    exact ha h hh.1 hd
+  | limpiarCalculados =>
+    simp [Grafo.paso, Grafo.limpio, Grafo.noCalculados, List.mem_filter] at hh
+    exact ha h hh.1 hd
+  | recalcular c =>
+    simp [Grafo.paso, Grafo.noCalculados, List.mem_filter] at hh
+    rcases hh with hh | hh
+    · have := c.solo_calculados _ h hh; rw [this] at hd; cases hd
+    · exact ha h hh.1 hd
 
-/-- Aceptar una propuesta la vuelve declarada con el autor que acepta, que no es un
-    cálculo. La propuesta original sigue en el grafo. -/
-theorem aceptar_autoria (g : Grafo) (h : Hecho) (au : Autor) (t : Nat)
-    (hg : g.autoriaBien) (hau : au.esCalculo = false) : (g.aceptar h au t).autoriaBien := by
-  apply decir_autoria g _ hg
-  intro hc
-  simp [hau] at hc
+theorem pasos_autoria (g : Grafo) (ops : List Op) (ha : g.autoriaBien) :
+    (g.pasos ops).autoriaBien := by
+  induction ops generalizing g with
+  | nil => exact ha
+  | cons op ops ih => exact ih _ (paso_autoria g op ha)
 
-theorem aceptar_conserva_propuesta (g : Grafo) (h : Hecho) (au : Autor) (t : Nat)
-    (hh : h ∈ g.hechos) : h ∈ (g.aceptar h au t).hechos := by
-  simp [Grafo.aceptar, Grafo.decir, hh]
+/-- En todo grafo construido desde el vacío, ningún cálculo declaró nada. -/
+theorem desde_vacio_autoria (ops : List Op) : (Grafo.vacio.pasos ops).autoriaBien :=
+  pasos_autoria _ ops (by intro h hh; simp [Grafo.vacio] at hh)
 
-/-- Rehacer lo calculado solo agrega hechos calculados. -/
-theorem recalcular_solo_calculados (g : Grafo) (c : Calculo) :
-    ∀ h ∈ (g.recalcular c).hechos, h ∈ g.noCalculados ∨ h.como = .calculado := by
-  intro h hh
-  simp [Grafo.recalcular] at hh
-  rcases hh with hh | hh
-  · exact Or.inr (c.solo_calculados _ h hh)
-  · exact Or.inl hh
+/-! ## Las propuestas -/
+
+/-- Aceptar una propuesta la deja en el grafo y agrega un hecho declarado por quien acepta.
+    Solo se acepta algo que estaba propuesto. -/
+theorem aceptar_no_reescribe (g : Grafo) (au : Autor) (h : Hecho) (hm : h ∈ g.hechos)
+    (hp : h.como = .propuesto) (hau : au.esCalculo = false) :
+    let g' := g.paso (.suma (.aceptar au h))
+    h ∈ g'.hechos ∧
+    ({ h with autor := au, como := .declarado, cuando := g.reloj } : Hecho) ∈ g'.hechos := by
+  simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hm, hp, hau]
+
+/-- Aceptar algo que no estaba propuesto no hace nada. -/
+theorem aceptar_solo_propuestas (g : Grafo) (au : Autor) (h : Hecho)
+    (hno : ¬ (h ∈ g.hechos ∧ h.como = .propuesto)) :
+    (g.paso (.suma (.aceptar au h))).hechos = g.hechos := by
+  have : ¬ (h ∈ g.hechos ∧ h.como = .propuesto ∧ au.esCalculo = false) :=
+    fun ⟨a, b, _⟩ => hno ⟨a, b⟩
+  simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, this, Delta.nada]
+
+/-- Un cálculo puede proponer, y lo propuesto no es declarado hasta que alguien lo acepta. -/
+theorem calculo_propone (g : Grafo) (nombre t : String) (s : Sujeto) (hs : g.existe s) :
+    (⟨s, .calculo nombre, .propuesto, g.reloj, .texto t⟩ : Hecho) ∈
+      (g.paso (.suma (.decir (.calculo nombre) s true t))).hechos := by
+  simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hs]
+
+/-- Un cálculo que intenta declarar no deja nada. -/
+theorem calculo_no_declara (g : Grafo) (nombre t : String) (s : Sujeto) :
+    (g.paso (.suma (.decir (.calculo nombre) s false t))).hechos = g.hechos := by
+  simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, Autor.esCalculo, Delta.nada]
 
 end SldbSpec

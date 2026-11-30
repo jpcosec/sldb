@@ -4,6 +4,12 @@
   "Nadie ve la red entera. Se le pregunta. Una respuesta dice hasta dónde miró, y distingue
   'no hay' de 'no se miró'. Preguntar no cambia la red."
   (`docs/spec/principios/fundamentos.md`, principio 8)
+
+  README, "Lo que resulta": "una respuesta no puede esconder lo que no sabe".
+
+  "Preguntar no cambia la red" aquí es por tipo: una consulta no devuelve un grafo. Eso no
+  prueba nada sobre un motor real. Para una implementación es un contrato que se comprueba
+  comparando el grafo antes y después (etapa 2, módulo Consulta).
 -/
 import SldbSpec.Basico
 
@@ -11,9 +17,9 @@ namespace SldbSpec
 
 /-- Hasta dónde miró una consulta. -/
 inductive Alcance where
-  | todo                       -- miró todo lo que la pregunta pedía
-  | parte (falto : String)     -- miró una parte, y dice qué faltó
-  | nada (porque : String)     -- no pudo mirar, y dice por qué
+  | todo                              -- miró todo lo que la pregunta pedía
+  | parte (falto : List String)       -- miró una parte, y dice qué faltó
+  | nada (porque : List String)       -- no pudo mirar, y dice por qué
   deriving DecidableEq, Repr
 
 /-- Una respuesta: lo que encontró y hasta dónde miró. No se puede construir una respuesta
@@ -23,47 +29,86 @@ structure Respuesta (α : Type) where
   alcance : Alcance
   deriving Repr
 
-/-- "No hay": miró todo y no encontró. -/
-def Respuesta.noHay {α : Type} (r : Respuesta α) : Prop :=
-  r.hallado = [] ∧ r.alcance = .todo
-
-/-- "No se miró": no pudo mirar. -/
-def Respuesta.noSeMiro {α : Type} (r : Respuesta α) : Prop :=
-  ∃ p, r.alcance = .nada p
-
-/-- Las dos respuestas vacías no se confunden. -/
-theorem noHay_no_es_noSeMiro {α : Type} (r : Respuesta α) : ¬ (r.noHay ∧ r.noSeMiro) := by
-  intro ⟨⟨_, h1⟩, ⟨p, h2⟩⟩
-  rw [h1] at h2
-  cases h2
-
-/-- Una consulta es una función del grafo a una respuesta. Preguntar no cambia la red: el
-    tipo no devuelve un grafo. Un eje es esto mismo: una consulta que entrega nodos
-    (estructuras.md, "Eje"). -/
+/-- Una consulta es una función del grafo a una respuesta. Un eje es esto mismo: una consulta
+    que entrega nodos (estructuras.md, "Eje"). -/
 abbrev Consulta (α : Type) := Grafo → Respuesta α
 
 abbrev Eje := Consulta Ident
 
-/-- El cruce de dos ejes: lo que está en los dos. Mira tanto como el que menos miró. -/
+/-- Una consulta honesta respecto de lo que pregunta (`cumple`): no inventa, y si dice que
+    miró todo, no se le escapó nada. Es lo que impide responder "nada cambió" sin haber
+    tenido con qué comparar (`docs/spec/principios/criterios.md`, principio 8). -/
+structure Consulta.Honesta {α : Type} (q : Consulta α) (cumple : Grafo → α → Prop) : Prop where
+  no_inventa : ∀ g x, x ∈ (q g).hallado → cumple g x
+  todo_es_todo : ∀ g, (q g).alcance = .todo → ∀ x, cumple g x → x ∈ (q g).hallado
+  nada_es_nada : ∀ g p, (q g).alcance = .nada p → (q g).hallado = []
+
+/-- En una consulta honesta, una respuesta vacía que dice haber mirado todo significa que no
+    hay nada. -/
+theorem vacio_y_todo_es_no_hay {α : Type} (q : Consulta α) (cumple : Grafo → α → Prop)
+    (h : q.Honesta cumple) (g : Grafo) (hv : (q g).hallado = []) (ht : (q g).alcance = .todo) :
+    ∀ x, ¬ cumple g x := by
+  intro x hx
+  have := h.todo_es_todo g ht x hx
+  rw [hv] at this
+  cases this
+
+/-! ## El cruce de ejes -/
+
+/-- Juntar dos alcances: lo que faltó en cualquiera de los dos falta en el cruce, y no
+    depende del orden en que se pregunte. -/
+def Alcance.junta : Alcance → Alcance → Alcance
+  | .todo, .todo => .todo
+  | .nada p, .nada q => .nada (p ++ q)
+  | .nada p, .parte q => .nada (p ++ q)
+  | .parte p, .nada q => .nada (p ++ q)
+  | .nada p, .todo => .nada p
+  | .todo, .nada q => .nada q
+  | .parte p, .parte q => .parte (p ++ q)
+  | .parte p, .todo => .parte p
+  | .todo, .parte q => .parte q
+
+/-- El cruce de dos ejes: lo que está en los dos. Si alguno no pudo mirar, el cruce no
+    entrega nada. -/
 def Eje.cruce (a b : Eje) : Eje := fun g =>
   let ra := a g
   let rb := b g
-  { hallado := ra.hallado.filter (fun i => rb.hallado.contains i)
-    alcance := match ra.alcance, rb.alcance with
-      | .todo, x => x
-      | x, _ => x }
+  let al := ra.alcance.junta rb.alcance
+  { hallado := match al with
+      | .nada _ => []
+      | _ => ra.hallado.filter (fun i => rb.hallado.contains i)
+    alcance := al }
 
-/-- El cruce no inventa: todo lo que entrega está en los dos ejes. -/
-theorem cruce_en_los_dos (a b : Eje) (g : Grafo) (i : Ident)
-    (h : i ∈ (Eje.cruce a b g).hallado) : i ∈ (a g).hallado ∧ i ∈ (b g).hallado := by
-  simp [Eje.cruce, List.mem_filter] at h
-  exact h
+/-- El cruce dice que miró todo solo si los dos miraron todo. -/
+theorem junta_todo (x y : Alcance) : x.junta y = .todo ↔ x = .todo ∧ y = .todo := by
+  cases x <;> cases y <;> simp [Alcance.junta]
 
-/-- El cruce solo dice que miró todo si los dos miraron todo. -/
-theorem cruce_alcance (a b : Eje) (g : Grafo) (h : (Eje.cruce a b g).alcance = .todo) :
-    (a g).alcance = .todo ∧ (b g).alcance = .todo := by
-  simp only [Eje.cruce] at h
-  cases ha : (a g).alcance <;> cases hb : (b g).alcance <;> simp_all
+/-- Si alguno de los dos no pudo mirar, el cruce no pudo mirar, en cualquier orden. -/
+theorem junta_nada (x y : Alcance) (h : (∃ p, x = .nada p) ∨ (∃ p, y = .nada p)) :
+    ∃ p, x.junta y = .nada p := by
+  rcases h with ⟨p, rfl⟩ | ⟨p, rfl⟩
+  · cases y <;> exact ⟨_, rfl⟩
+  · cases x <;> exact ⟨_, rfl⟩
+
+/-- El cruce de dos ejes honestos es honesto respecto de cumplir las dos cosas. -/
+theorem cruce_honesto (a b : Eje) (ca cb : Grafo → Ident → Prop) (ha : a.Honesta ca)
+    (hb : b.Honesta cb) : (Eje.cruce a b).Honesta (fun g i => ca g i ∧ cb g i) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro g x hx
+    simp only [Eje.cruce] at hx
+    split at hx
+    · cases hx
+    · simp [List.mem_filter] at hx
+      exact ⟨ha.no_inventa g x hx.1, hb.no_inventa g x hx.2⟩
+  · intro g ht x hx
+    simp only [Eje.cruce] at ht ⊢
+    have ⟨h1, h2⟩ := (junta_todo _ _).mp ht
+    rw [ht]
+    simp [List.mem_filter]
+    exact ⟨ha.todo_es_todo g h1 x hx.1, hb.todo_es_todo g h2 x hx.2⟩
+  · intro g p hp
+    simp only [Eje.cruce] at hp ⊢
+    rw [hp]
 
 /-! ## Ante dos candidatos no se elige en silencio -/
 
@@ -74,17 +119,21 @@ inductive Resolucion where
   | varios (candidatos : List Ident)
   deriving DecidableEq, Repr
 
-def resolver : List Ident → Resolucion
+def resolver (candidatos : List Ident) : Resolucion :=
+  match candidatos.eraseDups with
   | [] => .ninguno
   | [i] => .uno i
   | cs => .varios cs
 
-/-- Con dos o más candidatos nunca se devuelve uno solo
-    (`docs/spec/principios/criterios.md`, principio 8: "elegir en silencio entre dos funciones
-    que calzan con el nombre citado"). -/
-theorem resolver_no_elige (cs : List Ident) (h : 2 ≤ cs.length) :
-    resolver cs = .varios cs := by
-  match cs, h with
-  | _ :: _ :: _, _ => rfl
+/-- Si resolver entrega uno solo, es que no había otro candidato distinto
+    (`docs/spec/principios/criterios.md`, principio 8: rechaza "elegir en silencio entre dos
+    funciones que calzan con el nombre citado"). -/
+theorem resolver_uno (cs : List Ident) (i : Ident) (h : resolver cs = .uno i) :
+    cs.eraseDups = [i] := by
+  simp only [resolver] at h
+  split at h
+  · cases h
+  · rename_i j hj; cases h; exact hj
+  · cases h
 
 end SldbSpec
