@@ -472,4 +472,4 @@ predicates:
   axis: WHERE
   description: 'The store links that store under an alias (`stores add`): it reads
     its documents and inherits its models.'
-store_hash: 10cf45a9e884fe24deb35233f26d114e601fc2ce12bc0ca7ef63a5cb59859a8e
+store_hash: 56b9f3d04ec793d6eef66625fa63cbc435e1646abbd2d2a204f9e672cb51d25d

@@ -1,0 +1,38 @@
+name: task-ligar-a-clases-las-funciones-de-store-path-que-los-consumidores-importan-sin-nombre-publico
+path: desk/tasks/task-ligar-a-clases-las-funciones-de-store-path-que-los-consumidores-importan-sin-nombre-publico.md
+source_hash: 8e07d37fd5f18756a32010414f2db81fe49e8abf89a7302a24e2c03c56e19101
+content_hash: d5e96e6af16e3c413d6fd0e2b409d41c70732523fe50025b7ca64898697138d4
+field_hashes:
+  title: 459c715d82a4f5f97ad0e97b53e88d709e1c736ccc7161eb95b24e914639edc0
+  id: d8697dafa1f9548418be1d12c9e05cb4e19b59ca6991fffef88c273d5c100e86
+  status: 6ae048f08fcab44bfbc8463f074bfdb40f94c6bdf56d3aad9a7e1c05e5d5b5c1
+  summary: 12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126
+  tags: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  current_node: ff5161892aac34735bf10c411f7230b62b7b56446e230a5d26fb75afde4704b6
+  history: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  why: 8932ac43de58c0770a9bb158a73d0dcf4bf1e257c3f8d1878c392c58aea04ebe
+  goal: 6337f35ad5f408f59a3f7a42706bb977b020461e57d97004f1ccce8114c3b5d4
+  scope: 806051cca729378e984cbeb7b0374a375815c8976b7a797254a25ad18317ba3d
+  references: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  depends_on: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  pills: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  files: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  pointers: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  implementation_path: 7e28d809ca7965b9e97aba24a0534ed3ef930cf7f292468f40a9403806e8a40c
+  validation: 081d3de1bcd4eae86cc1a087e6a157850cdfd43883166e717c1a60e0b6c6ae81
+  done_when: 8348904ae702223b2f842a57f3e4326f55416288d51744e48fcc1797026c8955
+  task_type: 430e281fc3506e5a61bf187bc4220dab834ca38806ca4f603f817cc82f9791bb
+  inherits_from: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  inherit_acceptance_context: fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa
+  atoms: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+semantic_tags:
+- board.tareas
+- representation.markdown
+- source.document.markdown
+- type.workflow.task
+- workspace.desk
+provenance:
+  by: agent
+  at: '2026-11-30T17:28:28Z'
+  authority: generated
+  via: create_document
