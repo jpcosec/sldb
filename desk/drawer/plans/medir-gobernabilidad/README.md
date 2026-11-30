@@ -1,9 +1,10 @@
 # Medir la gobernabilidad del código de sldb, de forma determinista y por módulo
 
-Fecha: 2026-11-30. Repo dueño: sldb. Estado: **plan, no ejecutado**. Pedido de JP: saber, sin
+Fecha: 2026-11-30. Repo dueño: sldb. Estado: **el reporte existe** (`tools/governability.py`,
+sección "El reporte"); la puerta de caras queda como propuesta. Pedido de JP: saber, sin
 leer el código a mano, si hay código duplicado y qué partes deberían ser "clase más métodos",
 "clase más herencia" o recibir sus dependencias (inyección), y ver qué módulos están mejor que
-otros. Lo de abajo es lo medido el 2026-11-30, cómo reproducirlo y lo que falta construir.
+otros. Lo de abajo es lo medido el 2026-11-30, cómo reproducirlo y el reporte que lo automatiza.
 
 ## Reglas para quien siga
 
@@ -162,9 +163,12 @@ rm -rf "$T"
   El 2026-11-30, después de esos commits, devuelve un solo archivo: `cli/selfdoc_write.py`,
   que al final reconstruye los índices de secciones y de aristas con funciones del store. Es
   el candidato que queda para pasar por `sldb.api` (que hoy tiene `rebuild_edges` y no una
-  reconstrucción de secciones), o para quedar anotado como deuda en
-  `contracts/anillos_deuda.toml` si el grep pasa a puerta. Lo decide la sesión dueña de
-  `tools/check_axes.py` (ver `estado-2026-11-30.md`, punto 2 de "Abierto").
+  reconstrucción de secciones).
+  **Decisión de la sesión dueña de `tools/check_axes.py` (`w6G:p1`), 2026-11-30**: la puerta
+  queda escrita acá como propuesta, con `cli/selfdoc_write.py` como único caso, y no se
+  agrega ahora. JP reordenó el trabajo (invariantes en Lean desde el spec, evaluar el core en
+  kimun, definir el plugin, refactorizar, CLI); la puerta entra en el paso de refactorizar, y
+  ahí `selfdoc_write.py` pasa primero por `sldb.api` en vez de quedar como deuda.
 - **Mismo comportamiento con código distinto**: no tiene detector determinista. Solo
   heurísticas (embeddings, revisión de un agente), que no sirven de puerta.
 - `tests/test_command_taxonomy.py` cubre otra parte: cada nombre de cada cara aparece en una
@@ -192,6 +196,45 @@ son deterministas: la misma entrada da la misma salida.
 La salida es un reporte por módulo: las columnas de la tabla de arriba más D1, D2, D3 y la
 cohesión de clases (`cohesion`). Convertirlo en puerta con deuda que solo baja, como la de
 anillos, es una decisión de la sesión dueña de `tools/check_axes.py`.
+
+## El reporte: `tools/governability.py`
+
+Construido el 2026-11-30. Solo lectura; usa `radon`, `lizard` y `cohesion` como librerías y
+toma el mapa de ejes de `tools/check_axes.py` (`load()` y `owner_map()`) sin modificarlo. Por
+acuerdo con `w6G:p1` queda aparte y no como modo de `check_axes.py`.
+
+```bash
+python tools/governability.py                     # tabla por eje (módulo)
+python tools/governability.py --by package        # tabla por paquete: reproduce la de arriba
+python tools/governability.py --findings D1 --module documentos   # D1, D2, D3 o cohesion
+python tools/governability.py --json              # todo, con cada hallazgo
+```
+
+Cómo leerlo:
+
+- `--by package` da las mismas cifras de funciones, complejidad, MI y parámetros que la
+  tabla de 2026-11-30. La columna de archivos cuenta todos los `.py`; la tabla de arriba
+  contaba solo los que tienen alguna función o clase, por eso da más.
+- Un grupo entre paréntesis no es un eje: `(cli)` es la cara CLI, que `contracts/layers.toml`
+  deja fuera del mapa, y los demás son `__init__.py` sin dueño.
+- `clases` cuenta las que tienen 2 métodos o más y al menos un atributo; `coh<50`, las de
+  ellas con cohesión (`cohesion`) menor que 50 %.
+- D1 informa conjuntos **cerrados**: cada uno es la intersección de todas las funciones que lo
+  contienen, así que no aparece cada subconjunto de un mismo grupo. Los conjuntos de un eje se
+  solapan; `--findings D1` los ordena por funciones por parámetros.
+- D2 suma también los `match` con 3 o más casos literales. Un valor de diccionario cuenta
+  como callable si es lambda, una función o clase definida o importada en el archivo (un
+  nombre importado en MAYÚSCULAS se toma como constante), o un atributo que no está en
+  MAYÚSCULAS.
+- D3 separa recursos (`D3_rec`) de imports dentro de funciones (`D3_imp`). Las operaciones de
+  `sldb.api` que abren el store aparecen en `D3_rec`: son la entrada de la librería y el
+  reporte no las distingue; leerlas junto con D1 (si el mismo `store_path` viaja por todo el
+  eje, el candidato es un objeto que reciba el store abierto).
+- Tests con entradas fijas: `tests/test_governability_report.py` y
+  `tests/fixtures/governability/`.
+- Los módulos de referencia del kernel van a ser los de `docs/spec/modulos/<modulo>.md` (con
+  su contrato en `docs/spec/lean/SldbSpec/Modulos/`); mientras tanto el reporte agrupa por los
+  ejes de `contracts/layers.toml`.
 
 ## Pendiente
 
