@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-30T05:05:15Z'
+  at: '2026-11-30T05:05:56Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -90,7 +90,6 @@ tasks:
 - desk/tasks/task-plan-del-refactor-del-repo-por-anillos-y-ejes-a-que-anillo-va-cada-modulo-y-que-imports-lo-impiden.md
 - desk/tasks/task-tarea-0-del-spec-mapear-a-sldb-la-wiki-del-spec-de-producto-de-sldb.md
 - desk/tasks/task-evaluar-llevar-kimun-como-core-de-sldb.md
-- desk/tasks/task-refactor-de-sldb-por-anillos-puerta-que-falle-cortar-el-nudo-borrar-y-mover-clean-code.md
 - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
 - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
 - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
@@ -219,7 +218,6 @@ _Generated from the task references above._
 - Plan del refactor del repo por anillos y ejes: a qué anillo va cada módulo y qué imports lo impiden [draft] - Un plan en desk/drawer/plans/ con su dag.yaml que diga a qué anillo (0 grafo, 1 mantener correcto, 2 store entero, 3 compuesto, caras) pertenece cada módulo de src/sldb, cuántos imports van hoy de un anillo hacia uno más externo, cuáles hay que cortar y en qué orden, y qué movimientos de carpetas quedan después. Solo planifica: no mueve ni edita código.
 - Tarea 0 del spec: mapear a SLDB la wiki del spec de producto de sldb [draft] - Cada página de la wiki del spec (objeto, operación, mecanismo, plugin, decisión, abierto) tiene dicho con qué modelo, qué aristas y qué procedencia queda como documento del store de sldb, para que la wiki pase a generarse desde el store.
 - Evaluar llevar kimun como core de sldb [draft] - JP tiene escrito, punto por punto del spec de sldb, qué resuelve kimun como núcleo, qué contradice y qué queda en Python, con evidencia medida sobre copias, para decidir si kimun pasa a ser el core de sldb.
-- Refactor de sldb por anillos: puerta que falle, cortar el nudo, borrar y mover, clean code [draft] - Que el código de sldb respete el reparto de anillos de docs/spec/mecanismos/anillos.md (confirmado por JP el 2026-11-27): cada anillo importa solo de los de adentro, y una puerta falla si eso se rompe.
 - La CLI expone solo las operaciones de la taxonomía: se retiran los alias, los grupos legacy y lo que otra operación ya hace [draft] - Cada comando hoja de la CLI corresponde a una fila de docs/architecture/command-taxonomy.md con su nombre canónico; lo marcado para reemplazo ya no existe y cada consumidor del workspace que lo usaba llama a la operación que lo reemplaza.
 - Rediseñar los comandos de sldb aplicando la metodología: primitivas con payload JSON, code mode, y operación y búsqueda aparte [draft] - Un catálogo de operaciones primitivas aprobado por JP, con su ficha de contrato cada una, válido para sldb y para kimun, más las listas de lo que sale de la CLI y las recetas de composición.
 - Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
