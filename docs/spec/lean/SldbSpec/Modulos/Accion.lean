@@ -13,21 +13,103 @@
     nombra;
   - la condición la evalúa Consulta;
   - lo que deja es un hecho con autor: una propuesta firmada por quien creó la regla
-    (`P4_Accion.lean`, `actuar_autor`);
+    (`actuar_autor`);
   - preguntar no dispara nada.
 
   Depende de Sostén por una sola razón: una condición puede preguntar por el estado de un
   nodo ("si quedó suelto, proponer que se revise"). Hay un ejemplo al final.
 
+  "Una regla actúa" es de Acción, no de Grafo. Antes era una operación del modelo del grafo
+  (`OpSuma.actuar`, en `P4_Accion.lean`). Ahora se define aquí, sobre operaciones de Grafo:
+  leer quién creó la regla, comprobar que no está retirada, y `decir` una propuesta con ese
+  autor (`Grafo.actuar`).
+
   El contrato tiene una sola operación: ejecutar una regla ahora. Qué la dispara sola, las
   compuertas, correr antes o después de una escritura y rechazarla están en "Abierto".
 -/
-import SldbSpec.P4_Accion
 import SldbSpec.Modulos.Grafo
 import SldbSpec.Modulos.Consulta
 import SldbSpec.Modulos.Sosten
 
 namespace SldbSpec
+
+/-! ## Una regla actúa
+
+  "Lo que el sistema hace está dicho en la misma red: una regla es un nodo como los demás, con
+  autor." (`docs/spec/principios/fundamentos.md`, principio 4)
+-/
+
+/-- Una regla es un nodo: se crea como cualquier otro, y quien la creó queda dicho. -/
+theorem regla_es_nodo (g : Grafo) (au : Autor) (hau : au.esCalculo = false) :
+    let g' := g.paso (.suma (.crearNodo au))
+    g.siguiente ∈ g'.nodos ∧
+    (⟨.nodo g.siguiente, au, .declarado, g.reloj, .existe⟩ : Hecho) ∈ g'.hechos := by
+  simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau]
+
+/-- Una regla actúa: deja una propuesta sobre un sujeto, firmada por quien creó la regla. Es
+    una secuencia de operaciones de Grafo: leer el creador, comprobar que la regla no está
+    retirada y `decir` como propuesta con ese autor. Si la regla no tiene creador, está
+    retirada o el sujeto no existe, no hace nada.
+
+    DECISIÓN PENDIENTE (5 de `README.md`): lo único que una regla hace aquí es proponer. Que
+    una regla pueda declarar, es decir corregir sola, es de JP. -/
+def Grafo.actuar (g : Grafo) (regla : Ident) (s : Sujeto) (t : String) : Grafo :=
+  match g.creador regla with
+  | none => g
+  | some au => if g.retirado (.nodo regla) then g else g.paso (.suma (.decir au s true t))
+
+/-- Lo que deja una regla al actuar: nada, o una propuesta firmada por quien creó la regla.
+    Y no hace nada solo cuando no podía. -/
+theorem actuar_casos (g : Grafo) (regla : Ident) (s : Sujeto) (t : String) :
+    (g.actuar regla s t = g ∧
+      ¬ ∃ au, g.creador regla = some au ∧ g.existe s ∧ ¬ g.retirado (.nodo regla)) ∨
+    ∃ au, g.creador regla = some au ∧ g.existe s ∧ ¬ g.retirado (.nodo regla) ∧
+      g.actuar regla s t = g.aplicar { hechos := [⟨s, au, .propuesto, g.reloj, .texto t⟩] } := by
+  simp only [Grafo.actuar]
+  cases hc : g.creador regla with
+  | none => exact Or.inl ⟨rfl, by simp⟩
+  | some au =>
+    by_cases hr : g.retirado (.nodo regla)
+    · exact Or.inl ⟨by simp [hr], by simp [hr]⟩
+    · by_cases hex : g.existe s
+      · exact Or.inr ⟨au, rfl, hex, hr, by simp [hr, Grafo.paso, OpSuma.delta, hex]⟩
+      · exact Or.inl ⟨by simp [hr, Grafo.paso, OpSuma.delta, hex, Delta.nada], by simp [hex]⟩
+
+/-- Toda acción tiene autor, y es quien creó la regla. Lo que deja es una propuesta. -/
+theorem actuar_autor (g : Grafo) (regla : Ident) (s : Sujeto) (t : String) (h : Hecho)
+    (hh : h ∈ (g.actuar regla s t).hechos) (hn : h ∉ g.hechos) :
+    g.creador regla = some h.autor ∧ h.como = .propuesto ∧ h.sujeto = s := by
+  rcases actuar_casos g regla s t with ⟨e, _⟩ | ⟨au, hc, _, _, e⟩ <;> rw [e] at hh
+  · exact absurd hh hn
+  · simp [Grafo.aplicar] at hh
+    rcases hh with hh | hh
+    · subst hh; exact ⟨hc, rfl, rfl⟩
+    · exact absurd hh hn
+
+/-- Una regla que nadie creó no actúa: el grafo queda igual. -/
+theorem sin_autor_no_actua (g : Grafo) (regla : Ident) (s : Sujeto) (t : String)
+    (hc : g.creador regla = none) : g.actuar regla s t = g := by
+  simp [Grafo.actuar, hc]
+
+/-- Una regla retirada deja de actuar: el grafo queda igual. Lo que propuso antes sigue ahí.
+
+    DECISIÓN PENDIENTE: el principio 4 dice que una acción "se sostiene o cae como los demás
+    (principio 7)". Falta decir si lo que una regla dejó dicho queda en duda cuando la regla
+    se retira. Para eso el hecho tendría que decir qué regla lo produjo, y hoy no lo dice. -/
+theorem retirada_no_actua (g : Grafo) (regla : Ident) (s : Sujeto) (t : String)
+    (hr : g.retirado (.nodo regla)) : g.actuar regla s t = g := by
+  simp only [Grafo.actuar]
+  cases g.creador regla <;> simp [hr]
+
+/-- Actuar conserva un grafo bien formado: es un paso de Grafo, o nada. -/
+theorem actuar_bien (g : Grafo) (b : g.Bien) (regla : Ident) (s : Sujeto) (t : String) :
+    (g.actuar regla s t).Bien := by
+  simp only [Grafo.actuar]
+  split
+  · exact b
+  · split
+    · exact b
+    · exact paso_bien _ b _
 
 /-! ## Qué lleva una regla
 
@@ -46,9 +128,16 @@ structure LenguajeReglas (Q : Type) where
   /-- Lo que la regla propone sobre cada cosa que su condición halla. -/
   dice : Q → String
 
-/-- Actuar con una regla sobre una lista de sujetos: un `actuar` del modelo por cada uno. -/
-def Grafo.actuarSobre (g : Grafo) (regla : Ident) (t : String) (ss : List Sujeto) : Grafo :=
-  g.pasos (ss.map (fun s => .suma (.actuar regla s t)))
+/-- Actuar con una regla sobre una lista de sujetos: un `actuar` por cada uno. -/
+def Grafo.actuarSobre (g : Grafo) (regla : Ident) (t : String) : List Sujeto → Grafo
+  | [] => g
+  | s :: ss => (g.actuar regla s t).actuarSobre regla t ss
+
+theorem actuarSobre_bien (g : Grafo) (b : g.Bien) (regla : Ident) (t : String)
+    (ss : List Sujeto) : (g.actuarSobre regla t ss).Bien := by
+  induction ss generalizing g with
+  | nil => exact b
+  | cons s ss ih => exact ih _ (actuar_bien g b regla s t)
 
 /-- Ejecutar una regla en el modelo: leer del grafo la consulta que el nodo lleva, preguntarla,
     y actuar sobre cada cosa que halla.
@@ -63,6 +152,68 @@ def LenguajeReglas.ejecutar {Q : Type} (R : LenguajeReglas Q) (g : Grafo) (regla
   match R.consulta.guardada g regla with
   | none => g
   | some q => g.actuarSobre regla (R.dice q) (R.consulta.modelo q g).hallado
+
+theorem LenguajeReglas.ejecutar_bien {Q : Type} (R : LenguajeReglas Q) (g : Grafo) (b : g.Bien)
+    (regla : Ident) : (R.ejecutar g regla).Bien := by
+  simp only [LenguajeReglas.ejecutar]
+  split
+  · exact b
+  · exact actuarSobre_bien g b _ _ _
+
+/-- Cómo termina ejecutar una regla, en el modelo. Una de las tres maneras del vocabulario
+    base:
+    - no se hizo, con su aviso: el nodo no lleva una regla (o está retirada); la condición no
+      se pudo mirar entera y no halló nada; o la regla no tiene quién la creó;
+    - no hacía falta: la condición miró todo y no halló nada;
+    - se hizo: en otro caso. -/
+def LenguajeReglas.reporta {Q : Type} (R : LenguajeReglas Q) (g : Grafo) (regla : Ident) :
+    Reporte :=
+  match R.consulta.guardada g regla with
+  | none => .noSeHizo (Aviso.de "accion.sin_regla" "regla"
+      "no se ejecutó: el nodo no lleva una regla, o la regla está retirada" .adentro)
+  | some q =>
+    if (R.consulta.modelo q g).hallado = [] then
+      if (R.consulta.modelo q g).alcance = .todo then .noHaciaFalta
+      else .noSeHizo (Aviso.noMire "accion.condicion" "regla" "la condición de la regla")
+    else if g.creador regla = none then
+      .noSeHizo (Aviso.de "accion.sin_creador" "regla"
+        "no se ejecutó: la regla no tiene quién la creó" .adentro)
+    else .hecho
+
+theorem LenguajeReglas.reporta_bien {Q : Type} (R : LenguajeReglas Q) (g : Grafo)
+    (regla : Ident) : (R.reporta g regla).Bien := by
+  simp only [LenguajeReglas.reporta]
+  split
+  · exact Reporte.noSeHizo_bien _ (by decide)
+  · split
+    · split
+      · exact Reporte.noHaciaFalta_bien
+      · exact Reporte.noSeHizo_bien _ (texto_lleno _ _ (by decide))
+    · split
+      · exact Reporte.noSeHizo_bien _ (by decide)
+      · exact Reporte.hecho_bien
+
+/-- Sin creador, actuar sobre cualquier lista no hace nada. -/
+theorem actuarSobre_sin_creador (g : Grafo) (regla : Ident) (t : String) (ss : List Sujeto)
+    (hc : g.creador regla = none) : g.actuarSobre regla t ss = g := by
+  induction ss with
+  | nil => rfl
+  | cons s ss ih => simp only [Grafo.actuarSobre]; rw [sin_autor_no_actua g regla s t hc]; exact ih
+
+/-- En el modelo, una regla que no reporta "se hizo" deja el grafo exactamente igual. -/
+theorem LenguajeReglas.callado_no_cambia {Q : Type} (R : LenguajeReglas Q) (g : Grafo)
+    (regla : Ident) (h : (R.reporta g regla).resultado ≠ .seHizo) : R.ejecutar g regla = g := by
+  simp only [LenguajeReglas.reporta, LenguajeReglas.ejecutar] at h ⊢
+  split
+  · rfl
+  · rename_i q hq
+    simp only [hq] at h
+    by_cases hv : (R.consulta.modelo q g).hallado = []
+    · rw [hv]; rfl
+    · simp only [hv, ite_false] at h
+      by_cases hc : g.creador regla = none
+      · exact actuarSobre_sin_creador g regla _ _ hc
+      · simp [hc, Reporte.hecho] at h
 
 /-! ## Qué le hace al grafo una regla que actúa -/
 
@@ -113,24 +264,19 @@ theorem SoloPropuso.trans {g g1 g2 : Grafo} {regla : Ident} {t : String} {a b : 
         (fun r => hno ((h1.retirado _).mp r))
       exact ⟨h, List.mem_append_left _ hh, e⟩
 
-/-- Un `actuar` del modelo, o no hace nada, o agrega una propuesta. -/
+/-- Un `actuar`, o no hace nada, o agrega una propuesta. -/
 theorem actuar_solo_propuso (g : Grafo) (regla : Ident) (s : Sujeto) (t : String) :
-    SoloPropuso g (g.paso (.suma (.actuar regla s t))) regla t [s] := by
-  rcases actuar_delta g regla s t with h0 | ⟨au, hc, hex, hno, _⟩
-  · rw [sin_delta_no_cambia g _ h0]
+    SoloPropuso g (g.actuar regla s t) regla t [s] := by
+  rcases actuar_casos g regla s t with ⟨e, hno⟩ | ⟨au, hc, hex, hno, hp⟩
+  · rw [e]
     refine ⟨rfl, rfl, rfl, fun _ => rfl, fun _ => Iff.rfl, [], rfl,
       (fun _ h => absurd h List.not_mem_nil), ?_⟩
-    intro x hx ⟨au, hau⟩ hex hno
+    intro x hx ⟨au, hau⟩ hex hr
     simp at hx; subst hx
-    simp [OpSuma.delta, hau, hex, hno] at h0
-  · have hd : (OpSuma.actuar regla s t).delta g =
-        { hechos := [⟨s, au, .propuesto, g.reloj, .texto t⟩] } := by
-      simp [OpSuma.delta, hc, hex, hno]
-    have hp : g.paso (.suma (.actuar regla s t)) =
-        g.aplicar { hechos := [⟨s, au, .propuesto, g.reloj, .texto t⟩] } := by
-      simp [Grafo.paso, hd]
-    rw [hp]
-    refine ⟨by simp [Grafo.aplicar], by simp [Grafo.aplicar], by simp [Grafo.aplicar],
+    exact absurd ⟨au, hau, hex, hr⟩ hno
+  · rw [hp]
+    refine ⟨by simp [Grafo.aplicar], by simp [Grafo.aplicar],
+      by simp [Grafo.anclas, Grafo.aplicar, Hecho.ancla?],
       fun n => by simp [Grafo.creador, Grafo.aplicar], ?_,
       [⟨s, au, .propuesto, g.reloj, .texto t⟩], by simp [Grafo.aplicar], ?_, ?_⟩
     · intro x
@@ -157,15 +303,15 @@ theorem actuarSobre_solo_propuso (g : Grafo) (regla : Ident) (t : String) (ss : 
   induction ss generalizing g with
   | nil => exact SoloPropuso.nada g regla t
   | cons s ss ih =>
-    have := (actuar_solo_propuso g regla s t).trans (ih (g.paso (.suma (.actuar regla s t))))
-    simpa [Grafo.actuarSobre, Grafo.pasos] using this
+    have := (actuar_solo_propuso g regla s t).trans (ih (g.actuar regla s t))
+    simpa [Grafo.actuarSobre] using this
 
 /-! ## El módulo -/
 
 /-- Una implementación del módulo Acción sobre un estado `S`. Una sola operación: ejecutar
     una regla ahora. Quien llama nombra la regla y nada más: ni sobre qué actúa ni qué dice. -/
 structure ModuloAccion (S : Type) where
-  ejecutar : S → (regla : Ident) → S
+  ejecutar : S → (regla : Ident) → S × Reporte
 
 namespace ModuloAccion
 
@@ -177,14 +323,21 @@ structure Cumple (m : ModuloAccion S) (G : ModuloGrafo S) (C : ModuloConsulta S 
     (R : LenguajeReglas Q) : Prop where
   /-- Un nodo que no lleva una regla no hace nada. -/
   sin_regla : ∀ s regla, R.consulta.guardada (G.ver s) regla = none →
-    G.ver (m.ejecutar s regla) = G.ver s
+    G.ver (m.ejecutar s regla).1 = G.ver s
   /-- Ejecutar una regla es, en el modelo, actuar con el texto que la regla dice sobre una
       lista de sujetos. Esos sujetos los halla la condición: ninguno viene de otra parte. Y en
       un estado listo son todos los que la condición halla. -/
   con_regla : ∀ s regla q, R.consulta.guardada (G.ver s) regla = some q →
-    ∃ ss, G.ver (m.ejecutar s regla) = (G.ver s).actuarSobre regla (R.dice q) ss ∧
+    ∃ ss, G.ver (m.ejecutar s regla).1 = (G.ver s).actuarSobre regla (R.dice q) ss ∧
       (∀ x ∈ ss, x ∈ (R.consulta.modelo q (G.ver s)).hallado) ∧
       (C.listo s → ∀ x ∈ (R.consulta.modelo q (G.ver s)).hallado, x ∈ ss)
+  /-- Ejecutar termina de una de las tres maneras, y un "no se hizo" trae su aviso. -/
+  reporta_bien : ∀ s regla, (m.ejecutar s regla).2.Bien
+  /-- Si no reporta "se hizo", lo que se ve del grafo es igual. -/
+  callado_no_cambia : ∀ s regla, (m.ejecutar s regla).2.resultado ≠ .seHizo →
+    G.ver (m.ejecutar s regla).1 = G.ver s
+  /-- En un estado listo, el reporte es el del modelo. -/
+  listo_reporta : ∀ s regla, C.listo s → (m.ejecutar s regla).2 = R.reporta (G.ver s) regla
 
 /-! ## Lo que sale de las leyes -/
 
@@ -192,10 +345,10 @@ structure Cumple (m : ModuloAccion S) (G : ModuloGrafo S) (C : ModuloConsulta S 
 theorem ejecutar_conserva (m : ModuloAccion S) (G : ModuloGrafo S)
     (C : ModuloConsulta S Q Sujeto) (R : LenguajeReglas Q) (h : m.Cumple G C R) (s : S)
     (regla : Ident) :
-    (G.ver (m.ejecutar s regla)).nodos = (G.ver s).nodos ∧
-    (G.ver (m.ejecutar s regla)).relaciones = (G.ver s).relaciones ∧
-    (G.ver (m.ejecutar s regla)).anclas = (G.ver s).anclas ∧
-    ∀ f ∈ (G.ver s).hechos, f ∈ (G.ver (m.ejecutar s regla)).hechos := by
+    (G.ver (m.ejecutar s regla).1).nodos = (G.ver s).nodos ∧
+    (G.ver (m.ejecutar s regla).1).relaciones = (G.ver s).relaciones ∧
+    (G.ver (m.ejecutar s regla).1).anclas = (G.ver s).anclas ∧
+    ∀ f ∈ (G.ver s).hechos, f ∈ (G.ver (m.ejecutar s regla).1).hechos := by
   cases hq : R.consulta.guardada (G.ver s) regla with
   | none => rw [h.sin_regla s regla hq]; exact ⟨rfl, rfl, rfl, fun _ hf => hf⟩
   | some q =>
@@ -217,7 +370,7 @@ theorem ejecutar_conserva (m : ModuloAccion S) (G : ModuloGrafo S)
 theorem lo_nuevo_es_propuesta (m : ModuloAccion S) (G : ModuloGrafo S)
     (C : ModuloConsulta S Q Sujeto) (R : LenguajeReglas Q) (h : m.Cumple G C R) (s : S)
     (regla : Ident) :
-    ∃ nuevos, (G.ver (m.ejecutar s regla)).hechos = nuevos ++ (G.ver s).hechos ∧
+    ∃ nuevos, (G.ver (m.ejecutar s regla).1).hechos = nuevos ++ (G.ver s).hechos ∧
       ∀ f ∈ nuevos, f.como = .propuesto ∧ (G.ver s).creador regla = some f.autor ∧
         ∃ q, R.consulta.guardada (G.ver s) regla = some q ∧ f.dice = .texto (R.dice q) ∧
           f.sujeto ∈ (R.consulta.modelo q (G.ver s)).hallado := by
@@ -235,7 +388,7 @@ theorem lo_nuevo_es_propuesta (m : ModuloAccion S) (G : ModuloGrafo S)
 theorem retirada_no_ejecuta (m : ModuloAccion S) (G : ModuloGrafo S)
     (C : ModuloConsulta S Q Sujeto) (R : LenguajeReglas Q) (h : m.Cumple G C R) (s : S)
     (regla : Ident) (hr : (G.ver s).retirado (.nodo regla)) :
-    G.ver (m.ejecutar s regla) = G.ver s :=
+    G.ver (m.ejecutar s regla).1 = G.ver s :=
   h.sin_regla s regla (by simp [Lenguaje.guardada, hr])
 
 /-- Si la condición no halla nada, la regla no hace nada. -/
@@ -243,7 +396,7 @@ theorem sin_hallazgos_no_actua (m : ModuloAccion S) (G : ModuloGrafo S)
     (C : ModuloConsulta S Q Sujeto) (R : LenguajeReglas Q) (h : m.Cumple G C R) (s : S)
     (regla : Ident) (q : Q) (hq : R.consulta.guardada (G.ver s) regla = some q)
     (hv : (R.consulta.modelo q (G.ver s)).hallado = []) :
-    G.ver (m.ejecutar s regla) = G.ver s := by
+    G.ver (m.ejecutar s regla).1 = G.ver s := by
   obtain ⟨ss, e, hsub, _⟩ := h.con_regla s regla q hq
   have : ss = [] := by
     cases ss with
@@ -258,7 +411,7 @@ theorem listo_actua (m : ModuloAccion S) (G : ModuloGrafo S) (C : ModuloConsulta
     (q : Q) (hq : R.consulta.guardada (G.ver s) regla = some q) (x : Sujeto)
     (hx : x ∈ (R.consulta.modelo q (G.ver s)).hallado) (au : Autor)
     (hau : (G.ver s).creador regla = some au) (hex : (G.ver s).existe x) :
-    ∃ nuevos, (G.ver (m.ejecutar s regla)).hechos = nuevos ++ (G.ver s).hechos ∧
+    ∃ nuevos, (G.ver (m.ejecutar s regla).1).hechos = nuevos ++ (G.ver s).hechos ∧
       ∃ f ∈ nuevos, f.sujeto = x ∧ f.como = .propuesto ∧ f.autor = au ∧
         f.dice = .texto (R.dice q) := by
   obtain ⟨ss, e, _, htodo⟩ := h.con_regla s regla q hq
@@ -270,6 +423,23 @@ theorem listo_actua (m : ModuloAccion S) (G : ModuloGrafo S) (C : ModuloConsulta
   rw [e]
   refine ⟨nuevos, en, f, hf, ef, x2, ?_, x3⟩
   rw [hau] at x4; cases x4; rfl
+
+/-- Si la condición de una regla no se pudo mirar, la regla no hace nada y lo dice: en un
+    estado listo, ejecutar reporta "no se hizo" con su aviso, y lo que se ve del grafo es
+    igual. -/
+theorem sin_mirar_no_actua (m : ModuloAccion S) (G : ModuloGrafo S)
+    (C : ModuloConsulta S Q Sujeto) (R : LenguajeReglas Q) (h : m.Cumple G C R)
+    (hb : R.consulta.Bien) (s : S) (hl : C.listo s) (regla : Ident) (q : Q)
+    (hq : R.consulta.guardada (G.ver s) regla = some q) (p : List String)
+    (hn : (R.consulta.modelo q (G.ver s)).alcance = .nada p) :
+    (m.ejecutar s regla).2.resultado = .noSeHizo ∧ (m.ejecutar s regla).2.avisos ≠ [] ∧
+    G.ver (m.ejecutar s regla).1 = G.ver s := by
+  have hv := (hb.honesta q).nada_es_nada (G.ver s) p hn
+  have hr : (m.ejecutar s regla).2.resultado = .noSeHizo := by
+    rw [h.listo_reporta s regla hl]
+    simp [LenguajeReglas.reporta, hq, hv, hn, Reporte.noSeHizo]
+  exact ⟨hr, (h.reporta_bien s regla).no_callado hr,
+    h.callado_no_cambia s regla (by rw [hr]; intro x; cases x)⟩
 
 /-- Preguntar no dispara nada: después de cualquier pregunta a Consulta o a Sostén no hay un
     solo hecho más. Una acción no corre porque alguien consultó
@@ -289,7 +459,7 @@ theorem preguntar_no_dispara {α : Type} (G : ModuloGrafo S) (C : ModuloConsulta
 /-! ## Implementaciones tramposas que el contrato descarta -/
 
 /-- La Acción que nunca hace nada. -/
-def nuncaActua : ModuloAccion S := { ejecutar := fun s _ => s }
+def nuncaActua : ModuloAccion S := { ejecutar := fun s _ => (s, .noHaciaFalta) }
 
 /-- No cumple en cuanto hay una regla con creador cuya condición halla algo que existe. -/
 theorem nuncaActua_no_cumple (G : ModuloGrafo S) (C : ModuloConsulta S Q Sujeto)
@@ -312,7 +482,7 @@ theorem nuncaActua_no_cumple (G : ModuloGrafo S) (C : ModuloConsulta S Q Sujeto)
     cumple. -/
 theorem hecho_ajeno_no_cumple (m : ModuloAccion S) (G : ModuloGrafo S)
     (C : ModuloConsulta S Q Sujeto) (R : LenguajeReglas Q) (s : S) (regla : Ident) (f : Hecho)
-    (hf : (G.ver (m.ejecutar s regla)).hechos = f :: (G.ver s).hechos)
+    (hf : (G.ver (m.ejecutar s regla).1).hechos = f :: (G.ver s).hechos)
     (hmal : f.como ≠ .propuesto ∨ (G.ver s).creador regla ≠ some f.autor ∨
       ∀ q, R.consulta.guardada (G.ver s) regla = some q →
         f.sujeto ∉ (R.consulta.modelo q (G.ver s)).hallado ∨ f.dice ≠ .texto (R.dice q)) :
@@ -333,21 +503,26 @@ theorem hecho_ajeno_no_cumple (m : ModuloAccion S) (G : ModuloGrafo S)
 /-! ## El contrato se puede cumplir -/
 
 /-- El modelo, visto como Acción de sí mismo. -/
-def referencia (R : LenguajeReglas Q) : ModuloAccion Grafo := { ejecutar := R.ejecutar }
+def referencia (R : LenguajeReglas Q) : ModuloAccion GrafoBien :=
+  { ejecutar := fun g regla =>
+      (⟨R.ejecutar g.val regla, R.ejecutar_bien g.val g.property regla⟩, R.reporta g.val regla) }
 
 /-- Cumple con cualquier módulo Consulta sobre el mismo estado. -/
-theorem referencia_cumple (R : LenguajeReglas Q) (C : ModuloConsulta Grafo Q Sujeto) :
+theorem referencia_cumple (R : LenguajeReglas Q) (C : ModuloConsulta GrafoBien Q Sujeto) :
     (referencia R).Cumple ModuloGrafo.referencia C R :=
   { sin_regla := fun g regla hq => by
-      show R.ejecutar g regla = g
+      show R.ejecutar g.val regla = g.val
       simp only [LenguajeReglas.ejecutar]
-      rw [show R.consulta.guardada g regla = none from hq]
+      rw [show R.consulta.guardada g.val regla = none from hq]
     con_regla := fun g regla q hq => by
-      refine ⟨(R.consulta.modelo q g).hallado, ?_, fun _ hx => hx, fun _ _ hx => hx⟩
-      show R.ejecutar g regla = _
+      refine ⟨(R.consulta.modelo q g.val).hallado, ?_, fun _ hx => hx, fun _ _ hx => hx⟩
+      show R.ejecutar g.val regla = _
       simp only [LenguajeReglas.ejecutar]
-      rw [show R.consulta.guardada g regla = some q from hq]
-      rfl }
+      rw [show R.consulta.guardada g.val regla = some q from hq]
+      rfl
+    reporta_bien := fun g regla => R.reporta_bien g.val regla
+    callado_no_cambia := fun g regla hr => R.callado_no_cambia g.val regla hr
+    listo_reporta := fun _ _ _ => rfl }
 
 end ModuloAccion
 
@@ -378,7 +553,7 @@ def revisarSueltos : LenguajeReglas Ident :=
     dice := fun _ => "revisar: quedó sin apoyo" }
 
 theorem revisarSueltos_bien : revisarSueltos.consulta.Bien := by
-  refine ⟨fun apoyo => ⟨?_, ?_, ?_⟩⟩
+  refine ⟨fun apoyo => Consulta.Honesta.de ?_ ?_ ?_⟩
   · intro g x hx
     simp only [revisarSueltos, List.mem_map, List.mem_filter, decide_eq_true_eq] at hx
     obtain ⟨n, ⟨hn, he⟩, rfl⟩ := hx
@@ -395,7 +570,11 @@ def conRegla : Grafo :=
   { nodos := [3, 2, 1, 0], relaciones := [⟨4, 0, 1, 2⟩],
     hechos := [⟨.nodo 3, .persona "ana", .declarado, 2, .texto "0"⟩,
                ⟨.nodo 3, .persona "ana", .declarado, 1, .existe⟩, retirada 2],
-    anclas := [], siguiente := 5, reloj := 5 }
+    siguiente := 5, reloj := 5 }
+
+theorem conRegla_bien : conRegla.Bien := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [conRegla, retirada, Grafo.existe] <;> omega
 
 /-- Al ejecutar la regla queda una propuesta sobre el párrafo, firmada por Ana. Nadie le dijo
     a la regla sobre qué actuar ni qué decir: salió del grafo. -/
@@ -406,10 +585,11 @@ theorem la_regla_propone :
 
 /-- Sobre ese grafo, la Acción que nunca hace nada no cumple el contrato. -/
 theorem nuncaActua_falla :
-    ¬ (ModuloAccion.nuncaActua : ModuloAccion Grafo).Cumple ModuloGrafo.referencia
+    ¬ (ModuloAccion.nuncaActua : ModuloAccion GrafoBien).Cumple ModuloGrafo.referencia
       (ModuloConsulta.referencia revisarSueltos.consulta) revisarSueltos :=
   ModuloAccion.nuncaActua_no_cumple _ _ _
-    (ModuloConsulta.referencia_cumple _ revisarSueltos_bien) conRegla 3 0 (by decide)
+    (ModuloConsulta.referencia_cumple _ revisarSueltos_bien) ⟨conRegla, conRegla_bien⟩ 3 0
+    (by decide)
     (.nodo 1) (by decide) (.persona "ana") (by decide) (by decide)
 
 end Ejemplo
@@ -427,6 +607,10 @@ end Ejemplo
   falsedad, y sldb no decide si algo es cierto. DECISIÓN PENDIENTE.
 - **Qué dispara una acción.** `docs/spec/abiertos/hooks.md` (sin aprobar) nombra cuatro
   disparadores. Aquí solo existe "ejecutar ahora".
+- **La regla está fuera de la red.** Lo que hace la regla (qué comprueba, qué propone) lo pone
+  un lenguaje de Lean, no nodos. Lo mismo pasa con `Calculo` y con la comprobación de `pedir`.
+  Hace falta un lenguaje de reglas interpretable dentro del grafo. Es la pieza más grande que
+  falta, y depende de aprobar `docs/spec/abiertos/hooks.md`.
 - **Antes y después; rechazar una escritura.** Rechazar ya es `Grafo.pedir`
   (`Nivel2_Edicion.lean`); falta unirlo con una regla guardada (decisión 22).
 - **Las compuertas**: el alcance (qué puede tocar una regla) y la autoridad (que la regla no

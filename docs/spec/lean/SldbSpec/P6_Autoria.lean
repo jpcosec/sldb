@@ -19,8 +19,8 @@ namespace SldbSpec
     relación que alguien declara, una persona o un agente [...] Un parecido que encuentra una
     máquina es una sugerencia hasta que alguien lo declara").
 
-    DECISIÓN PENDIENTE (concilio, etapa 1): si un cálculo puede observar. Aquí sí: un sensor
-    del sistema que nota un cambio es un cálculo. Lo que no puede es declarar. -/
+    DECISIÓN PENDIENTE (concilio, etapa 1): si un cálculo puede observar. Aquí sí: `anotar` acepta
+    una observación firmada por un cálculo. Lo que no puede es declarar. -/
 def Grafo.autoriaBien (g : Grafo) : Prop :=
   ∀ h ∈ g.hechos, h.como = .declarado → h.autor.esCalculo = false
 
@@ -32,11 +32,6 @@ theorem delta_autoria (g : Grafo) (o : OpSuma) :
     simp only [OpSuma.delta]; split
     · simp [Delta.nada]
     · rename_i hc; intro h hh _; simp at hh; subst hh; simpa using hc
-  | anclar au d c hu r =>
-    simp only [OpSuma.delta]; split
-    · simp [Delta.nada]
-    · rename_i hc; intro h hh _; simp at hh
-      rcases hh with rfl | rfl <;> simpa using hc
   | relacionar au t o d =>
     simp only [OpSuma.delta]; split
     · rename_i hc; intro h hh _; simp at hh; subst hh; exact hc.1
@@ -52,27 +47,17 @@ theorem delta_autoria (g : Grafo) (o : OpSuma) :
     simp only [OpSuma.delta]; split
     · rename_i hc; intro h hh _; simp at hh; subst hh; exact hc.2
     · simp [Delta.nada]
-  | notarCambio au n hu =>
+  | anotar au s ob c =>
     simp only [OpSuma.delta]; split
-    · simp [Delta.nada]
-    · split
-      · intro h hh hd; simp at hh; subst hh; simp at hd
-      · simp [Delta.nada]
-  | reanclar au n d c hu r m =>
-    simp only [OpSuma.delta]; split
-    · rename_i hc; intro h hh _; simp at hh
-      rcases hh with rfl | rfl <;> exact hc.2
+    · rename_i hc; intro h hh hd; simp at hh; subst hh
+      cases ob with
+      | true => simp at hd
+      | false => exact hc.2 rfl
     · simp [Delta.nada]
   | aceptar au h =>
     simp only [OpSuma.delta]; split
     · rename_i hc; intro x hx _; simp at hx; subst hx; exact hc.2.2
     · simp [Delta.nada]
-  | actuar regla s t =>
-    simp only [OpSuma.delta]; split
-    · simp [Delta.nada]
-    · split
-      · intro h hh hd; simp at hh; subst hh; simp at hd
-      · simp [Delta.nada]
 
 /-- Ningún paso deja un hecho declarado por un cálculo. -/
 theorem paso_autoria (g : Grafo) (op : Op) (ha : g.autoriaBien) : (g.paso op).autoriaBien := by

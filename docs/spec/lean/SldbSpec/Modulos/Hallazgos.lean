@@ -14,11 +14,89 @@
      operación que no cumple su condición no hace nada").
   4. Una lectura que no miró todo lo dice, y dice por qué (principio 8).
 
-  Importa `P8_Consulta` solo por `Alcance` y `Respuesta`. No importa ningún otro módulo.
--/
-import SldbSpec.P8_Consulta
+  5. El vocabulario base de todo el kernel: la lectura de tres casos (`Lectura`), el alcance de
+     una respuesta (`Alcance`, `Respuesta`), qué es una respuesta honesta, y cómo termina una
+     operación (`Resultado`, `Reporte`). Todos los módulos usan estos y no definen los suyos.
 
+  No importa nada: ni el grafo ni ningún otro módulo.
+-/
 namespace SldbSpec
+
+/-! ## El vocabulario base -/
+
+/-- Lo que se contesta cuando se pide leer algo. Son tres casos y no dos: "no hay" es
+    distinto de "no pude mirar" (principio 8), y "no pude" dice por qué. Es la única lectura
+    de tres casos del kernel: la usan los puertos, Anclaje y Proyección. -/
+inductive Lectura (α : Type) where
+  | hay (x : α)
+  | noHay
+  | noPude (motivo : String)
+  deriving DecidableEq, Repr
+
+/-- Lo que un puerto contesta cuando se le pide escribir. -/
+inductive Escritura where
+  | listo
+  | noPude (motivo : String)
+  deriving DecidableEq, Repr
+
+/-- Hasta dónde miró una consulta. -/
+inductive Alcance where
+  | todo                              -- miró todo lo que la pregunta pedía
+  | parte (falto : List String)       -- miró una parte, y dice qué faltó
+  | nada (porque : List String)       -- no pudo mirar, y dice por qué
+  deriving DecidableEq, Repr
+
+/-- Una respuesta: lo que encontró y hasta dónde miró. No se puede construir una respuesta
+    sin decir el alcance. -/
+structure Respuesta (α : Type) where
+  hallado : List α
+  alcance : Alcance
+  deriving Repr
+
+/-- Una respuesta honesta respecto de lo que se preguntó (`P`): no inventa, si dice que miró
+    todo no se le escapó nada, y si no pudo mirar no entrega nada. Es la única definición de
+    "honesta" o "fiel" del kernel: la usan Consulta y Sostén.
+
+    Esto no impide ser evasivo: responder siempre "no pude mirar" es honesto. Cuándo hay
+    obligación de mirar lo dice el contrato de cada módulo. -/
+structure Respuesta.Honesta {α : Type} (r : Respuesta α) (P : α → Prop) : Prop where
+  no_inventa : ∀ x, x ∈ r.hallado → P x
+  todo_es_todo : r.alcance = .todo → ∀ x, P x → x ∈ r.hallado
+  nada_es_nada : ∀ p, r.alcance = .nada p → r.hallado = []
+
+/-- Juntar dos alcances: lo que faltó en cualquiera de los dos falta en el cruce, y no
+    depende del orden en que se pregunte. -/
+def Alcance.junta : Alcance → Alcance → Alcance
+  | .todo, .todo => .todo
+  | .nada p, .nada q => .nada (p ++ q)
+  | .nada p, .parte q => .nada (p ++ q)
+  | .parte p, .nada q => .nada (p ++ q)
+  | .nada p, .todo => .nada p
+  | .todo, .nada q => .nada q
+  | .parte p, .parte q => .parte (p ++ q)
+  | .parte p, .todo => .parte p
+  | .todo, .parte q => .parte q
+
+/-- El cruce dice que miró todo solo si los dos miraron todo. -/
+theorem junta_todo (x y : Alcance) : x.junta y = .todo ↔ x = .todo ∧ y = .todo := by
+  cases x <;> cases y <;> simp [Alcance.junta]
+
+/-- Si alguno de los dos no pudo mirar, el cruce no pudo mirar, en cualquier orden. -/
+theorem junta_nada (x y : Alcance) (h : (∃ p, x = .nada p) ∨ (∃ p, y = .nada p)) :
+    ∃ p, x.junta y = .nada p := by
+  rcases h with ⟨p, rfl⟩ | ⟨p, rfl⟩
+  · cases y <;> exact ⟨_, rfl⟩
+  · cases x <;> exact ⟨_, rfl⟩
+
+/-- La clase de alcance que resulta no depende del orden en que se pregunte. Las causas son
+    las mismas, en otro orden: como listas no son iguales, y por eso el teorema habla de la
+    clase y no de la igualdad. -/
+theorem junta_no_depende_del_orden (x y : Alcance) :
+    (x.junta y = .todo ↔ y.junta x = .todo) ∧
+    ((∃ p, x.junta y = .nada p) ↔ (∃ p, y.junta x = .nada p)) ∧
+    ((∃ p, x.junta y = .parte p) ↔ (∃ p, y.junta x = .parte p)) := by
+  cases x <;> cases y <;> simp [Alcance.junta]
+
 
 /-! ## El hallazgo -/
 
@@ -120,8 +198,7 @@ structure Encontrado (E : Type) where
   sujeto : String
   que : String
   noMirado : Option String
-
-/-! ## El informe de una operación -/
+  deriving DecidableEq, Repr
 
 /-- Cómo terminó una operación. "No hacía falta" no es un error: es `notarCambio` con la
     misma huella. -/
@@ -131,6 +208,143 @@ inductive Resultado where
   | noSeHizo
   deriving DecidableEq, Repr
 
+/-! ## Lo que un módulo informa, sin clasificar
+
+  La clase de un hallazgo la pone la política del store, que es de afuera. Por eso un módulo
+  del kernel no clasifica: arma un aviso con el nombre del estado, de qué se habla, qué pasó,
+  de dónde sale y qué quedó sin mirar. Clasificar es de quien expone la operación
+  (`ModuloHallazgos.exponer`).
+-/
+
+/-- Un aviso: un hallazgo sin clase. El estado va por su nombre. -/
+abbrev Aviso := Encontrado String
+
+/-- Un aviso de algo que pasó adentro o que se vio afuera. -/
+def Aviso.de (codigo sujeto que : String) (origen : Origen) : Aviso :=
+  { estado := codigo, origen := origen, rehacible := false, codigo := codigo, sujeto := sujeto,
+    que := que, noMirado := none }
+
+/-- El aviso de un puerto que contestó "no pude". Lo arma el módulo que llamó al puerto. -/
+def Aviso.falla (codigo sujeto motivo : String) : Aviso :=
+  Aviso.de codigo sujeto ("no pude: " ++ motivo) .falla
+
+theorem texto_lleno (a b : String) (h : a ≠ "") : a ++ b ≠ "" := by
+  intro e
+  have hl := congrArg String.length e
+  rw [String.length_append] at hl
+  have : a.length = 0 := by
+    have : a.length + b.length = 0 := hl
+    omega
+  exact h (String.length_eq_zero_iff.mp this)
+
+theorem Aviso.falla_dice (codigo sujeto motivo : String) :
+    (Aviso.falla codigo sujeto motivo).que ≠ "" :=
+  texto_lleno _ _ (by decide)
+
+/-- Lo que una operación de un módulo informa: cómo terminó, y sus avisos. -/
+structure Reporte where
+  resultado : Resultado
+  avisos : List Aviso
+
+/-- Un reporte bien hecho: todo aviso dice qué pasó, y nunca hay un "no se hizo" sin al menos
+    un aviso. -/
+structure Reporte.Bien (r : Reporte) : Prop where
+  con_texto : ∀ a ∈ r.avisos, a.que ≠ ""
+  no_callado : r.resultado = .noSeHizo → r.avisos ≠ []
+
+def Reporte.hecho : Reporte := ⟨.seHizo, []⟩
+def Reporte.noHaciaFalta : Reporte := ⟨.noHaciaFalta, []⟩
+def Reporte.noSeHizo (a : Aviso) : Reporte := ⟨.noSeHizo, [a]⟩
+
+theorem Reporte.hecho_bien : Reporte.hecho.Bien :=
+  { con_texto := fun _ h => (by cases h), no_callado := fun h => (by cases h) }
+
+theorem Reporte.noHaciaFalta_bien : Reporte.noHaciaFalta.Bien :=
+  { con_texto := fun _ h => (by cases h), no_callado := fun h => (by cases h) }
+
+theorem Reporte.noSeHizo_bien (a : Aviso) (h : a.que ≠ "") : (Reporte.noSeHizo a).Bien :=
+  { con_texto := fun x hx => (by simp [Reporte.noSeHizo] at hx; rw [hx]; exact h)
+    no_callado := fun _ => (by simp [Reporte.noSeHizo]) }
+
+/-- Lo que un alcance dice que quedó sin mirar. -/
+def Alcance.faltantes : Alcance → List String
+  | .todo => []
+  | .parte falto => falto
+  | .nada porque => porque
+
+/-- Lo que una lectura de un módulo entrega: la respuesta y sus avisos, sin clasificar. -/
+structure Mirada (α : Type) where
+  respuesta : Respuesta α
+  avisos : List Aviso
+
+/-- Una mirada bien hecha: lo que faltó tiene su aviso, y si un aviso dejó algo sin mirar la
+    respuesta no dice que miró todo. -/
+structure Mirada.Bien {α : Type} (m : Mirada α) : Prop where
+  explicado : ∀ x ∈ m.respuesta.alcance.faltantes, ∃ a ∈ m.avisos, a.noMirado = some x
+  limitado : (∃ a ∈ m.avisos, a.noMirado.isSome = true) → m.respuesta.alcance ≠ .todo
+
+/-- Una respuesta con un aviso por cada cosa que su alcance dice que faltó. -/
+def Mirada.de {α : Type} (codigo : String) (r : Respuesta α) : Mirada α :=
+  { respuesta := r
+    avisos := r.alcance.faltantes.map (fun f =>
+      { Aviso.de codigo f ("quedó sin mirar: " ++ f) .adentro with noMirado := some f }) }
+
+theorem Mirada.de_bien {α : Type} (codigo : String) (r : Respuesta α) :
+    (Mirada.de codigo r).Bien := by
+  constructor
+  · intro x hx
+    exact ⟨_, List.mem_map.mpr ⟨x, hx, rfl⟩, rfl⟩
+  · rintro ⟨a, ha, _⟩ ht
+    have ht' : r.alcance = .todo := ht
+    simp [Mirada.de, ht', Alcance.faltantes] at ha
+
+/-- La lectura de un solo valor: se vio, o no se pudo mirar. "No se pudo mirar" no se puede
+    construir sin al menos un aviso que diga por qué. Es el único "no se pudo mirar" del
+    kernel: lo usan evaluar una condición (Consulta), el estado de un nodo (Sostén), comprobar
+    (Anclaje) y editar (Proyección). -/
+inductive Vista (α : Type) where
+  | vio (a : α)
+  | noSeMiro (aviso : Aviso) (mas : List Aviso)
+  deriving DecidableEq, Repr
+
+/-- El aviso de quien no miró, con su porqué. -/
+def Aviso.noMire (codigo sujeto porque : String) : Aviso :=
+  Aviso.de codigo sujeto ("no se pudo mirar: " ++ porque) .adentro
+
+/-- Los avisos de una vista. -/
+def Vista.avisos {α : Type} : Vista α → List Aviso
+  | .vio _ => []
+  | .noSeMiro a as => a :: as
+
+/-- Una vista, como mirada: lo visto con alcance "todo", o nada con sus avisos. -/
+def Vista.mirada {α : Type} : Vista α → Mirada α
+  | .vio a => ⟨⟨[a], .todo⟩, []⟩
+  | .noSeMiro a as =>
+    ⟨⟨[], .nada ((a :: as).map (·.que))⟩,
+     (a :: as).map (fun x => { x with noMirado := some x.que })⟩
+
+theorem Vista.mirada_bien {α : Type} (v : Vista α) : v.mirada.Bien := by
+  cases v with
+  | vio a =>
+    constructor
+    · intro x hx; cases hx
+    · rintro ⟨_, h, _⟩; cases h
+  | noSeMiro a as =>
+    constructor
+    · intro x hx
+      obtain ⟨y, hy, e⟩ := List.mem_map.mp hx
+      exact ⟨_, List.mem_map.mpr ⟨y, hy, rfl⟩, by simp [e]⟩
+    · intro _ h; cases h
+
+/-- Ningún "no se pudo mirar" queda sin aviso. -/
+theorem Vista.sin_aviso_es_visto {α : Type} (v : Vista α) (h : v.avisos = []) :
+    ∃ a, v = .vio a := by
+  cases v with
+  | vio a => exact ⟨a, rfl⟩
+  | noSeMiro a as => cases h
+
+/-! ## El informe de una operación -/
+
 /-- Lo que una operación informa. -/
 structure Informe where
   resultado : Resultado
@@ -138,8 +352,10 @@ structure Informe where
 
 /-- Un informe bien hecho. -/
 structure Informe.Bien (i : Informe) : Prop where
-  /-- Nunca hay un "no se hizo" callado: trae al menos un error, que dice cómo se repara. -/
-  no_callado : i.resultado = .noSeHizo → tieneError i.hallazgos
+  /-- Nunca hay un "no se hizo" callado: trae al menos un hallazgo que dice por qué, de
+      cualquier clase. No tiene que ser un error: un choque al editar es "no se hizo" por
+      cómo están las cosas afuera, y eso nunca es un error (`Cumple.piso`). -/
+  no_callado : i.resultado = .noSeHizo → ∃ h ∈ i.hallazgos, h.que ≠ ""
   /-- Y un error detiene la operación que lo encontró. -/
   error_detiene : tieneError i.hallazgos → i.resultado = .noSeHizo
 
@@ -271,7 +487,18 @@ structure Cumple (m : ModuloHallazgos) : Prop where
   atender_conserva : ∀ (S F : Type) [DecidableEq F] (fuera : S → F) (r : Reparacion S)
     (h : Hallazgo) (s : S),
     (m.atender fuera r h s).2.codigo = h.codigo ∧ (m.atender fuera r h s).2.sujeto = h.sujeto ∧
-    (m.atender fuera r h s).2.origen = h.origen
+    (m.atender fuera r h s).2.origen = h.origen ∧ (m.atender fuera r h s).2.que = h.que ∧
+    (m.atender fuera r h s).2.noMirado = h.noMirado
+  /-- Cuando un límite corrige a la política, la clase que queda está fijada: lo que viene de
+      afuera queda "esperado", y lo que la política llamó reparable y no se puede rehacer
+      queda "error", con el mismo texto.
+
+      DECISIÓN PENDIENTE (fijada así en esta etapa, la confirma JP). Sin esta ley una
+      implementación podía contestar "esperado" donde la política decía reparable y no se
+      podía rehacer, y esconder algo roto. -/
+  con_limites : ∀ (E : Type) (pol : Politica E) (e : Encontrado E),
+    (m.clasificar pol e).detalle =
+      (pol e.estado).conLimites (decide (e.origen = .estadoDeAfuera)) e.rehacible
 
 /-! ### Lo esperable nunca frena -/
 
@@ -315,18 +542,98 @@ theorem frena_junta (m : ModuloHallazgos) (c : m.Cumple) (a b : List Hallazgo) :
       · exact ⟨x, Or.inr hx, e⟩
   cases x : m.frena (a ++ b) <;> cases y : (m.frena a || m.frena b) <;> simp_all
 
-/-- Varias operaciones juntas frenan si y solo si alguna no se hizo. -/
-theorem frena_sii_alguna_no_se_hizo (m : ModuloHallazgos) (c : m.Cumple) (is : List Informe)
-    (b : ∀ i ∈ is, i.Bien) :
-    m.frena (m.juntar is).hallazgos = true ↔ ∃ i ∈ is, i.resultado = .noSeHizo := by
+/-- Varias operaciones juntas frenan si y solo si alguna trae un error. Y entonces esa no se
+    hizo. Antes decía "si y solo si alguna no se hizo": ya no, porque una operación puede no
+    hacerse por algo que no es un error (un choque al editar). -/
+theorem frena_sii_alguna_con_error (m : ModuloHallazgos) (c : m.Cumple) (is : List Informe) :
+    m.frena (m.juntar is).hallazgos = true ↔ ∃ i ∈ is, tieneError i.hallazgos := by
   rw [c.frena_fiel]
   constructor
   · rintro ⟨h, hh, e⟩
     obtain ⟨i, hi, hin⟩ := (c.juntar_hallazgos is h).mp hh
-    exact ⟨i, hi, (b i hi).error_detiene ⟨h, hin, e⟩⟩
-  · rintro ⟨i, hi, e⟩
-    obtain ⟨h, hin, eh⟩ := (b i hi).no_callado e
-    exact ⟨h, (c.juntar_hallazgos is h).mpr ⟨i, hi, hin⟩, eh⟩
+    exact ⟨i, hi, h, hin, e⟩
+  · rintro ⟨i, hi, h, hin, e⟩
+    exact ⟨h, (c.juntar_hallazgos is h).mpr ⟨i, hi, hin⟩, e⟩
+
+/-- Si varias operaciones juntas frenan, alguna no se hizo. -/
+theorem frena_es_que_alguna_no_se_hizo (m : ModuloHallazgos) (c : m.Cumple) (is : List Informe)
+    (b : ∀ i ∈ is, i.Bien) (hf : m.frena (m.juntar is).hallazgos = true) :
+    ∃ i ∈ is, i.resultado = .noSeHizo := by
+  obtain ⟨i, hi, e⟩ := (frena_sii_alguna_con_error m c is).mp hf
+  exact ⟨i, hi, (b i hi).error_detiene e⟩
+
+/-- Los límites: quien contesta "esperado" donde la política decía reparable, lo encontrado
+    no se puede rehacer y no viene de afuera, no cumple. Es el caso del concilio. -/
+theorem esconder_lo_roto_no_cumple (m : ModuloHallazgos) (E : Type) (pol : Politica E)
+    (e : Encontrado E) (a : TextoLleno) (hp : pol e.estado = .reparable a)
+    (hr : e.rehacible = false) (ho : e.origen ≠ .estadoDeAfuera)
+    (hm : (m.clasificar pol e).clase = .esperado) : ¬ m.Cumple := by
+  intro c
+  have := c.con_limites E pol e
+  have d : decide (e.origen = .estadoDeAfuera) = false := by simp [ho]
+  rw [hp, hr, d] at this
+  simp [Hallazgo.clase, this, Veredicto.conLimites, Detalle.clase] at hm
+
+/-- Y quien vuelve reparable algo que viene de cómo están las cosas afuera, tampoco. -/
+theorem reparar_lo_de_afuera_no_cumple (m : ModuloHallazgos) (E : Type) (pol : Politica E)
+    (e : Encontrado E) (c0 : TextoLleno) (hp : pol e.estado = .error c0)
+    (ho : e.origen = .estadoDeAfuera) (hm : (m.clasificar pol e).clase ≠ .esperado) :
+    ¬ m.Cumple := by
+  intro c
+  have := c.con_limites E pol e
+  have d : decide (e.origen = .estadoDeAfuera) = true := by simp [ho]
+  rw [hp, d] at this
+  simp [Hallazgo.clase, this, Veredicto.conLimites, Detalle.clase] at hm
+
+/-! ### Exponer una operación: clasificar sus avisos -/
+
+/-- Clasificar un aviso con la política del store. -/
+def clasificarAviso (m : ModuloHallazgos) (pol : Politica String) (a : Aviso) : Hallazgo :=
+  m.clasificar pol a
+
+/-- Exponer una operación de un módulo: se clasifican sus avisos con la política, y si alguno
+    es un error la operación no se hace. Es lo que hace quien expone, no el módulo. -/
+def exponer (m : ModuloHallazgos) (pol : Politica String) {S : Type} (f : S → S × Reporte) :
+    Informada S := fun s =>
+  let hs := (f s).2.avisos.map (m.clasificarAviso pol)
+  if m.frena hs = true then (s, ⟨.noSeHizo, hs⟩) else ((f s).1, ⟨(f s).2.resultado, hs⟩)
+
+/-- Una operación que reporta bien y que no cambia nada cuando no se hizo, expuesta con
+    cualquier política, es una operación honesta: informa bien y no queda a medias. -/
+theorem exponer_honesta (m : ModuloHallazgos) (c : m.Cumple) (pol : Politica String) {S : Type}
+    (f : S → S × Reporte) (hb : ∀ s, (f s).2.Bien)
+    (hn : ∀ s, (f s).2.resultado ≠ .seHizo → (f s).1 = s) : (m.exponer pol f).Honesta := by
+  have texto : ∀ s, ∀ h ∈ (f s).2.avisos.map (m.clasificarAviso pol), h.que ≠ "" := by
+    intro s h hh
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hh
+    simp only [clasificarAviso]
+    rw [(c.conserva String pol a).2.2.1]
+    exact (hb s).con_texto a ha
+  constructor
+  · intro s
+    simp only [exponer]
+    split
+    · rename_i hf
+      obtain ⟨h, hh, _⟩ := (c.frena_fiel _).mp hf
+      exact ⟨fun _ => ⟨h, hh, texto s h hh⟩, fun _ => rfl⟩
+    · rename_i hf
+      constructor
+      · intro hr
+        simp only at hr
+        cases hl : (f s).2.avisos with
+        | nil => exact absurd hl ((hb s).no_callado hr)
+        | cons a as =>
+          exact ⟨m.clasificarAviso pol a, by simp,
+            texto s _ (by simp [hl])⟩
+      · intro he
+        exact absurd ((c.frena_fiel _).mpr he) hf
+  · intro s hr
+    simp only [exponer] at hr ⊢
+    split
+    · rfl
+    · rename_i hf
+      simp only [hf] at hr
+      exact hn s hr
 
 /-- Una operación que se hizo sigue hecha después de juntarla con una que falló. -/
 theorem la_falla_de_otra_no_cambia_el_resultado (m : ModuloHallazgos) (c : m.Cumple)
@@ -406,7 +713,7 @@ def referencia : ModuloHallazgos :=
       | _ => (s, h) }
 
 theorem referencia_cumple : referencia.Cumple := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro E pol e; exact ⟨rfl, rfl, rfl, rfl, rfl⟩
   · intro E pol e ho
     show ((pol e.estado).conLimites (decide (e.origen = .estadoDeAfuera)) e.rehacible).clase
@@ -460,10 +767,11 @@ theorem referencia_cumple : referencia.Cumple := by
     cases hd : h.detalle with
     | reparable a =>
       cases r.arregla s with
-      | none => exact ⟨rfl, rfl, rfl⟩
-      | some s' => simp only; split <;> exact ⟨rfl, rfl, rfl⟩
-    | esperado x => exact ⟨rfl, rfl, rfl⟩
-    | error x => exact ⟨rfl, rfl, rfl⟩
+      | none => exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+      | some s' => simp only; split <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+    | esperado x => exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+    | error x => exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+  · intro E pol e; rfl
 
 /-! ### Implementaciones tramposas que no cumplen -/
 
@@ -540,13 +848,7 @@ end ModuloHallazgos
 
 /-! ## El informe de una lectura (principio 8) -/
 
-/-- Lo que un alcance dice que quedó sin mirar. -/
-def Alcance.faltantes : Alcance → List String
-  | .todo => []
-  | .parte falto => falto
-  | .nada porque => porque
-
-/-- Una respuesta con sus hallazgos. Reutiliza `Respuesta` y `Alcance` de `P8_Consulta`. -/
+/-- Una respuesta con sus hallazgos. Es una mirada ya clasificada. -/
 structure InformeDeLectura (α : Type) where
   respuesta : Respuesta α
   hallazgos : List Hallazgo

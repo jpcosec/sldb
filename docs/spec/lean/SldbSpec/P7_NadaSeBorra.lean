@@ -85,8 +85,7 @@ theorem retirado_permanece (g : Grafo) (op : Op) (s : Sujeto) (h : g.retirado s)
 theorem limpiar_conserva (g : Grafo) :
     (g.paso .limpiarCalculados).noCalculados = g.noCalculados ∧
     (g.paso .limpiarCalculados).nodos = g.nodos ∧
-    (g.paso .limpiarCalculados).relaciones = g.relaciones ∧
-    (g.paso .limpiarCalculados).anclas = g.anclas := by
+    (g.paso .limpiarCalculados).relaciones = g.relaciones := by
   simp [Grafo.paso, Grafo.limpio, Grafo.noCalculados, List.filter_filter]
 
 /-- Rehacer lo calculado deja intacto todo lo demás. -/
@@ -101,21 +100,19 @@ theorem recalcular_conserva (g : Grafo) (c : Calculo) :
   show ((c.derivar g.limpio ++ g.noCalculados).filter _) = g.noCalculados
   rw [List.filter_append, h1, h2, List.nil_append]
 
-/-- Rehacer lo calculado no toca nodos, relaciones ni anclas. -/
+/-- Rehacer lo calculado no toca nodos ni relaciones. -/
 theorem recalcular_conserva_resto (g : Grafo) (c : Calculo) :
     (g.paso (.recalcular c)).nodos = g.nodos ∧
-    (g.paso (.recalcular c)).relaciones = g.relaciones ∧
-    (g.paso (.recalcular c)).anclas = g.anclas :=
-  ⟨rfl, rfl, rfl⟩
+    (g.paso (.recalcular c)).relaciones = g.relaciones :=
+  ⟨rfl, rfl⟩
 
 /-- Lo que se deriva no depende de lo que ya estaba calculado. -/
 theorem derivar_de_limpio (g g' : Grafo) (c : Calculo) (hn : g.nodos = g'.nodos)
-    (hr : g.relaciones = g'.relaciones) (ha : g.anclas = g'.anclas)
+    (hr : g.relaciones = g'.relaciones)
     (hh : g.noCalculados = g'.noCalculados) : c.derivar g.limpio = c.derivar g'.limpio := by
   apply c.no_mira_calculados
   · exact hn
   · exact hr
-  · exact ha
   · simp [Grafo.limpio, Grafo.noCalculados, List.filter_filter] at hh ⊢
     exact hh
 
@@ -124,7 +121,7 @@ theorem recalcular_idempotente (g : Grafo) (c : Calculo) :
     ((g.paso (.recalcular c)).paso (.recalcular c)).hechos = (g.paso (.recalcular c)).hechos := by
   have hc := recalcular_conserva g c
   have hd : c.derivar (g.paso (.recalcular c)).limpio = c.derivar g.limpio :=
-    derivar_de_limpio _ _ c rfl rfl rfl hc
+    derivar_de_limpio _ _ c rfl rfl hc
   show c.derivar (g.paso (.recalcular c)).limpio ++ (g.paso (.recalcular c)).noCalculados
       = c.derivar g.limpio ++ g.noCalculados
   rw [hd, hc]
@@ -135,7 +132,7 @@ theorem limpiar_y_recalcular (g : Grafo) (c : Calculo) :
       = (g.paso (.recalcular c)).hechos := by
   have hl := limpiar_conserva g
   have hd : c.derivar (g.paso .limpiarCalculados).limpio = c.derivar g.limpio :=
-    derivar_de_limpio _ _ c hl.2.1 hl.2.2.1 hl.2.2.2 hl.1
+    derivar_de_limpio _ _ c hl.2.1 hl.2.2 hl.1
   show c.derivar (g.paso .limpiarCalculados).limpio ++ (g.paso .limpiarCalculados).noCalculados
       = c.derivar g.limpio ++ g.noCalculados
   rw [hd, hl.1]

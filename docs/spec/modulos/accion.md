@@ -24,7 +24,17 @@ cada cosa que la condición halla. La propuesta la firma quien creó la regla.
 
 | Operación | Recibe | Entrega | Qué cambia |
 |---|---|---|---|
-| ejecutar una regla | el nodo de la regla | nada. Queda en el grafo una propuesta por cada cosa que su condición halla, firmada por quien creó la regla; o el grafo igual, si el nodo no lleva una regla, si la regla está retirada, si nadie la creó, o si su condición no halla nada o no se pudo mirar | el grafo: solo hechos propuestos |
+| ejecutar una regla | el nodo de la regla | un reporte de cómo terminó: se hizo, no hacía falta o no se hizo, con sus avisos. Si se hizo, queda en el grafo una propuesta por cada cosa que su condición halla, firmada por quien creó la regla. Si no se hizo o no hacía falta, el grafo queda igual | el grafo: solo hechos propuestos |
+
+Las tres maneras de terminar:
+
+- **No se hizo**, con un aviso que dice por qué: el nodo no lleva una regla o está retirada; la
+  condición no se pudo mirar entera y no halló nada; o la regla no tiene quién la creó.
+- **No hacía falta**: la condición miró todo y no halló nada.
+- **Se hizo**: en otro caso.
+
+"Reporte" y "aviso" son del vocabulario base de Errores y hallazgos. Un aviso es un hallazgo
+sin clase: Acción no lo clasifica, lo clasifica quien expone.
 
 ### Qué lleva una regla
 
@@ -40,16 +50,19 @@ Un lenguaje de consultas que hallan sujetos, y qué texto propone cada regla.
 
 | De quién | Qué necesita | Qué da por cumplido |
 |---|---|---|
-| Consulta | la consulta que el nodo de la regla lleva, lo que su condición halla, y cuándo el estado está listo | CON-11 y CON-12 (la regla sale de un texto declarado y lo calculado no la cambia). CON-10, para que haya un estado listo y valga ACC-7. CON-15, para ACC-10 |
+| Errores y hallazgos | el vocabulario base: cómo termina una operación (reporte) y aviso | que un reporte "no se hizo" sin aviso no se puede dar por bueno (ACC-14). No usa ningún invariante de ese módulo por su identificador |
+| Consulta | la consulta que el nodo de la regla lleva, lo que su condición halla, y cuándo el estado está listo | CON-11 y CON-12 (la regla sale de un texto declarado y lo calculado no la cambia). CON-10, para que haya un estado listo y valga ACC-7. CON-15, para ACC-10. Que una condición que no se pudo mirar no entrega nada (la honestidad de la respuesta), para ACC-9 |
 | Sostén | una condición puede preguntar por el estado de un nodo ("si quedó suelto, proponer que se revise") | SOS-15, para ACC-10. Ningún otro invariante de aquí usa uno de Sostén. No está dicho cómo pregunta una consulta por un estado de Sostén |
-| Grafo | la operación actuar, y ver | lo que actuar hace: GRA-10 y GRA-17. Ningún invariante de aquí pone GRA-2 como condición |
+| Grafo | ver, quién creó un nodo, si algo está retirado, y decir como propuesta | GRA-3 y GRA-6 (decir sobre algo que no existe no hace nada). Ningún invariante de aquí pone GRA-2 como condición |
 | El lenguaje de reglas | la condición y el texto de cada regla. Llega como parámetro | no está dicho de qué módulo es |
 | Quien llama | que pida ejecutar. Aquí solo existe "ejecutar ahora" | no está dicho qué módulo llama ni cuándo |
 
 ## Invariantes
 
 En `En Lean:` los nombres son de `Accion.lean`. El contrato es `ModuloAccion.Cumple`.
-`P4_Accion.lean` es del spec general y está en `docs/spec/lean/SldbSpec/`.
+"Una regla actúa" es de Acción: leer quién creó la regla, comprobar que no está retirada, y
+decir como propuesta con ese autor (`Grafo.actuar`). Antes era una operación de Grafo, en un
+archivo que ya no existe. En el modelo, cómo termina ejecutar lo dice `LenguajeReglas.reporta`.
 
 ### De cada operación
 
@@ -63,10 +76,10 @@ En `En Lean:` los nombres son de `Accion.lean`. El contrato es `ModuloAccion.Cum
   - Cómo se comprobaría: **por propiedad**. Se compara lo que se ve antes y después. Sale de ACC-1 y ACC-2.
   - En Lean: teorema `ModuloAccion.ejecutar_conserva`, `Accion.lean`.
 - **ACC-4.** Después de ejecutar, todo hecho nuevo es una propuesta, la firma quien creó la regla, lleva el texto de la regla y habla de algo que la condición halla.
-  - Cómo se comprobaría: **por propiedad**. Se revisan uno por uno los hechos nuevos. Sale de ACC-2 y depende de GRA-17.
+  - Cómo se comprobaría: **por propiedad**. Se revisan uno por uno los hechos nuevos. Sale de ACC-2 y depende de ACC-13.
   - En Lean: teorema `ModuloAccion.lo_nuevo_es_propuesta`, `Accion.lean`.
 - **ACC-5.** Para toda regla retirada, después de ejecutar lo que se ve del grafo es igual.
-  - Cómo se comprobaría: **por propiedad**. Se retira la regla y se ejecuta. Depende de GRA-10.
+  - Cómo se comprobaría: **por propiedad**. Se retira la regla y se ejecuta. Depende de ACC-12.
   - En Lean: teorema `ModuloAccion.retirada_no_ejecuta`, `Accion.lean`.
 - **ACC-6.** Para toda regla cuya condición no halla nada, después de ejecutar lo que se ve del grafo es igual.
   - Cómo se comprobaría: **por propiedad**. Sale de ACC-2.
@@ -75,11 +88,32 @@ En `En Lean:` los nombres son de `Accion.lean`. El contrato es `ModuloAccion.Cum
   - Cómo se comprobaría: **por propiedad**. Se prepara, se ejecuta y se busca una propuesta por cada cosa hallada. Sale de ACC-2.
   - En Lean: teorema `ModuloAccion.listo_actua`, `Accion.lean`.
 - **ACC-8.** Para toda regla que nadie creó, después de ejecutar no hay ningún hecho nuevo.
-  - Cómo se comprobaría: **por propiedad**. Depende de GRA-10.
-  - En Lean: teorema `sin_autor_no_actua`, `P4_Accion.lean`, por la ley `ModuloAccion.Cumple.con_regla`. No hay un teorema del módulo solo para este caso.
+  - Cómo se comprobaría: **por propiedad**. Depende de ACC-12.
+  - En Lean: teorema `sin_autor_no_actua`, `Accion.lean`, por la ley `ModuloAccion.Cumple.con_regla`. No hay un teorema del módulo solo para este caso.
 - **ACC-9.** Para toda regla cuya condición no se pudo mirar, después de ejecutar lo que se ve del grafo es igual.
   - Cómo se comprobaría: **por propiedad**. Se arma una condición que no se puede mirar y se ejecuta.
-  - En Lean: sin respaldo. Sale de ACC-6 solo si quien no pudo mirar no halla nada, que es lo que se le exige al lenguaje de consultas. No hay un teorema que lo diga.
+  - En Lean: teorema `ModuloAccion.sin_mirar_no_actua`, `Accion.lean`: en un estado listo, ejecutar reporta "no se hizo" con su aviso y lo que se ve queda igual. Usa que una condición que no se pudo mirar no entrega nada. (Antes decía "sin respaldo".)
+
+Una regla actúa (eran invariantes de Grafo):
+
+- **ACC-12.** Para toda regla que nadie creó, y para toda regla retirada, actuar deja el grafo exactamente igual. (Era GRA-10.)
+  - Cómo se comprobaría: **por propiedad**. Se hace actuar un nodo sin creador y una regla retirada, y se compara lo que se ve.
+  - En Lean: teoremas `sin_autor_no_actua` y `retirada_no_actua`, `Accion.lean`.
+- **ACC-13.** Después de actuar, a lo más hay un hecho más: una propuesta firmada por quien creó la regla. Y no hay ninguno solo cuando la regla no tiene creador, está retirada o el sujeto no existe. (Era GRA-17.)
+  - Cómo se comprobaría: **por propiedad**. Depende de GRA-6.
+  - En Lean: teoremas `actuar_casos` y `actuar_autor`, `Accion.lean`.
+
+Lo que dice cómo terminó:
+
+- **ACC-14.** Después de ejecutar, el reporte es uno de tres (se hizo, no hacía falta, no se hizo), y un "no se hizo" trae al menos un aviso que dice por qué.
+  - Cómo se comprobaría: **por propiedad**. Se ejecuta con reglas de cada tipo (sin regla, retirada, sin creador, con condición que no se pudo mirar) y se revisa el reporte.
+  - En Lean: ley `ModuloAccion.Cumple.reporta_bien` (dice `Reporte.Bien`, de `Hallazgos.lean`) y teorema `LenguajeReglas.reporta_bien` para el modelo, `Accion.lean`.
+- **ACC-15.** Para todo estado y regla, si ejecutar no reporta "se hizo", lo que se ve del grafo es igual.
+  - Cómo se comprobaría: **por comparación**. Se compara lo que se ve antes y después de cada ejecución que no reportó "se hizo". Sale de ACC-14 y del modelo.
+  - En Lean: ley `ModuloAccion.Cumple.callado_no_cambia` y teorema `LenguajeReglas.callado_no_cambia` para el modelo, `Accion.lean`. Usa `actuarSobre_sin_creador` para la regla sin creador.
+- **ACC-16.** Para todo estado listo, ejecutar reporta lo mismo que el modelo (`LenguajeReglas.reporta`) sobre lo que se ve.
+  - Cómo se comprobaría: **por comparación**. Se prepara, se ejecuta en el modelo y en el motor, y se compara el reporte.
+  - En Lean: ley `ModuloAccion.Cumple.listo_reporta`, `Accion.lean`.
 
 ### Para cualquier secuencia de operaciones
 
@@ -102,6 +136,8 @@ alguien preguntó" es ACC-10.
 - La que dice algo que le pasaron por fuera: ACC-4, ACC-11.
 - La que actúa sin mirar la condición: ACC-2, ACC-4.
 - La que nunca hace nada: ACC-7. Está demostrado.
+- La que no hace nada y no lo dice, o dice "no se hizo" sin un aviso: ACC-14.
+- La que cambia el grafo y reporta "no se hizo" o "no hacía falta": ACC-15.
 - La que declara, o firma con otro autor: ACC-4. Está demostrado que un hecho nuevo que no
   sale de la regla no cumple.
 
@@ -140,9 +176,14 @@ Los números son los de `docs/spec/lean/README.md`.
 - **Antes y después, y rechazar una escritura.**
 - **Las compuertas**: qué puede tocar una regla, y que no pueda más que quien la creó.
 - **Lo ejecutable.** Correr algo por Puertos y anclar su resultado.
-- **Si la condición miró solo una parte.** Aquí la regla actúa sobre lo que halló.
+- **Si la condición miró solo una parte.** Aquí la regla actúa sobre lo que halló. Solo
+  cuando no halló nada y no miró todo, reporta "no se hizo" con su aviso.
+- **`con_regla` compara con igualdad exacta** lo que se ve después de ejecutar con lo que da
+  el modelo. Tiene que pasar a "el mismo contenido" (salvo identidad, instante y orden), como
+  Grafo. Mientras no pase, ACC-2 pide más de lo que un motor real puede dar.
 - **Repetir.** Ejecutar dos veces la misma regla deja dos propuestas iguales salvo por la
   fecha.
 - **Fuera de un estado listo** la regla puede actuar sobre menos de lo que su condición halla
   (ACC-2). No está dicho que lo informe.
-- **Ejecutar no entrega nada.** No dice cuántas propuestas dejó ni si no pudo mirar.
+- **Cuántas propuestas dejó.** El reporte dice cómo terminó y por qué no se hizo, pero no
+  cuántas propuestas dejó.

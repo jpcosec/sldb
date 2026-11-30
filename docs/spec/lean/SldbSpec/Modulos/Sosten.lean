@@ -6,26 +6,179 @@
   zona. No arregla nada. No decide si algo es cierto." Depende de Grafo, Consulta y Anclaje.
   Principio 7.
 
-  Lo que el modelo ya fija está en `P7_Sosten.lean`: `seApoya`, `Alcanza`, `movido`, `caido`,
-  `enDuda`. Este archivo agrega dos cosas.
+  Este archivo tiene tres cosas.
 
+  0. Lo que el spec ya fija (antes en `P7_Sosten.lean`): qué es apoyarse (`seApoya`), alcanzar
+     (`Alcanza`), caer (`caido`) y estar en duda (`enDuda`); que la consecuencia baja por las
+     relaciones y que un cambio es local.
   1. Los estados firme, movido, suelto y sin apoyos. Son una PROPUESTA: salen de
      `docs/spec/mecanismos/cambio-y-certeza.md`, que no está aprobado, llevada a apoyos que se
      encadenan. Es la decisión pendiente 2 de `docs/spec/lean/README.md`.
   2. El contrato: lo que un motor responde coincide con esas definiciones sobre lo que su
      estado se ve, y no cambia nada al responder.
 
-  De Anclaje, Sostén necesita una sola cosa: saber si lo anclado cambió. Eso ya está en el
-  modelo como `Grafo.movido`, y se usa de ahí. `Modulos/Anclaje.lean` no se importa.
+  De Anclaje, Sostén necesita una sola cosa: saber si lo anclado cambió afuera. Eso lo define
+  Anclaje (`Grafo.cambiado`, en `Modulos/AnclajeModelo.lean`), y Sostén da por cumplido su
+  contrato: un nodo "cayó" si cambió afuera o si se retiró.
 
   El tipo de relación "se apoya en" es un nodo que el núcleo no nombra. Aquí es un parámetro
-  de cada pregunta (`apoyo`), como en `P7_Sosten.lean`.
+  de cada pregunta (`apoyo`).
 -/
-import SldbSpec.P7_Sosten
+import SldbSpec.Modulos.AnclajeModelo
 import SldbSpec.Modulos.Grafo
 import SldbSpec.Modulos.Consulta
 
 namespace SldbSpec
+
+/-! ## Apoyarse, alcanzar, caer y estar en duda
+
+  "Un hecho vale mientras se mantiene aquello en que se apoya. Cuando un apoyo se mueve, la
+  consecuencia baja por las relaciones y no se lo lleva todo."
+  (`docs/spec/principios/fundamentos.md`, principio 7)
+-/
+
+/-- `n` se apoya directamente en `m`: hay una relación de apoyo, no retirada, de `n` a `m`. -/
+def Grafo.seApoya (g : Grafo) (apoyo n m : Ident) : Prop :=
+  ∃ r ∈ g.relaciones, r.tipo = apoyo ∧ r.origen = n ∧ r.destino = m ∧
+    ¬ g.retirado (.relacion r.ident)
+
+/-- `n` alcanza a `m` siguiendo apoyos, en cero o más pasos. -/
+inductive Grafo.Alcanza (g : Grafo) (apoyo : Ident) : Ident → Ident → Prop where
+  | aqui (n : Ident) : Alcanza g apoyo n n
+  | paso {n m k : Ident} : g.seApoya apoyo n m → Alcanza g apoyo m k → Alcanza g apoyo n k
+
+/-- Un nodo cayó como apoyo si cambió afuera (lo dice Anclaje) o si se retiró. -/
+def Grafo.caido (g : Grafo) (a : Ident) : Prop :=
+  g.cambiado a ∨ g.retirado (.nodo a)
+
+/-- Un nodo está en duda si alcanza, por apoyos, a un nodo caído. -/
+def Grafo.enDuda (g : Grafo) (apoyo n : Ident) : Prop :=
+  ∃ a, g.Alcanza apoyo n a ∧ g.caido a
+
+/-- Retirar un nodo lo deja caído como apoyo: "la consecuencia baja como cualquier otro
+    cambio". -/
+theorem retirar_tumba (g : Grafo) (au : Autor) (a : Ident) (ha : a ∈ g.nodos)
+    (hau : au.esCalculo = false) : (g.paso (.suma (.retirar au (.nodo a)))).caido a :=
+  Or.inr (retirar_se_ve g au (.nodo a) ha hau).2.2
+
+/-- Si un nodo cae, todo lo que lo alcanza queda en duda. -/
+theorem caida_baja (g : Grafo) (apoyo n a : Ident) (hn : g.Alcanza apoyo n a)
+    (hc : g.caido a) : g.enDuda apoyo n :=
+  ⟨a, hn, hc⟩
+
+/-- Un nodo que no alcanza a ningún nodo caído no está en duda: "la mayor parte del grafo no
+    tiene ningún camino desde la función y no se entera". -/
+theorem sin_camino_no_duda (g : Grafo) (apoyo n : Ident)
+    (h : ∀ a, g.caido a → ¬ g.Alcanza apoyo n a) : ¬ g.enDuda apoyo n := by
+  intro ⟨a, hn, hc⟩
+  exact h a hc hn
+
+/-- Notar un cambio no cambia qué está retirado. -/
+theorem notarCambio_mismo_retirado (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat)
+    (s : Sujeto) : (g.notarCambio au a hu).retirado s ↔ g.retirado s := by
+  have hs := notarCambio_solo_observa g au a hu
+  constructor
+  · intro ⟨f, hf, r1, r2, r3⟩
+    rcases hs.2.2.2 with e | e
+    · rw [e] at hf; exact ⟨f, hf, r1, r2, r3⟩
+    · rw [e] at hf
+      simp at hf
+      rcases hf with rfl | hf
+      · simp at r2
+      · exact ⟨f, hf, r1, r2, r3⟩
+  · intro ⟨f, hf, r1, r2, r3⟩
+    refine ⟨f, ?_, r1, r2, r3⟩
+    rcases hs.2.2.2 with e | e <;> rw [e]
+    · exact hf
+    · exact List.mem_cons_of_mem _ hf
+
+/-- Notar un cambio no altera qué alcanza a qué: los apoyos son los mismos. -/
+theorem notarCambio_mismos_apoyos (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat)
+    (apoyo n m : Ident) :
+    (g.notarCambio au a hu).seApoya apoyo n m ↔ g.seApoya apoyo n m := by
+  have hs := notarCambio_solo_observa g au a hu
+  have hret := notarCambio_mismo_retirado g au a hu
+  simp only [Grafo.seApoya]
+  rw [hs.2.1]
+  constructor
+  · intro ⟨r, hr, a1, a2, a3, a4⟩
+    exact ⟨r, hr, a1, a2, a3, fun h => a4 ((hret _).mpr h)⟩
+  · intro ⟨r, hr, a1, a2, a3, a4⟩
+    exact ⟨r, hr, a1, a2, a3, fun h => a4 ((hret _).mp h)⟩
+
+theorem alcanza_congr (g g' : Grafo) (apoyo : Ident)
+    (h : ∀ n m, g'.seApoya apoyo n m ↔ g.seApoya apoyo n m) (n k : Ident)
+    (ha : g'.Alcanza apoyo n k) : g.Alcanza apoyo n k := by
+  induction ha with
+  | aqui n => exact .aqui n
+  | paso hs _ ih => exact .paso ((h _ _).mp hs) ih
+
+/-- Notar un cambio en `a` solo puede hacer caer a `a`: cualquier otro nodo que quede caído
+    ya lo estaba. -/
+theorem notarCambio_caido_de (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat) (x : Ident)
+    (hx : x ≠ a) (hc : (g.notarCambio au a hu).caido x) : g.caido x := by
+  have hs := notarCambio_solo_observa g au a hu
+  rcases hc with ⟨h0, f, hf, r1, r2, r3, r4⟩ | hr
+  · left
+    rw [hs.2.2.1] at h0 r4
+    rcases hs.2.2.2 with e | e
+    · rw [e] at hf; exact ⟨h0, f, hf, r1, r2, r3, r4⟩
+    · rw [e] at hf
+      simp at hf
+      rcases hf with rfl | hf
+      · simp at r1
+        exact absurd r1.symm hx
+      · exact ⟨h0, f, hf, r1, r2, r3, r4⟩
+  · right
+    exact (notarCambio_mismo_retirado g au a hu _).mp hr
+
+/-- Y lo que estaba caído sigue caído. -/
+theorem notarCambio_caido_a (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat) (x : Ident)
+    (hc : g.caido x) : (g.notarCambio au a hu).caido x := by
+  have hs := notarCambio_solo_observa g au a hu
+  rcases hc with ⟨h0, f, hf, r⟩ | hr
+  · left
+    refine ⟨by rw [hs.2.2.1]; exact h0, f, ?_, by rw [hs.2.2.1]; exact r⟩
+    rcases hs.2.2.2 with e | e <;> rw [e]
+    · exact hf
+    · exact List.mem_cons_of_mem _ hf
+  · right
+    exact (notarCambio_mismo_retirado g au a hu _).mpr hr
+
+/-- Localidad: cuando cambia `a`, un nodo que no alcanza a `a` no entra en duda por eso. Si
+    queda en duda, es que ya lo estaba. -/
+theorem cambio_es_local (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat)
+    (apoyo n : Ident) (hno : ¬ g.Alcanza apoyo n a)
+    (hd : (g.notarCambio au a hu).enDuda apoyo n) : g.enDuda apoyo n := by
+  obtain ⟨x, hx, hc⟩ := hd
+  have hx' := alcanza_congr g _ apoyo (notarCambio_mismos_apoyos g au a hu apoyo) n x hx
+  refine ⟨x, hx', notarCambio_caido_de g au a hu x ?_ hc⟩
+  intro e
+  exact hno (e ▸ hx')
+
+/-- Notar un cambio no arregla nada: lo que estaba en duda sigue en duda. -/
+theorem cambio_no_arregla (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat)
+    (apoyo n : Ident) (hd : g.enDuda apoyo n) :
+    (g.notarCambio au a hu).enDuda apoyo n := by
+  obtain ⟨x, hx, hc⟩ := hd
+  exact ⟨x, alcanza_congr _ g apoyo
+    (fun n m => (notarCambio_mismos_apoyos g au a hu apoyo n m).symm) n x hx,
+    notarCambio_caido_a g au a hu x hc⟩
+
+/-- Limpiar lo calculado no cambia qué está retirado. -/
+theorem limpiar_mismo_retirado (g : Grafo) (s : Sujeto) :
+    (g.paso .limpiarCalculados).retirado s ↔ g.retirado s := by
+  constructor
+  · intro ⟨f, hf, r1, r2, r3⟩
+    simp [Grafo.paso, Grafo.limpio, Grafo.noCalculados, List.mem_filter] at hf
+    exact ⟨f, hf.1, r1, r2, r3⟩
+  · exact retirado_permanece g _ s
+
+/-- Tiene otro apoyo: se apoya directamente en algo que no está en duda. -/
+def Grafo.tieneApoyoFirme (g : Grafo) (apoyo n : Ident) : Prop :=
+  ∃ m, g.seApoya apoyo n m ∧ ¬ g.enDuda apoyo m
+
+
 
 /-! ## Los estados (propuesta)
 
@@ -36,9 +189,9 @@ namespace SldbSpec
   DECISIÓN PENDIENTE (número 1): el estado es del nodo. `docs/spec/estructuras.md` pone "en
   qué se apoya" en el hecho.
 
-  Cuidado con dos nombres. `Grafo.movido` (del modelo) dice que el ancla de un nodo notó un
-  cambio afuera. `Estado.movido` (de aquí) es el estado de un nodo al que se le cayó un apoyo
-  y le queda otro en pie. Son cosas distintas.
+  "Movido" es solo el estado de aquí (`Estado.movido`): un nodo al que se le cayó un apoyo y
+  le queda otro en pie. Que el ancla de un nodo notó un cambio se llama "cambió afuera"
+  (`Grafo.cambiado`, de Anclaje). Los nombres de los estados no están aprobados.
 -/
 
 /-- El nodo no se apoya en nada. -/
@@ -85,7 +238,7 @@ inductive Estado where
     - suelto: algo de lo que depende cayó, y ningún apoyo suyo se sostiene.
 
     El estado mira los apoyos del nodo, no al nodo. Si el propio nodo cayó (su ancla notó un
-    cambio, o se retiró) se dice aparte (`Dictamen.sabido`). -/
+    cambio, o se retiró) se dice aparte (`Vista.sabido`). -/
 def Grafo.EnEstado (g : Grafo) (apoyo n : Ident) : Estado → Prop
   | .sinApoyos => g.sinApoyos apoyo n
   | .firme => ¬ g.sinApoyos apoyo n ∧ ¬ g.apoyoEnDuda apoyo n
@@ -113,7 +266,7 @@ theorem estado_unico (g : Grafo) (apoyo n : Ident) (e e' : Estado)
     | exact absurd h2.2 h1.2
     | exact absurd h1.2 h2.2
 
-/-- Cómo se une con el modelo: `enDuda` (de `P7_Sosten.lean`) es que el nodo cayó o que cayó
+/-- Cómo se une con el modelo: `enDuda` (de arriba) es que el nodo cayó o que cayó
     algo de lo que depende. -/
 theorem enDuda_iff (g : Grafo) (apoyo n : Ident) :
     g.enDuda apoyo n ↔ g.caido n ∨ g.apoyoEnDuda apoyo n := by
@@ -204,44 +357,19 @@ theorem retirar_ultimo_apoyo (g : Grafo) (au : Autor) (apoyo n i : Ident)
   observados y declarados. No mira lo calculado. Por eso se rehace y da lo mismo.
 -/
 
-/-- Dos grafos que solo difieren en sus hechos calculados (y en su reloj). -/
-structure Grafo.IgualSinCalculados (g g' : Grafo) : Prop where
-  rels : g.relaciones = g'.relaciones
-  anclas : g.anclas = g'.anclas
-  hechos : g.noCalculados = g'.noCalculados
-
-theorem Grafo.IgualSinCalculados.symm {g g' : Grafo} (h : g.IgualSinCalculados g') :
-    g'.IgualSinCalculados g :=
-  ⟨h.rels.symm, h.anclas.symm, h.hechos.symm⟩
-
-theorem retirado_igual {g g' : Grafo} (h : g.IgualSinCalculados g') (s : Sujeto) :
-    g.retirado s ↔ g'.retirado s :=
-  ⟨retirado_noCalculados g g' h.hechos s, retirado_noCalculados g' g h.hechos.symm s⟩
-
-theorem movido_de {g g' : Grafo} (h : g.IgualSinCalculados g') (a : Ident)
-    (hm : g.movido a) : g'.movido a := by
-  obtain ⟨an, hv, f, hf, r1, r2, r3, r4⟩ := hm
-  refine ⟨an, ?_, f, ?_, r1, r2, r3, r4⟩
-  · simp only [Grafo.anclaVigente] at hv ⊢
-    rw [← h.anclas]; exact hv
-  · have : f ∈ g.noCalculados := by simp [Grafo.noCalculados, List.mem_filter, hf, r2]
-    rw [h.hechos] at this
-    simp [Grafo.noCalculados, List.mem_filter] at this
-    exact this.1
-
 theorem caido_igual {g g' : Grafo} (h : g.IgualSinCalculados g') (a : Ident) :
     g.caido a ↔ g'.caido a := by
   simp only [Grafo.caido]
-  exact or_congr ⟨movido_de h a, movido_de h.symm a⟩ (retirado_igual h _)
+  exact or_congr ⟨cambiado_de h a, cambiado_de h.symm a⟩ (retirado_igual h _)
 
 theorem seApoya_igual {g g' : Grafo} (h : g.IgualSinCalculados g') (apoyo n m : Ident) :
     g.seApoya apoyo n m ↔ g'.seApoya apoyo n m := by
-  simp only [Grafo.seApoya, h.rels]
+  simp only [Grafo.seApoya]
   constructor
   · intro ⟨r, hr, a1, a2, a3, a4⟩
-    exact ⟨r, hr, a1, a2, a3, fun x => a4 ((retirado_igual h _).mpr x)⟩
+    exact ⟨r, (h.rels r).mp hr, a1, a2, a3, fun x => a4 ((retirado_igual h _).mpr x)⟩
   · intro ⟨r, hr, a1, a2, a3, a4⟩
-    exact ⟨r, hr, a1, a2, a3, fun x => a4 ((retirado_igual h _).mp x)⟩
+    exact ⟨r, (h.rels r).mpr hr, a1, a2, a3, fun x => a4 ((retirado_igual h _).mp x)⟩
 
 theorem alcanza_igual {g g' : Grafo} (h : g.IgualSinCalculados g') (apoyo n k : Ident) :
     g.Alcanza apoyo n k ↔ g'.Alcanza apoyo n k :=
@@ -281,14 +409,81 @@ theorem enEstado_de {g g' : Grafo} (h : g.IgualSinCalculados g') (apoyo n : Iden
   · exact ⟨hduda.mp he.1, fun x => he.2 (hpie.mpr x)⟩
   · exact hsin.mp he
 
+theorem igual_de_noCalculados {g g' : Grafo} (hr : g.relaciones = g'.relaciones)
+    (hh : g.noCalculados = g'.noCalculados) : g.IgualSinCalculados g' := by
+  refine ⟨fun r => by rw [hr], fun x hx => ?_⟩
+  have a : x ∈ g.noCalculados ↔ x ∈ g.hechos := by
+    simp [Grafo.noCalculados, List.mem_filter, hx]
+  have b : x ∈ g'.noCalculados ↔ x ∈ g'.hechos := by
+    simp [Grafo.noCalculados, List.mem_filter, hx]
+  rw [← a, ← b, hh]
+
+/-- Localidad de los cuatro estados. Si dos grafos tienen los mismos apoyos y los mismos nodos
+    caídos salvo quizá `a`, un nodo que no alcanza a `a` tiene el mismo estado en los dos. -/
+theorem enEstado_local {g g' : Grafo} {apoyo a : Ident}
+    (hs : ∀ n m, g'.seApoya apoyo n m ↔ g.seApoya apoyo n m)
+    (hc : ∀ k, k ≠ a → (g'.caido k ↔ g.caido k)) (x : Ident)
+    (hno : ¬ g.Alcanza apoyo x a) (e : Estado) :
+    g'.EnEstado apoyo x e ↔ g.EnEstado apoyo x e := by
+  have halc : ∀ n k, g'.Alcanza apoyo n k ↔ g.Alcanza apoyo n k := fun n k =>
+    ⟨alcanza_congr g g' apoyo hs n k, alcanza_congr g' g apoyo (fun n m => (hs n m).symm) n k⟩
+  have hne : ∀ y, ¬ g.Alcanza apoyo y a → y ≠ a := fun y hy e => hy (e ▸ .aqui y)
+  have baja : ∀ y m, ¬ g.Alcanza apoyo y a → g.seApoya apoyo y m → ¬ g.Alcanza apoyo m a :=
+    fun y m hy hm hma => hy (.paso hm hma)
+  have s1 : ∀ y, g'.SeSostiene apoyo y → ¬ g.Alcanza apoyo y a → g.SeSostiene apoyo y := by
+    intro y hy
+    induction hy with
+    | base hc' hsin =>
+      intro hy
+      exact .base (fun c => hc' ((hc _ (hne _ hy)).mpr c)) (fun m hm => hsin m ((hs _ m).mpr hm))
+    | por hc' hm _ ih =>
+      intro hy
+      exact .por (fun c => hc' ((hc _ (hne _ hy)).mpr c)) ((hs _ _).mp hm)
+        (ih (baja _ _ hy ((hs _ _).mp hm)))
+  have s2 : ∀ y, g.SeSostiene apoyo y → ¬ g.Alcanza apoyo y a → g'.SeSostiene apoyo y := by
+    intro y hy
+    induction hy with
+    | base hc' hsin =>
+      intro hy
+      exact .base (fun c => hc' ((hc _ (hne _ hy)).mp c)) (fun m hm => hsin m ((hs _ m).mp hm))
+    | por hc' hm _ ih =>
+      intro hy
+      exact .por (fun c => hc' ((hc _ (hne _ hy)).mp c)) ((hs _ _).mpr hm) (ih (baja _ _ hy hm))
+  have hsin : g'.sinApoyos apoyo x ↔ g.sinApoyos apoyo x :=
+    forall_congr' (fun m => not_congr (hs x m))
+  have hduda : g'.apoyoEnDuda apoyo x ↔ g.apoyoEnDuda apoyo x := by
+    constructor
+    · intro ⟨k, ⟨m, hm, hk⟩, hck⟩
+      have hm' := (hs x m).mp hm
+      have hk' := (halc m k).mp hk
+      exact ⟨k, ⟨m, hm', hk'⟩, (hc k (fun e => hno (.paso hm' (e ▸ hk')))).mp hck⟩
+    · intro ⟨k, ⟨m, hm, hk⟩, hck⟩
+      exact ⟨k, ⟨m, (hs x m).mpr hm, (halc m k).mpr hk⟩,
+        (hc k (fun e => hno (.paso hm (e ▸ hk)))).mpr hck⟩
+  have hpie : g'.apoyoEnPie apoyo x ↔ g.apoyoEnPie apoyo x := by
+    constructor
+    · intro ⟨m, hm, hsm⟩
+      have hm' := (hs x m).mp hm
+      exact ⟨m, hm', s1 m hsm (baja x m hno hm')⟩
+    · intro ⟨m, hm, hsm⟩
+      exact ⟨m, (hs x m).mpr hm, s2 m hsm (baja x m hno hm)⟩
+  cases e <;> simp only [Grafo.EnEstado, hsin, hduda, hpie]
+
+/-- Un cambio es local para los cuatro estados: cuando cambia `a`, un nodo que no alcanza a
+    `a` queda en el mismo estado. Antes estaba probado solo para "en duda". -/
+theorem cambio_es_local_para_el_estado (g : Grafo) (au : Autor) (a : Ident) (hu : Option Nat)
+    (apoyo x : Ident) (hno : ¬ g.Alcanza apoyo x a) (e : Estado) :
+    (g.notarCambio au a hu).EnEstado apoyo x e ↔ g.EnEstado apoyo x e :=
+  enEstado_local (notarCambio_mismos_apoyos g au a hu apoyo)
+    (fun k hk => ⟨notarCambio_caido_de g au a hu k hk, notarCambio_caido_a g au a hu k⟩) x hno e
+
 theorem limpiar_igual (g : Grafo) : (g.paso .limpiarCalculados).IgualSinCalculados g :=
   have h := limpiar_conserva g
-  ⟨h.2.2.1, h.2.2.2, h.1⟩
+  igual_de_noCalculados h.2.2 h.1
 
 theorem recalcular_igual (g : Grafo) (c : Calculo) :
     (g.paso (.recalcular c)).IgualSinCalculados g :=
-  have h := recalcular_conserva_resto g c
-  ⟨h.2.1, h.2.2, recalcular_conserva g c⟩
+  igual_de_noCalculados (recalcular_conserva_resto g c).2 (recalcular_conserva g c)
 
 /-- Borrar lo calculado, o rehacerlo con cualquier cálculo, no cambia el estado de ningún
     nodo. -/
@@ -447,38 +642,8 @@ theorem mem_dependientesL (g : Grafo) (apoyo a x : Ident) :
 
 /-! ### Decidir si un nodo cayó -/
 
-def Dicho.esCambio : Dicho → Bool
-  | .cambio _ => true
-  | _ => false
-
-theorem Dicho.esCambio_iff (d : Dicho) : d.esCambio = true ↔ ∃ hu, d = .cambio hu := by
-  cases d <;> simp [Dicho.esCambio]
-
-/-- Si el ancla vigente de un nodo notó un cambio, calculado. -/
-def Grafo.movidoB (g : Grafo) (a : Ident) : Bool :=
-  match g.anclaVigente a with
-  | none => false
-  | some an => g.hechos.any (fun f => decide (f.sujeto = .nodo a) && decide (f.como = .observado)
-      && f.dice.esCambio && decide (an.cuando < f.cuando))
-
-theorem movidoB_iff (g : Grafo) (a : Ident) : g.movidoB a = true ↔ g.movido a := by
-  simp only [Grafo.movidoB, Grafo.movido]
-  cases g.anclaVigente a with
-  | none => simp
-  | some an =>
-    simp only [List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq, Dicho.esCambio_iff,
-      Option.some.injEq, exists_eq_left']
-    constructor
-    · intro ⟨f, hf, ⟨⟨h1, h2⟩, h3⟩, h4⟩
-      exact ⟨f, hf, h1, h2, h3, h4⟩
-    · intro ⟨f, hf, h1, h2, h3, h4⟩
-      exact ⟨f, hf, ⟨⟨h1, h2⟩, h3⟩, h4⟩
-
-instance (g : Grafo) (a : Ident) : Decidable (g.movido a) :=
-  decidable_of_iff _ (movidoB_iff g a)
-
 instance (g : Grafo) (a : Ident) : Decidable (g.caido a) :=
-  inferInstanceAs (Decidable (g.movido a ∨ g.retirado (.nodo a)))
+  inferInstanceAs (Decidable (g.cambiado a ∨ g.retirado (.nodo a)))
 
 /-! ### Decidir el estado -/
 
@@ -635,22 +800,18 @@ def Grafo.zona (g : Grafo) (apoyo : Ident) (ids : List Ident) : Cuenta :=
 
 /-- Lo que Sostén dice de un nodo: su estado por sus apoyos y si él mismo cayó, o que no se
     pudo mirar. -/
-inductive Dictamen where
-  | sabido (e : Estado) (cayo : Bool)
-  | noSeMiro (porque : List String)
+structure Dictamen where
+  estado : Estado
+  cayo : Bool
   deriving DecidableEq, Repr
 
-def Dictamen.estado? : Dictamen → Option Estado
-  | .sabido e _ => some e
-  | .noSeMiro _ => none
+/-- El dictamen de un nodo que sí se miró. "No se pudo mirar" es el de todo el kernel
+    (`Vista.noSeMiro`): no se puede construir sin un aviso que diga por qué. -/
+@[match_pattern] abbrev Vista.sabido (e : Estado) (cayo : Bool) : Vista Dictamen := .vio ⟨e, cayo⟩
 
-/-- Una respuesta fiel a lo que se preguntó (`P`): no inventa, si dice que miró todo no se le
-    escapó nada, y si no pudo mirar no entrega nada. Es `Consulta.Honesta`, dicha de una
-    respuesta sola. -/
-structure Respuesta.Fiel {α : Type} (r : Respuesta α) (P : α → Prop) : Prop where
-  no_inventa : ∀ x, x ∈ r.hallado → P x
-  todo_es_todo : r.alcance = .todo → ∀ x, P x → x ∈ r.hallado
-  nada_es_nada : ∀ p, r.alcance = .nada p → r.hallado = []
+def Vista.estado? : Vista Dictamen → Option Estado
+  | .vio d => some d.estado
+  | .noSeMiro _ _ => none
 
 /-- Una implementación del módulo Sostén sobre un estado `S`. Cada pregunta lleva el tipo de
     relación por el que baja el cambio (`apoyo`).
@@ -658,11 +819,11 @@ structure Respuesta.Fiel {α : Type} (r : Respuesta α) (P : α → Prop) : Prop
     Sostén no tiene operaciones que escriban: "no arregla nada" (`modulos.md`). -/
 structure ModuloSosten (S : Type) where
   /-- De qué depende un nodo. -/
-  dependeDe : S → (apoyo n : Ident) → S × Respuesta Ident
+  dependeDe : S → (apoyo n : Ident) → S × Mirada Ident
   /-- Quiénes dependen de un nodo: a quién le baja un cambio suyo. -/
-  dependientes : S → (apoyo a : Ident) → S × Respuesta Ident
+  dependientes : S → (apoyo a : Ident) → S × Mirada Ident
   /-- El estado de un nodo. -/
-  estado : S → (apoyo n : Ident) → S × Dictamen
+  estado : S → (apoyo n : Ident) → S × Vista Dictamen
 
 namespace ModuloSosten
 
@@ -675,18 +836,21 @@ structure Cumple (m : ModuloSosten S) (G : ModuloGrafo S) (C : ModuloConsulta S 
   dependeDe_no_cambia : ∀ s apoyo n, G.ver (m.dependeDe s apoyo n).1 = G.ver s
   dependientes_no_cambia : ∀ s apoyo a, G.ver (m.dependientes s apoyo a).1 = G.ver s
   estado_no_cambia : ∀ s apoyo n, G.ver (m.estado s apoyo n).1 = G.ver s
+  /-- Toda respuesta trae un aviso por cada cosa que dice que quedó sin mirar. -/
+  dependeDe_bien : ∀ s apoyo n, (m.dependeDe s apoyo n).2.Bien
+  dependientes_bien : ∀ s apoyo a, (m.dependientes s apoyo a).2.Bien
   /-- Lo que dice que un nodo depende coincide con el modelo. -/
   dependeDe_fiel : ∀ s apoyo n,
-    (m.dependeDe s apoyo n).2.Fiel (fun k => (G.ver s).Depende apoyo n k)
+    (m.dependeDe s apoyo n).2.respuesta.Honesta (fun k => (G.ver s).Depende apoyo n k)
   /-- Lo que dice que depende de un nodo coincide con el modelo. -/
   dependientes_fiel : ∀ s apoyo a,
-    (m.dependientes s apoyo a).2.Fiel (fun x => (G.ver s).Depende apoyo x a)
+    (m.dependientes s apoyo a).2.respuesta.Honesta (fun x => (G.ver s).Depende apoyo x a)
   /-- Si dice un estado, es el del modelo; y dice que el nodo cayó solo si cayó. -/
   estado_cierto : ∀ s apoyo n e c, (m.estado s apoyo n).2 = .sabido e c →
     (G.ver s).EnEstado apoyo n e ∧ (c = true ↔ (G.ver s).caido n)
   /-- En un estado listo siempre mira todo y siempre dice el estado. -/
-  listo_dependeDe : ∀ s apoyo n, C.listo s → (m.dependeDe s apoyo n).2.alcance = .todo
-  listo_dependientes : ∀ s apoyo a, C.listo s → (m.dependientes s apoyo a).2.alcance = .todo
+  listo_dependeDe : ∀ s apoyo n, C.listo s → (m.dependeDe s apoyo n).2.respuesta.alcance = .todo
+  listo_dependientes : ∀ s apoyo a, C.listo s → (m.dependientes s apoyo a).2.respuesta.alcance = .todo
   listo_estado : ∀ s apoyo n, C.listo s → ∃ e c, (m.estado s apoyo n).2 = .sabido e c
 
 /-! ## Lo que sale de las leyes -/
@@ -714,8 +878,11 @@ theorem estado_se_rehace_igual (m : ModuloSosten S) (G : ModuloGrafo S)
     (h2 : (m.estado (G.paso s op) apoyo n).2 = .sabido e' c') : e = e' ∧ c = c' := by
   have ⟨a1, b1⟩ := h.estado_cierto _ apoyo n e c h1
   have ⟨a2, b2⟩ := h.estado_cierto _ apoyo n e' c' h2
-  rw [hG.fiel] at a2 b2
-  have hig : ((G.ver s).paso op).IgualSinCalculados (G.ver s) := by
+  obtain ⟨i, t, _, he, _, _⟩ := hG.fiel s op
+  have hcon : ((G.ver s).con i t).IgualSinCalculados (G.ver s) :=
+    ⟨fun _ => Iff.rfl, fun _ _ => Iff.rfl⟩
+  have hig : (G.ver (G.paso s op)).IgualSinCalculados (G.ver s) := by
+    refine he.igualSinCalculados.symm.trans (Grafo.IgualSinCalculados.trans ?_ hcon)
     rcases hop with rfl | rfl
     · exact limpiar_igual _
     · exact recalcular_igual _ _
@@ -738,15 +905,15 @@ theorem preparar_y_estado (m : ModuloSosten S) (G : ModuloGrafo S) (C : ModuloCo
     está en duda (en el sentido del modelo). -/
 theorem cambio_baja (m : ModuloSosten S) (G : ModuloGrafo S) (C : ModuloConsulta S Q α)
     (h : m.Cumple G C) (s : S) (apoyo a x : Ident) (hc : (G.ver s).caido a)
-    (hx : x ∈ (m.dependientes s apoyo a).2.hallado) : (G.ver s).enDuda apoyo x :=
+    (hx : x ∈ (m.dependientes s apoyo a).2.respuesta.hallado) : (G.ver s).enDuda apoyo x :=
   (enDuda_iff _ apoyo x).mpr (Or.inr ⟨a, (h.dependientes_fiel s apoyo a).no_inventa x hx, hc⟩)
 
 /-- Y no se lo lleva todo: si el motor dice que miró todo, lo que no entregó no depende del
     nodo. "La mayor parte del grafo no tiene ningún camino desde la función y no se entera." -/
 theorem fuera_no_se_entera (m : ModuloSosten S) (G : ModuloGrafo S) (C : ModuloConsulta S Q α)
     (h : m.Cumple G C) (s : S) (apoyo a x : Ident)
-    (ht : (m.dependientes s apoyo a).2.alcance = .todo)
-    (hx : x ∉ (m.dependientes s apoyo a).2.hallado) : ¬ (G.ver s).Depende apoyo x a :=
+    (ht : (m.dependientes s apoyo a).2.respuesta.alcance = .todo)
+    (hx : x ∉ (m.dependientes s apoyo a).2.respuesta.hallado) : ¬ (G.ver s).Depende apoyo x a :=
   fun hd => hx ((h.dependientes_fiel s apoyo a).todo_es_todo ht x hd)
 
 /-- Si el motor dice que un nodo está firme y que no cayó, el nodo no está en duda. -/
@@ -777,8 +944,8 @@ theorem zona_lista (m : ModuloSosten S) (G : ModuloGrafo S) (C : ModuloConsulta 
 
 /-- El Sostén que dice que todo está firme. -/
 def todoFirme : ModuloSosten S :=
-  { dependeDe := fun s _ _ => (s, { hallado := [], alcance := .parte ["no miré"] })
-    dependientes := fun s _ _ => (s, { hallado := [], alcance := .parte ["no miré"] })
+  { dependeDe := fun s _ _ => (s, Mirada.de "sosten" { hallado := [], alcance := .parte ["no miré"] })
+    dependientes := fun s _ _ => (s, Mirada.de "sosten" { hallado := [], alcance := .parte ["no miré"] })
     estado := fun s _ _ => (s, .sabido .firme false) }
 
 /-- No cumple en cuanto algún nodo, en algún estado, no está firme. -/
@@ -790,9 +957,9 @@ theorem todoFirme_no_cumple (G : ModuloGrafo S) (C : ModuloConsulta S Q α) (s :
 
 /-- El Sostén que nunca sabe. Nunca miente, y no sirve. -/
 def nuncaSabe : ModuloSosten S :=
-  { dependeDe := fun s _ _ => (s, { hallado := [], alcance := .nada ["no miré"] })
-    dependientes := fun s _ _ => (s, { hallado := [], alcance := .nada ["no miré"] })
-    estado := fun s _ _ => (s, .noSeMiro ["no miré"]) }
+  { dependeDe := fun s _ _ => (s, Mirada.de "sosten" { hallado := [], alcance := .nada ["no miré"] })
+    dependientes := fun s _ _ => (s, Mirada.de "sosten" { hallado := [], alcance := .nada ["no miré"] })
+    estado := fun s _ _ => (s, .noSeMiro (Aviso.noMire "sosten" "" "no miré") []) }
 
 /-- No cumple con ningún módulo Consulta que cumpla su contrato: `preparar` deja un estado
     listo, y ahí Sostén tiene que decir el estado. -/
@@ -806,7 +973,7 @@ theorem nuncaSabe_no_cumple (G : ModuloGrafo S) (C : ModuloConsulta S Q α) (L :
     depende de algo. -/
 theorem nadaDepende_no_cumple (m : ModuloSosten S) (G : ModuloGrafo S)
     (C : ModuloConsulta S Q α) (s : S) (apoyo a x : Ident)
-    (hm : (m.dependientes s apoyo a).2 = { hallado := [], alcance := .todo })
+    (hm : (m.dependientes s apoyo a).2.respuesta = { hallado := [], alcance := .todo })
     (hd : (G.ver s).Depende apoyo x a) : ¬ m.Cumple G C := by
   intro h
   have := (h.dependientes_fiel s apoyo a).todo_es_todo (by rw [hm]) x hd
@@ -817,38 +984,45 @@ theorem nadaDepende_no_cumple (m : ModuloSosten S) (G : ModuloGrafo S)
     esa operación cambia algo. "No arregla nada" (`modulos.md`). -/
 theorem arreglar_no_cumple (m : ModuloSosten S) (G : ModuloGrafo S) (C : ModuloConsulta S Q α)
     (hG : G.Cumple) (op : Op) (s : S) (apoyo n : Ident)
-    (hp : (m.estado s apoyo n).1 = G.paso s op) (hc : (G.ver s).paso op ≠ G.ver s) :
+    (hp : (m.estado s apoyo n).1 = G.paso s op)
+    (hc : ∀ i t, ¬ Grafo.MismoContenido (((G.ver s).con i t).paso op) (G.ver s)) :
     ¬ m.Cumple G C := by
   intro h
   have := h.estado_no_cambia s apoyo n
-  rw [hp, hG.fiel] at this
-  exact hc this
+  obtain ⟨i, t, _, he, _, _⟩ := hG.fiel s op
+  rw [hp] at this
+  rw [this] at he
+  exact hc i t he
 
 /-! ## El contrato se puede cumplir -/
 
 /-- El modelo, visto como Sostén de sí mismo: calcula todo desde el grafo. -/
-def referencia : ModuloSosten Grafo :=
-  { dependeDe := fun g apoyo n => (g, { hallado := g.dependeDeL apoyo n, alcance := .todo })
-    dependientes := fun g apoyo a => (g, { hallado := g.dependientesL apoyo a, alcance := .todo })
-    estado := fun g apoyo n => (g, .sabido (g.estado apoyo n) (decide (g.caido n))) }
+def referencia : ModuloSosten GrafoBien :=
+  { dependeDe := fun g apoyo n =>
+      (g, Mirada.de "sosten" { hallado := g.val.dependeDeL apoyo n, alcance := .todo })
+    dependientes := fun g apoyo a =>
+      (g, Mirada.de "sosten" { hallado := g.val.dependientesL apoyo a, alcance := .todo })
+    estado := fun g apoyo n => (g, .sabido (g.val.estado apoyo n) (decide (g.val.caido n))) }
 
 /-- Cumple con cualquier módulo Consulta sobre el mismo estado. -/
-theorem referencia_cumple (C : ModuloConsulta Grafo Q α) :
+theorem referencia_cumple (C : ModuloConsulta GrafoBien Q α) :
     referencia.Cumple ModuloGrafo.referencia C :=
   { dependeDe_no_cambia := fun _ _ _ => rfl
     dependientes_no_cambia := fun _ _ _ => rfl
     estado_no_cambia := fun _ _ _ => rfl
+    dependeDe_bien := fun _ _ _ => Mirada.de_bien _ _
+    dependientes_bien := fun _ _ _ => Mirada.de_bien _ _
     dependeDe_fiel := fun g apoyo n =>
-      ⟨fun k hk => (mem_dependeDeL g apoyo n k).mp hk,
-       fun _ k hk => (mem_dependeDeL g apoyo n k).mpr hk,
+      ⟨fun k hk => (mem_dependeDeL g.val apoyo n k).mp hk,
+       fun _ k hk => (mem_dependeDeL g.val apoyo n k).mpr hk,
        fun p hp => by cases hp⟩
     dependientes_fiel := fun g apoyo a =>
-      ⟨fun x hx => (mem_dependientesL g apoyo a x).mp hx,
-       fun _ x hx => (mem_dependientesL g apoyo a x).mpr hx,
+      ⟨fun x hx => (mem_dependientesL g.val apoyo a x).mp hx,
+       fun _ x hx => (mem_dependientesL g.val apoyo a x).mpr hx,
        fun p hp => by cases hp⟩
     estado_cierto := fun g apoyo n e c hd => by
       cases hd
-      exact ⟨estado_correcto g apoyo n, by simp [ModuloGrafo.referencia]⟩
+      exact ⟨estado_correcto g.val apoyo n, by simp [ModuloGrafo.referencia]⟩
     listo_dependeDe := fun _ _ _ _ => rfl
     listo_dependientes := fun _ _ _ _ => rfl
     listo_estado := fun _ _ _ _ => ⟨_, _, rfl⟩ }
@@ -867,22 +1041,22 @@ def retirada (n : Ident) : Hecho := ⟨.nodo n, .persona "ana", .declarado, 0, .
 
 /-- El párrafo se apoya solo en la función, y la función cayó. -/
 def soloLaFuncion : Grafo :=
-  { nodos := [2, 1, 0], relaciones := [⟨4, 0, 1, 2⟩], hechos := [retirada 2], anclas := [],
+  { nodos := [2, 1, 0], relaciones := [⟨4, 0, 1, 2⟩], hechos := [retirada 2],
     siguiente := 5, reloj := 5 }
 
 /-- El párrafo se apoya en la función y en una prueba. La función cayó; la prueba no. -/
 def conPrueba : Grafo :=
   { nodos := [3, 2, 1, 0], relaciones := [⟨5, 0, 1, 3⟩, ⟨4, 0, 1, 2⟩],
-    hechos := [retirada 2], anclas := [], siguiente := 6, reloj := 6 }
+    hechos := [retirada 2], siguiente := 6, reloj := 6 }
 
 /-- Lo mismo, pero la prueba se apoya en la función: no es un apoyo independiente. -/
 def pruebaDeLaFuncion : Grafo :=
   { nodos := [3, 2, 1, 0], relaciones := [⟨6, 0, 3, 2⟩, ⟨5, 0, 1, 3⟩, ⟨4, 0, 1, 2⟩],
-    hechos := [retirada 2], anclas := [], siguiente := 7, reloj := 7 }
+    hechos := [retirada 2], siguiente := 7, reloj := 7 }
 
 /-- Dos nodos que se apoyan uno en el otro, y nada cayó. -/
 def ciclo : Grafo :=
-  { nodos := [2, 1, 0], relaciones := [⟨4, 0, 2, 1⟩, ⟨3, 0, 1, 2⟩], hechos := [], anclas := [],
+  { nodos := [2, 1, 0], relaciones := [⟨4, 0, 2, 1⟩, ⟨3, 0, 1, 2⟩], hechos := [],
     siguiente := 5, reloj := 5 }
 
 /-- Con un solo apoyo y caído, el párrafo queda suelto. -/
@@ -899,9 +1073,13 @@ theorem ciclo_firme_y_sin_base :
     ciclo.estado 0 1 = .firme ∧ ciclo.seSostieneB 0 1 = false := by decide
 
 /-- Sobre el primer grafo, decir que todo está firme no cumple el contrato. -/
-theorem todoFirme_falla {Q α : Type} (C : ModuloConsulta Grafo Q α) :
-    ¬ (ModuloSosten.todoFirme : ModuloSosten Grafo).Cumple ModuloGrafo.referencia C :=
-  ModuloSosten.todoFirme_no_cumple _ C soloLaFuncion 0 1 (by decide)
+theorem soloLaFuncion_bien : soloLaFuncion.Bien := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [soloLaFuncion, retirada, Grafo.existe] <;> omega
+
+theorem todoFirme_falla {Q α : Type} (C : ModuloConsulta GrafoBien Q α) :
+    ¬ (ModuloSosten.todoFirme : ModuloSosten GrafoBien).Cumple ModuloGrafo.referencia C :=
+  ModuloSosten.todoFirme_no_cumple _ C ⟨soloLaFuncion, soloLaFuncion_bien⟩ 0 1 (by decide)
 
 end Ejemplo
 
@@ -909,9 +1087,9 @@ end Ejemplo
 ## Abierto
 
 - **Los estados son una propuesta** (decisiones 1, 2 y 24 de `docs/spec/lean/README.md`).
-- **Anclar de nuevo un apoyo** (decisión 3). Este contrato sigue a `Grafo.caido` del modelo.
-  Si se decide que cada dependiente necesita su propia revisión, cambia `P7_Sosten.lean` y el
-  contrato queda igual.
+- **Anclar de nuevo un apoyo** (decisión 3). Este contrato sigue a `Grafo.caido`. Si se decide
+  que cada dependiente necesita su propia revisión, cambia esa definición y el contrato queda
+  igual.
 - **Un ciclo sin base.** Aquí no se sostiene, y no es un error por sí solo: si nada cayó, sus
   nodos están firmes. Falta decidir si debe informarse como hallazgo aunque nada haya caído.
 - **Por qué relaciones baja un cambio.** Aquí por un tipo, que se pasa en cada pregunta.

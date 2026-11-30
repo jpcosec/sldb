@@ -12,22 +12,9 @@
   comparando el grafo antes y después (etapa 2, módulo Consulta).
 -/
 import SldbSpec.Basico
+import SldbSpec.Modulos.Hallazgos
 
 namespace SldbSpec
-
-/-- Hasta dónde miró una consulta. -/
-inductive Alcance where
-  | todo                              -- miró todo lo que la pregunta pedía
-  | parte (falto : List String)       -- miró una parte, y dice qué faltó
-  | nada (porque : List String)       -- no pudo mirar, y dice por qué
-  deriving DecidableEq, Repr
-
-/-- Una respuesta: lo que encontró y hasta dónde miró. No se puede construir una respuesta
-    sin decir el alcance. -/
-structure Respuesta (α : Type) where
-  hallado : List α
-  alcance : Alcance
-  deriving Repr
 
 /-- Una consulta es una función del grafo a una respuesta. Un eje es esto mismo: una consulta
     que entrega nodos (estructuras.md, "Eje"). -/
@@ -43,10 +30,25 @@ abbrev Eje := Consulta Ident
     Cuándo una consulta está obligada a mirar depende de qué tiene a mano el motor (un índice
     construido, una fuente legible), y eso es del contrato del módulo Consulta, no del modelo
     (concilio, segunda vuelta). -/
-structure Consulta.Honesta {α : Type} (q : Consulta α) (cumple : Grafo → α → Prop) : Prop where
-  no_inventa : ∀ g x, x ∈ (q g).hallado → cumple g x
-  todo_es_todo : ∀ g, (q g).alcance = .todo → ∀ x, cumple g x → x ∈ (q g).hallado
-  nada_es_nada : ∀ g p, (q g).alcance = .nada p → (q g).hallado = []
+def Consulta.Honesta {α : Type} (q : Consulta α) (cumple : Grafo → α → Prop) : Prop :=
+  ∀ g, (q g).Honesta (cumple g)
+
+theorem Consulta.Honesta.de {α : Type} {q : Consulta α} {cumple : Grafo → α → Prop}
+    (a : ∀ g x, x ∈ (q g).hallado → cumple g x)
+    (b : ∀ g, (q g).alcance = .todo → ∀ x, cumple g x → x ∈ (q g).hallado)
+    (c : ∀ g p, (q g).alcance = .nada p → (q g).hallado = []) : q.Honesta cumple :=
+  fun g => ⟨a g, b g, c g⟩
+
+theorem Consulta.Honesta.no_inventa {α : Type} {q : Consulta α} {cumple : Grafo → α → Prop}
+    (h : q.Honesta cumple) : ∀ g x, x ∈ (q g).hallado → cumple g x := fun g => (h g).no_inventa
+
+theorem Consulta.Honesta.todo_es_todo {α : Type} {q : Consulta α} {cumple : Grafo → α → Prop}
+    (h : q.Honesta cumple) : ∀ g, (q g).alcance = .todo → ∀ x, cumple g x → x ∈ (q g).hallado :=
+  fun g => (h g).todo_es_todo
+
+theorem Consulta.Honesta.nada_es_nada {α : Type} {q : Consulta α} {cumple : Grafo → α → Prop}
+    (h : q.Honesta cumple) : ∀ g p, (q g).alcance = .nada p → (q g).hallado = [] :=
+  fun g => (h g).nada_es_nada
 
 /-- En una consulta honesta, una respuesta vacía que dice haber mirado todo significa que no
     hay nada. -/
@@ -60,19 +62,6 @@ theorem vacio_y_todo_es_no_hay {α : Type} (q : Consulta α) (cumple : Grafo →
 
 /-! ## El cruce de ejes -/
 
-/-- Juntar dos alcances: lo que faltó en cualquiera de los dos falta en el cruce, y no
-    depende del orden en que se pregunte. -/
-def Alcance.junta : Alcance → Alcance → Alcance
-  | .todo, .todo => .todo
-  | .nada p, .nada q => .nada (p ++ q)
-  | .nada p, .parte q => .nada (p ++ q)
-  | .parte p, .nada q => .nada (p ++ q)
-  | .nada p, .todo => .nada p
-  | .todo, .nada q => .nada q
-  | .parte p, .parte q => .parte (p ++ q)
-  | .parte p, .todo => .parte p
-  | .todo, .parte q => .parte q
-
 /-- El cruce de dos ejes: lo que está en los dos. Si alguno no pudo mirar, el cruce no
     entrega nada. -/
 def Eje.cruce (a b : Eje) : Eje := fun g =>
@@ -84,43 +73,24 @@ def Eje.cruce (a b : Eje) : Eje := fun g =>
       | _ => ra.hallado.filter (fun i => rb.hallado.contains i)
     alcance := al }
 
-/-- El cruce dice que miró todo solo si los dos miraron todo. -/
-theorem junta_todo (x y : Alcance) : x.junta y = .todo ↔ x = .todo ∧ y = .todo := by
-  cases x <;> cases y <;> simp [Alcance.junta]
-
-/-- Si alguno de los dos no pudo mirar, el cruce no pudo mirar, en cualquier orden. -/
-theorem junta_nada (x y : Alcance) (h : (∃ p, x = .nada p) ∨ (∃ p, y = .nada p)) :
-    ∃ p, x.junta y = .nada p := by
-  rcases h with ⟨p, rfl⟩ | ⟨p, rfl⟩
-  · cases y <;> exact ⟨_, rfl⟩
-  · cases x <;> exact ⟨_, rfl⟩
-
-/-- La clase de alcance que resulta no depende del orden en que se pregunte. Las causas son
-    las mismas, en otro orden: como listas no son iguales, y por eso el teorema habla de la
-    clase y no de la igualdad. -/
-theorem junta_no_depende_del_orden (x y : Alcance) :
-    (x.junta y = .todo ↔ y.junta x = .todo) ∧
-    ((∃ p, x.junta y = .nada p) ↔ (∃ p, y.junta x = .nada p)) ∧
-    ((∃ p, x.junta y = .parte p) ↔ (∃ p, y.junta x = .parte p)) := by
-  cases x <;> cases y <;> simp [Alcance.junta]
-
 /-- El cruce de dos ejes honestos es honesto respecto de cumplir las dos cosas. -/
 theorem cruce_honesto (a b : Eje) (ca cb : Grafo → Ident → Prop) (ha : a.Honesta ca)
     (hb : b.Honesta cb) : (Eje.cruce a b).Honesta (fun g i => ca g i ∧ cb g i) := by
+  intro g
   refine ⟨?_, ?_, ?_⟩
-  · intro g x hx
+  · intro x hx
     simp only [Eje.cruce] at hx
     split at hx
     · cases hx
     · simp [List.mem_filter] at hx
       exact ⟨ha.no_inventa g x hx.1, hb.no_inventa g x hx.2⟩
-  · intro g ht x hx
+  · intro ht x hx
     simp only [Eje.cruce] at ht ⊢
     have ⟨h1, h2⟩ := (junta_todo _ _).mp ht
     rw [ht]
     simp [List.mem_filter]
     exact ⟨ha.todo_es_todo g h1 x hx.1, hb.todo_es_todo g h2 x hx.2⟩
-  · intro g p hp
+  · intro p hp
     simp only [Eje.cruce] at hp ⊢
     rw [hp]
 

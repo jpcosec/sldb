@@ -70,6 +70,11 @@ structure ModuloArboles (A P D : Type) where
       ambigua, y no se elige (`docs/spec/principios/criterios.md`, principio 8: rechaza "elegir
       en silencio entre dos funciones que calzan con el nombre citado"). -/
   resolver : A → D → List P
+  /-- Escribir un "dónde": la fuente y la dirección, como el texto que guarda un ancla. -/
+  donde : String → D → String
+  /-- Leer un "dónde": qué fuente y qué dirección dentro de ella. Quien emite las direcciones
+      es quien las lee: por eso es de Árboles y no llega de afuera. -/
+  lugar : String → Option (String × D)
 
 namespace ModuloArboles
 
@@ -120,6 +125,13 @@ structure Cumple (m : ModuloArboles A P D) : Prop where
     m.resolver (m.leer f) (m.direccion (m.leer f) p) = [p]
   /-- Resolver solo entrega partes del árbol. -/
   resolver_da_partes : ∀ f d p, p ∈ m.resolver (m.leer f) d → m.Parte (m.leer f) p
+  /-- Un "dónde" escrito se lee de vuelta como la misma fuente y la misma dirección. Sin esto
+      un Anclaje podía cumplir sin anclar nunca: bastaba no reconocer ninguna dirección. -/
+  donde_ida_y_vuelta : ∀ f d, m.lugar (m.donde f d) = some (f, d)
+  /-- Es un árbol: bajar de una parte a un hijo no puede volver a ella. Hay una medida que
+      baja de padre a hijo. Descarta al que pone a la raíz como hija de sí misma. -/
+  sin_ciclos : ∃ altura : A → P → Nat, ∀ f p h, m.Parte (m.leer f) p →
+    h ∈ m.hijos (m.leer f) p → altura (m.leer f) h < altura (m.leer f) p
 
 /-! ## Lo que sale de las leyes -/
 
@@ -137,6 +149,46 @@ theorem en_su_lugar (m : ModuloArboles A P D) (h : m.Cumple) (f : String) (p : P
     rw [hc] at ih
     simp only [String.append_assoc] at ih ⊢
     exact ih
+
+/-- Toda dirección que Árboles entrega para una parte, escrita como "dónde" y vuelta a leer,
+    resuelve a esa parte y a ninguna otra. Es lo que une las direcciones que Árboles emite con
+    las que Anclaje sabe leer. -/
+theorem donde_resuelve (m : ModuloArboles A P D) (h : m.Cumple) (fuente f : String) (p : P)
+    (hp : m.Parte (m.leer f) p) :
+    ∃ d, m.lugar (m.donde fuente (m.direccion (m.leer f) p)) = some (fuente, d) ∧
+      m.resolver (m.leer f) d = [p] :=
+  ⟨_, h.donde_ida_y_vuelta _ _, h.direccion_resuelve f p hp⟩
+
+/-- El árbol cuya raíz es hija de sí misma no cumple. Es el caso del concilio: cumplía todas
+    las leyes y un recorrido de los hijos no terminaba nunca. -/
+theorem hijo_de_si_mismo_no_cumple (m : ModuloArboles A P D) (f : String) (p : P)
+    (hp : m.Parte (m.leer f) p) (hh : p ∈ m.hijos (m.leer f) p) : ¬ m.Cumple := by
+  intro h
+  obtain ⟨altura, ha⟩ := h.sin_ciclos
+  exact Nat.lt_irrefl _ (ha f p p hp hh)
+
+/-- El que emite "dóndes" que después no sabe leer no cumple. -/
+theorem donde_ilegible_no_cumple (m : ModuloArboles A P D) (f : String) (d : D)
+    (hn : m.lugar (m.donde f d) = none) : ¬ m.Cumple := by
+  intro h
+  rw [h.donde_ida_y_vuelta] at hn
+  cases hn
+
+/-- Una dirección aguanta el paso de la fuente `t` a la fuente `t'`: si nombraba una parte,
+    sigue nombrando una sola, con el mismo contenido. -/
+def Aguanta (m : ModuloArboles A P D) (t t' : String) (d : D) : Prop :=
+  ∀ p, m.resolver (m.leer t) d = [p] →
+    ∃ p', m.resolver (m.leer t') d = [p'] ∧
+      m.contenido (m.leer t') p' = m.contenido (m.leer t) p
+
+/-- Direcciones estables: cambiar el contenido de una parte no mueve la dirección de otra
+    parte que no la contiene ni está dentro de ella. Es una propiedad que cada lenguaje
+    declara. El contrato de Árboles no la exige: con direcciones por posición, un cambio en
+    una parte puede mover la dirección de otra. -/
+def DireccionesEstables (m : ModuloArboles A P D) : Prop :=
+  ∀ t p q c, m.Parte (m.leer t) p → m.Parte (m.leer t) q →
+    ¬ m.Dentro (m.leer t) p q → ¬ m.Dentro (m.leer t) q p →
+    m.Aguanta t (m.reemplazar (m.leer t) q c) (m.direccion (m.leer t) p)
 
 /-- Escribir de vuelta una parte con el contenido que ya tenía da la misma fuente. -/
 theorem reemplazar_lo_mismo (m : ModuloArboles A P D) (h : m.Cumple) (f : String) (p : P)
@@ -213,7 +265,9 @@ def unaParte : ModuloArboles String Unit Unit :=
     contenido := fun f _ => f
     contexto := fun _ _ => ("", "")
     direccion := fun _ _ => ()
-    resolver := fun _ _ => [()] }
+    resolver := fun _ _ => [()]
+    donde := fun f _ => f
+    lugar := fun s => some (s, ()) }
 
 theorem unaParte_cumple : unaParte.Cumple :=
   { ida_y_vuelta := fun _ => rfl
@@ -222,7 +276,9 @@ theorem unaParte_cumple : unaParte.Cumple :=
     hijo_adentro := fun _ _ _ _ hh => by simp [unaParte] at hh
     en_orden := fun f _ _ => ⟨[f], rfl, rfl⟩
     direccion_resuelve := fun _ _ _ => rfl
-    resolver_da_partes := fun _ _ _ _ => Parte.raiz }
+    resolver_da_partes := fun _ _ _ _ => Parte.raiz
+    donde_ida_y_vuelta := fun _ _ => rfl
+    sin_ciclos := ⟨fun _ _ => 0, fun _ _ _ _ hh => by simp [unaParte] at hh⟩ }
 
 /-! ### Un caso con partes: la primera línea y el resto
 
@@ -278,6 +334,19 @@ inductive Trozo where
   | resto
   deriving DecidableEq, Repr
 
+/-- La letra con que se escribe cada trozo en un "dónde". -/
+def Trozo.letra : Trozo → Char
+  | .todo => 't'
+  | .primera => 'p'
+  | .resto => 'r'
+
+def Trozo.deLetra (c : Char) : Option Trozo :=
+  if c = 't' then some .todo else if c = 'p' then some .primera
+  else if c = 'r' then some .resto else none
+
+theorem Trozo.deLetra_letra (d : Trozo) : Trozo.deLetra d.letra = some d := by
+  cases d <;> decide
+
 /-- El árbol de primera línea y resto. El árbol es la fuente misma; las partes se calculan. -/
 def primeraLinea : ModuloArboles String Trozo Trozo :=
   { leer := id
@@ -302,7 +371,12 @@ def primeraLinea : ModuloArboles String Trozo Trozo :=
       match d, partir f with
       | .todo, _ => [.todo]
       | d, some _ => [d]
-      | _, none => [] }
+      | _, none => []
+    donde := fun f d => String.ofList (d.letra :: f.toList)
+    lugar := fun s =>
+      match s.toList with
+      | c :: cs => (Trozo.deLetra c).map (fun d => (String.ofList cs, d))
+      | [] => none }
 
 /-- Una parte de este árbol es la raíz, o la fuente tiene dos líneas o más. -/
 theorem primeraLinea_parte (f : String) (p : Trozo) (hp : primeraLinea.Parte f p) :
@@ -368,7 +442,12 @@ theorem primeraLinea_cumple : primeraLinea.Cumple :=
         cases d <;> simp [primeraLinea, hq] at hp <;> subst hp
         · exact Parte.raiz
         · exact hh _ (by simp)
-        · exact hh _ (by simp) }
+        · exact hh _ (by simp)
+    donde_ida_y_vuelta := fun f d => by
+      simp [primeraLinea, Trozo.deLetra_letra]
+    sin_ciclos := ⟨fun _ p => match p with | .todo => 1 | _ => 0, fun f p h _ hh => by
+      cases p <;> cases hq : partir f <;> simp [primeraLinea, hq] at hh ⊢
+      rcases hh with rfl | rfl <;> simp⟩ }
 
 /-- En este árbol las partes de verdad existen: una fuente de dos líneas tiene sus dos hijos. -/
 theorem primeraLinea_tiene_partes :

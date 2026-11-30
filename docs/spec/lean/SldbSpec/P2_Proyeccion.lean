@@ -104,9 +104,11 @@ structure ProyeccionOriginal (D : Type) where
     DECISIÓN PENDIENTE: qué tan exacto es "como estaba". Aquí es igualdad en `D`. Elegir `D`
     es la decisión: los bytes del archivo, o el texto con alguna normalización que la
     proyección declare. `docs/spec/principios/criterios.md`, principio 2, rechaza una
-    proyección que "cambia espacios, comentarios u orden". -/
+    proyección que "cambia espacios, comentarios u orden".
+
+    Vale sobre un grafo bien formado: el ancla nueva tiene que ser la más nueva. -/
 def ProyeccionOriginal.Devuelve {D : Type} (p : ProyeccionOriginal D) : Prop :=
-  ∀ d g, p.salir (p.entrar d g).1 (p.entrar d g).2 = some d
+  ∀ d g, g.Bien → p.salir (p.entrar d g).1 (p.entrar d g).2 = some d
 
 /-! ## El contrato se puede cumplir, y no por descuido -/
 

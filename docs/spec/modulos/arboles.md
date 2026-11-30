@@ -39,6 +39,8 @@ Un documento sin modelo es un árbol de partes.
 | resolver | un árbol, una dirección | las partes que la dirección nombra: ninguna, una o varias | nada |
 | reemplazar | un árbol, una parte, un contenido nuevo | el texto de la fuente con solo esa parte cambiada | nada. Entrega un texto; no lo escribe en ningún lado |
 | estar dentro | un árbol, dos partes | si la segunda está dentro de la primera, o no | nada |
+| dónde | una fuente (su nombre) y una dirección | el texto que guarda un ancla: la fuente y la dirección escritas juntas | nada |
+| lugar | el texto de un "dónde" | la fuente y la dirección que dice, o nada si no sabe leerlo | nada |
 
 ### Parte y dirección
 
@@ -46,6 +48,12 @@ Una **parte** solo vale dentro del árbol del que salió. Es parte de un árbol 
 hijo de una parte.
 
 Una **dirección** es lo que se guarda para volver a encontrar una parte.
+
+Un **dónde** es la fuente y la dirección escritas como un solo texto: es lo que guarda un
+ancla. Leer un "dónde" es de Árboles, porque quien emite las direcciones es quien las lee.
+Anclaje usa **lugar** y no trae su propio lector.
+
+Un árbol es un árbol de verdad: bajar de una parte a un hijo nunca vuelve a ella.
 
 Una parte **está dentro** de otra si es ella misma, o si es hijo de una que está dentro.
 
@@ -60,7 +68,7 @@ fuente como una sola parte cumple: es el caso del texto libre.
 |---|---|---|
 | Puertos | el texto de la fuente. No lo pide: lo recibe ya leído, como entrada. Quien abre la fuente es quien llama | nada. Ningún invariante de aquí usa uno de Puertos |
 | Grafo | nada, con lo decidido hasta hoy. `docs/spec/mecanismos/modulos.md` lo lista. Lo usará cuando se cierre la decisión pendiente sobre la estructura de un documento | nada |
-| Cada lenguaje (no es un módulo del kernel) | cómo se parte ese tipo de fuente | que cumpla ARB-1 a ARB-6. No está dicho dónde se declaran los lenguajes ni si usan sintaxis: analizar de Puertos |
+| Cada lenguaje (no es un módulo del kernel) | cómo se parte ese tipo de fuente | que cumpla ARB-1 a ARB-6, ARB-18 y ARB-20. No está dicho dónde se declaran los lenguajes ni si usan sintaxis: analizar de Puertos |
 
 ## Invariantes
 
@@ -114,6 +122,15 @@ hablan de árboles que salieron de leer una fuente.
 - **ARB-15.** Para toda dirección que nombra varias partes, resolver las entrega todas. No elige.
   - Cómo se comprobaría: **por propiedad**. Se arma una fuente con una dirección ambigua y se cuenta lo que resolver entrega.
   - En Lean: sin respaldo. Resolver entrega una lista, y por eso puede no elegir. Ninguna ley dice cuáles partes entrega para una dirección que el árbol no dio.
+- **ARB-18.** Para toda fuente y toda dirección, escribir el "dónde" y volver a leerlo entrega la misma fuente y la misma dirección.
+  - Cómo se comprobaría: **por propiedad**. Se generan fuentes y direcciones, se escribe el "dónde" y se lee de vuelta.
+  - En Lean: ley `ModuloArboles.Cumple.donde_ida_y_vuelta`, `Arboles.lean`.
+- **ARB-19.** Para toda parte de un árbol, la dirección que Árboles entrega para ella, escrita como "dónde" y vuelta a leer, entrega esa fuente y una dirección que resuelve a esa parte y a ninguna otra.
+  - Cómo se comprobaría: **por propiedad**. Se pide la dirección de cada parte, se escribe, se lee y se resuelve. Sale de ARB-5 y ARB-18. Es la ley que faltaba: sin ella un Anclaje podía cumplir sin anclar nunca, con un entorno que no reconocía ninguna dirección.
+  - En Lean: teorema `ModuloArboles.donde_resuelve`, `Arboles.lean`.
+- **ARB-20.** Para todo árbol, hay una medida que baja de toda parte a cada uno de sus hijos: ninguna parte es descendiente de sí misma y recorrer los hijos termina.
+  - Cómo se comprobaría: **por propiedad**. Se recorre el árbol de partes y se comprueba que no se vuelve a una parte ya vista. Que haya una medida para todas las fuentes no se puede con un test.
+  - En Lean: ley `ModuloArboles.Cumple.sin_ciclos`, `Arboles.lean`.
 
 ### Lo que el módulo no hace nunca
 
@@ -136,9 +153,12 @@ hablan de árboles que salieron de leer una fuente.
   encuentra: ARB-5, ARB-12. Está demostrado que la que da la misma dirección a dos partes no
   cumple.
 - La que resuelve a algo que no es del árbol: ARB-6.
+- La que emite "dóndes" que después no sabe leer, o que lee como otra fuente u otra dirección: ARB-18. Está demostrado que la que no sabe leer un "dónde" que escribió no cumple (`ModuloArboles.donde_ilegible_no_cumple`).
+- La que da una dirección que al leerla de vuelta no resuelve a su parte: ARB-19.
+- La que pone a una parte como hija de sí misma, o de un descendiente suyo: ARB-20. Está demostrado que el árbol cuya raíz es hija de sí misma no cumple (`ModuloArboles.hijo_de_si_mismo_no_cumple`). El concilio mostró que cumplía todo lo demás y que recorrer los hijos no terminaba.
 
 Dos implementaciones muestran que se puede cumplir: el texto sin forma (una sola parte) y un
-árbol con partes de verdad (la primera línea y el resto).
+árbol con partes de verdad (la primera línea y el resto). Las dos cumplen también las leyes nuevas (el "dónde" de ida y vuelta y sin ciclos).
 
 ## Decisiones pendientes
 
@@ -161,6 +181,12 @@ Dos implementaciones muestran que se puede cumplir: el texto sin forma (una sola
 
 ## Abierto
 
+- **Direcciones estables.** `Arboles.lean` define cuándo una dirección aguanta un cambio de la
+  fuente (`ModuloArboles.Aguanta`) y qué es tener direcciones estables
+  (`ModuloArboles.DireccionesEstables`): cambiar el contenido de una parte no mueve la
+  dirección de otra que no la contiene ni está dentro de ella. El contrato no lo exige: es una
+  propiedad que cada lenguaje declara. De ella depende E2E-2
+  (`docs/spec/modulos/extremo-a-extremo.md`).
 - **Cuánto aguanta una dirección.** Si alguien inserta algo antes y la dirección es por
   posición, la dirección pasa a nombrar otra cosa. Es de cada lenguaje, no del kernel.
 - **Qué pasa con las direcciones después de reemplazar.** No se promete que, al leer de nuevo
@@ -168,6 +194,7 @@ Dos implementaciones muestran que se puede cumplir: el texto sin forma (una sola
 - **La huella.** `docs/spec/mecanismos/modulos.md` la pone en Árboles. Aquí es de Anclaje.
 - **"Además puede llevar otro significado"** (`docs/spec/mecanismos/modulos.md`): aquí solo
   se habla de estructura.
+- **Qué texto es un "dónde".** `lugar` lee lo que `donde` escribió (ARB-18). No se dice qué pasa con un texto que Árboles no escribió: puede dar nada o dar una fuente y una dirección.
 - **Estar dentro** está en la tabla como operación. En el modelo es una definición sobre los
   hijos, no una operación que la implementación entregue.
 - **Operaciones sobre un árbol que no salió de leer.** Todos los invariantes hablan de árboles

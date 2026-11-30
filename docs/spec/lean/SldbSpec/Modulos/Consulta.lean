@@ -186,7 +186,7 @@ def Lenguaje.declarada {Q α : Type} (L : Lenguaje Q α) (n : Ident) : Consulta 
     nodo lleva. -/
 theorem Lenguaje.declarada_honesta {Q α : Type} (L : Lenguaje Q α) (hb : L.Bien) (n : Ident) :
     (L.declarada n).Honesta (fun g x => ∃ q, L.guardada g n = some q ∧ L.pide q g x) := by
-  refine ⟨?_, ?_, ?_⟩
+  refine Consulta.Honesta.de ?_ ?_ ?_
   · intro g x hx
     simp only [Lenguaje.declarada] at hx
     split at hx
@@ -215,16 +215,18 @@ theorem Lenguaje.cruce_de_declarados {Q : Type} (L : Lenguaje Q Ident) (hb : L.B
 
 /-! ## Evaluar una condición -/
 
-/-- Lo que resulta de evaluar una condición. Tres valores, por el principio 8: "no se cumple"
-    y "no se pudo mirar" son cosas distintas. -/
-inductive Evaluacion where
-  | seCumple
-  | noSeCumple
-  | noSeMiro (porque : List String)
-  deriving DecidableEq, Repr
+/-- Lo que resulta de evaluar una condición: se cumple, no se cumple, o no se pudo mirar. Por
+    el principio 8, "no se cumple" y "no se pudo mirar" son cosas distintas. "No se pudo
+    mirar" es el de todo el kernel (`Vista`, en `Modulos/Hallazgos.lean`): no se puede
+    construir sin un aviso que diga por qué. -/
+abbrev Evaluacion := Vista Bool
+
+@[match_pattern] abbrev Vista.seCumple : Evaluacion := .vio true
+@[match_pattern] abbrev Vista.noSeCumple : Evaluacion := .vio false
 
 /-- El veredicto que da una respuesta. Una condición es una consulta. Se cumple si halló al
-    menos uno. No se cumple solo si miró todo y no halló nada. En otro caso no se pudo mirar.
+    menos uno. No se cumple solo si miró todo y no halló nada. En otro caso no se pudo mirar,
+    y sale un aviso por cada cosa que faltó.
 
     DECISIÓN PENDIENTE (coordinación, 2026-11-30): esta lectura de "evaluar una condición" es
     de quien tradujo; el spec solo nombra la operación. -/
@@ -232,8 +234,12 @@ def Evaluacion.de {α : Type} (r : Respuesta α) : Evaluacion :=
   match r.hallado, r.alcance with
   | _ :: _, _ => .seCumple
   | [], .todo => .noSeCumple
-  | [], .parte falto => .noSeMiro falto
-  | [], .nada porque => .noSeMiro porque
+  | [], .parte falto =>
+    .noSeMiro (Aviso.noMire "consulta.sin_mirar" "condición" "no se miró todo")
+      (falto.map (Aviso.noMire "consulta.sin_mirar" "condición"))
+  | [], .nada porque =>
+    .noSeMiro (Aviso.noMire "consulta.sin_mirar" "condición" "no se miró nada")
+      (porque.map (Aviso.noMire "consulta.sin_mirar" "condición"))
 
 theorem Evaluacion.de_seCumple {α : Type} (r : Respuesta α) :
     Evaluacion.de r = .seCumple ↔ r.hallado ≠ [] := by
@@ -254,7 +260,7 @@ theorem Evaluacion.de_noSeCumple {α : Type} (r : Respuesta α) :
     caché). Lo que no puede es cambiar lo que se ve. -/
 structure ModuloConsulta (S Q α : Type) where
   /-- Preguntar. -/
-  preguntar : S → Q → S × Respuesta α
+  preguntar : S → Q → S × Mirada α
   /-- Evaluar una condición. -/
   evaluar : S → Q → S × Evaluacion
   /-- Rehacer lo que el motor calcula para poder responder (un índice). -/
@@ -277,19 +283,22 @@ structure Cumple (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : Lenguaje Q
   preparar_no_cambia : ∀ s, G.ver (m.preparar s) = G.ver s
   /-- Preparar deja listo cualquier estado. -/
   preparar_listo : ∀ s, m.listo (m.preparar s)
+  /-- Toda respuesta trae un aviso por cada cosa que dice que quedó sin mirar, y si un aviso
+      dejó algo sin mirar no dice que miró todo. -/
+  mira_bien : ∀ s q, (m.preguntar s q).2.Bien
   /-- No inventa: todo lo que entrega lo entrega el modelo sobre lo que el estado se ve. -/
-  no_inventa : ∀ s q x, x ∈ (m.preguntar s q).2.hallado → x ∈ (L.modelo q (G.ver s)).hallado
+  no_inventa : ∀ s q x, x ∈ (m.preguntar s q).2.respuesta.hallado → x ∈ (L.modelo q (G.ver s)).hallado
   /-- Si dice que miró todo, el modelo también lo dice y no se le escapó nada. -/
-  todo_es_todo : ∀ s q, (m.preguntar s q).2.alcance = .todo →
+  todo_es_todo : ∀ s q, (m.preguntar s q).2.respuesta.alcance = .todo →
     (L.modelo q (G.ver s)).alcance = .todo ∧
-    ∀ x, x ∈ (L.modelo q (G.ver s)).hallado → x ∈ (m.preguntar s q).2.hallado
+    ∀ x, x ∈ (L.modelo q (G.ver s)).hallado → x ∈ (m.preguntar s q).2.respuesta.hallado
   /-- Si dice que no pudo mirar, no entrega nada. -/
-  nada_es_nada : ∀ s q p, (m.preguntar s q).2.alcance = .nada p → (m.preguntar s q).2.hallado = []
+  nada_es_nada : ∀ s q p, (m.preguntar s q).2.respuesta.alcance = .nada p → (m.preguntar s q).2.respuesta.hallado = []
   /-- En un estado listo responde lo mismo que el modelo: los mismos elementos y el mismo
       alcance. -/
   listo_exacto : ∀ s q, m.listo s →
-    MismosElementos (m.preguntar s q).2.hallado (L.modelo q (G.ver s)).hallado ∧
-    (m.preguntar s q).2.alcance = (L.modelo q (G.ver s)).alcance
+    MismosElementos (m.preguntar s q).2.respuesta.hallado (L.modelo q (G.ver s)).hallado ∧
+    (m.preguntar s q).2.respuesta.alcance = (L.modelo q (G.ver s)).alcance
   /-- Si dice que la condición se cumple, el modelo halla algo. -/
   cumple_es_cumple : ∀ s q, (m.evaluar s q).2 = .seCumple → (L.modelo q (G.ver s)).hallado ≠ []
   /-- Si dice que no se cumple, el modelo miró todo y no halló nada. -/
@@ -304,9 +313,9 @@ structure Cumple (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : Lenguaje Q
     dice que miró todo no se le escapó nada. -/
 theorem respuesta_honesta (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : Lenguaje Q α)
     (h : m.Cumple G L) (hb : L.Bien) (s : S) (q : Q) :
-    (∀ x, x ∈ (m.preguntar s q).2.hallado → L.pide q (G.ver s) x) ∧
-    ((m.preguntar s q).2.alcance = .todo →
-      ∀ x, L.pide q (G.ver s) x → x ∈ (m.preguntar s q).2.hallado) := by
+    (∀ x, x ∈ (m.preguntar s q).2.respuesta.hallado → L.pide q (G.ver s) x) ∧
+    ((m.preguntar s q).2.respuesta.alcance = .todo →
+      ∀ x, L.pide q (G.ver s) x → x ∈ (m.preguntar s q).2.respuesta.hallado) := by
   refine ⟨fun x hx => (hb.honesta q).no_inventa _ x (h.no_inventa s q x hx), ?_⟩
   intro ht x hx
   have ⟨hm, hsub⟩ := h.todo_es_todo s q ht
@@ -316,7 +325,7 @@ theorem respuesta_honesta (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : L
     puede querer decir dos cosas (principio 8). -/
 theorem vacio_y_todo_es_no_hay (m : ModuloConsulta S Q α) (G : ModuloGrafo S)
     (L : Lenguaje Q α) (h : m.Cumple G L) (hb : L.Bien) (s : S) (q : Q)
-    (hv : (m.preguntar s q).2.hallado = []) (ht : (m.preguntar s q).2.alcance = .todo) :
+    (hv : (m.preguntar s q).2.respuesta.hallado = []) (ht : (m.preguntar s q).2.respuesta.alcance = .todo) :
     ∀ x, ¬ L.pide q (G.ver s) x := by
   intro x hx
   have := (respuesta_honesta m G L h hb s q).2 ht x hx
@@ -340,10 +349,10 @@ theorem preguntarTodas_no_cambia (m : ModuloConsulta S Q α) (G : ModuloGrafo S)
     de otras preguntas el motor dice que miró todo, entrega los mismos elementos. -/
 theorem preguntar_no_cambia_la_respuesta (m : ModuloConsulta S Q α) (G : ModuloGrafo S)
     (L : Lenguaje Q α) (h : m.Cumple G L) (s : S) (qs : List Q) (q : Q)
-    (h1 : (m.preguntar s q).2.alcance = .todo)
-    (h2 : (m.preguntar (m.preguntarTodas s qs) q).2.alcance = .todo) :
-    MismosElementos (m.preguntar s q).2.hallado
-      (m.preguntar (m.preguntarTodas s qs) q).2.hallado := by
+    (h1 : (m.preguntar s q).2.respuesta.alcance = .todo)
+    (h2 : (m.preguntar (m.preguntarTodas s qs) q).2.respuesta.alcance = .todo) :
+    MismosElementos (m.preguntar s q).2.respuesta.hallado
+      (m.preguntar (m.preguntarTodas s qs) q).2.respuesta.hallado := by
   have hv := preguntarTodas_no_cambia m G L h s qs
   intro x
   constructor
@@ -360,8 +369,8 @@ theorem preguntar_no_cambia_la_respuesta (m : ModuloConsulta S Q α) (G : Modulo
     antes. Es la propiedad que un test compara. -/
 theorem preparar_y_preguntar (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : Lenguaje Q α)
     (h : m.Cumple G L) (s : S) (q : Q) :
-    MismosElementos (m.preguntar (m.preparar s) q).2.hallado (L.modelo q (G.ver s)).hallado ∧
-    (m.preguntar (m.preparar s) q).2.alcance = (L.modelo q (G.ver s)).alcance := by
+    MismosElementos (m.preguntar (m.preparar s) q).2.respuesta.hallado (L.modelo q (G.ver s)).hallado ∧
+    (m.preguntar (m.preparar s) q).2.respuesta.alcance = (L.modelo q (G.ver s)).alcance := by
   have := h.listo_exacto (m.preparar s) q (h.preparar_listo s)
   rw [h.preparar_no_cambia] at this
   exact this
@@ -389,10 +398,11 @@ theorem veredicto_honesto (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : L
     leer del grafo qué consulta lleva el nodo y preguntarla. Así un eje no tiene otro camino
     que el de cualquier consulta. -/
 def porNodo (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : Lenguaje Q α) (s : S)
-    (n : Ident) : S × Respuesta α :=
+    (n : Ident) : S × Mirada α :=
   match L.guardada (G.ver s) n with
   | some q => m.preguntar s q
-  | none => (s, { hallado := [], alcance := .nada ["el nodo no lleva una consulta"] })
+  | none => (s, Mirada.de "consulta.sin_consulta"
+      { hallado := [], alcance := .nada ["el nodo no lleva una consulta"] })
 
 /-- Preguntar por un eje no cambia lo que se ve. -/
 theorem porNodo_no_cambia (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : Lenguaje Q α)
@@ -405,8 +415,8 @@ theorem porNodo_no_cambia (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : L
 /-- En un estado listo, preguntar por un nodo da lo que da la consulta declarada del modelo. -/
 theorem porNodo_listo (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : Lenguaje Q α)
     (h : m.Cumple G L) (s : S) (n : Ident) (hl : m.listo s) :
-    MismosElementos (m.porNodo G L s n).2.hallado (L.declarada n (G.ver s)).hallado ∧
-    (m.porNodo G L s n).2.alcance = (L.declarada n (G.ver s)).alcance := by
+    MismosElementos (m.porNodo G L s n).2.respuesta.hallado (L.declarada n (G.ver s)).hallado ∧
+    (m.porNodo G L s n).2.respuesta.alcance = (L.declarada n (G.ver s)).alcance := by
   simp only [porNodo, Lenguaje.declarada]
   split
   · exact h.listo_exacto s _ hl
@@ -416,7 +426,7 @@ theorem porNodo_listo (m : ModuloConsulta S Q α) (G : ModuloGrafo S) (L : Lengu
 
 /-- El motor que responde siempre "miré todo y no hay nada". -/
 def siempreVacio : ModuloConsulta S Q α :=
-  { preguntar := fun s _ => (s, { hallado := [], alcance := .todo })
+  { preguntar := fun s _ => (s, Mirada.de "consulta" { hallado := [], alcance := .todo })
     evaluar := fun s _ => (s, .noSeCumple)
     preparar := id
     listo := fun _ => True }
@@ -431,8 +441,8 @@ theorem siempreVacio_no_cumple (G : ModuloGrafo S) (L : Lenguaje Q α) (s : S) (
 
 /-- El motor que responde siempre "no pude mirar". Nunca miente, y no sirve. -/
 def nuncaMira : ModuloConsulta S Q α :=
-  { preguntar := fun s _ => (s, { hallado := [], alcance := .nada ["no miré"] })
-    evaluar := fun s _ => (s, .noSeMiro ["no miré"])
+  { preguntar := fun s _ => (s, Mirada.de "consulta" { hallado := [], alcance := .nada ["no miré"] })
+    evaluar := fun s _ => (s, .noSeMiro (Aviso.noMire "consulta" "" "no miré") [])
     preparar := id
     listo := fun _ => True }
 
@@ -451,20 +461,23 @@ theorem nuncaMira_no_cumple (G : ModuloGrafo S) (L : Lenguaje Q α) (listo : S �
     lo que encontró". -/
 theorem escribir_al_preguntar_no_cumple (m : ModuloConsulta S Q α) (G : ModuloGrafo S)
     (L : Lenguaje Q α) (hG : G.Cumple) (op : Op) (s : S) (q : Q)
-    (hp : (m.preguntar s q).1 = G.paso s op) (hc : (G.ver s).paso op ≠ G.ver s) :
+    (hp : (m.preguntar s q).1 = G.paso s op)
+    (hc : ∀ i t, ¬ Grafo.MismoContenido (((G.ver s).con i t).paso op) (G.ver s)) :
     ¬ m.Cumple G L := by
   intro h
   have := h.preguntar_no_cambia s q
-  rw [hp, hG.fiel] at this
-  exact hc this
+  obtain ⟨i, t, _, he, _, _⟩ := hG.fiel s op
+  rw [hp] at this
+  rw [this] at he
+  exact hc i t he
 
 /-! ## El contrato se puede cumplir -/
 
 /-- El modelo, visto como motor de sí mismo: el estado es el grafo, responde lo que dice el
     lenguaje y siempre está listo. -/
-def referencia (L : Lenguaje Q α) : ModuloConsulta Grafo Q α :=
-  { preguntar := fun g q => (g, L.modelo q g)
-    evaluar := fun g q => (g, Evaluacion.de (L.modelo q g))
+def referencia (L : Lenguaje Q α) : ModuloConsulta GrafoBien Q α :=
+  { preguntar := fun g q => (g, Mirada.de "consulta.sin_mirar" (L.modelo q g.val))
+    evaluar := fun g q => (g, Evaluacion.de (L.modelo q g.val))
     preparar := id
     listo := fun _ => True }
 
@@ -474,9 +487,10 @@ theorem referencia_cumple (L : Lenguaje Q α) (hb : L.Bien) :
     evaluar_no_cambia := fun _ _ => rfl
     preparar_no_cambia := fun _ => rfl
     preparar_listo := fun _ => trivial
+    mira_bien := fun _ _ => Mirada.de_bien _ _
     no_inventa := fun _ _ _ hx => hx
     todo_es_todo := fun _ _ ht => ⟨ht, fun _ hx => hx⟩
-    nada_es_nada := fun g q p hp => (hb.honesta q).nada_es_nada g p hp
+    nada_es_nada := fun g q p hp => (hb.honesta q).nada_es_nada g.val p hp
     listo_exacto := fun _ _ _ => ⟨fun _ => Iff.rfl, rfl⟩
     cumple_es_cumple := fun _ _ hc => (Evaluacion.de_seCumple _).mp hc
     no_cumple_es_no := fun _ _ hc => (Evaluacion.de_noSeCumple _).mp hc
@@ -512,7 +526,7 @@ def etiquetados : Lenguaje (Ident × Ident) Ident :=
       | _ => none }
 
 theorem etiquetados_bien : etiquetados.Bien := by
-  refine ⟨fun q => ⟨?_, ?_, ?_⟩⟩
+  refine ⟨fun q => Consulta.Honesta.de ?_ ?_ ?_⟩
   · intro g x hx
     simp only [etiquetados, List.mem_map, List.mem_filter, decide_eq_true_eq] at hx
     obtain ⟨r, ⟨hr, h1, h2, h3⟩, e⟩ := hx
@@ -526,23 +540,27 @@ theorem etiquetados_bien : etiquetados.Bien := by
 /-- Un grafo con tres nodos y una relación: el nodo 1 está etiquetado con el 2, y el tipo de
     la relación es el nodo 0. -/
 def unaEtiqueta : Grafo :=
-  { nodos := [2, 1, 0], relaciones := [⟨3, 0, 1, 2⟩], hechos := [], anclas := [],
+  { nodos := [2, 1, 0], relaciones := [⟨3, 0, 1, 2⟩], hechos := [],
     siguiente := 4, reloj := 4 }
+
+theorem unaEtiqueta_bien : unaEtiqueta.Bien := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [unaEtiqueta] <;> omega
 
 theorem unaEtiqueta_halla : 1 ∈ (etiquetados.modelo (0, 2) unaEtiqueta).hallado := by
   simp [etiquetados, unaEtiqueta, Grafo.retirado]
 
 /-- Sobre ese grafo, responder "miré todo y no hay nada" no cumple el contrato. -/
 theorem siempreVacio_falla :
-    ¬ (ModuloConsulta.siempreVacio : ModuloConsulta Grafo (Ident × Ident) Ident).Cumple
+    ¬ (ModuloConsulta.siempreVacio : ModuloConsulta GrafoBien (Ident × Ident) Ident).Cumple
       ModuloGrafo.referencia etiquetados :=
-  ModuloConsulta.siempreVacio_no_cumple _ _ unaEtiqueta (0, 2) 1 unaEtiqueta_halla
+  ModuloConsulta.siempreVacio_no_cumple _ _ ⟨unaEtiqueta, unaEtiqueta_bien⟩ (0, 2) 1
+    unaEtiqueta_halla
 
 /-- Y responder siempre "no pude mirar" tampoco. -/
 theorem nuncaMira_falla :
-    ¬ (ModuloConsulta.nuncaMira : ModuloConsulta Grafo (Ident × Ident) Ident).Cumple
+    ¬ (ModuloConsulta.nuncaMira : ModuloConsulta GrafoBien (Ident × Ident) Ident).Cumple
       ModuloGrafo.referencia etiquetados :=
-  ModuloConsulta.nuncaMira_no_cumple _ _ (fun _ => True) unaEtiqueta (0, 2)
+  ModuloConsulta.nuncaMira_no_cumple _ _ (fun _ => True) ⟨unaEtiqueta, unaEtiqueta_bien⟩ (0, 2)
     (by simp [etiquetados])
 
 /-- El motor de referencia con este lenguaje cumple el contrato. -/

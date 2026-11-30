@@ -44,7 +44,9 @@ Son seis puertos y doce operaciones. El puerto va adelante en el nombre.
 ### Las respuestas
 
 Toda lectura contesta una de tres cosas: **hay esto**, **no hay**, o **no pude** (con el
-motivo). Toda escritura contesta **listo** o **no pude** (con el motivo).
+motivo). Toda escritura contesta **listo** o **no pude** (con el motivo). Estas dos respuestas
+no son de este módulo: son el vocabulario base del kernel, que define Errores y hallazgos.
+Puertos las usa tal cual.
 
 ### El afuera de cada puerto
 
@@ -67,13 +69,14 @@ parte la contiene.
 
 | De quién | Qué necesita | Qué da por cumplido |
 |---|---|---|
-| Ningún módulo | nada | nada |
-| Errores y hallazgos | nada. Puertos tiene su propia respuesta de tres casos | nada. `docs/spec/mecanismos/modulos.md` dice a la vez que Puertos no depende de nada y que el vocabulario de errores lo usan todos. Aquí se resuelve así: Puertos no lo usa |
+| Ningún otro módulo | nada | nada |
+| Errores y hallazgos | solo el vocabulario base: la lectura de tres casos y la escritura de dos. No necesita nada de hallazgos, clases ni políticas | nada. `docs/spec/mecanismos/modulos.md` dice a la vez que Puertos no depende de nada y que el vocabulario de errores lo usan todos. Aquí se resuelve así: Puertos toma de ahí solo la lectura y la escritura, y no las define (antes tenía las suyas) |
 | El afuera (no es un módulo) | el disco, git, el motor de base de datos, tree-sitter | no está dicho qué se exige de cada uno |
 
 ## Invariantes
 
-En `En Lean:` los nombres son de `Puertos.lean`. Cada puerto tiene su contrato:
+En `En Lean:` los nombres son de `Puertos.lean`, salvo `Lectura` y `Escritura`, que son de
+`Hallazgos.lean`. Cada puerto tiene su contrato:
 `PuertoDisco.Cumple`, `PuertoMotor.Cumple`, `PuertoGit.Cumple`, `PuertoSintaxis.Cumple`,
 `PuertoReloj.Cumple`, `PuertoIdentidades.Cumple`.
 
@@ -183,6 +186,9 @@ Sintaxis:
 - **PUE-30.** Para el mismo afuera y la misma pregunta, toda lectura contesta lo mismo: el puerto no elige.
   - Cómo se comprobaría: **por propiedad**. Se hace dos veces la misma pregunta sin cambiar el afuera. Sale de PUE-1, PUE-7, PUE-9, PUE-14 a PUE-19 y PUE-22.
   - En Lean: leyes de fidelidad de cada puerto (`lee_lo_que_hay`, `leer_fiel`, `listar_fiel`, `cabeza_fiel`, `enCommit_fiel`, `cambiados_fiel`, `estado_fiel`, `analiza_fiel`), `Puertos.lean`. No hay un teorema que lo diga junto.
+- **PUE-37.** Para el reloj y para las identidades, hay al menos un afuera sobre el que el puerto trabaja: el puerto no se cumple sobre un mundo vacío.
+  - Cómo se comprobaría: **no se puede con un test**. Habla de que exista un mundo de partida; un test siempre parte de uno. Lo que sí se ve es que un puerto de referencia arranca de un mundo (el reloj desde 0, las identidades desde 0).
+  - En Lean: leyes `PuertoReloj.Cumple.hay_mundo` y `PuertoIdentidades.Cumple.hay_mundo`; teoremas `PuertoReloj.mundo_vacio_no_cumple` y `PuertoIdentidades.mundo_vacio_no_cumple`, `Puertos.lean`. Sin esta ley, PUE-26 y PUE-27 se cumplían sobre un mundo vacío sin entregar nunca nada (caso del concilio).
 
 ### Lo que el módulo no hace nunca
 
@@ -194,10 +200,16 @@ Sintaxis:
   - En Lean: por la forma de la operación. El contrato no usa ninguna definición del grafo ni de Árboles: no puede nombrarlos.
 - **PUE-33.** Ninguna respuesta dice si lo que pasó es esperado, reparable o error.
   - Cómo se comprobaría: **no se puede con un test**. Es una condición sobre la forma de las respuestas.
-  - En Lean: por la forma de la operación. Las respuestas (`Lectura`, `Escritura`) no tienen dónde llevar una clase.
+  - En Lean: por la forma de la operación. Las respuestas (`Lectura`, `Escritura`, ahora de `Hallazgos.lean`) no tienen dónde llevar una clase.
 - **PUE-34.** Ninguna operación entrega una huella ni un texto normalizado.
   - Cómo se comprobaría: **no se puede con un test**. Es una condición sobre qué operaciones hay. Que disco: leer entrega el contenido tal cual ya lo dice PUE-1.
   - En Lean: por la forma de la operación. Entre las doce operaciones no hay ninguna que resuma o normalice.
+- **PUE-35.** Toda lectura del disco, del motor, de git y de sintaxis contesta exactamente una de tres cosas: hay esto, no hay, o no pude con un motivo. Toda escritura (disco y motor) contesta exactamente una de dos: listo, o no pude con un motivo. (La excepción es la lectura de listar, que no tiene "no hay": una base vacía entrega una lista vacía.)
+  - Cómo se comprobaría: **por propiedad**. Se revisa la respuesta de cada operación en cada afuera generado y se comprueba que cae en uno de los casos.
+  - En Lean: por la forma de la operación. Las respuestas son `Lectura` y `Escritura`, y no tienen otro caso. Eso no dice nada de un puerto real.
+- **PUE-36.** Las respuestas de los puertos son las mismas que usa el resto del kernel para leer y escribir: ningún puerto define una lectura o una escritura propia.
+  - Cómo se comprobaría: **no se puede con un test**. Es una condición sobre qué definiciones hay en el spec. Se revisa buscando otra lectura de tres casos.
+  - En Lean: por la forma de la operación. `Puertos.lean` no define `Lectura` ni `Escritura`: las toma de `Hallazgos.lean`. Ver HAL-40.
 
 ## Implementaciones que no cumplen
 
@@ -216,6 +228,21 @@ Sintaxis:
 - El reloj detenido, y el que retrocede: PUE-26.
 - La que entrega siempre la misma identidad, y la que olvida cuáles entregó: PUE-27.
 - La que cumple todo lo demás diciendo que afuera no hay nada, o que nada se puede: PUE-28, PUE-29.
+- El reloj o el puerto de identidades sobre un mundo vacío, que "cumplían" sin entregar nunca nada: PUE-37. Está demostrado que no cumplen.
+- La que contesta con una respuesta propia, fuera de hay, no hay y no pude: PUE-35, PUE-36.
+
+Cinco cosas que el concilio mostró y no se cerraron: las implementaciones de abajo siguen
+cumpliendo el contrato.
+
+- Un puerto de identidades que arranca de cero cada vez que se reabre el store: cumple
+  PUE-27 dentro de una apertura, y repite identidades entre aperturas.
+- Los motivos vacíos en "no pude": el contrato no pide que el motivo diga algo.
+- Las listas con repetidos en git: qué cambió y motor: listar: el contrato las acepta "en
+  cualquier orden", y no dice nada de repetir una ruta o una clave.
+- Mundos de disco y de git sin relación entre sí: cada puerto tiene su propio afuera (ver
+  "Abierto").
+- Una gramática con un padre que no existe: PUE-24 mira posiciones, no que el padre de una
+  parte sea una parte del mismo análisis.
 
 ## Decisiones pendientes
 
@@ -247,5 +274,11 @@ Ninguna de las dos está en `docs/spec/lean/README.md`.
   invariante dice que esa parte exista ni que la contenga de verdad.
 - **Leer no cambia nada** (PUE-31) vale en el modelo solo por la forma de las operaciones.
   Falta como ley que se le exija a una implementación.
+- **Quién da por cumplido cada puerto.** Anclaje y Proyección dan por cumplido el puerto de
+  disco (leer; Proyección también escribir). Grafo queda atado al reloj y a las identidades:
+  da por cumplidos PUE-26 y PUE-27 (`ModuloGrafo.ConPuertos`, `Grafo.lean`). Nadie da por
+  cumplidos todavía sintaxis: analizar, las cuatro operaciones de git, ni motor: guardar,
+  leer y listar. Falta decir quién los usa y qué exige de ellos.
+- **La huella no es de este módulo** (PUE-34). Es de Anclaje, un cálculo puro.
 - **Qué pasa con el reloj y las identidades cuando no se puede.** Las otras diez operaciones
   pueden contestar "no pude". Estas dos no tienen esa respuesta.

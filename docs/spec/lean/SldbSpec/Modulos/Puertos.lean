@@ -15,7 +15,8 @@
   puerto que no lee, que contesta siempre lo mismo o que no escribe no cumple.
 
   "No decide nada" se fija de tres formas:
-  - este archivo no importa nada: el contrato no puede nombrar nodos, hechos ni relaciones;
+  - este archivo solo toma el vocabulario base (`Lectura`, `Escritura`, de
+    `Modulos/Hallazgos.lean`): el contrato no puede nombrar nodos, hechos ni relaciones;
   - cada respuesta queda determinada por lo que hay afuera: el puerto no elige;
   - un puerto contesta "hay esto", "no hay" o "no pude", y no dice si eso es grave.
     Clasificarlo es de quien llama, con el módulo de hallazgos.
@@ -28,23 +29,14 @@
   diciendo que afuera nunca hay nada. Es también lo que usa un test: prepara un afuera y
   compara.
 -/
+import SldbSpec.Modulos.Hallazgos
+
 namespace SldbSpec
 
 /-! ## Lo común a todos los puertos -/
 
-/-- Lo que un puerto contesta cuando se le pide leer algo. Son tres casos y no dos: "no hay"
-    es distinto de "no pude mirar" (principio 8). El puerto no dice si es un error. -/
-inductive Lectura (α : Type) where
-  | hay (x : α)
-  | noHay
-  | noPude (motivo : String)
-  deriving DecidableEq, Repr
-
-/-- Lo que un puerto contesta cuando se le pide escribir. -/
-inductive Escritura where
-  | listo
-  | noPude (motivo : String)
-  deriving DecidableEq, Repr
+/-! `Lectura` (hay, no hay, no pude con su motivo) y `Escritura` (listo, no pude) son del
+vocabulario base: están en `Modulos/Hallazgos.lean`, y todo el kernel usa esas. -/
 
 abbrev Ruta := String
 abbrev Commit := String
@@ -714,6 +706,9 @@ variable {W : Type}
 
 /-- El contrato del reloj. -/
 structure Cumple (p : PuertoReloj W) : Prop where
+  /-- Hay al menos un mundo. Sin esto el contrato se cumplía sobre un mundo vacío, sin
+      entregar nunca nada. -/
+  hay_mundo : Nonempty W
   /-- El instante entregado es mayor que el piso. -/
   avanza : ∀ w, p.piso w < (p.ahora w).1
   /-- Y el piso sube al menos hasta él: no se vuelve a entregar. -/
@@ -751,7 +746,11 @@ def referencia : PuertoReloj Nat :=
   { piso := id, ahora := fun n => (n + 1, n + 1) }
 
 theorem referencia_cumple : referencia.Cumple :=
-  { avanza := fun w => Nat.lt_succ_self w, no_vuelve := fun _ => Nat.le_refl _ }
+  { hay_mundo := ⟨0⟩, avanza := fun w => Nat.lt_succ_self w, no_vuelve := fun _ => Nat.le_refl _ }
+
+/-- El reloj sobre un mundo vacío no cumple. Es el caso del concilio. -/
+theorem mundo_vacio_no_cumple (p : PuertoReloj Empty) : ¬ p.Cumple :=
+  fun h => h.hay_mundo.elim (fun w => nomatch w)
 
 /-- Un reloj tramposo: detenido. -/
 def detenido : PuertoReloj Nat :=
@@ -786,6 +785,8 @@ variable {W I : Type}
 
 /-- El contrato de identidades. -/
 structure Cumple (p : PuertoIdentidades W I) : Prop where
+  /-- Hay al menos un mundo. -/
+  hay_mundo : Nonempty W
   /-- La identidad entregada no se había entregado. -/
   es_nueva : ∀ w, (p.nueva w).1 ∉ p.usadas w
   /-- Queda como usada. -/
@@ -825,10 +826,14 @@ def referencia : PuertoIdentidades Nat Nat :=
   { usadas := fun n => List.range n, nueva := fun n => (n, n + 1) }
 
 theorem referencia_cumple : referencia.Cumple := by
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨⟨0⟩, ?_, ?_, ?_⟩
   · intro w; simp [referencia]
   · intro w; simp [referencia]
   · intro w i hi; simp [referencia] at *; exact Nat.lt_succ_of_lt hi
+
+/-- El puerto de identidades sobre un mundo vacío no cumple. Es el caso del concilio. -/
+theorem mundo_vacio_no_cumple {I : Type} (p : PuertoIdentidades Empty I) : ¬ p.Cumple :=
+  fun h => h.hay_mundo.elim (fun w => nomatch w)
 
 /-- Un puerto tramposo: entrega siempre la misma identidad. -/
 def queRepite : PuertoIdentidades Nat Nat :=

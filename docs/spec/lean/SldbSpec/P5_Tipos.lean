@@ -14,16 +14,12 @@ namespace SldbSpec
 
 /-! ## El núcleo no trae tipos -/
 
-/-- Se puede anclar sobre el grafo vacío, sin haber declarado ninguna clase, eje ni tipo de
-    relación, y el resultado está bien formado (JP, 2026-11-27: el núcleo no les pone nombre a
-    los nodos). -/
-theorem anclar_sin_tipos (au : Autor) (d c : String) (hu : Nat) (r : String)
-    (hau : au.esCalculo = false) :
-    let g := Grafo.vacio.paso (.suma (.anclar au d c hu r))
-    g.Bien ∧ g.nodos = [0] ∧ g.relaciones = [] := by
-  refine ⟨paso_bien _ vacio_bien _, ?_, ?_⟩
-  · simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau, Grafo.vacio]
-  · simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau, Grafo.vacio]
+/-! Que se puede anclar sobre el grafo vacío, sin clases, ejes ni tipos de relación, está en
+`Modulos/AnclajeModelo.lean` (`anclar_sin_tipos`): anclar es de Anclaje.
+
+El principio 5 no es del kernel. Lo garantiza la librería de modelos. JP: "los modelos son
+pydantic y pueden declarar sus propios tests en pydantic mismo". El kernel solo garantiza que
+para entrar no se exige un tipo. -/
 
 /-! ## Decir qué es algo no cambia cómo es -/
 

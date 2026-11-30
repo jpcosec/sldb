@@ -22,24 +22,13 @@ theorem delta_relaciones (g : Grafo) (o : OpSuma) :
   cases o with
   | relacionar au t ori d => exact Or.inr ⟨au, t, ori, d, rfl⟩
   | crearNodo au => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
-  | anclar au d c h r => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
   | decir au s p t => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
   | retirar au s => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
-  | notarCambio au n hu =>
-    left; simp only [OpSuma.delta]
-    split
-    · simp [Delta.nada]
-    · split <;> simp [Delta.nada]
-  | reanclar au n d c h r m => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
+  | anotar au s ob c => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
   | aceptar au h => left; simp only [OpSuma.delta]; split <;> simp [Delta.nada]
-  | actuar regla s t =>
-    left; simp only [OpSuma.delta]
-    split
-    · simp [Delta.nada]
-    · split <;> simp [Delta.nada]
 
 /-- Una relación solo aparece con `relacionar`, pedida por una persona o un agente. Crear
-    nodos, anclar, decir, notar cambios, retirar o rehacer cálculos no relacionan nada. -/
+    nodos, decir, anotar, retirar o rehacer cálculos no relacionan nada. -/
 theorem relacion_solo_por_relacionar (g : Grafo) (op : Op) (r : Relacion)
     (hr : r ∈ (g.paso op).relaciones) :
     r ∈ g.relaciones ∨
@@ -99,27 +88,8 @@ def Grafo.mismaQue (g : Grafo) (misma a b : Ident) : Prop :=
   ∃ r ∈ g.relaciones, r.tipo = misma ∧ r.origen = a ∧ r.destino = b ∧
     ¬ g.retirado (.relacion r.ident)
 
-/-- Anclar dos veces lo mismo (mismo lugar, mismo contenido, misma huella, misma regla) da
-    dos nodos distintos y no los declara la misma cosa. Juntarlos es otro paso, que alguien
-    declara (README, "Entrar y volver a salir": anclar, juntar, sintetizar). -/
-theorem anclar_igual_no_une (g : Grafo) (b : g.Bien) (au : Autor) (d c : String) (hu : Nat)
-    (r : String) (hau : au.esCalculo = false) (misma : Ident) :
-    let op := Op.suma (.anclar au d c hu r)
-    let g1 := g.paso op
-    let g2 := g1.paso op
-    g.siguiente ∈ g2.nodos ∧ g1.siguiente ∈ g2.nodos ∧ g.siguiente ≠ g1.siguiente ∧
-    ¬ g2.mismaQue misma g.siguiente g1.siguiente := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau]
-  · simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau]
-  · simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau]
-  · intro ⟨x, hx, _, _, hd, _⟩
-    have hx' : x ∈ g.relaciones := by
-      simpa [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau] using hx
-    have := b.nodos_usados _ (b.extremos x hx').2.1
-    rw [hd] at this
-    simp [Grafo.paso, Grafo.aplicar, OpSuma.delta, hau] at this
-    exact absurd (Nat.lt_of_succ_lt this) (Nat.lt_irrefl _)
+/-! Que anclar dos veces lo mismo da dos nodos y no los declara la misma cosa está en
+`Modulos/AnclajeModelo.lean` (`anclar_igual_no_une`): anclar es de Anclaje. -/
 
 /-!
 ## Abierto
