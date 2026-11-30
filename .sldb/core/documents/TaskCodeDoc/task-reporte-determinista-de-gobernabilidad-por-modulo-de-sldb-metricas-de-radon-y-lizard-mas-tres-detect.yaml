@@ -1,0 +1,38 @@
+name: task-reporte-determinista-de-gobernabilidad-por-modulo-de-sldb-metricas-de-radon-y-lizard-mas-tres-detect
+path: desk/tasks/task-reporte-determinista-de-gobernabilidad-por-modulo-de-sldb-metricas-de-radon-y-lizard-mas-tres-detect.md
+source_hash: d3e7109a81ce8f3136e7c6a0e13710a8ec9a6c91d5f7468ee0aa77cce78a3c69
+content_hash: 332533688bcb8acb19c01a6817fbc11141f4b1f612090f89ddf7a52221cbb6c0
+field_hashes:
+  title: b0756f539183611f7ca7c25d5d4f9c5d65fc5ae689829f024eb83e6cc78a0cfe
+  id: 98e4a5c17887ca6c40ccc7a0e63aa3980252207516c8e291c17a9ebf2b8a10c3
+  status: 6ae048f08fcab44bfbc8463f074bfdb40f94c6bdf56d3aad9a7e1c05e5d5b5c1
+  summary: 12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126
+  tags: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  current_node: ff5161892aac34735bf10c411f7230b62b7b56446e230a5d26fb75afde4704b6
+  history: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  why: 07a4613250ed796d08c4d6e9f6df6dc46642f7ab4ece5e7cf061af8ddfe9f87e
+  goal: faeef1bad90d42ae95beaafd00c8a5e39d397b9fccddc9b9c2a561edac43ea8f
+  scope: 113671e7f10a46c37e14ca56800971666b61ecce80a2739e7efb0c699831e813
+  references: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  depends_on: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  pills: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  files: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  pointers: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  implementation_path: b24443691e5b043ca994aeb9adaf9dd3480ddb28f1d252656e1f60942f378e23
+  validation: f6c2a41589248b1f2d763369c3e4fd329ef850ce173bb863531f179a2a74aaa5
+  done_when: 724581e735b9b58e87980279ba4e44995adf544d98904cf97be78a975207ee64
+  task_type: 430e281fc3506e5a61bf187bc4220dab834ca38806ca4f603f817cc82f9791bb
+  inherits_from: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  inherit_acceptance_context: fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa
+  atoms: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+semantic_tags:
+- board.tareas
+- representation.markdown
+- source.document.markdown
+- type.workflow.task
+- workspace.desk
+provenance:
+  by: agent
+  at: '2026-11-30T15:50:28Z'
+  authority: generated
+  via: create_document
