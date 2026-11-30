@@ -11,3 +11,4 @@ import SldbSpec.P2_Proyeccion
 import SldbSpec.P4_Accion
 import SldbSpec.P5_Tipos
 import SldbSpec.Nivel2_Edicion
+import SldbSpec.Modulos.Grafo
