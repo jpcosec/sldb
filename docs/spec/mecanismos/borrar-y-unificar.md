@@ -42,6 +42,11 @@ a otro módulo; **alto**, un consumidor se rompe y hay que avisarle por su inbox
 
 ## 2. Borrar: puentes de compatibilidad con importadores
 
+Estado (2026-11-30): hecho. Los de riesgo medio salieron en 952054938; `cli/store_context.py`,
+`cli/model_utils.py`, `parse_data_value` en `cli/utils.py` y el reexport de `serialize_document`
+en `cli/serve/routes.py` salieron cuando deskops (fa26a693b) y graph_ui (ec47ca0) importaron de
+`sldb.api`. `catalog_payload`, `run_draft_op` y `run_report_op` siguen como piezas del servidor.
+
 Unificar es apuntar cada importador al módulo real y borrar el puente.
 
 | Puente | Módulo real | Importadores | Riesgo |

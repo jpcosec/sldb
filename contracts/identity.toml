@@ -347,11 +347,13 @@ module = "sldb.api"
 unit = "operacion"
 symbols = 12
 examples = ["init_store", "track_document", "describe_field", "diagnose_store", "update_store_indexes"]
-# Lo que deskops y graph_ui importaban de `sldb.cli` y tiene su par aquí (2026-11-30).
-# `run_draft_op` y `run_report_op` (cli/serve) no tienen par: envuelven una operación de
-# esta puerta en `{"ok": ...}`; su par es la operación misma, capturando `SLDBError`.
+# Lo que deskops y graph_ui importaban de `sldb.cli` y tiene su par aquí (2026-11-30). Los
+# dos importan ya de esta puerta (deskops fa26a693b, graph_ui ec47ca0) y los puentes de
+# `cli/` se borraron: la deuda `interfaz-como-libreria` quedó cerrada. `run_draft_op` y
+# `run_report_op` siguen en cli/serve como piezas del servidor, no como superficie.
 # `save_request`, `alert_sink` y `ModelCLI` solo los usan pruebas de deskops, que pueden
-# probar el transporte como transporte.
+# probar el transporte como transporte. hum-scrapper y ontology no están en esta máquina;
+# lo medido de ellos (propuesta/07 a 09) son 0 imports profundos: solo la superficie.
 for_consumers = ["get_store_context", "registered_model", "resolve_model_ref", "parse_data_value", "models_catalog", "serialize_document"]
 
 [[surface.door]]
@@ -369,27 +371,6 @@ note = "ningún consumidor lo pide todavía"
 # ---------------------------------------------------------------------------
 # Deuda de superficie
 # ---------------------------------------------------------------------------
-
-[[surface_debt]]
-id = "interfaz-como-libreria"
-what = """
-Seis funciones de `cli/` usadas por código de producción de deskops y spec2viz:
-`resolve_model_ref` (3 consumidores), `get_store_context`, `registered_model`,
-`parse_data_value`, más `ModelCLI` y `DocCLI` instanciadas directamente.
-
-El caso extremo: `deskops/bootstrap.py:148` construye `ModelCLI()` y le pasa
-argumentos simulados para registrar un modelo.
-"""
-why = "seis operaciones no existen como operaciones: existen envueltas en el transporte"
-repair = "subirlas a la capa de operaciones; el transporte las llama desde ahí"
-state = """
-2026-11-30: subidas. `sldb.api` exporta los nombres de `for_consumers` en la puerta de
-`sldb.api`, y nada de sldb los importa ya desde `cli/`. Quedan como puentes, solo para
-los consumidores, `cli/store_context.py`, `cli/model_utils.py`, `parse_data_value` en
-`cli/utils.py` y `catalog_payload`, `run_draft_op`, `run_report_op` y `serialize_document`
-en `cli/serve/`. Salen cuando deskops y graph_ui importen de `sldb.api`.
-"""
-note = "distinto de `sldb.cli.main` invocado desde pruebas de deskops, que es legítimo"
 
 [[surface_debt]]
 id = "sin-nombre-publico"

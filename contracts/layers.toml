@@ -168,7 +168,7 @@ imports = "cli.model_utils.resolve_model_ref"
 cycle_weight = "selfdoc→cli: 1 arista · cli→selfdoc: 14 aristas"
 repaired = """
 Hecho el 2026-11-30: `selfdoc` importa `resolve_model_ref` de
-`api/model_registry/model_reference.py`; `cli/model_utils.py` queda solo como puente para
+`api/model_registry/model_reference.py`; `cli/model_utils.py` quedó como puente para
 deskops y graph_ui.
 """
 

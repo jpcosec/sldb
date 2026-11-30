@@ -9,7 +9,8 @@ Qué rechaza:
 
 - un símbolo que un consumidor importa y ninguna puerta declara
 - un consumidor importando un nombre privado (con guion bajo)
-- un consumidor importando de `cli/` desde código de producción
+- un consumidor importando de `cli/` desde código de producción (salvo `main`: correr la
+  interfaz es usarla como interfaz, no como biblioteca)
 - una cifra del contrato que ya no corresponde
 
 Qué no ve: si la superficie es *buena*. Solo si corresponde a lo que se usa.
@@ -130,7 +131,7 @@ def main() -> int:
 
     from_cli = sorted({
         (hit["consumer"], symbol) for symbol, hits in asked.items() for hit in hits
-        if hit["module"].startswith("sldb.cli") and not hit["test"]})
+        if hit["module"].startswith("sldb.cli") and not hit["test"] and symbol != "main"})
     if from_cli and "interfaz-como-libreria" not in debts:
         for consumer, symbol in from_cli:
             problems.append(f"{consumer} importa `{symbol}` de la interfaz "

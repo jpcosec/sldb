@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from sldb.api import serialize_document  # re-export: data contract moved to sldb.api; kept for backwards compatibility
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.health import health_payload
 from sldb.cli.serve.docs_create_route import dispatch_docs_or_create
@@ -28,7 +27,7 @@ from sldb.cli.serve.schema import store_schema
 from sldb.cli.serve.sections_routes import dispatch_sections
 from sldb.cli.serve.similar_routes import similar_payload
 from sldb.cli.serve.segments_routes import extract_segments_response
-from sldb.cli.serve.graph_payload import graph_documents, graph_payload  # noqa: F401 - graph_documents re-exported
+from sldb.cli.serve.graph_payload import graph_payload
 from sldb.cli.serve.stores_routes import dispatch_stores
 from sldb.cli.serve.notations_routes import dispatch_notations, dispatch_projection_views
 from sldb.cli.serve.views_routes import dispatch_views

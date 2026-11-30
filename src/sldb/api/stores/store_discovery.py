@@ -1,6 +1,6 @@
 """Resolve a store argument (a path, a linked-store alias or nothing) to a `.sldb` directory.
 
-Moved here from `sldb.cli.store_context`.
+Moved here from `sldb.cli.store_context` (removed 2026-11-30).
 The global-store fallback is reported through `logging`, not printed: this is library code,
 so the host application decides where the warning goes (the CLI leaves it on stderr).
 """
