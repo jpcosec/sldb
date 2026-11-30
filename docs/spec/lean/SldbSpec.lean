@@ -17,3 +17,6 @@ import SldbSpec.Modulos.Hallazgos
 import SldbSpec.Modulos.Arboles
 import SldbSpec.Modulos.Anclaje
 import SldbSpec.Modulos.Proyeccion
+import SldbSpec.Modulos.Consulta
+import SldbSpec.Modulos.Sosten
+import SldbSpec.Modulos.Accion

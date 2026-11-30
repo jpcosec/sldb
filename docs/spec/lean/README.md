@@ -15,7 +15,7 @@ cd docs/spec/lean
 lake build
 ```
 
-Si compila, todas las demostraciones valen. No hay ningún `sorry`. Son 107 teoremas, contando el contrato del módulo Grafo.
+Si compila, todas las demostraciones valen. No hay ningún `sorry`. Son 309 teoremas: 109 del spec general y 200 de los contratos de módulo.
 
 ## Cómo está armado
 
@@ -44,6 +44,40 @@ No es cómo se implementa sldb ni kimun. Es contra qué se compara una implement
 | `SldbSpec/P7_Sosten.lean` | principio 7 | un cambio o un retiro bajan por los apoyos; un cambio es local; reanclar | 12 |
 | `SldbSpec/P8_Consulta.lean` | principio 8 | consulta honesta; el cruce de ejes es honesto y no depende del orden | 6 |
 | `SldbSpec/Nivel2_Edicion.lean` | nivel 2: editar | proponer, comprobar, escribir; fusión sobre la versión vista | 9 |
+
+## Los módulos del kernel
+
+Cada módulo tiene su spec en `docs/spec/modulos/` y su contrato en `SldbSpec/Modulos/`. Los
+imports de cada archivo de contrato dicen de quién depende el módulo.
+
+| Módulo | Spec | Contrato | Importa a | Teoremas |
+|---|---|---|---|---|
+| Puertos | `docs/spec/modulos/puertos.md` | `SldbSpec/Modulos/Puertos.lean` | nadie | 41 |
+| Errores y hallazgos | `docs/spec/modulos/errores-y-hallazgos.md` | `SldbSpec/Modulos/Hallazgos.lean` | nadie | 22 |
+| Grafo | `docs/spec/modulos/grafo.md` | `SldbSpec/Modulos/Grafo.lean` | nadie | 8 |
+| Árboles | `docs/spec/modulos/arboles.md` | `SldbSpec/Modulos/Arboles.lean` | nadie | 15 |
+| Consulta | `docs/spec/modulos/consulta.md` | `SldbSpec/Modulos/Consulta.lean` | Grafo | 26 |
+| Anclaje | `docs/spec/modulos/anclaje.md` | `SldbSpec/Modulos/Anclaje.lean` | Grafo, Árboles | 11 |
+| Proyección | `docs/spec/modulos/proyeccion.md` | `SldbSpec/Modulos/Proyeccion.lean` | Grafo, Árboles, Anclaje | 14 |
+| Sostén | `docs/spec/modulos/sosten.md` | `SldbSpec/Modulos/Sosten.lean` | Grafo, Consulta | 56 |
+| Acción | `docs/spec/modulos/accion.md` | `SldbSpec/Modulos/Accion.lean` | Grafo, Consulta, Sostén | 17 |
+
+El contrato de Grafo es de refinamiento: una implementación dice cómo se lee su estado como
+grafo del modelo, y cumple si aplicar una operación y mirar da lo mismo que mirar y aplicarla
+en el modelo. Los demás siguen el mismo patrón contra su propio modelo.
+
+Cada contrato trae teoremas que muestran que una implementación tramposa concreta no cumple:
+el puerto que no lee, la consulta que responde siempre "no hay nada", el Sostén que dice que
+todo está firme, la proyección que tira el texto.
+
+Sin integrar todavía entre módulos:
+
+- Puertos y Anclaje definen cada uno su tipo para "hay, no hay, no pude". Hay que dejar uno.
+- Grafo, Árboles, Anclaje y Proyección reciben como parámetro lo que necesitan de Puertos. No
+  lo importan.
+- Árboles no importa a Grafo: mientras el árbol leído sea un valor de afuera, no usa nada de
+  él. `docs/spec/mecanismos/modulos.md` dice que Árboles usa a Grafo. Depende de cómo queda
+  adentro la estructura de un documento, que es decisión de JP.
 
 ## Qué cambió con la primera revisión del concilio
 
