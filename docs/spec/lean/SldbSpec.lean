@@ -12,3 +12,5 @@ import SldbSpec.P4_Accion
 import SldbSpec.P5_Tipos
 import SldbSpec.Nivel2_Edicion
 import SldbSpec.Modulos.Grafo
+import SldbSpec.Modulos.Puertos
+import SldbSpec.Modulos.Hallazgos
