@@ -171,3 +171,4 @@
 {"task_id": "task-docs-architecture-command-taxonomy-md-lista-cada-operacion-de-sldb-una-sola-vez-con-las-cuatro-caras", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-refactor-de-sldb-por-anillos-puerta-que-falle-cortar-el-nudo-borrar-y-mover-clean-code", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-reporte-determinista-de-gobernabilidad-por-modulo-de-sldb-metricas-de-radon-y-lizard-mas-tres-detect", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-ligar-a-clases-las-funciones-de-store-path-que-los-consumidores-importan-sin-nombre-publico", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
