@@ -1,10 +1,9 @@
 name: CI
 
 on:
-  # una corrida por cambio: el PR corre por pull_request, main por push
-  push:
-    branches: [main]
-  pull_request:
+  # En pausa desde el 2026-11-30 (JP): hasta cerrar el refactor y la evaluación de kimun se
+  # corren solo tests localizados, a mano. Se lanza desde la pestaña Actions si hace falta.
+  workflow_dispatch:
 
 jobs:
   test:
