@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-30T04:35:02Z'
+  at: '2026-11-30T05:00:13Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -94,6 +94,7 @@ tasks:
 - desk/tasks/task-refactor-de-sldb-por-anillos-puerta-que-falle-cortar-el-nudo-borrar-y-mover-clean-code.md
 - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
 - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
+- desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -223,3 +224,4 @@ _Generated from the task references above._
 - Refactor de sldb por anillos: puerta que falle, cortar el nudo, borrar y mover, clean code [draft] - Que el código de sldb respete el reparto de anillos de docs/spec/mecanismos/anillos.md (confirmado por JP el 2026-11-27): cada anillo importa solo de los de adentro, y una puerta falla si eso se rompe.
 - La CLI expone solo las operaciones de la taxonomía: se retiran los alias, los grupos legacy y lo que otra operación ya hace [draft] - Cada comando hoja de la CLI corresponde a una fila de docs/architecture/command-taxonomy.md con su nombre canónico; lo marcado para reemplazo ya no existe y cada consumidor del workspace que lo usaba llama a la operación que lo reemplaza.
 - Rediseñar los comandos de sldb aplicando la metodología: primitivas con payload JSON, code mode, y operación y búsqueda aparte [draft] - Un catálogo de operaciones primitivas aprobado por JP, con su ficha de contrato cada una, válido para sldb y para kimun, más las listas de lo que sale de la CLI y las recetas de composición.
+- Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.

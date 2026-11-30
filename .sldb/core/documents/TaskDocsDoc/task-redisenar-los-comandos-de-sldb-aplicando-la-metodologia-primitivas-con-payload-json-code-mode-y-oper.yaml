@@ -1,7 +1,7 @@
 name: task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper
 path: desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
-source_hash: 85ba22d5a8c40feab8621dab5f856b9690c81c42fb104b8411a33f5099c03ec3
-content_hash: 2b9b26e610f9bc1d64e985b794f9795dd4c555e0ae7a799b56886276862ae5f1
+source_hash: 0cad90b3991cae9fd08e5ec52e5fe7ee228bd5540e6c406d29c4e78bc89a8865
+content_hash: 028fc56bd385e53491afeb78f21c6a1b85c9f2c7c3454c9e76d53d678823c62c
 field_hashes:
   title: f4b974023693e3ebadb81081e20f38f1ec18bf021004d406a81671c9dca3aa45
   id: a07102701890bec14dbc668be1d11a4a1e42b8e38e765d43abb0a2593ebab43d
@@ -14,7 +14,7 @@ field_hashes:
   goal: 3ad6751613f36d3f9f31c32da724931b2b041d033bcd696acbffed1c3f72c59b
   scope: 7b160b2c852b227f2a67b2b6f9520ccb757d1100af5740a050b27e17fc168b7e
   references: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
-  depends_on: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  depends_on: 3488acd8f8584a835e180ce8fc54554b47f199018babb1cb7bfc9cf0229680ae
   pills: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
   files: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
   pointers: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
@@ -33,6 +33,6 @@ semantic_tags:
 - workspace.desk
 provenance:
   by: agent
-  at: '2026-11-30T04:34:46Z'
+  at: '2026-11-30T05:00:42Z'
   authority: generated
-  via: create_document
+  via: save_document_payload

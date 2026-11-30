@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-30T04:34:46Z'
+  at: '2026-11-30T05:00:42Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper
 status: draft
 summary: ''
@@ -11,7 +11,8 @@ tags: []
 current_node: ritual-execution
 history: []
 references: []
-depends_on: []
+depends_on:
+- task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen
 pills: []
 files: []
 pointers: []

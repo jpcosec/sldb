@@ -22,8 +22,11 @@ JP, 2026-11-30:
 
 ## Cuándo se aplica
 
-Cuando se cumplan las tres:
+Cuando se cumplan las cuatro:
 
+- el diseño del modelo semántico del grafo está hecho y comparado con el de kimun (JP,
+  2026-11-30: va antes de los comandos y después del refactor). Los sustantivos del catálogo
+  salen de sus clases;
 - el reparto de archivos por módulo está revisado (`contracts/modulos_por_revisar.toml` vacío);
 - existe el test de uso completo de la CLI (cumplido: `tests/cli/test_cli_full_use.py`, PR #12,
   `3012b9591`). Nombra operaciones canónicas y un solo dict, `OPS`, sabe cómo las escribe la
