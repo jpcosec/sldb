@@ -47,20 +47,40 @@ No es cómo se implementa sldb ni kimun. Es contra qué se compara una implement
 
 ## Los módulos del kernel
 
-Cada módulo tiene su spec en `docs/spec/modulos/` y su contrato en `SldbSpec/Modulos/`. Los
-imports de cada archivo de contrato dicen de quién depende el módulo.
+Cada módulo tiene su spec en `docs/spec/modulos/` y su contrato en `SldbSpec/Modulos/`.
 
-| Módulo | Spec | Contrato | Importa a | Teoremas |
+Un contrato y un import son cosas distintas. El contrato dice qué promete un módulo en su
+frontera y qué da por cumplido de otros para poder prometerlo. Un import dice qué archivo
+necesita a cuál para compilar. Aquí los imports entre archivos de Lean son cómo está ordenado
+el texto del spec: no son la dependencia entre módulos, y no dicen nada de quién importa a
+quién en el código.
+
+La dependencia que importa es la de la tercera columna: qué contratos de otros módulos
+aparecen como hipótesis en el contrato de este. Ahí se lee, por ejemplo, que lo que promete
+Sostén vale sobre cualquier Grafo y cualquier Consulta que cumplan lo suyo, sin saber cómo
+están hechos.
+
+| Módulo | Contrato | Da por cumplido el contrato de | Recibe de afuera, como parámetro | Teoremas |
 |---|---|---|---|---|
-| Puertos | `docs/spec/modulos/puertos.md` | `SldbSpec/Modulos/Puertos.lean` | nadie | 41 |
-| Errores y hallazgos | `docs/spec/modulos/errores-y-hallazgos.md` | `SldbSpec/Modulos/Hallazgos.lean` | nadie | 22 |
-| Grafo | `docs/spec/modulos/grafo.md` | `SldbSpec/Modulos/Grafo.lean` | nadie | 8 |
-| Árboles | `docs/spec/modulos/arboles.md` | `SldbSpec/Modulos/Arboles.lean` | nadie | 15 |
-| Consulta | `docs/spec/modulos/consulta.md` | `SldbSpec/Modulos/Consulta.lean` | Grafo | 26 |
-| Anclaje | `docs/spec/modulos/anclaje.md` | `SldbSpec/Modulos/Anclaje.lean` | Grafo, Árboles | 11 |
-| Proyección | `docs/spec/modulos/proyeccion.md` | `SldbSpec/Modulos/Proyeccion.lean` | Grafo, Árboles, Anclaje | 14 |
-| Sostén | `docs/spec/modulos/sosten.md` | `SldbSpec/Modulos/Sosten.lean` | Grafo, Consulta | 56 |
-| Acción | `docs/spec/modulos/accion.md` | `SldbSpec/Modulos/Accion.lean` | Grafo, Consulta, Sostén | 17 |
+| Puertos | `SldbSpec/Modulos/Puertos.lean` | nadie | el mundo de afuera | 41 |
+| Errores y hallazgos | `SldbSpec/Modulos/Hallazgos.lean` | nadie | la política del store | 22 |
+| Grafo | `SldbSpec/Modulos/Grafo.lean` | nadie | nada | 8 |
+| Árboles | `SldbSpec/Modulos/Arboles.lean` | nadie | nada | 15 |
+| Consulta | `SldbSpec/Modulos/Consulta.lean` | Grafo | el lenguaje de consultas | 26 |
+| Anclaje | `SldbSpec/Modulos/Anclaje.lean` | Árboles | abrir una fuente, la función de resumen, las reglas de lectura | 11 |
+| Proyección | `SldbSpec/Modulos/Proyeccion.lean` | Árboles | lo mismo que Anclaje, y escribir una fuente | 14 |
+| Sostén | `SldbSpec/Modulos/Sosten.lean` | Grafo, Consulta | nada | 56 |
+| Acción | `SldbSpec/Modulos/Accion.lean` | Grafo, Consulta, Sostén | el lenguaje de reglas | 17 |
+
+Los specs de cada módulo están en `docs/spec/modulos/`, con el mismo nombre.
+
+Lo que falta para que esto esté bien dicho:
+
+- **Lo que un módulo recibe "como parámetro" es un contrato de Puertos sin nombrar.** Abrir una
+  fuente o escribirla son puertos. Hoy Anclaje y Proyección los reciben sueltos, sin exigir
+  que cumplan el contrato de Puertos. Hay que atarlos.
+- **Ningún contrato dice todavía qué exige de quien lo usa.** Están las promesas; faltan las
+  condiciones de uso, salvo en Grafo (una operación que no cumple su condición no hace nada).
 
 El contrato de Grafo es de refinamiento: una implementación dice cómo se lee su estado como
 grafo del modelo, y cumple si aplicar una operación y mirar da lo mismo que mirar y aplicarla
@@ -73,11 +93,11 @@ todo está firme, la proyección que tira el texto.
 Sin integrar todavía entre módulos:
 
 - Puertos y Anclaje definen cada uno su tipo para "hay, no hay, no pude". Hay que dejar uno.
-- Grafo, Árboles, Anclaje y Proyección reciben como parámetro lo que necesitan de Puertos. No
-  lo importan.
-- Árboles no importa a Grafo: mientras el árbol leído sea un valor de afuera, no usa nada de
-  él. `docs/spec/mecanismos/modulos.md` dice que Árboles usa a Grafo. Depende de cómo queda
-  adentro la estructura de un documento, que es decisión de JP.
+- El contrato de Árboles no da por cumplido el de Grafo: mientras el árbol leído sea un valor
+  de afuera, no necesita nada de él. `docs/spec/mecanismos/modulos.md` dice que Árboles usa a
+  Grafo. Depende de cómo queda adentro la estructura de un documento, que es decisión de JP.
+- El contrato de Sostén no da por cumplido el de Anclaje, aunque `modulos.md` dice que depende
+  de él: lo que necesita ya está en el modelo del grafo.
 
 ## Qué cambió con la primera revisión del concilio
 
