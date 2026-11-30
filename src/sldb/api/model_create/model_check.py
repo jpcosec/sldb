@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 import tempfile
+import types
 import typing
 from pathlib import Path
 from typing import Any
@@ -65,6 +66,8 @@ def example_payload(cls: type[BaseModel]) -> dict[str, Any]:
 
 def example(annotation: Any) -> Any:
     origin = typing.get_origin(annotation)
+    if origin in (typing.Union, types.UnionType):  # `X | None`: an example of X
+        return example(next(a for a in typing.get_args(annotation) if a is not type(None)))
     if origin is typing.Literal:
         return typing.get_args(annotation)[0]
     if origin is list:

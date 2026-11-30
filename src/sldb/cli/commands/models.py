@@ -64,7 +64,7 @@ class ModelsCLI:
         return 0
 
     def _run_validate(self, args: Any) -> int:
-        return self._validate_cli.validate(args, self._model)
+        return self._validate_cli.validate(args)
 
     def _show(self, args: Any) -> int:
         payload = ast_for_target(args.store, args.pythonpath, f"models/{args.model}")

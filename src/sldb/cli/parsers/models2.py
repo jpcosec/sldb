@@ -65,6 +65,8 @@ def _create(s):
     c.add_argument("--fields", required=True, help="Field spec YAML path")
     c.add_argument("--output", default="-", help="Output Python file or -")
     c.add_argument("--stdout", action="store_true", help="Print generated code")
+    c.add_argument("--store", help="Store where the fields spec's `base` model is registered (only then needed)")
+    c.add_argument("--pythonpath", help="Project path the base model imports from")
     _create_metadata_options(c)
 
 def _create_metadata_options(c):

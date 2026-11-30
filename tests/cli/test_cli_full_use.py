@@ -49,6 +49,8 @@ OPS: dict[str, tuple[str, ...]] = {
     "models_read": ("models", "show"),
     "models_reindex": ("models", "update"),
     "models_create": ("models", "create"),
+    "models_fields_add": ("models", "fields", "add", *PY),
+    "models_validate": ("models", "validate", *PY),
     "documents_update": ("docs", "update", *PY),
     "tags_equivalent_add": ("semantic", "equivalent", "add"),
     "predicates_create": ("predicates", "add"),
@@ -367,4 +369,45 @@ def test_selfdoc_sync_writes_the_reference_once(repo):
     assert (first["written"], first["errors"]) == (4, [])
     assert sorted(p.name for p in (repo / "knowledge").rglob("*.md")) == ["cmd-demo-chao.md", "cmd-demo-hola.md", "surface-demo-chao.md", "surface-demo-hola.md"]
     assert json.loads(op(repo, "selfdoc_sync", "--factory", "mycli:build", "--system", "demo").stdout)["written"] == 0
+    assert store_is_whole(repo)
+
+
+def _nota(repo: Path, fields: str, name: str = "Nota", template: str = "# ⸢rev•title⸥\n\n⸢rev•body⸥\n") -> subprocess.CompletedProcess:
+    (repo / f"{name}.fields.yaml").write_text(fields)
+    (repo / f"{name}.md").write_text(template)
+    return op(repo, "models_create", name, "--template", f"{name}.md", "--fields", f"{name}.fields.yaml", "--output", f"{name.lower()}_model.py")
+
+
+def test_a_created_model_takes_optional_numbers_enums_and_a_family(repo):
+    fields = ("family: notas\nfields:\n  - {name: title, type: str, description: Title.}\n"
+              "  - {name: body, type: str, description: Body.}\n"
+              "  - {name: score, type: float | None, default: null, description: Score.}\n"
+              "  - {name: kind, type: \"Literal['a', 'b']\", default: a, description: Kind.}\n")
+    template = "# ⸢rev•title⸥\n\n⸢rev•body⸥\n\n## Score\n\n⸢rev•score⸥\n\n## Kind\n\n⸢rev•kind⸥\n"
+    assert _nota(repo, fields, template=template).stdout == "Wrote nota_model.py\n"
+    source = (repo / "nota_model.py").read_text()
+    assert "score: float | None = Field(default=None" in source and "__family__ = 'notas'" in source
+    op(repo, "models_register", "nota_model:Nota")
+    op(repo, "documents_create", "--model", "Nota", "-o", "notas/una.md", "--name", "una", '{"title": "Una", "body": "Texto.", "score": 2.5, "kind": "b"}')
+    assert op_json(repo, "fields_read", "docs/una/score")["value"] == 2.5
+    assert store_is_whole(repo)
+
+
+def test_a_created_model_extends_a_registered_base(repo):
+    _nota(repo, "fields:\n  - {name: title, type: str, description: Title.}\n  - {name: body, type: str, description: Body.}\n")
+    op(repo, "models_register", "nota_model:Nota")
+    (repo / "Hija.fields.yaml").write_text("base: Nota\nfields:\n  - {name: extra, type: int, default: 0, description: Extra.}\n")
+    (repo / "Hija.md").write_text("# ⸢rev•title⸥\n\n⸢rev•body⸥\n\n## Extra\n\n⸢rev•extra⸥\n")
+    op(repo, "models_create", "Hija", "--template", "Hija.md", "--fields", "Hija.fields.yaml", "--output", "hija_model.py", *PY)
+    assert "from nota_model import Nota" in (repo / "hija_model.py").read_text()
+    op(repo, "models_register", "hija_model:Hija")
+    assert store_is_whole(repo)
+
+
+def test_promoting_a_draft_says_updated_and_pass_and_takes_the_new_field(repo):
+    _nota(repo, "fields:\n  - {name: title, type: str, description: Title.}\n  - {name: body, type: str, description: Body.}\n")
+    op(repo, "models_register", "nota_model:Nota")
+    op(repo, "models_fields_add", "Nota", "tag", "--type", "str", "--description", "Tag.", "--default", '""')
+    assert op(repo, "models_validate", "Nota", "--promote").stdout == "Updated 'Nota'\nPASS: validated draft for 'Nota'\n"
+    assert not (repo / "nota_model.py.temp").exists() and "tag: str" in (repo / "nota_model.py").read_text()
     assert store_is_whole(repo)

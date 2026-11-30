@@ -29,6 +29,7 @@ class ModelSource:
     compositions: dict[str, dict] | None = None
     semantics: dict[str, list[str]] | None = None
     authority: str | None = None
+    family: str | None = None
 
     @staticmethod
     def of(
@@ -41,6 +42,7 @@ class ModelSource:
         compositions: dict[str, dict] | None = None,
         semantics: dict[str, list[str]] | None = None,
         authority: str | None = None,
+        family: str | None = None,
         inherited_fields: set[str] | None = None,
     ) -> "ModelSource":
         decls = declared_fields(name, fields)
@@ -49,7 +51,7 @@ class ModelSource:
         check_field_names("references", references, known, name)
         check_compositions(compositions, known, template)
         base = base or ("sldb", "StructuredNLDoc")
-        return ModelSource(name, decls, template, base, containment, references, compositions, semantics, authority)
+        return ModelSource(name, decls, template, base, containment, references, compositions, semantics, authority, family)
 
     @property
     def snake(self) -> str:
@@ -66,5 +68,5 @@ class ModelSource:
         """The whole module, as text; `head` opens the default template."""
         module, cls = self.base
         template = (self.template or self.default_template(head)).strip()
-        attrs = {"__authority__": self.authority, "__semantics__": self.semantics, "__containment__": self.containment, "__references__": self.references, "__compositions__": self.compositions}
+        attrs = {"__family__": self.family, "__authority__": self.authority, "__semantics__": self.semantics, "__containment__": self.containment, "__references__": self.references, "__compositions__": self.compositions}
         return "\n".join(module_lines(self.name, module, cls, template, self.fields, attrs)) + "\n"

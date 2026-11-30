@@ -1,6 +1,7 @@
 """One field of a model declared in JSON: `{name, type, description, required?, default?,
 enum?}` with the types sldb's schema already describes — `str`, `int`, `float`, `bool`,
-`list[str]`, `Literal[…]` (or any of them with `enum`). What it becomes in the generated
+`list[str]`, `Literal[…]` (or any of them with `enum`), each also optional as `X | None`
+or `Optional[X]`. What it becomes in the generated
 module.
 """
 
@@ -34,27 +35,32 @@ class FieldDecl:
     required: bool = True
     default: Any = None
     enum: tuple[str, ...] = ()
+    nullable: bool = False
 
     @staticmethod
     def of(raw: Any) -> "FieldDecl":
         """SLDBModelError when the declaration does not make a field."""
-        name, kind = _name(raw), str(raw.get("type") or "str").strip()
+        name = _name(raw)
+        kind, nullable = _optional(str(raw.get("type") or "str").strip())
         enum = tuple(map(str, raw.get("enum") or _literal(kind)))
         if not enum and kind not in TYPES:
-            raise SLDBModelError(f"field {name}: type {kind!r} is not one of {list(TYPES)}")
+            raise SLDBModelError(f"field {name}: type {kind!r} is not one of {list(TYPES)}, nor one of them `| None`")
         if not str(raw.get("description") or "").strip():
             raise SLDBModelError(f"field {name} needs a description")
         default = raw.get("default")
-        return FieldDecl(name, kind, raw["description"], bool(raw.get("required", default is None)), default, enum)
+        required = raw.get("required", "default" not in raw)  # a `default` key, even null, makes it optional
+        return FieldDecl(name, kind, raw["description"], bool(required), default, enum, nullable)
 
     @property
     def annotation(self) -> str:
-        return f"Literal[{', '.join(map(repr, self.enum))}]" if self.enum else self.type
+        base = f"Literal[{', '.join(map(repr, self.enum))}]" if self.enum else self.type
+        return f"{base} | None" if self.nullable else base
 
     @property
     def empty(self) -> Any:
-        """The default of an optional field: the one given, else its type's empty value."""
-        if self.default is not None:
+        """The default of an optional field: the one given, else None for a `| None` type, else
+        its type's empty value."""
+        if self.default is not None or self.nullable:
             return self.default
         return self.enum[0] if self.enum else EMPTY[self.type]
 
@@ -77,6 +83,16 @@ def _name(raw: Any) -> str:
     if not name.isidentifier() or keyword.iskeyword(name) or name.startswith("_"):
         raise SLDBModelError(f"field name {name!r} is not an identifier")
     return name
+
+
+def _optional(kind: str) -> tuple[str, bool]:
+    """`(X, True)` for `X | None`, `None | X` or `Optional[X]`; `(kind, False)` otherwise."""
+    if kind.startswith("Optional[") and kind.endswith("]"):
+        return kind[len("Optional[") : -1].strip(), True
+    parts = [p.strip() for p in kind.split("|")] if not kind.startswith("Literal[") or kind.endswith("None") else [kind]
+    if len(parts) == 2 and "None" in parts:
+        return next(p for p in parts if p != "None"), True
+    return kind, False
 
 
 def _literal(kind: str) -> list[str]:

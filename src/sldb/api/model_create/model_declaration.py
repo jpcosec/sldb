@@ -24,11 +24,12 @@ class ModelDeclaration(BaseModel):
     compositions: dict[str, dict] | None = Field(default=None, description="Compositions: name -> spec.")
     semantics: dict[str, list[str]] | None = Field(default=None, description="The model's semantic mapping.")
     authority: str | None = Field(default=None, description='Model authority ("generated", "authored", ...).')
+    family: str | None = Field(default=None, description="The model's family (`__family__`).")
 
     def attributes(self) -> dict[str, Any]:
         """The class attributes the generated module declares beyond fields and template."""
         return {"containment": self.containment, "references": self.references, "compositions": self.compositions,
-                "semantics": self.semantics, "authority": self.authority}
+                "semantics": self.semantics, "authority": self.authority, "family": self.family}
 
 
 def declared_fields(name: str, fields: list) -> tuple[FieldDecl, ...]:

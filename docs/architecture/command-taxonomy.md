@@ -112,7 +112,7 @@ Markdown; queda abierto con qué modelo.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| models_create | 0b | externo | `create_model` | `models create` | `POST /models/create` | — | escribe el archivo Python del modelo |
+| models_create | 0b | externo | `create_model`, `render_model_module` | `models create` | `POST /models/create` | — | escribe el archivo Python del modelo; `render_model_module` lo genera sin escribirlo ni registrarlo, y es lo que usa la CLI |
 | models_register | 0b | escribe | `add_model` | `models add` | — | — | renombre (add, register) |
 | models_reindex | 0b | escribe | `reindex_model` | `models update` | — | — | renombre (update, reindex) |
 | models_remove | 0b | escribe | `remove_model` | `models remove` | — | — | |
