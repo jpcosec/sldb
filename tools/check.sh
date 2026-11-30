@@ -58,6 +58,9 @@ gate "tamaño" python3 tools/check_axes.py --size
 # `git` se corre solo desde el eje `puertos` (src/sldb/ports/git.py).
 gate "puertos" python3 tools/check_axes.py --ports
 
+# Una librería importa a otra solo si lo declara en `libs` de su eje (contracts/layers.toml).
+gate "librerías" python3 tools/check_axes.py --libs
+
 # S4 · lo que los consumidores del ecosistema importan está declarado.
 # Se salta sola si los consumidores no están presentes, y lo dice.
 gate "superficie" python3 tools/check_surface.py

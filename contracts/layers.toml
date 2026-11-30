@@ -202,8 +202,9 @@ almacén los reexporte, como se hizo con `StoreError` en R2.
 # Ningún archivo se movió para escribir esto: un eje es una lista de rutas. Si todos
 # los archivos de una carpeta van al mismo eje se declara la carpeta; si no, se listan
 # uno por uno. El reparto sale de docs/spec/mecanismos/reparto-completo.json (un
-# clasificador, sin revisar) más las decisiones tomadas después. Los archivos donde el
-# clasificador dudó están en contracts/modulos_por_revisar.toml.
+# clasificador) más las decisiones tomadas después. Los 438 archivos donde el clasificador
+# dudó se revisaron uno por uno el 2026-11-30; lo que quedó con duda está en
+# contracts/modulos_por_revisar.toml.
 #
 # El contrato anterior (33 ejes que no eran módulos, con sus unidades y sus deudas en
 # prosa) quedó en docs/spec/mecanismos/contrato-de-ejes-anterior.md.
@@ -218,6 +219,11 @@ almacén los reexporte, como se hizo con `StoreError` en R2.
 #   ast             arboles, codigo_de_modelo y codigo_a_documentos
 #   argparse, click codigo_a_documentos
 #   mcp             mcp
+#
+# Entre librerías: un eje del anillo `lib` puede importar a otro eje `lib` solo si lo
+# nombra en su campo `libs` (`tools/check_axes.py --libs`). Lo declarado hoy es la línea
+# base: los pares que existían el 2026-11-30, tal como estaban. Un par nuevo sin declarar
+# falla; uno declarado que ya nadie usa solo se avisa, y se saca de la lista.
 # ---------------------------------------------------------------------------
 
 [axis_external]
@@ -228,16 +234,10 @@ confined = ["markdown-it-py", "jinja2", "networkx", "tree-sitter", "tree-sitter-
 id = "puertos"
 ring = "k0"
 paths = [
-  "code/files.py",
   "code/runtime.py",
-  "code/sql_names.py",
   "code/sql_pg.py",
-  "code/sql_pg_keys.py",
-  "code/sql_pg_tokens.py",
-  "mcp/signals/log.py",
   "ports",
   "store/package_version.py",
-  "store/runtime_cache_disk.py",
   "store/source_read.py",
   "store/user_cache.py",
 ]
@@ -248,8 +248,8 @@ does = "lo único que habla con lo de afuera: git, tree-sitter, el disco"
 id = "errores"
 ring = "k0"
 paths = [
-  "api/matching/matching_findings.py",
   "api/matching/unknown_atom_error.py",
+  "api/notations/view_error.py",
   "core/exceptions/__init__.py",
   "core/exceptions/sldb_ambiguous_selection_error.py",
   "core/exceptions/sldb_ast_error.py",
@@ -268,6 +268,7 @@ paths = [
   "core/exceptions/sldb_rule_violation_error.py",
   "core/exceptions/sldb_store_error.py",
   "core/exceptions/sldb_validation_error.py",
+  "core/exceptions/store_error.py",
   "core/exceptions/where_predicate_error.py",
   "core/finding.py",
   "notations/errors/__init__.py",
@@ -275,11 +276,17 @@ paths = [
   "notations/errors/endpoint_kind_error.py",
   "notations/errors/invalid_color_error.py",
   "notations/errors/notation_error.py",
+  "notations/errors/notation_mismatch_error.py",
   "notations/errors/parse_error.py",
   "notations/errors/structure_error.py",
+  "notations/errors/unknown_icon_error.py",
+  "notations/errors/unknown_kind_error.py",
+  "notations/errors/unknown_notation_error.py",
   "notations/errors/unknown_reference_error.py",
   "notations/errors/unknown_shape_error.py",
   "notations/errors/validation_error.py",
+  "notations/exceptions.py",
+  "store/exceptions.py",
 ]
 external = []
 does = "excepciones y hallazgos compartidos"
@@ -288,33 +295,24 @@ does = "excepciones y hallazgos compartidos"
 id = "grafo"
 ring = "k1"
 paths = [
-  "api/edges/edge_check_report.py",
+  "api/actor.py",
+  "api/documents/doc_hashes.py",
   "api/edges/edge_evidence.py",
   "api/edges/edge_reading.py",
-  "api/edges/project_graph/project_store.py",
   "api/journal.py",
-  "api/matching/store_edges.py",
-  "api/matching/store_reader.py",
-  "api/records/flatten.py",
-  "api/records/matches.py",
-  "api/records/search_record.py",
-  "api/records/section_record.py",
-  "api/records/utils.py",
-  "api/stores/document_field_hashes.py",
+  "api/stores/indexed_documents.py",
   "api/stores/open_store.py",
   "api/stores/read_store.py",
   "api/stores/store_discovery.py",
   "api/stores/store_location.py",
-  "code/facts.py",
   "code/ids.py",
-  "core/exceptions/store_error.py",
   "core/ir/graph_edge.py",
-  "core/node.py",
-  "models/builtin_relation_types.py",
-  "selfdoc/source_graph_file.py",
-  "store/catalog.py",
+  "links/tracked.py",
+  "store/built_cache.py",
   "store/disk_caches.py",
+  "store/documents_dirty.py",
   "store/documents_dirty_persist.py",
+  "store/documents_hash.py",
   "store/edge_doc_contribution.py",
   "store/edge_index/__init__.py",
   "store/edge_index/acyclic.py",
@@ -347,23 +345,13 @@ paths = [
   "store/edge_index/shard_reading.py",
   "store/edge_index/shard_signature.py",
   "store/edge_index/store_contribution.py",
-  "store/edge_rebuild.py",
-  "store/edge_sync.py",
-  "store/exceptions.py",
   "store/facade.py",
   "store/graph/__init__.py",
-  "store/graph/backend/__init__.py",
-  "store/graph/backend/networkx_backend.py",
-  "store/graph/backend/protocol.py",
   "store/graph/convert.py",
   "store/graph/edge.py",
-  "store/graph/edge_filter.py",
   "store/graph/facet.py",
   "store/graph/graph_io.py",
   "store/graph/identity.py",
-  "store/graph/ingest_sldb.py",
-  "store/graph/ingest_sldb_nodes.py",
-  "store/graph/neighborhood.py",
   "store/graph/node.py",
   "store/graph/node_view.py",
   "store/graph/snapshot.py",
@@ -383,12 +371,16 @@ paths = [
   "store/io/utils.py",
   "store/journal/__init__.py",
   "store/journal/entry.py",
+  "store/journal/report.py",
   "store/layout.py",
   "store/link_path.py",
   "store/model_node.py",
   "store/models/__init__.py",
   "store/models/doc_edges.py",
+  "store/models/doc_sections.py",
+  "store/models/document_entry.py",
   "store/models/document_hashes.py",
+  "store/models/documents_index.py",
   "store/models/edge_contribution.py",
   "store/models/edge_node_record.py",
   "store/models/edge_record.py",
@@ -400,11 +392,12 @@ paths = [
   "store/models/semantic_index.py",
   "store/models/semantic_node.py",
   "store/models/store_entry.py",
+  "store/models/store_fingerprint.py",
   "store/models/store_index.py",
   "store/predicates.py",
   "store/resolver.py",
   "store/runtime_cache_signature.py",
-  "store/runtime_codec.py",
+  "store/section_doc_contribution.py",
   "store/section_paths.py",
 ]
 external = []
@@ -414,13 +407,11 @@ does = "guardar nodos, relaciones y hechos: registros del store, layout, abrir y
 id = "consulta"
 ring = "k2"
 paths = [
-  "api/actor.py",
   "api/graph/execute.py",
-  "api/records/record_filters.py",
   "api/search.py",
   "api/where.py",
-  "notations/where_check.py",
   "store/graph/backend/index_view.py",
+  "store/graph/edge_filter.py",
   "store/graph/executor.py",
   "store/graph/facet_match.py",
   "store/graph/language/__init__.py",
@@ -439,18 +430,14 @@ paths = [
   "store/graph/language/predicate_reach.py",
   "store/graph/language/predicate_terms.py",
   "store/graph/language/predicate_tokens.py",
+  "store/graph/language/predicate_view.py",
   "store/graph/language/relation_filter.py",
   "store/graph/language/structured_query.py",
   "store/graph/payload_match.py",
   "store/graph/query_result.py",
-  "store/query.py",
   "store/query_engine/__init__.py",
-  "store/query_engine/document_selection_filters.py",
   "store/query_engine/filter.py",
-  "store/query_engine/global_semantic.py",
   "store/query_engine/rules.py",
-  "store/query_engine/semantic.py",
-  "store/query_engine/semantic_utils.py",
   "store/query_engine/structural.py",
   "store/query_engine/structural_queries.py",
   "store/query_engine/where_literal.py",
@@ -466,23 +453,35 @@ ring = "k2"
 paths = [
   "api/documents/heading_scan.py",
   "api/records/extract.py",
-  "code/lang_sql.py",
+  "api/records/section_record.py",
+  "code/imports.py",
   "code/py_calls.py",
+  "code/readers.py",
   "code/sql_fingerprints.py",
+  "code/sql_names.py",
+  "code/sql_pg_keys.py",
+  "code/sql_pg_tokens.py",
   "code/sql_readers.py",
+  "code/ts_callee.py",
+  "code/ts_calls.py",
   "code/ts_fingerprints.py",
+  "code/ts_jsx.py",
   "code/ts_loose.py",
   "core/ast",
   "core/extractor/section_boundary.py",
   "core/handlers/__init__.py",
+  "core/handlers/base.py",
+  "core/handlers/list.py",
   "core/handlers/list_escape.py",
   "core/handlers/router.py",
+  "core/handlers/table.py",
   "core/handlers/text.py",
+  "core/handlers/utils.py",
   "core/handlers/yaml.py",
-  "core/renderer_engine/yaml.py",
+  "core/node.py",
+  "core/node_handler.py",
   "core/segments/segment_tree.py",
-  "selfdoc/python_source_values.py",
-  "selfdoc/unique_yaml.py",
+  "core/segments/span_nesting.py",
 ]
 external = ["ast", "markdown-it-py"]
 does = "leer una fuente como árbol y escribirla de vuelta; segmentos; direcciones de partes"
@@ -497,31 +496,17 @@ paths = [
   "api/anchors/check_anchors.py",
   "api/anchors/reconnect.py",
   "api/anchors/record_anchor.py",
-  "api/anchors/resolve_pointers.py",
   "api/documents/doc_anchor_pinning.py",
-  "api/segments/build_extraction_segments.py",
-  "api/segments/extracted_field.py",
-  "api/segments/extraction_segments.py",
-  "api/segments/source_ref.py",
-  "api/segments/text_range.py",
   "code/fingerprints.py",
-  "code/sql_fact.py",
-  "core/contracts/marker.py",
-  "core/handlers/utils.py",
   "core/ir/source_span.py",
   "core/segments/__init__.py",
   "core/segments/canonical_alignment.py",
-  "core/segments/span_nesting.py",
   "core/segments/unmatched_runs.py",
-  "models/__init__.py",
   "models/anchor_state.py",
   "models/code_anchor_doc.py",
   "models/code_ref.py",
   "models/doc_anchor_value.py",
-  "models/knowledge_surface.py",
-  "models/notation_models.py",
   "store/edge_index/doc_anchor_states.py",
-  "store/models/store_fingerprint.py",
 ]
 external = []
 does = "atar a una parte de una fuente, huellas de fuentes, detectar cambio"
@@ -530,22 +515,20 @@ does = "atar a una parte de una fuente, huellas de fuentes, detectar cambio"
 id = "proyeccion"
 ring = "k4"
 paths = [
-  "api/model_drafts/template_sections.py",
-  "api/segments/literal_segment.py",
-  "api/stores/scan_rewrite_loss.py",
-  "core/handlers/list.py",
   "core/renderer.py",
   "core/renderer_engine/__init__.py",
   "core/renderer_engine/base.py",
   "core/renderer_engine/config.py",
   "core/renderer_engine/jinja_trailing.py",
+  "core/renderer_engine/list.py",
   "core/renderer_engine/python_expr.py",
   "core/renderer_engine/span_recorder.py",
+  "core/renderer_engine/table.py",
   "core/renderer_engine/table_markdown.py",
+  "core/renderer_engine/yaml.py",
   "core/segments/instrumented_render.py",
   "core/segments/sentinel_decoder.py",
   "core/template_payload.py",
-  "mcp/write/pending.py",
 ]
 external = ["jinja2"]
 does = "sacar hacia afuera con reglas: render, escritura sobre el texto"
@@ -553,42 +536,49 @@ does = "sacar hacia afuera con reglas: render, escritura sobre el texto"
 [[axis]]
 id = "sosten"
 ring = "k5"
-paths = ["api/edges/referrers.py"]
+paths = [
+  "api/edges/referrers.py",
+]
 external = []
 does = "qué depende de qué; impacto de un cambio"
 
 [[axis]]
 id = "accion"
 ring = "k5"
-paths = ["api/edges/apply_effects.py", "core/finding_route.py", "core/handlers/base.py"]
+paths = [
+  "core/finding_route.py",
+]
 external = []
 does = "efectos y disparadores"
 
 [[axis]]
 id = "modelos_base"
 ring = "lib"
+libs = ["analisis_de_grafo", "documentos", "reglas", "semantica"]
 paths = [
+  "api/model_registry/template_anchors.py",
   "core/contracts/__init__.py",
+  "core/contracts/marker.py",
   "core/contracts/node_data.py",
+  "core/contracts/render_context.py",
   "core/data_extractor.py",
   "core/extractor/recipe_matcher.py",
-  "core/handlers/table.py",
   "core/ir/__init__.py",
   "core/ir/document_context.py",
   "core/ir/document_ir.py",
+  "core/ir/meaning_node.py",
+  "core/ir/section_context_entry.py",
   "core/ir/surface_node.py",
-  "core/node_handler.py",
   "core/renderer_engine/payload_call.py",
   "core/template_extractor.py",
+  "models/__init__.py",
   "models/anchor_doc.py",
   "models/field_schema",
-  "models/notation/view_doc_template.py",
   "models/provenance.py",
   "models/structured_doc.py",
   "runtime",
-  "selfdoc/planned_document.py",
   "store/codec.py",
-  "store/graph/language/contract_hash.py",
+  "store/runtime_codec.py",
 ]
 external = []
 does = "qué es un documento tipado: clase base, esquema de campos, plantillas, validación contra el modelo"
@@ -596,18 +586,15 @@ does = "qué es un documento tipado: clase base, esquema de campos, plantillas, 
 [[axis]]
 id = "documentos"
 ring = "lib"
+libs = ["admin_del_store", "enlaces", "lotes", "modelos", "modelos_base", "notacion", "reglas", "relaciones", "semantica", "similitud", "varios_stores"]
 paths = [
-  "api/corpus/corpus_entry.py",
   "api/corpus/document_context.py",
-  "api/corpus/field_entry.py",
   "api/documents/__init__.py",
   "api/documents/content_hash.py",
   "api/documents/create_document.py",
   "api/documents/data_values.py",
   "api/documents/delete_document.py",
-  "api/documents/doc_hashes.py",
   "api/documents/document_ast.py",
-  "api/documents/document_history_versions.py",
   "api/documents/document_ir_serialization.py",
   "api/documents/document_lookup.py",
   "api/documents/document_payload.py",
@@ -645,52 +632,54 @@ paths = [
   "api/documents/track_document_file.py",
   "api/documents/transaction_ops.py",
   "api/documents/untrack_document.py",
-  "api/matching/atom_payload.py",
-  "api/model_drafts/draft_document_check.py",
-  "api/model_registry/template_anchors.py",
   "api/notations/store_docs.py",
   "api/records/__init__.py",
   "api/records/ast_target.py",
+  "api/records/build_ast.py",
   "api/records/build_ir.py",
   "api/records/fields.py",
+  "api/records/flatten.py",
   "api/records/iter_records.py",
   "api/records/iter_records_docs.py",
   "api/records/iter_records_helpers.py",
   "api/records/map_fields.py",
+  "api/records/matches.py",
+  "api/records/record_filters.py",
   "api/records/record_serialization.py",
   "api/records/resolve.py",
   "api/records/runtime_doc_proxy.py",
+  "api/records/search_record.py",
+  "api/records/utils.py",
   "api/segments/__init__.py",
+  "api/segments/build_document_segments.py",
+  "api/segments/build_extraction_segments.py",
+  "api/segments/composition_spec.py",
   "api/segments/document_segments.py",
   "api/segments/extract_markdown_segments.py",
+  "api/segments/extracted_field.py",
+  "api/segments/extraction_segments.py",
   "api/segments/field_ref_resolver.py",
+  "api/segments/field_segment.py",
+  "api/segments/literal_segment.py",
   "api/segments/payload_values.py",
+  "api/segments/segment.py",
   "api/segments/segment_display.py",
   "api/segments/segment_nodes.py",
+  "api/segments/source_ref.py",
+  "api/segments/text_range.py",
   "api/stores/ambiguous_document.py",
-  "api/stores/indexed_documents.py",
   "api/stores/resolve_indexed_document.py",
   "api/stores/tracked_documents.py",
-  "links/tracked.py",
-  "mcp/changes/create_document.py",
-  "mcp/changes/delete_document.py",
-  "mcp/changes/update_document.py",
-  "mcp/read/documents.py",
   "models/provenance_block.py",
-  "store/diagnostics_models/document_diagnosis.py",
-  "store/diagnostics_models/invalid_verdict.py",
-  "store/documents_dirty.py",
-  "store/documents_hash.py",
   "store/field_set_drift.py",
-  "store/models/document_entry.py",
+  "store/query.py",
   "store/query_engine/accepted_load.py",
   "store/query_engine/document_rows_disk.py",
   "store/query_engine/document_selection.py",
+  "store/query_engine/document_selection_filters.py",
   "store/query_engine/models.py",
   "store/runtime_cache.py",
-  "store/section_doc_contribution.py",
-  "store/semantic_doc_contribution.py",
-  "store/semantic_doc_tags.py",
+  "store/runtime_cache_disk.py",
   "store/source_guard.py",
 ]
 external = []
@@ -699,6 +688,7 @@ does = "ciclo de vida y contenido de documentos con modelo"
 [[axis]]
 id = "lotes"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "modelos", "modelos_base", "reglas", "relaciones"]
 paths = [
   "api/documents/apply_batch.py",
   "api/documents/batch_edges.py",
@@ -713,12 +703,6 @@ paths = [
   "api/documents/transaction_state.py",
   "api/documents/undo_batches.py",
   "api/documents/undo_report.py",
-  "api/model_drafts/draft_restore.py",
-  "mcp/changes/batch_change.py",
-  "mcp/write/__init__.py",
-  "mcp/write/apply.py",
-  "mcp/write/propose.py",
-  "mcp/write/undo.py",
   "store/io/rollback.py",
   "store/write_journal.py",
 ]
@@ -728,10 +712,8 @@ does = "lotes, transacciones, deshacer"
 [[axis]]
 id = "modelos"
 ring = "lib"
+libs = ["admin_del_store", "codigo_de_modelo", "documentos", "lotes", "modelos_base", "relaciones", "semantica", "varios_stores"]
 paths = [
-  "api/edges/relation_models.py",
-  "api/model_create/model_check.py",
-  "api/model_drafts/draft_loading.py",
   "api/model_drafts/model_source.py",
   "api/model_registry/__init__.py",
   "api/model_registry/add_model.py",
@@ -751,14 +733,9 @@ paths = [
   "api/model_registry/reindex_model.py",
   "api/model_registry/remove_model.py",
   "api/schema",
-  "api/segments/composition_spec.py",
-  "api/segments/segment.py",
-  "models/cli_command_doc.py",
-  "models/surface_doc.py",
-  "store/diagnostics_models/diagnosis_note.py",
+  "store/graph/language/contract_hash.py",
   "store/model_contract.py",
   "store/model_import_root.py",
-  "store/models/doc_sections.py",
   "store/models/model_entry.py",
   "store/models/models_index.py",
 ]
@@ -768,10 +745,12 @@ does = "registro y esquema de modelos"
 [[axis]]
 id = "codigo_de_modelo"
 ring = "lib"
+libs = ["documentos", "modelos", "modelos_base"]
 paths = [
   "api/model_create/__init__.py",
   "api/model_create/create_model.py",
   "api/model_create/field_decl.py",
+  "api/model_create/model_check.py",
   "api/model_create/model_declaration.py",
   "api/model_create/model_generation.py",
   "api/model_create/model_module_lines.py",
@@ -782,6 +761,9 @@ paths = [
   "api/model_drafts/composition_contract.py",
   "api/model_drafts/draft_checks.py",
   "api/model_drafts/draft_contract.py",
+  "api/model_drafts/draft_document_check.py",
+  "api/model_drafts/draft_loading.py",
+  "api/model_drafts/draft_restore.py",
   "api/model_drafts/draft_validation.py",
   "api/model_drafts/draft_validation_report.py",
   "api/model_drafts/field_blocks.py",
@@ -794,6 +776,7 @@ paths = [
   "api/model_drafts/source_location.py",
   "api/model_drafts/template_drafts.py",
   "api/model_drafts/template_literals.py",
+  "api/model_drafts/template_sections.py",
 ]
 external = ["ast"]
 does = "editar el código de un modelo, borradores"
@@ -801,14 +784,16 @@ does = "editar el código de un modelo, borradores"
 [[axis]]
 id = "relaciones"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "notacion", "reglas", "varios_stores"]
 paths = [
   "api/edges/__init__.py",
   "api/edges/document_edge.py",
   "api/edges/document_edges.py",
   "api/edges/edge_effects.py",
   "api/edges/edge_serialization.py",
-  "api/edges/project_graph/project_edge.py",
   "api/edges/referrer.py",
+  "api/edges/referrer_frontmatter.py",
+  "api/edges/relation_models.py",
   "api/edges/rewrite_mentions.py",
   "api/edges/rewrite_plan.py",
   "api/edges/rewrite_references.py",
@@ -818,8 +803,7 @@ paths = [
   "api/notations/spec_sync_edges.py",
   "api/stores/doc_ref_status.py",
   "api/stores/doc_status.py",
-  "mcp/changes/assert_edge.py",
-  "mcp/changes/retract_edge.py",
+  "models/builtin_relation_types.py",
   "models/relation_doc.py",
   "models/relation_type_doc.py",
   "selfdoc/python_relation_registry.py",
@@ -834,21 +818,26 @@ does = "relaciones declaradas entre documentos"
 [[axis]]
 id = "semantica"
 ring = "lib"
+libs = ["admin_del_store", "analisis_de_grafo", "documentos", "modelos", "modelos_base", "reglas"]
 paths = [
+  "api/anchors/resolve_pointers.py",
   "api/anchors/tag_reach.py",
   "api/matching/atom_tags.py",
-  "api/rules/builtin_tag_rules.py",
   "api/semantic",
   "api/stores/tag_namespace.py",
   "api/tags",
-  "core/ir/meaning_node.py",
   "models/knowledge_tag.py",
   "store/graph/backend/index_semantics.py",
   "store/graph/language/semantic_scope.py",
   "store/models/semantic_d_a_g.py",
+  "store/query_engine/global_semantic.py",
+  "store/query_engine/semantic.py",
+  "store/query_engine/semantic_utils.py",
   "store/semantic.py",
   "store/semantic_dag_graph.py",
   "store/semantic_dag_sync.py",
+  "store/semantic_doc_contribution.py",
+  "store/semantic_doc_tags.py",
   "store/semantic_parents.py",
   "store/semantic_tags.py",
 ]
@@ -858,12 +847,15 @@ does = "etiquetas y su jerarquía"
 [[axis]]
 id = "reglas"
 ring = "lib"
+libs = ["admin_del_store", "analisis_de_grafo", "documentos", "modelos", "modelos_base", "relaciones", "semantica", "varios_stores"]
 paths = [
   "api/documents/on_write_gate.py",
+  "api/edges/apply_effects.py",
   "api/edges/edges_blocked.py",
   "api/edges/edges_holding.py",
   "api/rules/__init__.py",
   "api/rules/builtin_tag_findings.py",
+  "api/rules/builtin_tag_rules.py",
   "api/rules/dirty_set.py",
   "api/rules/fixpoint.py",
   "api/rules/rule_cache.py",
@@ -882,8 +874,6 @@ paths = [
   "api/stores/policy_subject.py",
   "api/views/view_rules.py",
   "api/views/view_transitions.py",
-  "mcp/write/findings.py",
-  "mcp/write/pendings.py",
   "models/rule_doc.py",
   "models/transition_attributes.py",
 ]
@@ -893,18 +883,18 @@ does = "reglas, estados, política de escritura"
 [[axis]]
 id = "analisis_de_grafo"
 ring = "lib"
+libs = ["admin_del_store", "modelos"]
 paths = [
   "api/graph/__init__.py",
   "api/graph/analyze.py",
   "api/graph/neighborhood.py",
   "api/graph/traverse.py",
-  "api/matching/coverage.py",
-  "api/matching/coverage_views.py",
-  "api/views/view_edges.py",
   "core/ir/graph_view.py",
-  "mcp/read/graph.py",
   "store/graph/analysis",
-  "store/graph/language/predicate_view.py",
+  "store/graph/backend/__init__.py",
+  "store/graph/backend/networkx_backend.py",
+  "store/graph/backend/protocol.py",
+  "store/graph/neighborhood.py",
 ]
 external = ["networkx"]
 does = "caminos, ciclos, centralidad"
@@ -912,6 +902,7 @@ does = "caminos, ciclos, centralidad"
 [[axis]]
 id = "grafo_de_proyecto"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "relaciones"]
 paths = [
   "api/edges/project_graph/__init__.py",
   "api/edges/project_graph/declaration.py",
@@ -937,6 +928,7 @@ paths = [
   "api/edges/project_graph/node_lookup.py",
   "api/edges/project_graph/node_provenance.py",
   "api/edges/project_graph/path_text.py",
+  "api/edges/project_graph/project_edge.py",
   "api/edges/project_graph/project_file_walk.py",
   "api/edges/project_graph/project_graph.py",
   "api/edges/project_graph/project_graph_config.py",
@@ -944,6 +936,7 @@ paths = [
   "api/edges/project_graph/project_graph_extraction.py",
   "api/edges/project_graph/project_graph_memo.py",
   "api/edges/project_graph/project_nodes.py",
+  "api/edges/project_graph/project_store.py",
   "api/edges/project_graph/project_texts.py",
   "api/edges/project_graph/reference_field.py",
   "api/edges/project_graph/section_mentions.py",
@@ -953,7 +946,6 @@ paths = [
   "api/edges/project_graph/store_sources.py",
   "api/edges/project_graph/store_unresolved.py",
   "api/edges/project_graph/text_declarations.py",
-  "api/edges/referrer_frontmatter.py",
 ]
 external = []
 does = "grafo de un repositorio desde sus archivos"
@@ -961,6 +953,7 @@ does = "grafo de un repositorio desde sus archivos"
 [[axis]]
 id = "enlaces"
 ring = "lib"
+libs = ["documentos"]
 paths = [
   "api/documents/move_path_links.py",
   "api/segments/composition_piece.py",
@@ -982,12 +975,8 @@ does = "enlaces en el texto y transclusión"
 [[axis]]
 id = "notacion"
 ring = "lib"
+libs = ["admin_del_store", "analisis_de_grafo", "codigo_a_documentos", "documentos", "grafo_de_proyecto", "modelos_base", "reglas", "relaciones", "similitud", "varios_stores"]
 paths = [
-  "api/matching/atoms_by_view.py",
-  "api/matching/coverage_elements.py",
-  "api/matching/explicit_atoms.py",
-  "api/matching/explicit_refs.py",
-  "api/matching/spec_view.py",
   "api/matching/spec_view_elements.py",
   "api/notations/__init__.py",
   "api/notations/catalog_paths.py",
@@ -996,11 +985,9 @@ paths = [
   "api/notations/component_spec_describe.py",
   "api/notations/component_spec_fields.py",
   "api/notations/component_spec_filters.py",
-  "api/notations/component_spec_findings.py",
   "api/notations/component_spec_graph.py",
   "api/notations/component_spec_ids.py",
   "api/notations/component_spec_loaders.py",
-  "api/notations/component_spec_python_build.py",
   "api/notations/fragments.py",
   "api/notations/glyph_payload.py",
   "api/notations/legend.py",
@@ -1039,27 +1026,23 @@ paths = [
   "api/notations/spec_sync_notation.py",
   "api/notations/spec_sync_report.py",
   "api/notations/spec_sync_steps.py",
+  "api/notations/store_writer.py",
   "api/notations/sync_constants.py",
   "api/notations/sync_report.py",
   "api/notations/template_render.py",
-  "api/notations/view_error.py",
   "api/notations/view_links.py",
-  "api/segments/build_document_segments.py",
-  "api/segments/field_segment.py",
   "api/segments/segment_enrichment.py",
   "api/views/__init__.py",
   "api/views/list_views.py",
   "api/views/run_view.py",
+  "api/views/view_edges.py",
   "api/views/view_groups.py",
   "api/views/view_links.py",
+  "api/views/view_nodes.py",
   "api/views/view_reading.py",
   "api/views/view_revision.py",
   "api/views/view_rows.py",
   "api/views/view_source.py",
-  "core/ir/section_context_entry.py",
-  "core/renderer_engine/list.py",
-  "core/renderer_engine/table.py",
-  "mcp/read/views.py",
   "models/notation/__init__.py",
   "models/notation/diagram_specs",
   "models/notation/glyph_doc.py",
@@ -1070,18 +1053,15 @@ paths = [
   "models/notation/spec_node_doc.py",
   "models/notation/view_doc.py",
   "models/notation/view_doc_checks.py",
+  "models/notation/view_doc_template.py",
   "models/notation/view_nodes.py",
   "models/notation/view_param.py",
   "models/notation/view_section.py",
   "models/notation/view_section_parts.py",
+  "models/notation_models.py",
   "notations/__init__.py",
   "notations/color_resolution.py",
   "notations/diagram_type.py",
-  "notations/errors/notation_mismatch_error.py",
-  "notations/errors/unknown_icon_error.py",
-  "notations/errors/unknown_kind_error.py",
-  "notations/errors/unknown_notation_error.py",
-  "notations/exceptions.py",
   "notations/glyph_spec.py",
   "notations/icon_set.py",
   "notations/kind_style.py",
@@ -1107,6 +1087,7 @@ paths = [
   "notations/styling.py",
   "notations/theme_color.py",
   "notations/wcag_contrast.py",
+  "notations/where_check.py",
 ]
 external = []
 does = "notaciones, specs de diagrama, vistas"
@@ -1114,22 +1095,26 @@ does = "notaciones, specs de diagrama, vistas"
 [[axis]]
 id = "codigo_a_documentos"
 ring = "lib"
+libs = ["documentos", "modelos_base", "notacion", "semantica"]
 paths = [
   "api/code",
+  "api/notations/component_spec_findings.py",
   "api/notations/component_spec_python.py",
+  "api/notations/component_spec_python_build.py",
   "code/__init__.py",
-  "code/imports.py",
+  "code/facts.py",
+  "code/files.py",
+  "code/lang_sql.py",
   "code/lang_ts.py",
   "code/py_module.py",
   "code/py_statements.py",
-  "code/readers.py",
   "code/scan.py",
-  "code/ts_callee.py",
-  "code/ts_calls.py",
-  "code/ts_jsx.py",
+  "code/sql_fact.py",
   "code/ts_readers.py",
-  "core/contracts/render_context.py",
+  "models/cli_command_doc.py",
+  "models/knowledge_surface.py",
   "models/python_symbol_doc.py",
+  "models/surface_doc.py",
   "selfdoc/__init__.py",
   "selfdoc/argument.py",
   "selfdoc/arguments.py",
@@ -1141,6 +1126,7 @@ paths = [
   "selfdoc/docstring_metadata.py",
   "selfdoc/materialize.py",
   "selfdoc/parser.py",
+  "selfdoc/planned_document.py",
   "selfdoc/projection.py",
   "selfdoc/python_doc_ids.py",
   "selfdoc/python_materialize.py",
@@ -1151,9 +1137,13 @@ paths = [
   "selfdoc/python_source_facts.py",
   "selfdoc/python_source_graph.py",
   "selfdoc/python_source_scan.py",
+  "selfdoc/python_source_values.py",
   "selfdoc/python_symbol.py",
   "selfdoc/python_tag_inheritance.py",
   "selfdoc/report.py",
+  "selfdoc/report_findings.py",
+  "selfdoc/source_graph_file.py",
+  "selfdoc/unique_yaml.py",
   "selfdoc/values.py",
 ]
 external = ["argparse", "ast", "click"]
@@ -1162,24 +1152,38 @@ does = "documentos y hechos derivados de código o de una línea de comandos"
 [[axis]]
 id = "similitud"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "modelos", "notacion", "semantica", "varios_stores"]
 paths = [
   "api/corpus/__init__.py",
   "api/corpus/corpus.py",
   "api/corpus/corpus_entries.py",
+  "api/corpus/corpus_entry.py",
   "api/corpus/field_corpus.py",
   "api/corpus/field_entries.py",
+  "api/corpus/field_entry.py",
   "api/corpus/field_hit.py",
   "api/corpus/field_projection.py",
   "api/corpus/hit.py",
   "api/corpus/index_projection.py",
   "api/matching/__init__.py",
   "api/matching/atom_keys.py",
+  "api/matching/atom_payload.py",
   "api/matching/atom_ranking.py",
+  "api/matching/atoms_by_view.py",
+  "api/matching/coverage.py",
+  "api/matching/coverage_elements.py",
+  "api/matching/coverage_views.py",
   "api/matching/difflib_matcher.py",
   "api/matching/document_index.py",
   "api/matching/document_persist.py",
   "api/matching/embedder_protocol.py",
+  "api/matching/explicit_atoms.py",
+  "api/matching/explicit_refs.py",
   "api/matching/matcher.py",
+  "api/matching/matching_findings.py",
+  "api/matching/spec_view.py",
+  "api/matching/store_edges.py",
+  "api/matching/store_reader.py",
 ]
 external = []
 does = "similitud, corpus"
@@ -1187,6 +1191,7 @@ does = "similitud, corpus"
 [[axis]]
 id = "varios_stores"
 ring = "lib"
+libs = ["admin_del_store", "documentos", "git_encima", "modelos", "modelos_base", "semantica"]
 paths = [
   "api/matching/store_documents.py",
   "api/model_registry/federated_lookup.py",
@@ -1198,9 +1203,8 @@ paths = [
   "api/stores/migrate_layout.py",
   "api/stores/store_links.py",
   "api/stores/unlink_store.py",
-  "api/views/view_nodes.py",
+  "store/catalog.py",
   "store/edge_index/federation.py",
-  "store/legacy_contract.py",
   "store/migration.py",
   "store/migration_hash_names.py",
   "store/migration_legacy_layout.py",
@@ -1213,8 +1217,10 @@ does = "enlazar stores, catálogo, migración"
 [[axis]]
 id = "git_encima"
 ring = "lib"
+libs = ["documentos"]
 paths = [
   "api/documents/document_history.py",
+  "api/documents/document_history_versions.py",
   "api/stores/branch_stores.py",
   "api/stores/conflict_sides.py",
   "api/stores/derived_recovery.py",
@@ -1233,17 +1239,17 @@ does = "driver de merge, historia de un documento, política de gitignore"
 [[axis]]
 id = "admin_del_store"
 ring = "lib"
+libs = ["documentos", "git_encima", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "reglas", "relaciones", "semantica", "varios_stores"]
 paths = [
   "api/anchors/check_doc_anchors.py",
   "api/corpus/corpus_audit.py",
   "api/edges/builtin_relation_writes.py",
   "api/edges/check_edges.py",
+  "api/edges/edge_check_report.py",
   "api/edges/init_relations.py",
   "api/edges/rebuild_edges.py",
   "api/edges/relations_init_report.py",
   "api/graph/snapshot.py",
-  "api/notations/store_writer.py",
-  "api/records/build_ast.py",
   "api/stores/__init__.py",
   "api/stores/apply_declaration.py",
   "api/stores/apply_findings.py",
@@ -1252,6 +1258,7 @@ paths = [
   "api/stores/declare_store.py",
   "api/stores/declared_files.py",
   "api/stores/declared_includes.py",
+  "api/stores/document_field_hashes.py",
   "api/stores/include_losers.py",
   "api/stores/include_resolution.py",
   "api/stores/index_commit.py",
@@ -1264,6 +1271,7 @@ paths = [
   "api/stores/scaffold_sources.py",
   "api/stores/scaffold_store.py",
   "api/stores/scan_cache.py",
+  "api/stores/scan_rewrite_loss.py",
   "api/stores/scan_structural_noise.py",
   "api/stores/seed.py",
   "api/stores/store_check.py",
@@ -1277,21 +1285,24 @@ paths = [
   "api/stores/unread_documents.py",
   "api/stores/unresolvable_documents.py",
   "api/stores/update_store_indexes.py",
-  "mcp/read/integrity.py",
-  "selfdoc/report_findings.py",
-  "store/built_cache.py",
   "store/catalog_reconcile.py",
   "store/derived_rebuild.py",
   "store/diagnostics.py",
   "store/diagnostics_models/__init__.py",
+  "store/diagnostics_models/diagnosis_note.py",
+  "store/diagnostics_models/document_diagnosis.py",
   "store/diagnostics_models/document_verdicts.py",
+  "store/diagnostics_models/invalid_verdict.py",
   "store/diagnostics_models/model_diagnosis.py",
   "store/diagnostics_models/store_diagnosis.py",
   "store/diagnostics_models/unread_verdict.py",
   "store/diagnostics_models/verdict_notes.py",
+  "store/edge_rebuild.py",
+  "store/edge_sync.py",
   "store/export.py",
-  "store/journal/report.py",
-  "store/models/documents_index.py",
+  "store/graph/ingest_sldb.py",
+  "store/graph/ingest_sldb_nodes.py",
+  "store/legacy_contract.py",
   "store/ops.py",
   "store/section_rebuild.py",
   "store/section_sync.py",
@@ -1306,30 +1317,48 @@ paths = [
   "mcp/__init__.py",
   "mcp/addresses.py",
   "mcp/changes/__init__.py",
+  "mcp/changes/assert_edge.py",
   "mcp/changes/base.py",
+  "mcp/changes/batch_change.py",
+  "mcp/changes/create_document.py",
+  "mcp/changes/delete_document.py",
   "mcp/changes/proposal.py",
+  "mcp/changes/retract_edge.py",
   "mcp/changes/sealer.py",
   "mcp/changes/typed.py",
+  "mcp/changes/update_document.py",
   "mcp/context.py",
   "mcp/extension.py",
   "mcp/guard.py",
   "mcp/mutability.py",
   "mcp/paging.py",
   "mcp/read/__init__.py",
+  "mcp/read/documents.py",
+  "mcp/read/graph.py",
+  "mcp/read/integrity.py",
   "mcp/read/miss.py",
   "mcp/read/models.py",
   "mcp/read/tools.py",
+  "mcp/read/views.py",
   "mcp/registry.py",
   "mcp/server.py",
   "mcp/signal_server.py",
   "mcp/signals/__init__.py",
   "mcp/signals/candidates.py",
   "mcp/signals/catalog.py",
+  "mcp/signals/log.py",
   "mcp/signals/settle.py",
   "mcp/signals/suggest.py",
   "mcp/signals/tools.py",
   "mcp/unmet.py",
+  "mcp/write/__init__.py",
+  "mcp/write/apply.py",
+  "mcp/write/findings.py",
+  "mcp/write/pending.py",
+  "mcp/write/pendings.py",
+  "mcp/write/propose.py",
   "mcp/write/tools.py",
+  "mcp/write/undo.py",
 ]
 external = ["mcp"]
 does = "el servidor MCP: servir un store a un cliente MCP por stdio, sobre sldb.api"
@@ -1355,111 +1384,111 @@ does = "el servidor MCP: servir un store a un cliente MCP por stdio, sobre sldb.
 [[unit]]
 id = "puertos"
 axes = ["puertos"]
-needs = 2
-needed_by = 12
+needs = 1
+needed_by = 9
 extractable_today = false
-why = "lo llaman doce módulos; lo que importa de grafo y documentos es deuda de anillos"
+why = "lo llaman nueve módulos; lo que importa de grafo es deuda de anillos"
 
 [[unit]]
 id = "errores"
 axes = ["errores"]
 needs = 0
-needed_by = 22
+needed_by = 24
 extractable_today = false
-why = "el vocabulario común: lo usan 22 módulos. La puerta le cuenta 0 porque solo ve imports absolutos; tiene uno relativo hacia grafo (core/exceptions/sldb_store_error.py → store_error.py, que el clasificador puso en grafo) y por eso no es extraíble todavía"
+why = "el vocabulario común: lo usan 24 módulos y no importa a ninguno (core/exceptions/store_error.py quedó en este eje en la etapa 3 del reparto)"
 
 [[unit]]
 id = "grafo"
 axes = ["grafo"]
-needs = 13
-needed_by = 24
+needs = 12
+needed_by = 20
 extractable_today = false
-why = "el centro: 24 módulos lo usan"
+why = "el centro: 20 módulos lo usan"
 
 [[unit]]
 id = "consulta"
 axes = ["consulta"]
-needs = 8
-needed_by = 14
+needs = 7
+needed_by = 8
 extractable_today = false
 why = "el lenguaje de preguntas sobre el grafo"
 
 [[unit]]
 id = "arboles"
 axes = ["arboles"]
-needs = 8
-needed_by = 7
+needs = 4
+needed_by = 6
 extractable_today = false
 why = "leer y escribir fuentes; todavía depende de los modelos (etapa 3)"
 
 [[unit]]
 id = "anclaje"
 axes = ["anclaje"]
-needs = 14
-needed_by = 12
+needs = 11
+needed_by = 10
 extractable_today = false
 why = "atar a fuentes; todavía depende de los modelos (etapa 3)"
 
 [[unit]]
 id = "proyeccion"
 axes = ["proyeccion"]
-needs = 11
-needed_by = 11
+needs = 2
+needed_by = 3
 extractable_today = false
 why = "render y escritura; todavía depende de los modelos (etapa 3)"
 
 [[unit]]
 id = "sosten"
 axes = ["sosten"]
-needs = 6
+needs = 5
 needed_by = 1
 extractable_today = false
-why = "un solo archivo: el módulo casi no existe"
+why = "un solo archivo (api/edges/referrers.py), con duda en contracts/modulos_por_revisar.toml: el módulo casi no existe"
 
 [[unit]]
 id = "accion"
 axes = ["accion"]
-needs = 4
-needed_by = 4
+needs = 1
+needed_by = 1
 extractable_today = false
-why = "tres archivos: el módulo casi no existe"
+why = "un solo archivo (core/finding_route.py): el módulo casi no existe"
 
 [[unit]]
 id = "modelos_base"
 axes = ["modelos_base"]
 needs = 6
-needed_by = 16
+needed_by = 15
 extractable_today = false
-why = "el centro equivocado de hoy: 16 módulos dependen de él, kernel incluido"
+why = "el centro equivocado de hoy: 15 módulos dependen de él, kernel incluido"
 
 [[unit]]
 id = "documentos"
 axes = ["documentos"]
-needs = 19
-needed_by = 21
+needs = 18
+needed_by = 17
 extractable_today = false
 why = "el más usado de las librerías y el que más usa"
 
 [[unit]]
 id = "lotes"
 axes = ["lotes"]
-needs = 11
-needed_by = 6
+needs = 8
+needed_by = 4
 extractable_today = false
 why = "una forma de usar proyección y documentos"
 
 [[unit]]
 id = "modelos"
 axes = ["modelos"]
-needs = 13
-needed_by = 15
+needs = 11
+needed_by = 13
 extractable_today = false
-why = "registro y esquema; lo usan 15 módulos"
+why = "registro y esquema; lo usan 13 módulos"
 
 [[unit]]
 id = "codigo_de_modelo"
 axes = ["codigo_de_modelo"]
-needs = 7
+needs = 5
 needed_by = 1
 extractable_today = false
 why = "punta: solo un módulo lo usa"
@@ -1467,7 +1496,7 @@ why = "punta: solo un módulo lo usa"
 [[unit]]
 id = "relaciones"
 axes = ["relaciones"]
-needs = 15
+needs = 14
 needed_by = 9
 extractable_today = false
 why = "relaciones declaradas sobre documentos"
@@ -1475,24 +1504,24 @@ why = "relaciones declaradas sobre documentos"
 [[unit]]
 id = "semantica"
 axes = ["semantica"]
-needs = 7
-needed_by = 11
+needs = 11
+needed_by = 9
 extractable_today = false
-why = "etiquetas; la usan 11 módulos"
+why = "etiquetas; la usan 9 módulos"
 
 [[unit]]
 id = "reglas"
 axes = ["reglas"]
-needs = 15
-needed_by = 8
+needs = 13
+needed_by = 7
 extractable_today = false
 why = "reglas y política sobre consulta y documentos"
 
 [[unit]]
 id = "analisis_de_grafo"
 axes = ["analisis_de_grafo"]
-needs = 8
-needed_by = 6
+needs = 5
+needed_by = 5
 extractable_today = false
 why = "el único que carga networkx"
 
@@ -1507,16 +1536,16 @@ why = "punta: grafo de un repositorio"
 [[unit]]
 id = "enlaces"
 axes = ["enlaces"]
-needs = 7
-needed_by = 2
+needs = 5
+needed_by = 1
 extractable_today = false
 why = "punta: enlaces en el texto"
 
 [[unit]]
 id = "notacion"
 axes = ["notacion"]
-needs = 19
-needed_by = 11
+needs = 13
+needed_by = 4
 extractable_today = false
 why = "la librería más grande; contenido que va a specIR"
 
@@ -1524,14 +1553,14 @@ why = "la librería más grande; contenido que va a specIR"
 id = "codigo_a_documentos"
 axes = ["codigo_a_documentos"]
 needs = 8
-needed_by = 3
+needed_by = 2
 extractable_today = false
 why = "punta: deriva documentos de código y de argparse"
 
 [[unit]]
 id = "similitud"
 axes = ["similitud"]
-needs = 10
+needs = 8
 needed_by = 4
 extractable_today = false
 why = "punta: similitud y corpus"
@@ -1539,7 +1568,7 @@ why = "punta: similitud y corpus"
 [[unit]]
 id = "varios_stores"
 axes = ["varios_stores"]
-needs = 10
+needs = 8
 needed_by = 10
 extractable_today = false
 why = "enlazar stores y migrar formatos"
@@ -1555,18 +1584,18 @@ why = "lo que se hace con git por encima del puerto"
 [[unit]]
 id = "admin_del_store"
 axes = ["admin_del_store"]
-needs = 19
-needed_by = 14
+needs = 15
+needed_by = 13
 extractable_today = false
 why = "punta: compone casi todo lo demás"
 
 [[unit]]
 id = "mcp"
 axes = ["mcp"]
-needs = 8
-needed_by = 7
+needs = 2
+needed_by = 0
 extractable_today = false
-why = "cara: lo que otros módulos importan de ella es deuda de anillos"
+why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"
 
 # ---------------------------------------------------------------------------
 # Deuda de ejes: lo que un módulo tiene mal y no es un import

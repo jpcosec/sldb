@@ -17,6 +17,9 @@ Qué rechaza:
 
 Con `--ports`: una llamada a `subprocess` con `git` fuera de la carpeta `ports/`.
 
+Con `--libs`: un eje del anillo `lib` que importa a otro eje `lib` sin declararlo en
+su campo `libs`. Una declaración que ya no se usa solo se avisa.
+
 Qué no ve: si la descripción de lo que un eje «sabe hacer» es buena. Eso es prosa
 y queda para revisión humana.
 
@@ -45,6 +48,8 @@ DEBT = ROOT / "contracts" / "anillos_deuda.toml"
 #: docs/spec/mecanismos/modulos.md y declara `ring`; un eje solo puede importar de
 #: su anillo o de uno más interno.
 RINGS = ["k0", "k1", "k2", "k3", "k4", "k5", "lib", "faces"]
+#: El anillo de las librerías: entre sus ejes vale la puerta `--libs`.
+LIB_RING = "lib"
 PORTS_DIR = "ports/"
 
 #: Techos de tamaño. Lo que hoy los excede está en la lista de deuda.
@@ -306,6 +311,48 @@ def size_problems(owner: dict[str, str], debt: dict[str, dict[str, int]]) -> lis
     return debt_problems(size_offenders(sorted(owner)), debt["size"], "tamaño sobre el techo")
 
 
+def lib_pairs(axes: list[dict], owner: dict[str, str]) -> dict[tuple[str, str], int]:
+    """Imports entre ejes distintos del anillo `lib`: (origen, destino) -> cuántos.
+
+    Cuenta igual que la puerta de anillos (`import_edges`): un import es un archivo
+    que nombra un módulo de Python de otro eje.
+    """
+    libs = {a["id"] for a in axes if a.get("ring") == LIB_RING}
+    pairs: dict[tuple[str, str], int] = defaultdict(int)
+    for rel, _mod, dest in import_edges(owner):
+        a, b = owner[rel], owner[dest]
+        if a != b and a in libs and b in libs:
+            pairs[(a, b)] += 1
+    return dict(pairs)
+
+
+def libs_problems(axes: list[dict], owner: dict[str, str]) -> tuple[list[str], list[str]]:
+    """Una librería importa a otra solo si lo declara en `libs`: (errores, avisos).
+
+    Error: un par que existe en el código y no está declarado, o una declaración que
+    no nombra un eje del anillo `lib`. Aviso: un par declarado que ya nadie usa.
+    """
+    libs = {a["id"] for a in axes if a.get("ring") == LIB_RING}
+    problems: list[str] = []
+    declared: set[tuple[str, str]] = set()
+    for axis in axes:
+        for other in axis.get("libs") or []:
+            if axis["id"] not in libs:
+                problems.append(f"el eje `{axis['id']}` declara `libs` y no es del anillo `{LIB_RING}`")
+            elif other not in libs or other == axis["id"]:
+                problems.append(f"el eje `{axis['id']}` declara en `libs` a `{other}`, "
+                                f"que no es otro eje del anillo `{LIB_RING}`")
+            else:
+                declared.add((axis["id"], other))
+    found = lib_pairs(axes, owner)
+    for a, b in sorted(found.keys() - declared):
+        problems.append(f"import entre librerías sin declarar: `{a}` importa a `{b}` "
+                        f"({found[(a, b)]}) — córtalo o decláralo en `libs` del eje `{a}`")
+    warnings = [f"`{a}` declara en `libs` a `{b}` y ya no lo importa — "
+                f"sácalo de contracts/layers.toml" for a, b in sorted(declared - found.keys())]
+    return problems, warnings
+
+
 def write_debt(axes: list[dict], owner: dict[str, str]) -> None:
     """Escribe la deuda de hoy. Solo para fijar el punto de partida: después se edita a mano hacia abajo."""
     lines = ["# Deuda de anillos y de tamaño. Solo puede encogerse: `tools/check_axes.py`",
@@ -423,6 +470,8 @@ def main() -> int:
                         help="solo la puerta de tamaño: funciones y archivos sobre el techo")
     modes.add_argument("--ports", action="store_true",
                        help="solo la puerta de puertos: git se corre solo desde `ports/`")
+    modes.add_argument("--libs", action="store_true",
+                       help="solo la puerta de librerías: una librería importa a otra solo si lo declara")
     modes.add_argument("--write-debt", action="store_true",
                         help="escribe la deuda actual en contracts/anillos_deuda.toml")
     modes.add_argument("--units", action="store_true",
@@ -453,6 +502,18 @@ def main() -> int:
             print(f"  ERROR  {problem}")
         print(f"  deuda  {len(debt[key])} entradas; solo pueden salir")
         print(f"{'FAIL' if found else 'PASS'}: {name} — {len(found)} violaciones")
+        return 1 if found else 0
+
+    if args.libs:
+        found, warnings = libs_problems(axes, owner)
+        for problem in found:
+            print(f"  ERROR  {problem}")
+        for warning in warnings:
+            print(f"  aviso  {warning}")
+        pairs = lib_pairs(axes, owner)
+        print(f"  nota   {sum(pairs.values())} imports en {len(pairs)} pares entre librerías")
+        print(f"{'FAIL' if found else 'PASS'}: librerías — {len(found)} violaciones, "
+              f"{len(warnings)} avisos")
         return 1 if found else 0
 
     if args.map:

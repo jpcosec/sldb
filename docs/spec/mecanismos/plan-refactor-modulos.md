@@ -153,6 +153,29 @@ Lo planeado:
 - Puerta nueva: una librería no importa a otra librería salvo que esté declarado.
 - Necesita antes una revisión de JP del reparto, porque fija los nombres de los módulos.
 
+### Etapa 2b: reparto revisado y puerta entre librerías (hecha el 2026-11-30)
+
+Hecha en la rama `refactor/modulos-3`. Solo cambian el contrato y la puerta: ningún archivo
+cambió de carpeta, ninguna ruta de import cambió y no se cortó código.
+
+- **Reparto.** Se miró cada uno de los 438 archivos de `contracts/modulos_por_revisar.toml`
+  contra lo que hace y no hace cada módulo en [`modulos.md`](modulos.md): 144 cambiaron de eje,
+  293 quedaron donde estaban y 1 quedó en la lista con `duda` (`api/edges/referrers.py`, el
+  único archivo de `sosten`). Fuera de la lista se movieron 11 más para cerrar los casos raros:
+  toda la carpeta `mcp/` es ahora la cara `mcp`, `models/__init__.py` va a `modelos_base`,
+  `models/notation_models.py` a `notacion` y `store/graph/backend/__init__.py` a
+  `analisis_de_grafo`. `api/actor.py` quedó en `grafo` (guarda quién escribe).
+- **Deuda de anillos.** De 185 a 72 imports: salieron 121 y entraron 8, todos por un archivo
+  que cambió de eje. Ya no hay imports hacia una cara. La cuenta está en
+  [`deuda-por-modulo.md`](deuda-por-modulo.md).
+- **Puerta entre librerías.** `python tools/check_axes.py --libs`, enganchada en
+  `tools/check.sh`: un eje del anillo `lib` importa a otro solo si lo nombra en `libs` de su
+  `[[axis]]`. La línea base son los 98 pares de hoy (390 imports). Las 17 librerías forman un
+  solo nudo de dependencias; no se arregló.
+- **Lo que no se hizo.** El motor de render y los manejadores de plantilla siguen en
+  `proyeccion` y `arboles` aunque dependan de los modelos: sacarlos del kernel en el contrato
+  escondería la deuda que la etapa 3 tiene que pagar.
+
 ### Etapa 3: invertir la dependencia de los modelos (sin planear)
 
 Hoy Árboles, Anclaje y Proyección importan a los modelos de documento. Para que sean kernel

@@ -136,3 +136,62 @@ def test_real_repo_gates_pass():
     debt = check_axes.load_debt()
     assert check_axes.anillos_problems(contract["axis"], owner, debt) == []
     assert check_axes.size_problems(owner, debt) == []
+
+
+LIBS = [{"id": "uno", "ring": "lib"}, {"id": "dos", "ring": "lib"}, {"id": "centro", "ring": "k1"}]
+
+
+def _libs_tree(tmp_path, monkeypatch, files: dict[str, str]):
+    _tree(tmp_path, monkeypatch, files)
+    return {"a.py": "uno", "b.py": "dos", "c.py": "centro"}
+
+
+def _with_libs(axis_id: str, libs: list[str]) -> list[dict]:
+    return [{**a, "libs": libs} if a["id"] == axis_id else a for a in LIBS]
+
+
+def test_undeclared_import_between_libraries_fails(tmp_path, monkeypatch):
+    owner = _libs_tree(tmp_path, monkeypatch, {"a.py": "from sldb.b import x\n", "b.py": "", "c.py": ""})
+    problems, warnings = check_axes.libs_problems(LIBS, owner)
+    assert len(problems) == 1 and "`uno` importa a `dos`" in problems[0] and warnings == []
+
+
+def test_declared_import_between_libraries_passes(tmp_path, monkeypatch):
+    owner = _libs_tree(tmp_path, monkeypatch, {"a.py": "def f():\n    from . import b\n", "b.py": "", "c.py": ""})
+    assert check_axes.lib_pairs(LIBS, owner) == {("uno", "dos"): 1}
+    assert check_axes.libs_problems(_with_libs("uno", ["dos"]), owner) == ([], [])
+
+
+def test_declaration_is_one_way(tmp_path, monkeypatch):
+    owner = _libs_tree(tmp_path, monkeypatch, {"a.py": "", "b.py": "from sldb.a import x\n", "c.py": ""})
+    problems, warnings = check_axes.libs_problems(_with_libs("uno", ["dos"]), owner)
+    assert len(problems) == 1 and "`dos` importa a `uno`" in problems[0]
+    assert len(warnings) == 1 and "ya no lo importa" in warnings[0]
+
+
+def test_unused_library_declaration_only_warns(tmp_path, monkeypatch):
+    owner = _libs_tree(tmp_path, monkeypatch, {"a.py": "", "b.py": "", "c.py": ""})
+    problems, warnings = check_axes.libs_problems(_with_libs("uno", ["dos"]), owner)
+    assert problems == [] and len(warnings) == 1 and "`uno`" in warnings[0] and "`dos`" in warnings[0]
+
+
+def test_library_importing_the_kernel_is_not_a_library_pair(tmp_path, monkeypatch):
+    src = "from sldb.c import x\nfrom typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from sldb.b import y\n"
+    owner = _libs_tree(tmp_path, monkeypatch, {"a.py": src, "b.py": "", "c.py": "from sldb.a import z\n"})
+    assert check_axes.lib_pairs(LIBS, owner) == {}
+    assert check_axes.libs_problems(LIBS, owner) == ([], [])
+
+
+def test_libs_declaration_must_name_another_library(tmp_path, monkeypatch):
+    owner = _libs_tree(tmp_path, monkeypatch, {"a.py": "", "b.py": "", "c.py": ""})
+    for bad in ("centro", "ausente", "uno"):
+        problems, _ = check_axes.libs_problems(_with_libs("uno", [bad]), owner)
+        assert len(problems) == 1 and f"`{bad}`" in problems[0]
+    problems, _ = check_axes.libs_problems(_with_libs("centro", ["uno"]), owner)
+    assert len(problems) == 1 and "no es del anillo" in problems[0]
+
+
+def test_real_repo_declares_every_import_between_libraries():
+    contract = check_axes.load()
+    owner, _ = check_axes.owner_map(contract["axis"])
+    assert check_axes.libs_problems(contract["axis"], owner) == ([], [])
