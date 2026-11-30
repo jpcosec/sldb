@@ -1,0 +1,12 @@
+import SldbSpec.Basico
+import SldbSpec.Operaciones
+import SldbSpec.P3_Identidad
+import SldbSpec.P6_Autoria
+import SldbSpec.P7_NadaSeBorra
+import SldbSpec.P7_Sosten
+import SldbSpec.P1_Relaciones
+import SldbSpec.P8_Consulta
+import SldbSpec.P2_Proyeccion
+import SldbSpec.Nivel2_Edicion
+import SldbSpec.P4_Accion
+import SldbSpec.P5_Tipos

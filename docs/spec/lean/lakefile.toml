@@ -1,0 +1,6 @@
+name = "SldbSpec"
+version = "0.1.0"
+defaultTargets = ["SldbSpec"]
+
+[[lean_lib]]
+name = "SldbSpec"
