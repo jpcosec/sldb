@@ -128,6 +128,47 @@ de [`reparto-completo.md`](reparto-completo.md):
 | Kernel: Sostén | 1 | 2 | 10 | 0.83 | 3.0 |
 | Código de un modelo | 23 | 1 | 30 | 0.97 | 2.6 |
 
+#### Medido de nuevo con el reparto revisado (2026-11-30)
+
+La tabla de arriba es del reparto del clasificador. Esta es del contrato vigente
+(`contracts/layers.toml`, después de revisar los 438 archivos dudosos), medida con
+`python tools/check_axes.py --map`. No trae cambios por archivo.
+
+| Módulo | Anillo | Archivos | Lo usan | Usa | Inestabilidad |
+|---|---|---|---|---|---|
+| `errores` | k0 | 39 | 166 | 0 | 0.00 |
+| `puertos` | k0 | 7 | 54 | 1 | 0.02 |
+| `grafo` | k1 | 104 | 435 | 43 | 0.09 |
+| `arboles` | k2 | 33 | 45 | 6 | 0.12 |
+| `modelos_base` | lib | 28 | 69 | 17 | 0.20 |
+| `modelos` | lib | 28 | 96 | 58 | 0.38 |
+| `consulta` | k2 | 36 | 41 | 27 | 0.40 |
+| `accion` | k5 | 1 | 1 | 1 | 0.50 |
+| `anclaje` | k3 | 17 | 24 | 29 | 0.55 |
+| `varios_stores` | lib | 17 | 41 | 66 | 0.62 |
+| `git_encima` | lib | 13 | 10 | 18 | 0.64 |
+| `grafo_de_proyecto` | lib | 42 | 9 | 17 | 0.65 |
+| `semantica` | lib | 26 | 24 | 52 | 0.68 |
+| `proyeccion` | k4 | 14 | 5 | 11 | 0.69 |
+| `relaciones` | lib | 25 | 23 | 54 | 0.70 |
+| `sosten` | k5 | 1 | 4 | 11 | 0.73 |
+| `reglas` | lib | 27 | 29 | 80 | 0.73 |
+| `documentos` | lib | 93 | 74 | 222 | 0.75 |
+| `enlaces` | lib | 13 | 4 | 14 | 0.78 |
+| `lotes` | lib | 15 | 13 | 53 | 0.80 |
+| `analisis_de_grafo` | lib | 20 | 6 | 27 | 0.82 |
+| `similitud` | lib | 30 | 6 | 28 | 0.82 |
+| `admin_del_store` | lib | 65 | 39 | 213 | 0.85 |
+| `notacion` | lib | 198 | 7 | 87 | 0.93 |
+| `codigo_a_documentos` | lib | 50 | 4 | 50 | 0.93 |
+| `codigo_de_modelo` | lib | 30 | 1 | 42 | 0.98 |
+| `mcp` | faces | 45 | 0 | 3 | 1.00 |
+
+Lo que cambió al revisar: Árboles bajó a la base (de 0.51 a 0.12), junto a Grafo, Puertos y
+errores. Anclaje y Proyección siguen a media altura, y la base de los modelos sigue siendo la
+librería más usada (0.20): es el centro equivocado que queda.
+
+
 Cruzando los dos criterios salen cuatro grupos:
 
 | | Todos lo importan (base) | Pocos lo importan |
