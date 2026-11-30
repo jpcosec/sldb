@@ -136,6 +136,24 @@ La estructura que comparte una familia de documentos, dicha una vez. (P5)
 Aparte del modelo, un nodo puede tener un **tipo por lo que es**: por su significado, por su
 papel en el texto o por para qué sirve. Es otra jerarquía.
 
+### Ontología
+
+**Propuesta, sin aprobar** (2026-11-30). El modelo del grafo: lo que el modelo es para una
+familia de documentos, la ontología lo es para los nodos y las relaciones. (P5, P1)
+
+- Dice qué clases hay, qué relaciones van entre cuáles, cuántas veces, y qué clase es un caso
+  de otra.
+- Se declara con nodos y relaciones, como todo lo demás. Cada afirmación suya tiene autor y
+  puede quedar en duda. (P4, P6)
+- Usa los nombres de los vocabularios estándar donde existen. (JP, 2026-11-30, dicho a kimun)
+- Se comprueba: un nodo o una relación que no la cumple es un hallazgo.
+- No es requisito para entrar.
+- Un plugin declara primero la suya. Un modelo de documento es la proyección de una clase a
+  texto: cada propiedad de la clase es un campo o una sección.
+
+Diseño y puntos abiertos: `mecanismos/modelo-semantico.md` y
+`mecanismos/modelo-semantico-comparacion.md`.
+
 ## Lo que el sistema hace
 
 ### Regla

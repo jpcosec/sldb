@@ -55,6 +55,17 @@ una de las fuentes de origen: se agrega porque dice con precisión cómo opera e
 apoyos solo cuentan como dos si son independientes: si los dos dependen de lo mismo, caen
 juntos.
 
+### Otra fuente de apoyo: el modelo del grafo
+
+**Propuesta, sin aprobar** (2026-11-30). Las ontologías y sus lenguajes estándar: RDF para los
+hechos, RDFS, OWL y SKOS para las clases y las relaciones, SHACL para lo que tiene que
+cumplirse, SPARQL para preguntar y PROV-O para quién lo dijo. Se toma una sola idea: un
+documento tiene modelo (su plantilla y sus campos) y un grafo también tiene que tenerlo, y ese
+modelo es una ontología. No agrega un principio: le da lenguaje a la segunda jerarquía del
+principio 5, el tipo por lo que algo es. El diseño está en
+`../mecanismos/modelo-semantico.md` y su comparación con el de kimun en
+`../mecanismos/modelo-semantico-comparacion.md`.
+
 ### Un ejemplo, no una fuente
 
 Zeinalipour y otros, *From Graph to Text and Back*, ACL 2026. Pasan un grafo a texto, intentan
