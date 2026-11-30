@@ -74,7 +74,7 @@ GONE = re.compile(r"<!--\s*gone\s*-->")
 #: entrada y que después se movieron, se borraron o cambiaron de nombre. Exigirle
 #: que hoy existan obligaría a reescribir su historia. De ellos solo se comprueban
 #: las cifras marcadas con `verify`, que sí son una afirmación sobre hoy.
-HISTORICAL = {"CHANGELOG.md"}
+HISTORICAL = {"CHANGELOG.md", "docs/spec/mecanismos/contrato-de-ejes-anterior.md"}
 
 #: Carpetas de evidencia: fichas extraídas de otras fuentes y versiones de trabajo de un
 #: concilio. Citan rutas de otros repos y de documentos que ya no existen, porque eso es lo

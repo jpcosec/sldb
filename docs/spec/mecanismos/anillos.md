@@ -3,6 +3,33 @@
 Clase de página: mecanismo. Fecha: 2026-11-27. Estado: reparto confirmado por JP el 2026-11-27
 ("demosle").
 
+## Los anillos vigentes (2026-11-28)
+
+Los anillos que hoy comprueba la puerta son ocho, de adentro hacia afuera: `k0`, `k1`, `k2`,
+`k3`, `k4`, `k5`, `lib` y `faces`. Los seis primeros son los niveles del kernel, `lib` son las
+librerías y `faces` las caras. Los ejes son los módulos de [`modulos.md`](modulos.md), uno por
+eje:
+
+| Anillo | Ejes |
+|---|---|
+| `k0` | `puertos`, `errores` |
+| `k1` | `grafo` |
+| `k2` | `consulta`, `arboles` |
+| `k3` | `anclaje` |
+| `k4` | `proyeccion` |
+| `k5` | `sosten`, `accion` |
+| `lib` | `modelos_base`, `documentos`, `lotes`, `modelos`, `codigo_de_modelo`, `relaciones`, `semantica`, `reglas`, `analisis_de_grafo`, `grafo_de_proyecto`, `enlaces`, `notacion`, `codigo_a_documentos`, `similitud`, `varios_stores`, `git_encima`, `admin_del_store` |
+| `faces` | `mcp` |
+
+La regla no cambió: un eje importa solo de su anillo o de uno de más adentro. El contrato está
+en `contracts/layers.toml`, la puerta en `tools/check_axes.py` y la deuda medida con esta vara
+en [`deuda-por-modulo.md`](deuda-por-modulo.md).
+
+Lo que sigue en esta página es historia: los seis anillos anteriores (`0a`, `0b`, `1`, `2`,
+`3`, caras) y el reparto de los 33 ejes viejos, que están en
+[`contrato-de-ejes-anterior.md`](contrato-de-ejes-anterior.md).
+
+## Los anillos anteriores
 
 Cada anillo contiene a los de adentro y solo depende de ellos. El diagrama se genera de
 `diagramas/component.anillos.yml`; no se edita a mano.

@@ -117,7 +117,25 @@ orden de import del deskops vecino).
 - No se borran los archivos sin usuarios (`api/edges/edges_blocked.py`, `api/graph/traverse.py`,
   `api/schema/field_description.py`): se reexportan en `sldb.api` y pueden ser API pública.
 
-### Etapa 2: el contrato pasa a hablar de módulos (planeada, no se despacha)
+### Etapa 2: el contrato pasa a hablar de módulos (hecha el 2026-11-28)
+
+Hecha en la rama `refactor/modulos-2`, sin mover ningún archivo de `src/`:
+
+| Commit | Qué entró |
+|---|---|
+| `c875dfd72` | 27 ejes, uno por módulo, en los anillos `k0` a `k5`, `lib` y `faces`; `RINGS` nuevo en la puerta; la deuda medida de nuevo; `contracts/modulos_por_revisar.toml` |
+| `b41f8c02a` | una unidad por módulo; el contrato viejo pasa a [`contrato-de-ejes-anterior.md`](contrato-de-ejes-anterior.md) |
+| `ba95f5571` | [`deuda-por-modulo.md`](deuda-por-modulo.md): 125 imports antes, 185 ahora |
+
+Lo que cambió respecto de lo planeado abajo:
+
+- No hay un eje "por ubicar". Cada archivo quedó en el eje que eligió el clasificador, y los
+  438 donde dudó están listados en `contracts/modulos_por_revisar.toml`.
+- La puerta "una librería no importa a otra" no se hizo. Quedó la medición: 443 imports entre
+  librerías, en la tabla final de `deuda-por-modulo.md`.
+- La revisión de JP del reparto sigue pendiente.
+
+Lo planeado:
 
 - Redibujar los ejes para que cada eje sea un módulo de `modulos.md`. Los ejes que ya lo son se
   quedan (`vistas`, `enlaces`, `vocabulario_visual`, `indice_de_aristas`, `semantica`,
