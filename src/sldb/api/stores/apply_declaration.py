@@ -16,7 +16,9 @@ from sldb.api.stores.declared_includes import tracked_rows
 from sldb.api.stores.include_resolution import include_conflicts, store_bases
 from sldb.api.stores.link_store import record_store_link
 from sldb.api.stores.unlink_store import drop_link
-from sldb.api.stores.store_declaration import StoreDeclaration
+from sldb.api.stores.declare_store import declare_store
+from sldb.api.stores.store_declaration import StoreDeclaration, declaration_path, load_declaration, save_declaration
+from sldb.api.stores.store_location import StoreLocation
 from sldb.api.documents.track_document_file import track_document_file
 from sldb.store.io import load_store_index, save_store_index
 from sldb.store.model_import_root import import_root
@@ -97,3 +99,35 @@ def missing_declared(root: Path, declaration: StoreDeclaration) -> list[str]:
     """Declared paths with no file: the declaration names something gone, and a build that
     tracked around it silently would rebuild a different store."""
     return sorted({path for _, _, path, _ in rule_rows(root, declaration) if not (root / path).is_file()})
+
+
+class DeclaredStore(StoreLocation):
+    """A store read and changed through its declaration, `.sldb/store.yaml`.
+
+    The operations that take a store's directory and its project root together are its
+    methods: `DeclaredStore.at(root / ".sldb").load_declaration()`.
+    """
+
+    def declaration_path(self) -> Path:
+        """Where the store's declaration lives."""
+        return declaration_path(self.store_path)
+
+    def load_declaration(self) -> StoreDeclaration:
+        """The store's declaration; a missing file is an error, not an empty store."""
+        return load_declaration(self.store_path)
+
+    def save_declaration(self, declaration: StoreDeclaration) -> Path:
+        """Write the declaration in a stable, reviewable order."""
+        return save_declaration(self.store_path, declaration)
+
+    def declare(self) -> StoreDeclaration:
+        """Links, models, predicates and include rules that reproduce the store as it is now."""
+        return declare_store(self.store_path, self.project_root)
+
+    def tracked_rows(self) -> list[tuple[str, str, str]]:
+        """`(model, path, name)` of every tracked document, sorted."""
+        return tracked_rows(self.store_path, self.project_root)
+
+    def apply_includes(self, declaration: StoreDeclaration) -> list[str]:
+        """Track every declared file that is not tracked yet under its declared model and name."""
+        return apply_includes(self.store_path, self.project_root, declaration)

@@ -1,10 +1,20 @@
-"""The resolved location of one sldb store, as returned by `open_store`."""
+"""The resolved location of one sldb store, as returned by `open_store`.
+
+Also the object a caller holds to read where a store keeps its indexes: the layout and
+index reads that only need the store's directory are its methods, so a consumer does not
+import them one by one from `sldb.store`.
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 from pydantic import BaseModel, Field
+
+from sldb.api.stores.indexed_documents import indexed_documents
+from sldb.store import layout
+from sldb.store.io import load_semantic_index
+from sldb.store.models import SemanticIndex
 
 
 class StoreLocation(BaseModel):
@@ -16,3 +26,26 @@ class StoreLocation(BaseModel):
     project_root: Path = Field(
         description="Directory that document and model paths recorded in the store are relative to."
     )
+
+    @classmethod
+    def at(cls, store_path: str | Path) -> StoreLocation:
+        """The location of the store at `store_path`, without opening an operation over it
+        (`open_store` does that). The project root is the directory holding the store."""
+        path = Path(store_path)
+        return cls(store_path=path, project_root=layout.project_root(path))
+
+    def semantic_index_path(self) -> Path:
+        """The legacy single-file semantic index, in the store's cache directory."""
+        return layout.semantic_index_path(self.store_path)
+
+    def edges_shards_dir(self, model_name: str) -> Path:
+        """The folder holding one edges shard per document of `model_name`."""
+        return layout.edges_shards_dir(self.store_path, model_name)
+
+    def load_semantic_index(self) -> SemanticIndex:
+        """The store's semantic index, composed from its per-document shards."""
+        return load_semantic_index(self.store_path)
+
+    def indexed_documents(self) -> list[dict[str, str]]:
+        """`{name, model, path}` of every tracked document, read from the indexes alone."""
+        return indexed_documents(self.store_path)

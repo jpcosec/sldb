@@ -134,6 +134,10 @@ from sldb.api.stores.store_check import check_store
 from sldb.api.stores.store_fingerprint import store_fingerprint
 from sldb.api.stores.store_links import store_links
 from sldb.api.stores.store_location import StoreLocation
+from sldb.api.stores.apply_declaration import DeclaredStore
+from sldb.api.stores.merge_driver_install import install_merge_driver
+from sldb.api.rules.rules_on_transition import has_rules
+from sldb.store.edge_index.federation import federated_stores
 from sldb.api.stores.store_update_report import StoreUpdateReport
 from sldb.api.stores.update_store_indexes import update_store_indexes
 from sldb.store.edge_index.edge_index import EdgeIndex
@@ -163,7 +167,7 @@ __all__ = [
     "EdgeRecord", "FieldDecl", "FieldDescription", "LinkedStore", "ModelCheck", "ModelDeclaration", "ModelDescription",
     "ModelDocumentSummary", "ModelDraft", "ModelFieldSummary", "ModelRegistration",
     "ModelSource", "RegisteredModel", "RelationsInitReport", "StoreFingerprint",
-    "StoreLocation", "StoreUpdateReport", "add_model", "add_model_field",
+    "StoreLocation", "DeclaredStore", "has_rules", "install_merge_driver", "federated_stores", "StoreUpdateReport", "add_model", "add_model_field",
     "create_model", "render_model_module", "add_predicate", "check_predicates", "export_predicates", "list_predicates", "predicate", "remove_predicate", "sync_predicates", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "bare", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store",
     "store_fingerprint", "create_document", "deep_delete", "deep_get", "deep_set",
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
