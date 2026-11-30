@@ -14,3 +14,6 @@ import SldbSpec.Nivel2_Edicion
 import SldbSpec.Modulos.Grafo
 import SldbSpec.Modulos.Puertos
 import SldbSpec.Modulos.Hallazgos
+import SldbSpec.Modulos.Arboles
+import SldbSpec.Modulos.Anclaje
+import SldbSpec.Modulos.Proyeccion
