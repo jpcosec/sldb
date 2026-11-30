@@ -428,6 +428,9 @@ include:
   - desk/inbox/20261126-010201-unclear-los-padres-y-equivalencias-de-tags-declarados-a-mano-se-guardan-solo-en-sldb-cache-que-git-ignora.md
   - desk/inbox/20261126-010300-unclear-hay-tres-vocabularios-para-el-tipo-de-un-enlace-predicates-del-store-relationtypedoc-y-los-atributos-del-modelo.md
   - desk/inbox/20261126-010403-unclear-los-enlaces-del-texto-destino-no-entran-al-ndice-de-aristas.md
+  - desk/inbox/20261127-141135-unclear-sldb-no-tiene-comando-para-declarar-un-espacio-de-nombres-de-etiquetas.md
+  - desk/inbox/20261127-144500-suggestion-el-error-de-builtin-tag-namespace-deber-a-nombrar-deskops-atoms-add-namespace.md
+  - desk/inbox/20261127-150114-unclear-desde-mepu-unclear-suggestion.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -1833,6 +1836,7 @@ include:
   - desk/tasks/task-diseño-set-bootstrap-de-modelos-tras-la-convergencia-átomo-field.md
   - desk/tasks/task-plan-del-refactor-del-repo-por-anillos-y-ejes-a-que-anillo-va-cada-modulo-y-que-imports-lo-impiden.md
   - desk/tasks/task-tarea-0-del-spec-mapear-a-sldb-la-wiki-del-spec-de-producto-de-sldb.md
+  - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
 - model: ReviewDoc
   paths:
   - path: desk/reviews/task-gd23/preflight-1.md
