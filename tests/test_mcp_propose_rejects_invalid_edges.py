@@ -1,5 +1,5 @@
 """propose_changes / apply_changes refuse a batch whose relations violate their relation type
-(classes, cardinality, condition) before writing, and `apply_batch(dry_run=True)` says the same."""
+(classes, cardinality, condition) before writing, and `plan_batch` says the same."""
 
 from __future__ import annotations
 
@@ -104,6 +104,6 @@ def test_apply_batch_dry_run_reports_the_same_rejections(writer, write_copy: Pat
     answer = writer.call("propose_changes", changes=[wrong])
     before = store_hash(write_copy)
     batch = [{"id": "edge-dry", "action": "create", "model": "RelationDoc", "path": wrong["path"], "payload": {"title": "t", "source_id": wrong["source"], "target_id": wrong["target"], "relation_type": wrong["relation_type"], "notes": "n"}}]
-    report = api.apply_batch(write_copy / ".sldb", batch, dry_run=True)
+    report = api.plan_batch(write_copy / ".sldb", batch)
     assert report.applied is False and store_hash(write_copy) == before
     assert [(r["code"], r["relation"]) for r in report.rejections] == [(f["code"], f["relation"]) for f in answer["findings"]]

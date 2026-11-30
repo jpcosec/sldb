@@ -1,13 +1,12 @@
 from __future__ import annotations
 import argparse
-from .bench import add_bench_commands
 
 def add_misc_commands(s: argparse._SubParsersAction) -> None:
-    _help(s); _faq(s); _inbox(s); _explore(s); _ast(s); _lint(s); add_bench_commands(s)
+    _help(s); _faq(s); _explore(s); _ast(s); _lint(s)
 
 def _help(s):
     p = s.add_parser("help", help="Curated CLI help.")
-    p.add_argument("topic", nargs="?", help="stores, models, predicates, docs, fields, sections, ast, find, faq, inbox, explore, selfdoc, legacy")
+    p.add_argument("topic", nargs="?", help="stores, models, predicates, docs, fields, sections, ast, find, faq, explore, selfdoc, legacy")
 
 def _faq(s):
     p = s.add_parser("faq", help="Browse the first-use FAQ by question.")
@@ -16,22 +15,6 @@ def _faq(s):
     p.add_argument("--faq-path", default="docs/faq.md", help="FAQ markdown path")
     p.add_argument("--store", help="Store used to anchor a relative FAQ path")
 
-def _inbox(s):
-    p = s.add_parser("inbox", help="Log unclear points or suggestions into the repo desk.")
-    p.add_argument("message", nargs="?", help="Inbox note body")
-    p.add_argument("--kind", choices=("unclear", "suggestion"), default="unclear", help="Type of desk note to write")
-    p.add_argument("--title", help="Short title for the note")
-    p.add_argument("--desk-root", help="Desk root directory override")
-    p.add_argument("--store", help="Store path used to resolve the target project root")
-    p.add_argument("--pythonpath", help="Project path used when auto-tracking inbox notes")
-    p.add_argument("--author", default="cli", help="Source label for the inbox note")
-    _add_inbox_part2(p)
-
-def _add_inbox_part2(p):
-    p.add_argument("--list", action="store_true", help="List desk inbox notes")
-    p.add_argument("--show", help="Show one inbox note")
-    p.add_argument("--limit", type=int, default=20, help="Limit listed notes")
-    p.add_argument("--format", choices=("text", "json", "yaml"), default="text")
 
 def _explore(s):
     p = s.add_parser("explore", help="Search markdown docs and Python docstrings.")

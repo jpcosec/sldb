@@ -56,13 +56,6 @@ def aggregate_text(root: Path, path: Path, subject: str) -> str | None:
     return read_source_text(path)
 
 
-def target_write(root: Path, path: Path, text: str, subject: str) -> None:
-    """Write the ONE document a command names; `SLDBDocumentTargetError` when it must not be
-    read (nor written): outside the root, or a symlink (checked, and again by `O_NOFOLLOW`)."""
-    refuse_unread(root, path, subject)
-    write_source_text(path, text)
-
-
 def write_source_text(path: Path, text: str) -> None:
     """Write `text` (UTF-8) to `path`, see `write_source_bytes`."""
     write_source_bytes(path, text.encode("utf-8"))

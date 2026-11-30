@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import Any
-from sldb.cli.graph_ops import iter_search_records, search_records, SearchRecord
+from sldb.api.records import iter_search_records, search_records, SearchRecord
 from sldb.api.where import where_records
 from sldb.cli.commands.find_format import FindFormatter
 from sldb.store.graph.language.predicate_parser import parse_predicate

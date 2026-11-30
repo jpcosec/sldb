@@ -3,7 +3,7 @@ import json
 from sldb.cli.commands.find_filter import where_matches
 from typing import Any
 import yaml
-from sldb.cli.graph_ops import iter_search_records, search_records
+from sldb.api.records import iter_search_records, search_records
 
 class FindSectionsCLI:
     def run(self, args: Any) -> int:

@@ -8,7 +8,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sldb.cli.bench.environment import SLDB_SRC
+from sldb_bench.environment import SLDB_SRC
 from sldb.ports.git import dirty_paths, head_sha
 
 _PROBE = "import sldb, deskops; print(sldb.__file__); print(deskops.__file__)"
@@ -57,7 +57,7 @@ def _cpu_model() -> str:
         lines = Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines()
     except OSError:
         return platform.processor() or "unknown"
-    return next((l.split(":", 1)[1].strip() for l in lines if l.startswith("model name")), "unknown")
+    return next((line.split(":", 1)[1].strip() for line in lines if line.startswith("model name")), "unknown")
 
 
 def _mem_gb() -> float:

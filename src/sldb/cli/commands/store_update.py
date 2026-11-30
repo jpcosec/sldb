@@ -1,13 +1,9 @@
 """`sldb stores update`: CLI adapter over `sldb.api.update_store_indexes` that prints the report.
 
-The refresh helpers moved to `sldb.api.stores`; the ones with unchanged signatures are
-re-exported here for existing importers.
 """
 from __future__ import annotations
 from pathlib import Path
 from typing import Any
-from sldb.api.stores.index_commit import _rebuild_indexes  # noqa: F401
-from sldb.api.stores.index_refresh import _field_hash, _process_doc, _process_model, _process_models  # noqa: F401
 from sldb.cli.commands.docs_batch import prune_missing
 from sldb.api.stores.update_store_indexes import update_store_indexes
 from sldb.store.semantic import RebuildReport

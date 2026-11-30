@@ -278,10 +278,6 @@ file = "store/models/store_index.py"
 module = "store.models.model_entry"
 
 [[import]]
-file = "store/query_engine/rules.py"
-module = "store.graph.language.contract_hash"
-
-[[import]]
 file = "store/query_engine/structural.py"
 module = "store.query_engine.store_prefix"
 
@@ -292,16 +288,4 @@ module = "store.query_engine.document_selection"
 [[import]]
 file = "store/query_engine/structural_queries.py"
 module = "store.query_engine.store_prefix"
-
-[[size]]
-key = "api/documents/apply_batch.py::apply_batch"
-lines = 43
-
-[[size]]
-key = "api/model_create/create_model.py::create_model"
-lines = 43
-
-[[size]]
-key = "api/notations/component_spec_graph.py::component_spec_from_graph"
-lines = 49
 

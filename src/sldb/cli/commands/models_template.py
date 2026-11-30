@@ -10,7 +10,8 @@ from sldb.api.model_drafts.template_literals import read_template_literal, repla
 from sldb.cli.output_format import emit
 from sldb.cli.utils import read_text
 from sldb.core.exceptions import SLDBModelDraftError
-from sldb.cli.commands.models_utils import registered_model_source, draft_path as get_draft_path
+from sldb.cli.commands.models_utils import registered_model_source
+from sldb.api.model_drafts.source_location import draft_path as get_draft_path
 
 class ModelsTemplateCLI:
     """`sldb models template show|edit`: thin CLI adapters over `sldb.api` template drafts."""

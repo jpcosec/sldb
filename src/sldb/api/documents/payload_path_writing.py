@@ -1,6 +1,6 @@
 """Set or delete a value inside a document payload by a dotted path, in place.
 
-Moved here from `sldb.cli.dict_utils`, which re-exports these names.
+Moved here from the CLI layer, which imports it from here.
 """
 
 from __future__ import annotations

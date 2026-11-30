@@ -26,19 +26,16 @@ sldb
 ├── find
 ├── ast
 │   └── show / schema
-├── explore / inbox / lint
+├── explore / lint
 ├── serve
 ├── anchors
 │   └── check / record
-├── bench
 ├── edges
 │   └── init / rebuild / check / show / referrers / rewrite / unresolved
 ├── graph
 │   ├── list / get / query / similar / central / components / cycles / neighborhood / order / path / ingest-sldb
 │   ├── project edges / nodes / missing
 │   └── snapshot save / load
-├── journal
-│   └── show / verify
 ├── mcp
 ├── move
 ├── notations
@@ -66,7 +63,7 @@ sldb
 - Structural inspection: [AST/IR CLI queries](../ast_query_primitives.md).
 - HTTP access: `serve --store PATH --pythonpath PATH`, default `127.0.0.1:8787`; optional `--cors`.
 - Onboarding and source search: `help`, `faq`, `explore`. FAQ and explore paths are working-directory-relative, not store-anchored.
-- Bootstrap and maintenance: `init`, `example`, `inbox`, `lint`.
+- Bootstrap and maintenance: `init`, `example`, `lint`.
 - Code-derived CLI reference: `selfdoc scan|sync|check`; see [self-documentation](../self-documentation.md).
 - Raw address queries: `legacy`; see [addressability](../addressability_model.md).
 

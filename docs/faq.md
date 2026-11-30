@@ -110,7 +110,7 @@ Current limit:
 Minimal example:
 
 ```bash
-python -m sldb validate sldb.examples.pandoc_cv.cv_model:PandocCVDoc --input src/sldb/examples/pandoc_cv/cv.input.md --pythonpath .
+python -m sldb example && python -m sldb validate guide_model:SLDBGuide --input sldb_example/guide.input.md --pythonpath sldb_example
 ```
 
 ## What identifier do tracked docs use?
@@ -373,21 +373,5 @@ This is useful when you want entry-level onboarding help without scanning the wh
 
 ## Is there a CLI command for logging unclear points or suggestions?
 
-Yes. Use `sldb inbox`.
-
-This command writes a timestamped markdown note into the target project's `desk/inbox/` so confusion and improvement ideas land in the right workspace instead of disappearing into chat history.
-If the project already has a store and a registered `InboxNoteDoc`, the note is also auto-tracked into that store.
-
-Examples:
-
-```bash
-sldb inbox "The docs still do not define tracked doc names clearly" --kind unclear
-sldb inbox "Add more examples for docs update" --kind suggestion --title "docs update examples"
-sldb inbox --list
-sldb inbox --show tracked-doc-names
-```
-
-The note body must contain at least one short explanatory sentence. Title-only placeholders such as `Repo-targeted note` are rejected so the inbox stays actionable.
-
-Use `--kind unclear` for unresolved confusion and `--kind suggestion` for proposed improvements.
-If you need to force a different target, pass `--desk-root` explicitly or `--store` to anchor the desk to a specific project root.
+Not in sldb any more: the inbox command was removed on 2026-11-30, because a project's inbox
+belongs to deskops. Use `deskops message send --to <repo> --kind unclear` (or `--kind suggestion`).

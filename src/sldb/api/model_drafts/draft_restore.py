@@ -1,6 +1,6 @@
 """Snapshot the files a promotion rewrites, and put them back if the promotion fails.
 
-Moved here from `sldb.cli.commands.models_validate_utils`, which re-exports these names.
+Moved here from the CLI layer, which imports it from here.
 """
 
 from __future__ import annotations

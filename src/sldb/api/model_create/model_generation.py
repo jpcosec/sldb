@@ -5,34 +5,22 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.api.model_create.model_check import ModelCheck
+from sldb.api.model_create.model_declaration import ModelDeclaration
 from sldb.api.model_create.model_source import ModelSource
 from sldb.api.model_create.module_writing import write_module
 from sldb.api.model_registry.load_registered_model import load_registered_model
 from sldb.core.exceptions import SLDBModelError
 
 
-def generate_model(
-    sp: Path,
-    name: str,
-    fields: list,
-    template: str | None,
-    base: str | None,
-    package: str,
-    pythonpath: str,
-    containment: dict[str, list[str]] | None = None,
-    references: list[str] | None = None,
-    compositions: dict[str, dict] | None = None,
-    semantics: dict[str, list[str]] | None = None,
-    authority: str | None = None,
-) -> tuple[Path, str, ModelSource]:
+def generate_model(sp: Path, declaration: ModelDeclaration, package: str, pythonpath: str) -> tuple[Path, str, ModelSource]:
     """Resolve the base, render and check the module, write it; return its path, ref and source."""
-    base_ref, head, inherited_fields = resolve_base(sp, base, pythonpath)
-    extras = {"containment": containment, "references": references, "compositions": compositions, "semantics": semantics, "authority": authority}
-    source = ModelSource.of(name, fields, template, base_ref, inherited_fields=inherited_fields, **extras)
+    d = declaration
+    base_ref, head, inherited_fields = resolve_base(sp, d.base, pythonpath)
+    source = ModelSource.of(d.name, d.fields, d.template, base_ref, inherited_fields=inherited_fields, **d.attributes())
     module_text = source.module(head)
-    _require_working(module_text, name)
+    _require_working(module_text, d.name)
     path = write_module(source, package, pythonpath, module_text)
-    return path, f"{package}.{source.snake}:{name}", source
+    return path, f"{package}.{source.snake}:{d.name}", source
 
 
 def _require_working(module_text: str, name: str) -> None:

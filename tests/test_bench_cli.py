@@ -6,9 +6,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from sldb.cli.bench.config import BenchConfig
-from sldb.cli.bench.desks import claim_workdir
-from sldb.cli.main import main
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "tools"))
+
+from sldb_bench.config import BenchConfig
+from sldb_bench.desks import claim_workdir
+from sldb_bench.__main__ import main
 
 
 def _repo(path):
@@ -23,7 +28,7 @@ def _repo(path):
 
 def test_bench_measures_cold_and_warm_and_cleans_its_workdir(tmp_path, capsys):
     source, work, out = _repo(tmp_path / "demo"), tmp_path / "work", tmp_path / "bench.json"
-    argv = ["bench", "--desk", f"demo={source}", "--sibling", f"other={_repo(tmp_path / 'other')}", "--ops", "sldb-help,deskops-help", "--deskops", "/bin/true",
+    argv = ["--desk", f"demo={source}", "--sibling", f"other={_repo(tmp_path / 'other')}", "--ops", "sldb-help,deskops-help", "--deskops", "/bin/true",
             "--workdir", str(work), "--output", str(out)]
     assert main(argv) == 0
     payload = json.loads(out.read_text(encoding="utf-8"))
@@ -49,8 +54,8 @@ def test_bench_rejects_desk_names_that_are_not_one_plain_segment(tmp_path):
 
 
 def test_warm_build_check_is_primed_by_stores_update_not_by_another_rebuild(tmp_path, monkeypatch):
-    from sldb.cli.bench import runner as runner_module
-    from sldb.cli.bench.runner import BenchRunner
+    from sldb_bench import runner as runner_module
+    from sldb_bench.runner import BenchRunner
     seen = []
     monkeypatch.setattr(runner_module, "run_measured", lambda argv, *a: seen.append(argv[3:]) or {"rc": 0})
     config = BenchConfig(desks={"d": tmp_path}, workdir=tmp_path / "w", deskops="/bin/true", ops=("build-check",), modes=("warm",))

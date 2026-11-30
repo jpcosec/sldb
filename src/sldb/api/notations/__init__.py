@@ -33,7 +33,7 @@ from sldb.api.notations.spec_elements import spec_elements
 from sldb.api.notations.spec_notation import resolve_spec_notation
 from sldb.api.notations.spec_refs import edge_name, find_store, node_ref, relation_token, spec_style_kinds, stage_id, to_slash_ref
 from sldb.api.notations.spec_sync_report import format_notation_report, format_report, report_findings
-from sldb.api.notations.component_spec_constants import CONTAINS_RELATION, DEFAULT_EXCLUDED_RELATIONS, DEFAULT_NODE_TYPES
+from sldb.api.notations.component_spec_constants import CONTAINS_RELATION, DEFAULT_EXCLUDED_RELATIONS, DEFAULT_NODE_TYPES, GraphFilter, NodeFields, SpecHeader
 from sldb.api.notations.component_spec_graph import component_spec_from_graph
 from sldb.api.notations.component_spec_ids import document_ref, node_kind, sanitize_id
 from sldb.api.notations.component_spec_loaders import index_graph, load_node_link, load_node_link_graph
@@ -58,6 +58,9 @@ __all__ = [
     "resolve_spec_notation", "format_report", "format_notation_report", "report_findings",
     "edge_name", "find_store", "node_ref", "relation_token", "spec_style_kinds", "stage_id", "to_slash_ref",
     "component_spec_from_graph",
+    "GraphFilter",
+    "NodeFields",
+    "SpecHeader",
     "component_spec_from_python",
     "write_component_spec",
     "load_node_link",

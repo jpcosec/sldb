@@ -1,5 +1,18 @@
 """Several document changes applied as one: prevalidated together, then written in one
-transaction, so a batch applies whole or not at all."""
+transaction, so a batch applies whole or not at all. `plan_batch` is the same prevalidation
+without writing.
+
+A change is a dict: `id` (the document name, unique in the batch), `action` (`create`,
+`update`, `move`, `delete`, `track`, `untrack`), and by action `model` (create, track),
+`payload` (create, update), `path` (move, track; optional for create, else the model's
+default directory). Any action over a tracked document takes the guards
+`expected_source_hash`, `expected_content_hash` (the text without its provenance block) and
+`expected` (the full current payload). Creates and tracks go first, then updates, moves, and
+last untracks and deletes (request order within each group).
+
+The store lock is held (waiting for it) from prevalidation to the last write, so a concurrent
+process cannot change a guarded document in between. Nothing is written when prevalidation
+raises; a failure while applying rolls the whole batch back and re-raises."""
 
 from __future__ import annotations
 
@@ -28,46 +41,42 @@ _APPLY: dict[str, Callable[[Transaction, dict[str, Any]], Any]] = {
 }
 
 
-def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None, dry_run: bool = False) -> BatchReport:
-    """Prevalidate `changes` and apply them in one transaction, creates and tracks first, then
-    updates, moves, and last untracks and deletes (request order within each group).
+def plan_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None) -> BatchReport:
+    """Prevalidate `changes` under the lock as `apply_batch` would, and write nothing.
 
-    Args:
-        store: The store (path, alias, or None to discover it).
-        changes: One dict per change: `id` (the document name, unique in the batch), `action`
-            (`create`, `update`, `move`, `delete`, `track`, `untrack`), and by action `model`
-            (create, track), `payload` (create, update), `path` (move, track; optional for
-            create, else the model's default directory), and the guards `expected_source_hash`
-            `expected_content_hash` (the text without its provenance block) and `expected` (the full current payload) on any action over a tracked document.
-        pythonpath: Directory to import the store's model modules from.
-        dry_run: Only prevalidate (shape, model, payload round-trip, guards, targets) under the
-            lock and return before opening the transaction: nothing is written, the `on_write`
-            rules are not evaluated, and the errors are the ones a real apply raises. The edges
-            the batch creates or changes are checked against their relation types (classes,
-            cardinality, condition) on a copy of the edge index with the batch applied.
+    Shape, model, payload round-trip, guards and targets are checked, and the edges the batch
+    creates or changes are checked against their relation types (classes, cardinality,
+    condition) on a copy of the edge index with the batch applied. The `on_write` rules are not
+    evaluated.
 
     Returns:
-        With `dry_run`: a report with `applied=False`, `saved` and `inverse` empty and `planned`
-        the ids in the order a real apply would write them, and `rejections` the edge violations
-        the batch would introduce (empty when it is valid).
-        Otherwise the ids applied, in order, and `inverse`: the batch that undoes this one, guarded by
-        the content hashes this one left (`apply_batch(store, report.inverse)` puts it back).
+        A report with `applied=False`, `planned` the ids in the order `apply_batch` would write
+        them, and `rejections` the edge violations the batch would introduce (empty when valid).
+
+    Raises:
+        What `apply_batch` raises during prevalidation.
+    """
+    location = open_store(store)
+    with store_lock(location.store_path, wait=True):
+        plan = _plan(location, changes, pythonpath)
+        return BatchReport(saved=[], applied=False, planned=[c["id"] for c in plan], rejections=batch_edge_violations(location, plan))
+
+
+def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None) -> BatchReport:
+    """Prevalidate `changes` and apply them in one transaction (see the module for a change).
+
+    Returns:
+        The ids applied, in order, and `inverse`: the batch that undoes this one, guarded by the
+        content hashes this one left (`apply_batch(store, report.inverse)` puts it back).
 
     Raises:
         SLDBValidationError: A malformed change, or a payload the model rejects (G4).
         ConflictError: A guard that does not match the document's current state.
         SLDBStoreError: A document or file that exists where it must not, or is missing.
         RollbackError: A failure while applying whose rollback could not restore every file.
-        The store lock is held (waiting for it) from prevalidation to the last write, so a
-        concurrent process cannot change a guarded document in between.
-        Nothing is written when prevalidation raises; a failure while applying rolls the
-        whole batch back and re-raises.
     """
     location = open_store(store)
     with store_lock(location.store_path, wait=True):  # guards are checked and writes made under one lock
-        if dry_run:
-            plan = _plan(location, changes, pythonpath)
-            return BatchReport(saved=[], applied=False, planned=[c["id"] for c in plan], rejections=batch_edge_violations(location, plan))
         with transaction(location.store_path, pythonpath) as tx:
             report = _run(location, tx, changes, pythonpath)
         return _journaled(location, report)

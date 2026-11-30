@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import sldb
-from sldb.cli.bench.operations import COMMANDS
+from sldb_bench.operations import COMMANDS
 
 #: The `src` directory of the sldb that runs the benchmark: the sldb under measure.
 SLDB_SRC = Path(sldb.__file__).resolve().parents[1]

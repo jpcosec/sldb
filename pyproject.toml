@@ -64,7 +64,6 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 sldb = []
-"sldb.examples.pandoc_cv" = ["*.md"]
 "sldb.assets.skills" = ["*.md"]
 "sldb.examples.reference_bundle" = ["*.md", "*.yaml"]
 "sldb.notations.palettes" = ["*.yml"]

@@ -1,6 +1,6 @@
 """Save refreshed model indexes and rebuild the derived store indexes under the store lock.
 
-Moved here from `sldb.cli.commands.store_update`, which re-exports `_rebuild_indexes`.
+Moved here from `sldb.cli.commands.store_update`.
 """
 
 from __future__ import annotations

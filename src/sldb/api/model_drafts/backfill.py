@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pydantic import ValidationError
 
 from sldb.api.model_drafts.draft_contract import validate_template_contract
 from sldb.api.model_drafts.draft_document_check import DraftDocumentCheck
@@ -92,11 +91,6 @@ def _check_roundtrip(new_type: type, model_name: str, name: str, payload: dict[s
     valid, details = validate_model_data_roundtrip(new_type, payload)
     if not valid:
         raise SLDBValidationError(f"Draft for '{model_name}' failed validation on '{name}'.", details)
-
-
-def missing_fields(exc: ValidationError) -> list[str]:
-    """The field names a pydantic ValidationError reports as missing."""
-    return [str(e["loc"][0]) for e in exc.errors() if e.get("type") == "missing"]
 
 
 def missing_message(model_name: str, name: str, missing: list[str]) -> str:

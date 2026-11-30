@@ -47,14 +47,12 @@ This keeps the current document shape intact and lets a downstream review UI con
 
 See:
 
-- `src/sldb/examples/pandoc_cv/cv_model.py`
-- `src/sldb/examples/pandoc_cv/cv.input.md`
+- src/sldb/examples/pandoc_cv/cv_model.py (borrado el 2026-11-30)
+- src/sldb/examples/pandoc_cv/cv.input.md (borrado el 2026-11-30)
 
 Validation command:
 
-```bash
-python -m sldb validate sldb.examples.pandoc_cv.cv_model:PandocCVDoc --input src/sldb/examples/pandoc_cv/cv.input.md --pythonpath .
-```
+El ejemplo se borró el 2026-11-30 (docs/spec/mecanismos/borrar-y-unificar.md).
 
 ## Practical Constraint
 

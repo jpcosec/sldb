@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 import sldb.api as api
-from sldb.api.documents.payload_diff import changed_paths
 from sldb.api.model_drafts.template_sections import section_for_field
 from sldb.core.exceptions import SLDBValidationError
 from sldb.runtime.validation import extract_model_data
@@ -33,10 +32,6 @@ def test_promote_bumps_the_version_and_installs_the_field(api_store):
 def test_reindex_keeps_the_version(api_store):
     assert api.reindex_model(api_store.store, "TicketDoc", api_store.pythonpath).version == 1
 
-
-def test_changed_paths_include_dotted_nested_keys():
-    assert changed_paths({"a": {"b": 1}}, {"a": {"b": 2}}) == ["a.b"]
-    assert changed_paths({"a": 1}, {"a": 1, "b": 2}) == ["b"]
 
 
 def test_add_model_field_adds_the_template_marker(api_store):
@@ -111,8 +106,7 @@ def test_create_model_end_to_end(tmp_path):
     store = root / ".sldb"
     registration = api.create_model(
         store,
-        "Dish",
-        [{"name": "title", "type": "str", "description": "Title."}, {"name": "price", "type": "int", "description": "Price."}],
+        {"name": "Dish", "fields": [{"name": "title", "type": "str", "description": "Title."}, {"name": "price", "type": "int", "description": "Price."}]},
         pythonpath=str(tmp_path),
     )
     assert (registration.name, registration.version) == ("Dish", 1)

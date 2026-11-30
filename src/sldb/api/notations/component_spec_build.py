@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from typing import NamedTuple
-
-from sldb.api.notations.component_spec_constants import CONTAINS_RELATION, GraphAttrs, GraphEdges
+from sldb.api.notations.component_spec_constants import CONTAINS_RELATION, GraphAttrs, GraphEdges, NodeFields
 from sldb.api.notations.component_spec_fields import add_groups, apply_fields, field_value
 from sldb.api.notations.component_spec_ids import _label_and_kind, _unique_ids
 
@@ -28,14 +26,9 @@ def _connected(kept: dict, live_edges: GraphEdges) -> dict:
     return {nid: t for nid, t in kept.items() if nid in connected}
 
 
-class _Fields(NamedTuple):
-    payloads: dict
-    label: str | None
-    kind: str | None
-    group: str | None
 
 
-def _spec_data(kept: dict, live_edges: GraphEdges, attrs: GraphAttrs, fields: _Fields) -> dict:
+def _spec_data(kept: dict, live_edges: GraphEdges, attrs: GraphAttrs, fields: NodeFields) -> dict:
     """4. Ids seguros y nodos del spec; 5. `contains` anida, el resto son aristas; 6. grupos."""
     ids = _unique_ids(kept)
     spec_nodes = {ids[nid]: apply_fields(_spec_node(nid, t, attrs.get(nid)), fields.payloads.get(nid), fields.label, fields.kind) for nid, t in kept.items()}

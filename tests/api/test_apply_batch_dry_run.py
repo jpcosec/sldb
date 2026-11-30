@@ -1,4 +1,4 @@
-"""`apply_batch(dry_run=True)` prevalidates under the lock and writes nothing; its verdict is the
+"""`plan_batch` prevalidates under the lock and writes nothing; its verdict is the
 one a real apply gives."""
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ def _snapshot(world: World) -> dict[str, str]:
 def test_a_valid_dry_run_reports_and_leaves_every_file_identical(world: World) -> None:
     changes = [{"id": "d2", "action": "create", "model": "X", "payload": {**OK, "title": "d2"}}, {"id": "d1", "action": "create", "model": "X", "payload": OK}]
     before = _snapshot(world)
-    report = api.apply_batch(world.store, changes, world.py, dry_run=True)
+    report = api.plan_batch(world.store, changes, world.py)
     assert (report.applied, report.saved, report.inverse, report.planned) == (False, [], [], ["d2", "d1"])
     assert _snapshot(world) == before
     real = api.apply_batch(world.store, changes, world.py)
@@ -41,7 +41,7 @@ def test_a_valid_dry_run_reports_and_leaves_every_file_identical(world: World) -
 def test_an_invalid_dry_run_raises_what_a_real_apply_raises_and_writes_nothing(world: World, changes, error) -> None:
     before = _snapshot(world)
     with pytest.raises(error) as dry:
-        api.apply_batch(world.store, changes, world.py, dry_run=True)
+        api.plan_batch(world.store, changes, world.py)
     with pytest.raises(error) as real:
         api.apply_batch(world.store, changes, world.py)
     assert str(dry.value) == str(real.value)

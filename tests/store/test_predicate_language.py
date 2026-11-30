@@ -190,13 +190,15 @@ def test_anchor_state_is_undefined_without_the_entry():
 
 
 def test_backend_eval_and_eval_predicate_give_the_same_findings():
-    from sldb.store.query_engine.rules import eval_predicate, parse_predicate
+    from sldb.store.graph.language.predicate_api import findings
+    from sldb.store.graph.language.predicate_parser import parse_predicate
+    from sldb.store.graph.language.predicate_view import graph_view
 
     nodes = {i: {"model": i.split(":")[0], "payload": p, "base_models": ["Task"] if i.startswith("Sub") else []} for i, p in _TASKS.items()}
     graph = {"nodes": nodes, "edges": [{"source": s, "type": r, "target": t, **m} for s, r, t, m in _EDGES]}
     backend = _backend(_index(_TASKS, _EDGES, {"Sub": ["Task"]}))
     for text in ('any(depends_on: status = "open")', "count(depends_on+: has(status)) = 2", "model <= Task and not has(status)", 'none(rel:task_activates: status = "open")'):
-        assert backend.eval(parse_predicate(text)) == eval_predicate(parse_predicate(text), graph), text
+        assert backend.eval(parse_predicate(text)) == findings(parse_predicate(text), graph_view(graph), None), text
 
 
 # --- the CLI: find --where (paths, --explain), graph query's where, zero extractions -----

@@ -15,6 +15,7 @@ from sldb import api
 from sldb.core.exceptions import ConflictError
 from sldb.store.layout import cache_dir
 from tests.api.test_rules_evaluation import World, world  # noqa: F401 - the fixture
+from sldb.api.rules import rules_on_check
 
 
 class Boom(RuntimeError):
@@ -27,7 +28,7 @@ def _dirty(world: World) -> Path:
 
 def _dirty_world(world: World) -> bytes:
     world.rule("closed")
-    api.rules_on_check(world.store)
+    rules_on_check(world.store)
     return _dirty(world).read_bytes()
 
 

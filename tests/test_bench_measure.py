@@ -4,9 +4,14 @@ import sys
 
 import pytest
 
-from sldb.cli.bench.measure import run_measured
-from sldb.cli.bench.operations import DEFAULT_OPS, parse_ops
-from sldb.cli.bench.report import summarize, table
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "tools"))
+
+from sldb_bench.measure import run_measured
+from sldb_bench.operations import DEFAULT_OPS, parse_ops
+from sldb_bench.report import summarize, table
 
 
 def test_run_measured_reports_rc_time_cpu_and_rss(tmp_path):

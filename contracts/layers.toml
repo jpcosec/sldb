@@ -299,7 +299,6 @@ paths = [
   "api/documents/doc_hashes.py",
   "api/edges/edge_evidence.py",
   "api/edges/edge_reading.py",
-  "api/journal.py",
   "api/stores/indexed_documents.py",
   "api/stores/open_store.py",
   "api/stores/read_store.py",
@@ -369,9 +368,6 @@ paths = [
   "store/io/shards.py",
   "store/io/store_index.py",
   "store/io/utils.py",
-  "store/journal/__init__.py",
-  "store/journal/entry.py",
-  "store/journal/report.py",
   "store/layout.py",
   "store/link_path.py",
   "store/model_node.py",
@@ -437,12 +433,10 @@ paths = [
   "store/graph/query_result.py",
   "store/query_engine/__init__.py",
   "store/query_engine/filter.py",
-  "store/query_engine/rules.py",
   "store/query_engine/structural.py",
   "store/query_engine/structural_queries.py",
   "store/query_engine/where_literal.py",
   "store/query_engine/where_lookup.py",
-  "store/query_engine/where_subject.py",
 ]
 external = []
 does = "el lenguaje de predicados y consultas y su motor"
@@ -614,7 +608,6 @@ paths = [
   "api/documents/move_path_remap.py",
   "api/documents/move_path_report.py",
   "api/documents/move_path_resolve.py",
-  "api/documents/payload_diff.py",
   "api/documents/payload_path_reading.py",
   "api/documents/payload_path_writing.py",
   "api/documents/payload_save.py",
@@ -1118,9 +1111,7 @@ paths = [
   "selfdoc/__init__.py",
   "selfdoc/argument.py",
   "selfdoc/arguments.py",
-  "selfdoc/citations.py",
   "selfdoc/cli_tree.py",
-  "selfdoc/click_scanner.py",
   "selfdoc/command.py",
   "selfdoc/constraint.py",
   "selfdoc/docstring_metadata.py",
@@ -1408,7 +1399,7 @@ why = "el centro: 20 módulos lo usan"
 [[unit]]
 id = "consulta"
 axes = ["consulta"]
-needs = 7
+needs = 6  # medido 2026-11-30 (borrar y unificar): se borró store/query_engine/where_subject.py (reemplazado por payload_holds) y la fachada store/query_engine/rules.py; antes 7.
 needed_by = 8
 extractable_today = false
 why = "el lenguaje de preguntas sobre el grafo"
@@ -1481,7 +1472,7 @@ why = "una forma de usar proyección y documentos"
 id = "modelos"
 axes = ["modelos"]
 needs = 11
-needed_by = 13
+needed_by = 12  # medido 2026-11-30 (borrar y unificar): se borraron puentes y código sin usuarios (borrar-y-unificar.md, paso 1); antes 13.
 extractable_today = false
 why = "registro y esquema; lo usan 13 módulos"
 
@@ -1600,30 +1591,6 @@ why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"
 # ---------------------------------------------------------------------------
 # Deuda de ejes: lo que un módulo tiene mal y no es un import
 # ---------------------------------------------------------------------------
-
-[[axis_debt]]
-id = "adaptador-sin-uso"
-between = ["codigo_a_documentos"]
-what = """
-`selfdoc/click_scanner.py` está escrito completo y no se referencia desde `src/`
-ni desde `tests/`. Ningún documento del almacén viene de él.
-
-Y hay algo peor, verificado: **importa `click` en la línea 8, sin `try`, y `click`
-no está en las dependencias del proyecto.**
-
-No falla porque nadie lo carga: `sldb.selfdoc` se importa sin traer `click`, y
-`click` está en el entorno local por dependencias ajenas (typer, langgraph-cli).
-En un entorno limpio, cualquiera que importara este módulo obtendría
-`ModuleNotFoundError`.
-
-Es un fallo latente que solo existe porque el código está muerto. La prueba de
-que no se ejercita es que el defecto sobrevivió.
-"""
-repair = """
-Dos opciones honestas: declarar `click` como dependencia opcional y ejercitar el
-adaptador con un caso real, o retirarlo. Lo que no sirve es dejarlo: parece una
-capacidad y es un error de importación esperando.
-"""
 
 [[axis_debt]]
 id = "superficie-autorada-unica"

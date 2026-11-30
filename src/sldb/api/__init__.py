@@ -11,14 +11,13 @@ from __future__ import annotations
 
 from sldb.api.anchors.check_doc_anchors import check_doc_anchors
 from sldb.api.anchors.resolve_pointers import anchors_resolve
-from sldb.api.documents.apply_batch import apply_batch, apply_batches
+from sldb.api.documents.apply_batch import apply_batch, plan_batch
 from sldb.api.documents.undo_batches import undo_batches
 from sldb.api.documents.nothing_to_undo import NothingToUndo
 from sldb.api.documents.undo_report import UndoReport
 from sldb.api.documents.batch_report import BatchReport
 from sldb.api.documents.create_document import create_document
 from sldb.api.documents.delete_document import delete_document
-from sldb.api.documents.move_document import move_document
 from sldb.api.documents.move_path import move_path
 from sldb.api.documents.move_path_report import MovePathReport
 from sldb.api.documents.transaction import RollbackError, Transaction, transaction
@@ -39,7 +38,6 @@ from sldb.api.edges.check_edges import check_edges
 from sldb.api.edges.edge_check_report import EdgeCheckReport
 from sldb.api.edges.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to, load_edge_index
 from sldb.api.edges.apply_effects import apply_effects
-from sldb.api.edges.edge_effects import effects_of
 from sldb.api.edges.edges_blocked import edges_blocked
 from sldb.api.edges.edges_holding import edges_holding
 from sldb.api.edges.project_graph import ProjectGraph, ProjectGraphConfig, project_graph
@@ -75,7 +73,6 @@ from sldb.api.edges.edge_serialization import serialize_edge_node_record, serial
 from sldb.api.edges.init_relations import init_relations
 from sldb.api.edges.rebuild_edges import rebuild_edges
 from sldb.api.edges.relations_init_report import RelationsInitReport
-from sldb.api.journal import journal, verify_journal
 from sldb.api.model_drafts.draft_document_check import DraftDocumentCheck
 from sldb.api.model_drafts.draft_validation import promote_model_draft, validate_model_draft
 from sldb.api.model_drafts.draft_validation_report import DraftValidationReport
@@ -87,12 +84,13 @@ from sldb.api.model_drafts.template_drafts import edit_model_template
 from sldb.api.model_drafts.metadata_drafts import edit_model_metadata
 from sldb.api.model_create.create_model import create_model
 from sldb.api.model_create.field_decl import FieldDecl
+from sldb.api.model_create.model_declaration import ModelDeclaration
 from sldb.api.model_create.model_check import ModelCheck
 from sldb.api.model_registry.add_model import add_model
 from sldb.api.search import search
 from sldb.api.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
-from sldb.api.tags import tag_check, tag_evaluations, tag_folder, tag_namespaces, tag_tree
-from sldb.api.rules import on_check_findings, refuse_unknown_family, rules_check, rules_explain, rules_on_check, transition_findings
+from sldb.api.tags import tag_check, tag_folder, tag_namespaces, tag_tree
+from sldb.api.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
 from sldb.api.where import where_matches
 from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, WherePredicateError
 from sldb.api.model_registry.describe_model import describe_model
@@ -104,11 +102,9 @@ from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.model_registry.model_registration import ModelRegistration
 from sldb.api.model_registry.registered_model import RegisteredModel
 from sldb.api.model_registry.reindex_model import reindex_model
-from sldb.api.model_registry.template_anchors import template_anchors
 from sldb.api.schema.describe_field import describe_field, describe_model_fields
 from sldb.api.schema.field_description import FieldDescription
 from sldb.api.segments import CompositionPiece, CompositionSpec, DocumentSegments, FieldSegment, LiteralSegment, Segment, SourceRef, build_document_segments
-from sldb.api.stores.doc_ref import split_doc_ref
 from sldb.api.stores.doc_ref_status import DocRefStatus
 from sldb.api.stores.doc_status import doc_exists, doc_status
 from sldb.api.stores.tracked_documents import tracked_documents
@@ -137,7 +133,6 @@ from sldb.api.stores.update_store_indexes import update_store_indexes
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.edge_rebuild_report import EdgeRebuildReport
 from sldb.store.edge_index.node_ids import anchor_node_id, bare, doc_node_id, field_node_id, kind, model_node_id, relation_type_node_id, section_node_id, tag_node_id
-from sldb.store.journal import JournalEntry, JournalVerifyReport
 from sldb.store.models.edge_node_record import EdgeNodeRecord
 from sldb.store.models.edge_record import EdgeRecord
 from sldb.store.models.document_hashes import DocumentHashes
@@ -151,18 +146,15 @@ from sldb.api.corpus import (
     Hit,
     IndexProjection,
     field_id,
-    split_field_id,
 )
 
 __all__ = [
     "Corpus", "CorpusEntry", "FieldEntry", "FieldHit", "FieldProjection",
-    "Hit", "IndexProjection", "field_id", "split_field_id",
-    "CompositionPiece", "CompositionSpec", "DocumentSegments", "FieldSegment",
+    "Hit", "IndexProjection", "field_id", "CompositionPiece", "CompositionSpec", "DocumentSegments", "FieldSegment",
     "LiteralSegment", "Segment", "SourceRef", "build_document_segments",
     "DocumentHashes", "DocumentReference", "DraftDocumentCheck", "DraftValidationReport",
     "EdgeCheckReport", "EdgeIndex", "EdgeNodeRecord", "EdgeRebuildReport",
-    "EdgeRecord", "FieldDecl", "FieldDescription", "JournalEntry",
-    "JournalVerifyReport", "LinkedStore", "ModelCheck", "ModelDescription",
+    "EdgeRecord", "FieldDecl", "FieldDescription", "LinkedStore", "ModelCheck", "ModelDeclaration", "ModelDescription",
     "ModelDocumentSummary", "ModelDraft", "ModelFieldSummary", "ModelRegistration",
     "ModelSource", "RegisteredModel", "RelationsInitReport", "StoreFingerprint",
     "StoreLocation", "StoreUpdateReport", "add_model", "add_model_field",
@@ -171,7 +163,7 @@ __all__ = [
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
     "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from",
     "edges_to", "edit_model_metadata", "edit_model_template", "ensure_list", "extract_document_payload",
-    "field_node_id", "init_relations", "init_store", "journal", "kind", "link_store", "unlink_store",
+    "field_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "migrate_store_hash_names",
     "load_registered_model", "locate_model_source", "model_node_id", "open_store", "read_store", "store_is_prepared", "extract_payload",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
@@ -179,12 +171,11 @@ __all__ = [
     "resolve_model_ref", "runtime_document", "save_document_payload", "search",
     "section_node_id", "serialize_document", "serialize_edge_node_records",
     "serialize_edge_records", "tag_node_id", "track_document_file", "untrack_document",
-    "update_store_indexes", "validate_model_draft", "verify_journal",
-    "AmbiguousSelectionError", "Selector", "select_documents",
-    "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_model_bases", "resolve_indexed_document", "split_doc_ref", "store_links",
-    "WherePredicateError", "apply_effects", "edges_blocked", "edges_holding", "effects_of", "on_check_findings", "refuse_unknown_family", "rules_check", "rules_explain", "rules_on_check", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
+    "update_store_indexes", "validate_model_draft", "AmbiguousSelectionError", "Selector", "select_documents",
+    "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_model_bases", "resolve_indexed_document", "store_links",
+    "WherePredicateError", "apply_effects", "edges_blocked", "edges_holding", "refuse_unknown_family", "rules_check", "rules_explain", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
     "StructuredNLDoc", "UnresolvedReference", "unresolved_references",
-    "BatchReport", "ConflictError", "RollbackError", "Transaction", "apply_batch", "apply_batches", "NothingToUndo", "UndoReport", "undo_batches", "move_document", "move_path", "MovePathReport", "transaction",
+    "BatchReport", "ConflictError", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",
     "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store",
     "ProjectGraph", "ProjectGraphConfig", "project_graph",
     "Referrer", "RewriteReport", "referrers", "rewrite_references",
@@ -192,6 +183,5 @@ __all__ = [
     "resolve_view", "resolve_documents", "evaluate_projection_view", "list_projection_views", "save_projection_view", "sync_notation", "sync_palette",
     "list_views", "run_view",
     "TagNamespace", "add_semantic_equivalence", "add_semantic_parent", "remove_semantic_parent", "semantic_tag",
-    "replace_text", "tag_check", "tag_evaluations", "tag_folder", "tag_namespaces", "tag_tree",
-    "template_anchors",
-]
+    "replace_text", "tag_check", "tag_folder", "tag_namespaces", "tag_tree",
+    ]

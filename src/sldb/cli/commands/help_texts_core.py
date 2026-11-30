@@ -27,8 +27,6 @@ Common workflows:
   sldb find type.documentation.Readme --in semantic --global
   sldb ast show docs/book
   sldb explore store
-  sldb inbox "The meaning of semantic vs physical is still unclear" --kind unclear
-  sldb inbox --list
   sldb fields append docs/book/tasks '{"title":"Ship CLI","status":"open"}'
   sldb fields show docs/book/tasks/0/title
   sldb fields query status --global
@@ -41,7 +39,6 @@ Common workflows:
 Primary surfaces:
   help      Curated first-use guidance
   faq       Question-oriented onboarding answers
-  inbox     Log unclear points or suggestions to the active project desk
   stores    Store lifecycle and federation
   models    Model contracts and code generation
   predicates Store-backed semantic link predicates
@@ -51,7 +48,6 @@ Primary surfaces:
   ast       Normalized store/model/document graph
   edges     Typed relations: init, rebuild, show and check the edge index
   graph     The graph: nodes, neighborhoods, queries, paths, cycles, centrality, snapshots
-  journal   Retired (2026-11-04): the store's past is `sldb docs history <doc>`
   semantic  Declare what a tag is a kind of, beyond what its dotted name says
   find      Unified semantic + physical retrieval
   explore   Deep markdown docs and docstring search
@@ -60,5 +56,5 @@ Primary surfaces:
 Advanced:
   legacy    Raw address surface: ls/get/glob/find over st.{Model}.doc.field, se.tag, gse.tag
 
-Use `sldb help <topic>` for focused help on: stores, models, predicates, docs, fields, sections, edges, graph, journal, semantic, ast, find, faq, inbox, explore, legacy.
+Use `sldb help <topic>` for focused help on: stores, models, predicates, docs, fields, sections, edges, graph, semantic, ast, find, faq, explore, legacy.
 """

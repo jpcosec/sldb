@@ -16,6 +16,7 @@ import pytest
 from pydantic import ValidationError
 
 from sldb import api
+from sldb.api.edges.edge_effects import effects_of
 
 MODULE = "sldb_edge_effects_test_models"
 MODELS = '''from pydantic import Field
@@ -153,9 +154,9 @@ def test_the_convention_accepts_its_defaults_and_free_keys(attributes):
 def test_effects_fill_strings_with_yaml_scalars_and_keep_null():
     subject = {"done": False, "n": 3, "x": 1.5, "big": 1e20, "who": 'J "P"'}
     sets = {"a": "{done}", "b": "n={n} x={x}", "c": "{big}", "d": "{who}", "e": None, "f": ["{n}", 2, "{done}"], "g": "{{who}}"}
-    effects = api.effects_of({"sets": sets}, subject)
+    effects = effects_of({"sets": sets}, subject)
     assert effects == {"sets": {"a": "false", "b": "n=3 x=1.5", "c": "1.0e+20", "d": 'J "P"', "e": None, "f": ["3", 2, "false"], "g": '{J "P"}'}, "terminal": False}
-    assert api.effects_of({"sets": {"f": ["ok", "{missing}"]}}, subject) is None
+    assert effects_of({"sets": {"f": ["ok", "{missing}"]}}, subject) is None
 
 
 def test_effects_stay_out_of_every_dump_while_unset(machine):

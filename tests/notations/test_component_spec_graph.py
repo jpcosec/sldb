@@ -10,6 +10,8 @@ from types import SimpleNamespace
 
 from sldb.api.notations import (
     DEFAULT_EXCLUDED_RELATIONS,
+    GraphFilter,
+    SpecHeader,
     component_spec_from_graph,
     document_ref,
     index_graph,
@@ -76,7 +78,7 @@ def test_sanitize_id_is_safe_identifier():
 # --- compilacion ----------------------------------------------------------------
 
 def test_default_keeps_documents_and_models_without_structural_edges():
-    spec = component_spec_from_graph(NODES, EDGES, source="test")
+    spec = component_spec_from_graph(NODES, EDGES, header=SpecHeader(source="test"))
     _validated(spec)
     nodes = spec["data"]["nodes"]
     assert set(nodes) == {"model_AtomDoc", "document_AtomDoc_atom_x", "document_AtomDoc_atom_y", "document_TaskDoc_task_z"}
@@ -104,7 +106,7 @@ def test_duplicate_edges_collapse():
 
 
 def test_model_filter_keeps_only_documents_of_that_model():
-    spec = component_spec_from_graph(NODES, EDGES, models=["AtomDoc"])
+    spec = component_spec_from_graph(NODES, EDGES, graph_filter=GraphFilter(models=["AtomDoc"]))
     nodes = spec["data"]["nodes"]
     assert "document_TaskDoc_task_z" not in nodes
     assert "model_AtomDoc" in nodes  # el filtro de modelo no toca nodos que no son documentos
@@ -112,7 +114,7 @@ def test_model_filter_keeps_only_documents_of_that_model():
 
 
 def test_node_type_filter_accepts_sldb_prefix():
-    spec = component_spec_from_graph(NODES, EDGES, node_types=["sldb_document", "semantic_tag"], relations=["tagged_as"])
+    spec = component_spec_from_graph(NODES, EDGES, graph_filter=GraphFilter(node_types=["sldb_document", "semantic_tag"], relations=["tagged_as"]))
     nodes = spec["data"]["nodes"]
     assert "model_AtomDoc" not in nodes
     assert nodes["semantic_tag_system_spec2viz"] == {"label": "system:spec2viz", "kind": "semantic_tag"}
@@ -122,7 +124,7 @@ def test_node_type_filter_accepts_sldb_prefix():
 
 
 def test_relation_include_overrides_default_exclusions():
-    spec = component_spec_from_graph(NODES, EDGES, relations=["has_document"])
+    spec = component_spec_from_graph(NODES, EDGES, graph_filter=GraphFilter(relations=["has_document"]))
     assert spec["data"]["edges"] == [
         {"from": "model_AtomDoc", "to": "document_AtomDoc_atom_x", "relation": "has_document"}
     ]
@@ -130,16 +132,16 @@ def test_relation_include_overrides_default_exclusions():
 
 
 def test_exclude_relation_replaces_defaults():
-    spec = component_spec_from_graph(NODES, EDGES, exclude_relations=["explains"])
+    spec = component_spec_from_graph(NODES, EDGES, graph_filter=GraphFilter(exclude_relations=["explains"]))
     relations = {e["relation"] for e in spec["data"]["edges"]}
     assert "explains" not in relations
     assert "has_document" in relations  # ya no esta excluida
 
 
 def test_drop_isolated_removes_nodes_without_edges_or_nesting():
-    spec = component_spec_from_graph(NODES, EDGES, drop_isolated=True)
+    spec = component_spec_from_graph(NODES, EDGES, graph_filter=GraphFilter(drop_isolated=True))
     assert set(spec["data"]["nodes"]) == {"document_AtomDoc_atom_x", "document_AtomDoc_atom_y", "document_TaskDoc_task_z"}
-    spec = component_spec_from_graph(NODES, EDGES, models=["AtomDoc"], relations=["explains"], drop_isolated=True)
+    spec = component_spec_from_graph(NODES, EDGES, graph_filter=GraphFilter(models=["AtomDoc"], relations=["explains"], drop_isolated=True))
     assert spec["data"]["nodes"] == {}
     assert spec["data"]["edges"] == []
 
@@ -240,10 +242,7 @@ def test_python_source_graph_labels_kinds_and_scope(tmp_path):
     assert attrs["python:sldb.selfdoc.parser"]["kind"] == "module"
     assert attrs["python:external:yaml:safe_load"] == {"label": "yaml:safe_load", "kind": "external", "module": ""}
 
-    spec = component_spec_from_graph(
-        nodes, edges, node_types=("python_module", "python_symbol", "python_external"), attrs=attrs,
-        module_prefixes=("sldb.selfdoc",), spec_id="selfdoc", title="selfdoc",
-    )
+    spec = component_spec_from_graph(nodes, edges, graph_filter=GraphFilter(node_types=("python_module", "python_symbol", "python_external"), module_prefixes=("sldb.selfdoc",)), header=SpecHeader(spec_id="selfdoc", title="selfdoc"), attrs=attrs)
     ids = set(spec["data"]["nodes"])
     labels = {n["label"]: n["kind"] for n in spec["data"]["nodes"].values()}
     # alcance: sldb.selfdoc y lo que cuelga; ni sldb, ni sldb.api, ni sldb.selfdocs_other, ni externos

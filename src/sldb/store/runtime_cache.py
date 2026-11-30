@@ -19,15 +19,12 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable
 
-from sldb.store import documents_hash  # noqa: F401 - re-exported for existing importers
 from sldb.store import runtime_cache_disk as disk
 from sldb.store.hashing import hash_model_contract
 from sldb.store.runtime_cache_signature import (
     forget as _forget_signature,
     leaf as _leaf,
-    new_operation,  # noqa: F401 - re-exported: get_store_context calls this
     signature,
-    trust_chain,  # noqa: F401 - re-exported: tests set SLDB_TRUST_CHAIN and check this
 )
 
 _STORES: dict[tuple, tuple[tuple, list]] = {}

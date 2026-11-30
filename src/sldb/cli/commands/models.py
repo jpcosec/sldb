@@ -5,7 +5,7 @@ from typing import Any
 import yaml
 
 from sldb.cli.commands.model import ModelCLI
-from sldb.cli.graph_ops import ast_for_target
+from sldb.api.records import ast_for_target
 from sldb.cli.output_format import emit
 from sldb.cli.commands.models_check import check_models
 from sldb.cli.commands.models_list import ModelsListCLI

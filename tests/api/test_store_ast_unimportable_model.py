@@ -7,7 +7,7 @@ In a venv without `pron`, `models show TaskDoc` failed with "Failed to import mo
 from __future__ import annotations
 
 from sldb.api import add_model, init_store
-from sldb.cli.graph_ops import ast_for_target
+from sldb.api.records import ast_for_target
 from sldb.store.io import invalidate_index_cache, load_store_index, save_store_index
 
 

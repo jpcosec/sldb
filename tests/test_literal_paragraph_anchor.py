@@ -13,6 +13,7 @@ from pydantic import Field
 
 from sldb import StructuredNLDoc
 from sldb.runtime.validation import extract_model_data, render_model_markdown
+from sldb.api.model_registry.template_anchors import template_anchors
 
 
 class Note(StructuredNLDoc):
@@ -50,7 +51,7 @@ class Anchored(StructuredNLDoc):
 
 
 def test_template_anchors_gives_each_anchored_field_its_literal_paragraph():
-    from sldb.api import template_anchors
+    pass
 
     assert template_anchors(Anchored) == {
         "goal": "_Describe the goal._",
@@ -60,7 +61,7 @@ def test_template_anchors_gives_each_anchored_field_its_literal_paragraph():
 
 
 def test_the_anchor_is_what_render_writes_and_extract_consumes():
-    from sldb.api import template_anchors
+    pass
 
     data = {"title": "T", "goal": "G", "implementation_path": "P", "notes": "N"}
     rendered = render_model_markdown(Anchored, data)
@@ -71,7 +72,7 @@ def test_the_anchor_is_what_render_writes_and_extract_consumes():
 
 @pytest.mark.parametrize("bad", [Anchored(title="T", goal="G", implementation_path="P", notes="N"), dict, "Anchored"])
 def test_template_anchors_rejects_anything_but_a_model_class(bad):
-    from sldb.api import template_anchors
+    pass
 
     with pytest.raises(TypeError):
         template_anchors(bad)

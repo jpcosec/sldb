@@ -27,7 +27,3 @@ def accepts_param(method: Any, name: str) -> bool:
         return False
     return name in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
 
-
-def accepts_recorder(method: Any) -> bool:
-    """Whether a ``render_payload`` implementation takes a ``recorder`` argument."""
-    return accepts_param(method, "recorder")

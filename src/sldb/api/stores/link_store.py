@@ -12,7 +12,7 @@ from sldb.api.stores.unlink_store import drop_link
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.io import load_store_index, save_store_index
 from sldb.store.layout import store_exists
-from sldb.store.link_path import expand_link_path, kept_as_written  # noqa: F401 - re-exported for existing importers
+from sldb.store.link_path import expand_link_path, kept_as_written
 from sldb.store.models.store_entry import StoreEntry
 from sldb.store.models.store_index import StoreIndex
 

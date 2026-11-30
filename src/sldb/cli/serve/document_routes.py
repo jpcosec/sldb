@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api import build_document_ir_json
-from sldb.cli.graph_ops import resolve_runtime_doc
+from sldb.api.records import resolve_runtime_doc
 from sldb.cli.serve.params import query_params, require_param
 from sldb.cli.serve.segments_routes import segments_response
 from sldb.cli.serve.tracked_docs import is_tracked

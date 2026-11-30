@@ -5,7 +5,7 @@ from sldb.cli.selfdoc_inspect import rename_candidates
 from sldb.cli.commands.selfdoc import SelfdocCLI
 from sldb.selfdoc.python_source_graph import source_snapshot
 from sldb.selfdoc.python_source_scan import scan_source_facts
-from sldb.selfdoc.source_graph_file import graph_is_current
+from sldb.selfdoc.source_graph_file import graph_state
 from sldb.selfdoc.python_relation_registry import validate_source_snapshot
 from sldb.models.python_symbol_doc import PythonSymbolDoc
 from sldb.runtime.validation import render_model_markdown
@@ -78,13 +78,13 @@ def test_source_graph_rejects_an_endpoint_outside_registered_relation_types():
 def test_source_graph_check_rejects_missing_or_stale_source_nodes(tmp_path):
     snapshot = {"nodes": [{"identity": {"node_id": "node", "node_type": "python_symbol"}, "source": {"sha256": "a"}, "ast": {"line": 1}}]}
     output = tmp_path / "graph.json"
-    assert not graph_is_current(snapshot, output)
+    assert graph_state(snapshot, output) != "current"
     output.write_text('{"nodes": [{"id": "node", "schema": {"source": {"sha256": "b"}, "ast": {"line": 1}}}]}', encoding="utf-8")
-    assert not graph_is_current(snapshot, output)
+    assert graph_state(snapshot, output) != "current"
     output.write_text('{"nodes": [{"id": "node", "schema": {"source": {"sha256": "a"}, "ast": {"line": 1}}}]}', encoding="utf-8")
-    assert graph_is_current(snapshot, output)
+    assert graph_state(snapshot, output) == "current"
     output.write_text('{"nodes": [{"id": "node", "schema": {"source": {"sha256": "a"}, "ast": {"line": 1}}}, {"id": "stale", "schema": {}}]}', encoding="utf-8")
-    assert not graph_is_current(snapshot, output)
+    assert graph_state(snapshot, output) != "current"
 
 
 def test_a_property_with_a_setter_is_one_symbol(tmp_path):

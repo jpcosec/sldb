@@ -57,17 +57,17 @@ Markdown; queda abierto con qué modelo.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| documents_create | 0b | escribe | `create_document` | `docs create`, `doc add` | `POST /docs`, `POST /docs/create` | — | dup (cli: `doc add` es alias oculto → retirar; serve: dos rutas) |
-| documents_track | 0b | escribe | `track_document_file` | `docs track`, `doc track` | `POST /docs/track` | — | dup (alias oculto) |
-| documents_update | 0b | escribe | `save_document_payload` | `docs update`, `doc update` | `POST /save` | — | dup (alias oculto); renombre (save, update) |
-| documents_untrack | 0b | escribe | `untrack_document` | `docs untrack`, `doc untrack` | `POST /docs/untrack` | — | dup (alias oculto) |
+| documents_create | 0b | escribe | `create_document` | `docs create` | `POST /docs`, `POST /docs/create` | — | dup (serve: dos rutas) |
+| documents_track | 0b | escribe | `track_document_file` | `docs track` | `POST /docs/track` | — | |
+| documents_update | 0b | escribe | `save_document_payload` | `docs update` | `POST /save` | — | renombre (save, update) |
+| documents_untrack | 0b | escribe | `untrack_document` | `docs untrack` | `POST /docs/untrack` | — | |
 | documents_delete | 0b | escribe | `delete_document` | `docs delete` | — | — | |
 | documents_read | 0b | lee | `runtime_document`, `extract_document_payload`, `render_document_markdown` | `docs show` | `GET /document` | `read_document` | dup (api: tres formatos de la misma lectura) |
 | documents_list | 0b | lee | `load_runtime_documents` | `docs list` | — | — | reemplazo → documents_select sin selector |
 | documents_select | 0b | lee | `select_documents` | `docs select` | `GET /docs/select` | `select_documents` | |
 | documents_exists | 0b | lee | `doc_exists`, `doc_status`, `tracked_documents` | `docs exists` | — | — | dup (api) |
 | documents_replace_text | 0b | escribe | `replace_text` | `docs replace` | — | — | |
-| documents_move | 0b | externo | `move_document`, `move_path` | `move` | — | — | dup (api: un documento y una ruta cualquiera) |
+| documents_move | 0b | externo | `move_path` | `move` | — | — | |
 | documents_ast | 0b | lee | `document_ast` | `ast show` | `GET /ast`, `GET /document/ir` | — | dup (serve) |
 | documents_links_resolve | 0b | lee | — | `docs recover`, `legacy recover`, `recover` | — | — | dup (cli: tres nombres); reemplazo → edges_read cuando los enlaces del texto entren al índice de aristas (hoy no entran) |
 | documents_history | 1 | lee | — | `docs history` | — | — | hueco: api |
@@ -78,8 +78,8 @@ Markdown; queda abierto con qué modelo.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| changes_propose | 1 | lee | — | — | — | `propose_changes` | hueco: cli; en la API es changes_apply con dry_run |
-| changes_apply | 1 | escribe | `apply_batch`, `apply_batches`, `transaction` | — | — | `apply_changes` | hueco: cli |
+| changes_propose | 1 | lee | `plan_batch` | — | — | `propose_changes` | hueco: cli |
+| changes_apply | 1 | escribe | `apply_batch`, `transaction` | — | — | `apply_changes` | hueco: cli |
 | changes_undo | 1 | escribe | `undo_batches` | — | — | `undo_changes` | hueco: cli |
 
 ### Valores de un documento
@@ -113,8 +113,8 @@ Markdown; queda abierto con qué modelo.
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
 | models_create | 0b | externo | `create_model` | `models create` | `POST /models/create` | — | escribe el archivo Python del modelo |
-| models_register | 0b | escribe | `add_model` | `models add`, `model add` | — | — | dup (alias oculto); renombre (add, register) |
-| models_reindex | 0b | escribe | `reindex_model` | `models update`, `model update` | — | — | dup (alias oculto); renombre (update, reindex) |
+| models_register | 0b | escribe | `add_model` | `models add` | — | — | renombre (add, register) |
+| models_reindex | 0b | escribe | `reindex_model` | `models update` | — | — | renombre (update, reindex) |
 | models_remove | 0b | escribe | `remove_model` | `models remove` | — | — | |
 | models_list | 0b | lee | `registered_models` | `models list` | `GET /models` | `list_models` | |
 | models_read | 0b | lee | `describe_model` | `models show` | `GET /models/detail` | `describe_model` | renombre (show, detail, describe) |
@@ -122,7 +122,7 @@ Markdown; queda abierto con qué modelo.
 | models_fields_read | 0b | lee | `describe_field`, `describe_model_fields` | — | `GET /schema` | — | hueco: cli (hoy es `fields show models/…`) |
 | models_fields_add | 0b | externo | `add_model_field` | `models fields add` | `POST /models/fields-add` | — | escribe el borrador del modelo |
 | models_fields_remove | 0b | externo | `remove_model_field` | `models fields remove` | `POST /models/fields-remove` | — | escribe el borrador del modelo |
-| models_template_read | 0b | lee | `render_model_template`, `template_anchors` | `models template show` | — | — | |
+| models_template_read | 0b | lee | `render_model_template` | `models template show` | — | — | |
 | models_template_edit | 0b | externo | `edit_model_template` | `models template edit` | `POST /models/template-edit` | — | escribe el borrador del modelo |
 | models_metadata_edit | 0b | externo | `edit_model_metadata` | `models metadata edit` | `POST /models/metadata-edit` | — | escribe el borrador del modelo |
 | models_validate | 1 | lee | `validate_model_draft` | `models validate` | `POST /models/validate` | — | |
@@ -160,7 +160,7 @@ sección quedaría como `relation_types_*`.
 | edges_check | 1 | lee | `check_edges` | `edges check` | — | — | |
 | nodes_read | 0b | lee | `edge_node` | `graph get` | `GET /edges/node` | — | renombre (graph, edges) |
 | nodes_list | 0b | lee | `edge_nodes_of_type` | `graph list` | `GET /edges/nodes` | — | renombre (graph, edges) |
-| transitions_evaluate | 1 | lee | `edges_holding`, `edges_blocked`, `effects_of`, `apply_effects`, `transition_findings` | — | — | — | hueco: cli |
+| transitions_evaluate | 1 | lee | `edges_holding`, `edges_blocked`, `apply_effects`, `transition_findings` | — | — | — | hueco: cli |
 
 ### Análisis del grafo
 
@@ -191,9 +191,9 @@ sección quedaría como `relation_types_*`.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| rules_check | 1 | lee | `rules_check`, `rules_on_check`, `on_check_findings` | `rules check` | — | — | |
+| rules_check | 1 | lee | `rules_check` | `rules check` | — | — | |
 | rules_explain | 1 | lee | `rules_explain` | `rules explain` | — | — | |
-| tags_check | 1 | lee | `tag_check`, `tag_evaluations` | `tags check` | — | — | reemplazo → rules_check filtrado por la familia `builtin:tag_namespace:*` |
+| tags_check | 1 | lee | `tag_check` | `tags check` | — | — | reemplazo → rules_check filtrado por la familia `builtin:tag_namespace:*` |
 | links_lint | 1 | lee | — | `lint` | `GET /lint` | — | hueco: api |
 | anchors_record | 1 | escribe | — | `anchors record` | — | — | hueco: api; escribe solo con `--write` |
 | anchors_check | 1 | lee | `check_doc_anchors` | `anchors check` | — | — | escribe con `--record` |
@@ -205,7 +205,7 @@ sección quedaría como `relation_types_*`.
 |---|---|---|---|---|---|---|---|
 | tags_parent_add | 0b | escribe | `add_semantic_parent` | `semantic parent add` | — | — | |
 | tags_parent_remove | 0b | escribe | `remove_semantic_parent` | `semantic parent remove` | — | — | |
-| tags_equivalent_add | 2 | escribe | `add_semantic_equivalence` | `semantic equivalent add`, `stores semantic-map`, `store semantic-map` | — | — | dup (misma forma, dos conceptos; a confirmar que hacen lo mismo); hueco: borrar una equivalencia |
+| tags_equivalent_add | 2 | escribe | `add_semantic_equivalence` | `semantic equivalent add`, `stores semantic-map` | — | — | dup (misma forma, dos conceptos; a confirmar que hacen lo mismo); hueco: borrar una equivalencia |
 | tags_read | 0b | lee | `semantic_tag` | `semantic show` | — | — | renombre (semantic, tag) |
 | tags_namespaces | 0b | lee | `tag_namespaces` | `tags namespaces` | — | — | |
 | tags_tree | 0b | lee | `tag_tree` | `tags tree` | — | — | |
@@ -215,12 +215,12 @@ sección quedaría como `relation_types_*`.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| stores_init | 2 | escribe | `init_store` | `stores init`, `store init` | — | — | dup (alias oculto) |
-| stores_link | 2 | escribe | `link_store` | `stores add`, `store add` | — | — | dup (alias oculto); renombre (add, link) |
+| stores_init | 2 | escribe | `init_store` | `stores init` | — | — | |
+| stores_link | 2 | escribe | `link_store` | `stores add` | — | — | renombre (add, link) |
 | stores_unlink | 2 | escribe | `unlink_store` | `stores remove` | — | — | renombre (remove, unlink) |
 | stores_links_list | 2 | lee | `store_links` | `stores list` | `GET /stores` | — | |
-| stores_check | 2 | lee | `check_store` | `stores check`, `store check` | `GET /stores/check` | `check_integrity` | dup (alias oculto); escribe con `--apply` |
-| stores_update | 2 | escribe | `update_store_indexes` | `stores update`, `store update` | — | — | dup (alias oculto) |
+| stores_check | 2 | lee | `check_store` | `stores check` | `GET /stores/check` | `check_integrity` | escribe con `--apply` |
+| stores_update | 2 | escribe | `update_store_indexes` | `stores update` | — | — | |
 | stores_rebuild_index | 2 | escribe | — | `stores rebuild-index` | — | — | hueco: api; solapa con stores_update (todo contra lo que cambió) |
 | stores_fingerprint | 2 | lee | `store_fingerprint` | — | — | — | hueco: cli |
 | stores_declare | 2 | lee | — | `stores declare` | — | — | hueco: api |
@@ -262,21 +262,23 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 |---|---|---|
 | `help`, `faq` | cli | ayuda |
 | `init`, `example` | cli | arranque: escriben un archivo de skill o el ejemplo, no tocan un store |
-| `inbox` | cli | escribe en `desk/inbox/`, que es de deskops (`deskops message send`): retirar |
-| `bench` | cli | herramienta de desarrollo que mide sldb y deskops: va a `tools/` |
 | `serve`, `mcp` | cli | levantan una cara |
-| `journal show`, `journal verify` | cli | retirados el 2026-11-04; solo imprimen el aviso: retirar |
-| `journal`, `verify_journal` | api | retirados el 2026-11-04: retirar |
 | `GET /health` | serve | estado del servidor |
 | `list_signals` | mcp | los avisos de cambio que recibió el servidor MCP: son de la cara |
-| `field_id`, `split_field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
+| `field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
 | `deep_get`, `deep_set`, `deep_delete`, `ensure_list`, `leaf_paths` | api | rutas dentro de un payload en memoria |
 | `serialize_document`, `serialize_edge_node_records`, `serialize_edge_records` | api | serializar para una cara |
-| `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `split_doc_ref`, `refuse_unknown_family`, `tag_folder` | api | resolución interna que usan las operaciones |
+| `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder` | api | resolución interna que usan las operaciones |
 | `Segment` | api | alias de tipo |
-| `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `JournalEntry`, `JournalVerifyReport`, `LinkedStore`, `ModelCheck`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace` | api | tipos de dato, reportes y excepciones de las operaciones |
+| `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `LinkedStore`, `ModelCheck`, `ModelDeclaration`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace` | api | tipos de dato, reportes y excepciones de las operaciones |
 
 ## Lo que la tabla deja ver
+
+Nota del 2026-11-30: ya salieron los alias ocultos en singular, `journal`, `inbox` y `bench`
+(este pasó a `tools/sldb_bench/`), y 13 nombres de `sldb.api.__all__` sin usuarios fuera de la API
+([`borrar-y-unificar.md`](../spec/mecanismos/borrar-y-unificar.md)). Las cifras de abajo son las
+del 2026-11-27.
+
 
 - **La CLI pasa de 151 comandos hoja a unos 120 sin perder nada**: salen los 17 alias ocultos,
   el grupo `legacy`, `journal`, las dos migraciones si ya no hacen falta, `inbox` y `bench`.

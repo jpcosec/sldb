@@ -19,6 +19,7 @@ from sldb import api
 from sldb.api.stores.declare_store import declare_store
 from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
 from sldb.core.exceptions import SLDBRuleViolationError
+from sldb.api.rules import on_check_findings
 
 MODULE = "sldb_gd27b_scope_models"
 MODELS = '''from pydantic import Field
@@ -129,7 +130,7 @@ def test_tag_models_checks_only_their_documents_and_descendants(desk: Desk) -> N
     desk.declare(DOMAIN, models=["AtomDoc"])
     assert [(f.subject, f.code) for f in api.tag_check(desk.store)] == [("AtomDoc:atom", "rules/builtin:tag_namespace:kind"), ("SubAtomDoc:sub", "rules/builtin:tag_namespace:pill-type")]
     assert [f.subject for f in api.rules_check(desk.store)] == ["AtomDoc:atom", "SubAtomDoc:sub"]
-    assert [f.subject for f in api.on_check_findings(desk.store, desk.py)] == ["AtomDoc:atom", "SubAtomDoc:sub"]
+    assert [f.subject for f in on_check_findings(desk.store, desk.py)] == ["AtomDoc:atom", "SubAtomDoc:sub"]
     api.save_document_payload(desk.store, "TaskDoc", "t1", {"title": "t1", "tags": ["workspace:y"]}, desk.py)
     with pytest.raises(SLDBRuleViolationError):
         api.save_document_payload(desk.store, "AtomDoc", "atom", {"title": "atom", "tags": ["workspace:y"]}, desk.py)

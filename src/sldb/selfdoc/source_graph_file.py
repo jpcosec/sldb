@@ -29,11 +29,6 @@ def _replace(graph, output: Path) -> None:
         Path(temporary).unlink(missing_ok=True)
 
 
-def graph_is_current(snapshot: dict, output: Path) -> bool:
-    """Check that the written graph holds every expected node with its source hash."""
-    return graph_state(snapshot, output) == "current"
-
-
 def graph_state(snapshot: dict, output: Path) -> str:
     """`current`, `stale` (the source moved: an alert), or `missing`/`unreadable` (an error)."""
     if not output.is_file():

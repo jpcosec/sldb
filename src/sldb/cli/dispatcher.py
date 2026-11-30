@@ -2,7 +2,6 @@ from __future__ import annotations
 from typing import Any
 from sldb.cli.parser import build_parser
 from sldb.cli.commands.help_texts import SHORT_ARGPARSE_HELP
-from sldb.cli.singular_handlers import singular_handlers
 from sldb.cli.subcommand_errors import parse_reporting_subcommand
 
 class CLI:
@@ -12,7 +11,6 @@ class CLI:
         self._load_2()
         self._load_3()
         self._load_edges()
-        self.handlers.update(singular_handlers())
 
     def _load_1(self):
         from sldb.cli.commands.basic import BasicCLI
@@ -20,10 +18,9 @@ class CLI:
         from sldb.cli.commands.move import MoveCLI
         from sldb.cli.commands.help import HelpCLI
         from sldb.cli.commands.faq import FAQCLI
-        from sldb.cli.commands.inbox import InboxCLI
         from sldb.cli.commands.explore import ExploreCLI
         self.handlers.update({"extract": BasicCLI().extract, "render": BasicCLI().render, "validate": BasicCLI().validate})
-        self.handlers.update({"init": InitCLI().init, "example": InitCLI().example, "move": MoveCLI().run, "help": HelpCLI().run, "faq": FAQCLI().run, "inbox": InboxCLI().run, "explore": ExploreCLI().run})
+        self.handlers.update({"init": InitCLI().init, "example": InitCLI().example, "move": MoveCLI().run, "help": HelpCLI().run, "faq": FAQCLI().run, "explore": ExploreCLI().run})
 
     def _load_2(self):
         from sldb.cli.commands.ast import ASTCLI
@@ -32,9 +29,8 @@ class CLI:
         from sldb.cli.commands.models import ModelsCLI
         from sldb.cli.commands.predicates import PredicatesCLI
         from sldb.cli.commands.docs import DocsCLI
-        from sldb.cli.commands.journal import JournalCLI
         self.handlers.update({"ast": ASTCLI().run, "find": FindCLI().run, "stores": StoresCLI().run})
-        self.handlers.update({"models": ModelsCLI().run, "predicates": PredicatesCLI().run, "docs": DocsCLI().run, "journal": JournalCLI().run})
+        self.handlers.update({"models": ModelsCLI().run, "predicates": PredicatesCLI().run, "docs": DocsCLI().run})
 
     def _load_3(self):
         from sldb.cli.commands.selfdoc import SelfdocCLI
@@ -53,8 +49,8 @@ class CLI:
         from sldb.cli.commands.edges import EdgesCLI
         from sldb.cli.commands.graph import GraphCLI
         from sldb.cli.commands.notations import NotationsCLI
-        from sldb.cli.commands import bench, mcp, rules, tags, views
-        self.handlers.update({"edges": EdgesCLI().run, "mcp": mcp.McpCLI().run, "anchors": AnchorsCLI().run, "graph": GraphCLI().run, "notations": NotationsCLI().run, "rules": rules.RulesCLI().run, "tags": tags.TagsCLI().run, "views": views.ViewsCLI().run, "bench": bench.BenchCLI().run})
+        from sldb.cli.commands import mcp, rules, tags, views
+        self.handlers.update({"edges": EdgesCLI().run, "mcp": mcp.McpCLI().run, "anchors": AnchorsCLI().run, "graph": GraphCLI().run, "notations": NotationsCLI().run, "rules": rules.RulesCLI().run, "tags": tags.TagsCLI().run, "views": views.ViewsCLI().run})
 
     def _load_addresses(self):
         """The raw address surface: `legacy ls|get|glob|find|recover|compose`.

@@ -25,6 +25,7 @@ from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.api.where import where_findings
 from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
 from sldb.store.layout import cache_dir
+from sldb.api.rules import rules_on_check
 
 on_check_module = importlib.import_module("sldb.api.rules.rules_on_check")
 MODULE = "sldb_go08_rule_models"
@@ -195,32 +196,32 @@ def test_stores_check_reports_on_check_rules_and_doc_anchors_and_fails_only_on_e
 
 def test_a_second_check_recomputes_nothing_and_a_changed_rule_recomputes_its_family(world: World, recomputed: list[str]) -> None:
     world.rule("closed")
-    first = _codes(api.rules_on_check(world.store))
+    first = _codes(rules_on_check(world.store))
     assert first == [("error", "rules/closed", "X:x1"), ("error", "rules/closed", "X:x2")] and len(recomputed) == 2
     recomputed.clear()
-    assert _codes(api.rules_on_check(world.store)) == first and recomputed == []
+    assert _codes(rules_on_check(world.store)) == first and recomputed == []
     world.save("RuleDoc", "closed", {**RULE, "condition": 'status = "open"'})
-    assert api.rules_on_check(world.store) == [] and sorted(recomputed) == ["closed@X:x1", "closed@X:x2"]
+    assert rules_on_check(world.store) == [] and sorted(recomputed) == ["closed@X:x1", "closed@X:x2"]
 
 
 def test_a_write_dirties_the_document_and_its_neighbours_only(world: World, recomputed: list[str]) -> None:
     world.doc("X", "x3", {"title": "x3", "status": "open"})
     world.rule("closed")
-    api.rules_on_check(world.store)
+    rules_on_check(world.store)
     recomputed.clear()
     world.save("X", "x1", {"title": "x1", "status": "closed", "depends_on": "X:x2"})
     dirty = json.loads((cache_dir(world.store) / "rules" / "dirty.json").read_text(encoding="utf-8"))["dirty"]
     assert dirty == ["X:x1"]
-    assert _codes(api.rules_on_check(world.store)) == [("error", "rules/closed", "X:x2"), ("error", "rules/closed", "X:x3")]
+    assert _codes(rules_on_check(world.store)) == [("error", "rules/closed", "X:x2"), ("error", "rules/closed", "X:x3")]
     assert sorted(recomputed) == ["closed@X:x1", "closed@X:x2"]
 
 
 def test_without_the_cache_the_findings_are_the_same(world: World, recomputed: list[str]) -> None:
     world.rule("closed")
-    first = _codes(api.rules_on_check(world.store))
+    first = _codes(rules_on_check(world.store))
     shutil.rmtree(cache_dir(world.store) / "rules")
     recomputed.clear()
-    assert _codes(api.rules_on_check(world.store)) == first == _codes(api.rules_check(world.store))
+    assert _codes(rules_on_check(world.store)) == first == _codes(api.rules_check(world.store))
     assert len(recomputed) == 2
 
 
@@ -230,10 +231,10 @@ def test_a_closure_over_a_cycle_terminates_and_names_the_open_document(world: Wo
     api.rebuild_edges(world.store, world.py)
     world.save("X", "c", {"title": "c", "status": "open", "depends_on": "X:a"})
     world.rule("deps", where='title = "a"', condition='all(depends_on+: status = "closed")')
-    [found] = api.rules_on_check(world.store)
+    [found] = rules_on_check(world.store)
     assert (found.code, found.subject) == ("rules/deps", "X:a") and found.what.endswith("(witness: X:c {\"status\":\"open\"})")
     world.save("X", "c", {"title": "c", "status": "closed", "depends_on": "X:a"})
-    assert api.rules_on_check(world.store) == []
+    assert rules_on_check(world.store) == []
 
 
 def test_edges_check_fails_on_a_condition_that_does_not_parse(world: World, capsys) -> None:
@@ -267,7 +268,7 @@ def test_a_reference_to_a_linked_store_that_is_gone_is_false_never_incomplete(wo
     world.doc("X", "near", {"title": "near", "status": "open", "depends_on": "other:X:far"})
     api.rebuild_edges(world.store, world.py)
     world.rule("deps", where='title = "near"', condition='any(depends_on: status = "open")', moment="on_check")
-    assert api.rules_on_check(world.store) == []
+    assert rules_on_check(world.store) == []
 
     shutil.rmtree(linked)
     invalidate_composed_edge_indexes()
@@ -280,4 +281,4 @@ def test_a_reference_to_a_linked_store_that_is_gone_is_false_never_incomplete(wo
         'count(depends_on: status = "open") = 1')}
     assert holds <= {"true", "false"}
     assert where_findings(world.store, 'any(depends_on: status = "open")', "X:near", include_linked=True)[0]["holds"] == "false"
-    assert [(f.level, f.code, f.subject) for f in api.rules_on_check(world.store)] == [("error", "rules/deps", "X:near")]
+    assert [(f.level, f.code, f.subject) for f in rules_on_check(world.store)] == [("error", "rules/deps", "X:near")]

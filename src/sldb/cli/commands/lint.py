@@ -11,13 +11,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 ALLOWED_PREFIXES = ("source_docs/", "projects/", "software/", "docs/", "desk/", "src/", "tests/", "tools/", "scripts/", "build/")
-LEGACY_PREFIXES = ("Lab_Chile-Teva/", "otros_proyectos/", "archived/", "backup/", "_old/")
 RELATIVE_TRAVERSAL = re.compile(r"\.\./")
 
 def lint_path(path_str: str, repo_root: Optional[Path] = None) -> list[str]:
     errors: list[str] = []
     _check_relative_traversal(path_str, errors)
-    _check_legacy_prefix(path_str, errors)
     _check_canonical_prefix(path_str, errors)
     _check_path_exists(path_str, repo_root, errors)
     return errors
@@ -25,11 +23,6 @@ def lint_path(path_str: str, repo_root: Optional[Path] = None) -> list[str]:
 def _check_relative_traversal(path_str: str, errors: list[str]) -> None:
     if RELATIVE_TRAVERSAL.search(path_str):
         errors.append(f"Relative traversal '..' not allowed: '{path_str}'")
-
-def _check_legacy_prefix(path_str: str, errors: list[str]) -> None:
-    for legacy in LEGACY_PREFIXES:
-        if path_str.startswith(legacy):
-            errors.append(f"Legacy prefix '{legacy}' not allowed: '{path_str}'")
 
 def _check_canonical_prefix(path_str: str, errors: list[str]) -> None:
     if not any(path_str.startswith(p) for p in ALLOWED_PREFIXES) and not path_str.startswith("/"):
@@ -43,8 +36,7 @@ def _check_path_exists(path_str: str, repo_root: Optional[Path], errors: list[st
 
 def _build_path_pattern() -> re.Pattern:
     a = "|".join(re.escape(p) for p in ALLOWED_PREFIXES)
-    l = "|".join(re.escape(p) for p in LEGACY_PREFIXES)
-    return re.compile(rf"(?<![a-zA-Z0-9/])((?:{a})[a-zA-Z0-9_./-]+|(?:{l})[a-zA-Z0-9_./-]+|\.\.(?:/\.\.)*/[a-zA-Z0-9_./-]+)")
+    return re.compile(rf"(?<![a-zA-Z0-9/])((?:{a})[a-zA-Z0-9_./-]+|\.\.(?:/\.\.)*/[a-zA-Z0-9_./-]+)")
 
 def lint_text(text: str, repo_root: Optional[Path] = None, label: str = "text") -> list[dict]:
     results: list[dict] = []

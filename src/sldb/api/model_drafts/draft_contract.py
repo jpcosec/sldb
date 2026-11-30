@@ -1,6 +1,6 @@
 """Check that a model's template only references fields the model declares.
 
-Moved here from `sldb.cli.commands.models_validate_utils`, which re-exports these names.
+Moved here from the CLI layer, which imports it from here.
 """
 
 from __future__ import annotations

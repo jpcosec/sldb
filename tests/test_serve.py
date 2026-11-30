@@ -1230,7 +1230,7 @@ def test_document_segments_unrenderable_doc_returns_422(tmp_path: Path) -> None:
     indexado sigue siendo válido hasta que alguien lo relee, que es exactamente
     lo que pasa al reiniciar el servidor.
     """
-    from sldb.store.query import invalidate_runtime_cache
+    from sldb.store.runtime_cache import invalidate_runtime_cache
 
     store = _build_store(tmp_path)
     server, thread, base_url = _serve(store)

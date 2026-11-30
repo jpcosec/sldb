@@ -26,7 +26,8 @@ from sldb.store.codec import default_codec
 from sldb.store.io import load_documents_index, load_models_index, load_store_index, save_documents_index
 from sldb.store.layout import documents_shard_path
 from sldb.store.query import load_runtime_documents
-from sldb.store.runtime_cache import invalidate_runtime_cache, new_operation
+from sldb.store.runtime_cache import invalidate_runtime_cache
+from sldb.store.runtime_cache_signature import new_operation
 
 MODEL = "cachefix_models:NoteDoc"
 

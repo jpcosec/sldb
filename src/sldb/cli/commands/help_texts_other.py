@@ -61,31 +61,4 @@ Behavior:
   slug/text      Show the first matching question by slug or text fragment
 """
 
-INBOX_HELP = """sldb inbox
-
-Write an unclear point or suggestion into the target project's `desk/inbox/` as a timestamped markdown note.
-
-If the active project has a store and a registered `InboxNoteDoc`, new notes are also
-auto-tracked into that store.
-
-Short title-only placeholders are rejected. Give the note at least one short explanatory
-sentence or use a multi-line body.
-
-Examples:
-  sldb inbox "The docs still do not define tracked doc names clearly" --kind unclear
-  sldb inbox "Add examples for docs update" --kind suggestion --title "docs update examples"
-  sldb inbox --list
-  sldb inbox --show 20260520-120000-unclear-tracked-doc-names
-
-Flags:
-  --kind unclear|suggestion   Type of desk note to write
-  --title TEXT                Optional H1 for the note
-  --desk-root PATH            Desk root override instead of the active project desk
-  --store PATH                Resolve the target project desk from this store
-  --pythonpath PATH           Project path for resolving a registered InboxNoteDoc model
-  --author TEXT               Source label, default `cli`
-  --list                      List inbox notes
-  --show ID                   Show one inbox note by id or slug fragment
-"""
-
 

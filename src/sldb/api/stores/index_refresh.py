@@ -1,6 +1,6 @@
 """Rehash every tracked document of a store whose Markdown changed since it was indexed.
 
-Moved here from `sldb.cli.commands.store_update`, which re-exports these names.
+Moved here from `sldb.cli.commands.store_update`.
 """
 
 from __future__ import annotations

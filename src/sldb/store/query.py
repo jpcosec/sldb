@@ -14,7 +14,7 @@ from sldb.store.io import (
 )
 from sldb.store.query_engine.models import RuntimeDocument
 from sldb.store.source_read import guarded_text
-from sldb.store.runtime_cache import cached_document, cached_store, invalidate_runtime_cache  # noqa: F401
+from sldb.store.runtime_cache import cached_document, cached_store
 
 
 def _resolve_path(base: Path, maybe_relative: str) -> Path:

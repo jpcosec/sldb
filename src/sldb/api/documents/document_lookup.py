@@ -1,6 +1,6 @@
 """Find a tracked document by name or path across a store's models.
 
-Moved here from `sldb.cli.commands.doc_lookup`, which re-exports `find_doc`.
+Moved here from the CLI layer, which imports it from here.
 """
 
 from __future__ import annotations

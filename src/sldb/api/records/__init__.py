@@ -2,8 +2,7 @@
 
 This is the machinery behind `sldb find`, `sldb ast` and `sldb sections`. It lives in
 `sldb.api` because `sldb.api.search` and `sldb.api.document_ast` are library entry points:
-the api layer must not import the CLI. `sldb.cli.graph_ops` re-exports these names for
-existing importers.
+the api layer must not import the CLI.
 """
 
 from .ast_target import ast_for_target

@@ -7,7 +7,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from sldb.cli.bench.operations import parse_ops
+from sldb_bench.operations import parse_ops
 
 
 @dataclass

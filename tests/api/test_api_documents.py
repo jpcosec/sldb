@@ -10,7 +10,6 @@ from pydantic import ValidationError
 import sldb.api as api
 from sldb.api.stores.declare_store import declare_store
 from sldb.api.stores.store_declaration import save_declaration
-from sldb.cli import dict_utils
 from sldb.cli.commands.fields_save import save_payload
 from sldb.core.exceptions import SLDBError, SLDBPayloadSaveError, SLDBStoreError, SLDBValidationError
 from sldb.store.query import load_runtime_documents
@@ -18,6 +17,7 @@ from sldb.store.query import load_runtime_documents
 from tests.store.invalid_memo_store import store_with_invalid  # noqa: F401 - the fixture
 
 from .conftest import PAYLOAD
+from sldb.api.documents.move_document import move_document
 
 
 def _title(api_store, name: str) -> str:
@@ -76,8 +76,7 @@ def test_a_document_can_be_named_by_its_absolute_path(api_store):
     assert not path.exists()
 
 
-def test_payload_paths_are_the_cli_helpers():
-    assert dict_utils.deep_get is api.deep_get and dict_utils.deep_set is api.deep_set
+def test_payload_paths_read_and_write_dotted_paths():
     payload = {"items": [{"name": "a"}]}
     api.deep_set(payload, "items.0.name", "b")
     api.deep_set(payload, "meta.owner", "jp", create=True)
@@ -88,7 +87,7 @@ def test_payload_paths_are_the_cli_helpers():
 
 
 def test_move_document_moves_the_file_and_keeps_the_name(api_store):
-    moved = api.move_document(api_store.store, "login", "tickets/login.md", api_store.pythonpath)
+    moved = move_document(api_store.store, "login", "tickets/login.md", api_store.pythonpath)
     assert (moved.model, moved.name, moved.path) == ("TicketDoc", "login", (api_store.root / "tickets" / "login.md").resolve())
     assert not (api_store.root / "login.md").exists()
     assert api.doc_status(api_store.store, "login").exists
@@ -98,7 +97,7 @@ def test_move_document_moves_the_file_and_keeps_the_name(api_store):
 def test_move_document_refuses_a_taken_destination_without_moving(api_store):
     (api_store.root / "taken.md").write_text("# Taken\n", encoding="utf-8")
     with pytest.raises(SLDBStoreError, match="already exists"):
-        api.move_document(api_store.store, "login", "taken.md", api_store.pythonpath)
+        move_document(api_store.store, "login", "taken.md", api_store.pythonpath)
     assert (api_store.root / "login.md").exists()
 
 

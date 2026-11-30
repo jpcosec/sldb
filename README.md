@@ -112,10 +112,7 @@ To inspect what one store already knows, use `sldb models list --store .sldb`.
 
 If you are new to the CLI concepts, read `docs/faq.md` after `sldb help`. The FAQ answers the first-use questions around stores, model refs, tracked doc names, semantic versus physical search, and link composition.
 
-You can also browse those answers directly from the CLI with `sldb faq`, and log unclear points or improvement suggestions into the active project's `desk/inbox/` with `sldb inbox`.
-
-To revisit those notes later, use `sldb inbox --list` and `sldb inbox --show <id>`.
-If the project store already has `InboxNoteDoc` registered, new inbox notes auto-track into the store too.
+You can also browse those answers directly from the CLI with `sldb faq`. Unclear points and suggestions go to a project's inbox with `deskops message send`.
 
 > **Compatibility:** Singular aliases (`store`, `model`, `doc`, `ls`, `get`, `glob`, `raw-find`, `recover`, `compose`) are deprecated. Use plural surfaces (`stores`, `models`, `docs`) or `sldb legacy ...`. The former v0.6 removal target was a historical plan, not a confirmed release commitment for this frozen checkout. Set `SLDB_SUPPRESS_DEPRECATION=1` to suppress deprecation warnings.
 

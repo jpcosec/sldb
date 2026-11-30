@@ -37,7 +37,7 @@ Dos prints del mismo payload → mismo `hash_d`; un cambio de campo lo rota siem
 El journal (un YAML por write en `.sldb/runtime/journal/`, encadenado por hash) fue retirado:
 `.sldb/core/` se versiona entero y el pasado del árbol es la historia de git de sus shards
 (`sldb docs history <doc>`, `git log -- .sldb/core/`). Ninguna escritura lo produce,
-`sldb stores migrate-layout` borra el que un store tenía y `sldb journal show` imprime el aviso
+`sldb stores migrate-layout` borra el que un store tenía; el comando journal se quitó el 2026-11-30
 ([architecture/journal-authority.md](architecture/journal-authority.md)).
 
 ### Pasos de una escritura (`payload_save_steps.py` + `payload_save.py`)

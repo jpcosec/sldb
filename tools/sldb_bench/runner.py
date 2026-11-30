@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.cli.bench.config import BenchConfig
-from sldb.cli.bench.desks import pick_document, purge_caches, touch_document
-from sldb.cli.bench.environment import argv_for, env_for
-from sldb.cli.bench.measure import run_measured
-from sldb.cli.bench.operations import GLOBAL_OPS, PRIME
+from sldb_bench.config import BenchConfig
+from sldb_bench.desks import pick_document, purge_caches, touch_document
+from sldb_bench.environment import argv_for, env_for
+from sldb_bench.measure import run_measured
+from sldb_bench.operations import GLOBAL_OPS, PRIME
 
 
 class BenchRunner:

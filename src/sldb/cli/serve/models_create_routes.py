@@ -13,9 +13,9 @@ def create_payload(handler, store_path, project_root, pythonpath):
     request, error = require_fields(handler, "name", "fields")
     if error is not None:
         return error, 400
-    extras = {key: request.get(key) for key in _META_KEYS}
+    declaration = {key: request.get(key) for key in ("name", "fields", "template", "base", *_META_KEYS)}
     try:
-        reg = create_model(store_path, request["name"], request["fields"], template=request.get("template"), base=request.get("base"), target_package=request.get("target_package", "sldb_generated"), pythonpath=pythonpath or str(project_root), **extras)
+        reg = create_model(store_path, declaration, target_package=request.get("target_package", "sldb_generated"), pythonpath=pythonpath or str(project_root))
     except SLDBError as exc:
         return {"ok": False, "error": str(exc)}, 200
     return {"ok": True, **reg.model_dump(mode="json")}, 200

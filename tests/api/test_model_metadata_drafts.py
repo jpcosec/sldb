@@ -39,13 +39,7 @@ def test_create_model_with_containment_references_compositions_semantics_authori
 
     reg = api.create_model(
         api_store.store,
-        "ProjectDoc",
-        fields=fields,
-        containment=containment,
-        references=references,
-        compositions=compositions,
-        semantics=semantics,
-        authority=authority,
+        {"name": "ProjectDoc", "fields": fields, "containment": containment, "references": references, "compositions": compositions, "semantics": semantics, "authority": authority},
         pythonpath=api_store.pythonpath,
     )
     assert reg.name == "ProjectDoc"
@@ -70,9 +64,7 @@ def test_create_model_validation_rejects_unknown_fields(api_store):
     with pytest.raises(SLDBModelError, match="containment"):
         api.create_model(
             api_store.store,
-            "BadContDoc",
-            fields=fields,
-            containment={"nonexistent": ["OtherDoc"]},
+            {"name": "BadContDoc", "fields": fields, "containment": {"nonexistent": ["OtherDoc"]}},
             pythonpath=api_store.pythonpath,
         )
 
@@ -80,9 +72,7 @@ def test_create_model_validation_rejects_unknown_fields(api_store):
     with pytest.raises(SLDBModelError, match="references"):
         api.create_model(
             api_store.store,
-            "BadRefDoc",
-            fields=fields,
-            references=["missing_field"],
+            {"name": "BadRefDoc", "fields": fields, "references": ["missing_field"]},
             pythonpath=api_store.pythonpath,
         )
 
@@ -90,9 +80,7 @@ def test_create_model_validation_rejects_unknown_fields(api_store):
     with pytest.raises(SLDBModelError, match="source field"):
         api.create_model(
             api_store.store,
-            "BadCompDoc",
-            fields=fields,
-            compositions={"summary": {"source_field": "no_such_field"}},
+            {"name": "BadCompDoc", "fields": fields, "compositions": {"summary": {"source_field": "no_such_field"}}},
             pythonpath=api_store.pythonpath,
         )
 
@@ -100,10 +88,7 @@ def test_create_model_validation_rejects_unknown_fields(api_store):
     with pytest.raises(SLDBModelError, match="marker"):
         api.create_model(
             api_store.store,
-            "MissingMarkerDoc",
-            fields=fields,
-            template="# ⸢rev•title⸥\n",
-            compositions={"comp": {"source_field": "title"}},
+            {"name": "MissingMarkerDoc", "fields": fields, "template": "# ⸢rev•title⸥\n", "compositions": {"comp": {"source_field": "title"}}},
             pythonpath=api_store.pythonpath,
         )
 

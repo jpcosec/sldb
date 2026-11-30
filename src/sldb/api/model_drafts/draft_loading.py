@@ -1,6 +1,6 @@
 """Load a model class from a draft source file without replacing the imported module.
 
-Moved here from `sldb.cli.commands.models_utils`, which re-exports these names.
+Moved here from `sldb.cli.commands.models_utils`.
 """
 
 from __future__ import annotations

@@ -22,15 +22,17 @@ from sldb.api import WherePredicateError
 # --- provisional spec adapter (see rules-language.md §8, H1-H4) -------------------------
 
 def _parse(text: str):
-    from sldb.store.query_engine.rules import parse_predicate
+    from sldb.store.graph.language.predicate_parser import parse_predicate
 
     return parse_predicate(text)
 
 
 def _findings(text: str, graph: dict, subject: str | None = None) -> list:
-    from sldb.store.query_engine.rules import eval_predicate, parse_predicate
+    from sldb.store.graph.language.predicate_api import findings
+    from sldb.store.graph.language.predicate_parser import parse_predicate
+    from sldb.store.graph.language.predicate_view import graph_view
 
-    return eval_predicate(parse_predicate(text), graph, subject=subject)
+    return findings(parse_predicate(text), graph_view(graph), subject)
 
 
 def _value(finding, key: str):
@@ -56,7 +58,7 @@ def _holds(text: str, graph: dict, subject: str | None = None) -> str:
 
 
 def _contract_hash(model_type, field_hashes: dict[str, str]) -> str:
-    from sldb.store.query_engine.rules import contract_hash
+    from sldb.store.graph.language.contract_hash import contract_hash
 
     return contract_hash(model_type, field_hashes)
 

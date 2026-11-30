@@ -1,6 +1,6 @@
 """Edit Python source text by AST node positions, keeping every other byte intact.
 
-Moved here from `sldb.cli.commands.models_utils`, which re-exports these names.
+Moved here from `sldb.cli.commands.models_utils`.
 """
 
 from __future__ import annotations

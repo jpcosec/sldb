@@ -23,6 +23,7 @@ from sldb.store.io.shards import load_document_shard
 from sldb.store.layout import documents_shard_path
 
 from .conftest import PAYLOAD
+from sldb.api.documents.move_document import move_document
 
 PROVENANCE = re.compile(rb"\A---\nsldb:\n(?:  .*\n)*---\n\n")
 REF_MODULE = "sldb_transaction_ref_models"
@@ -191,7 +192,7 @@ def test_create_and_move_refuse_a_path_outside_the_project_root(api_store, tmp_p
         with api.transaction(api_store.store, api_store.pythonpath) as tx:
             tx.create("TicketDoc", "escaped", PAYLOAD, tmp_path / "escaped.md")
     with pytest.raises(SLDBStoreError, match="outside"):
-        api.move_document(api_store.store, "login", tmp_path / "login.md", api_store.pythonpath)
+        move_document(api_store.store, "login", tmp_path / "login.md", api_store.pythonpath)
 
 
 @pytest.fixture

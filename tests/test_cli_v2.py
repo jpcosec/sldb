@@ -357,7 +357,6 @@ def test_help_topics(capsys):
     assert "not `bash sldb ...`" in out
     assert "explore   Deep markdown docs and docstring search" in out
     assert "faq       Question-oriented onboarding answers" in out
-    assert "inbox     Log unclear points or suggestions to the active project desk" in out
 
     assert cli_main(["help", "fields"]) == 0
     out = capsys.readouterr().out
@@ -418,48 +417,6 @@ def test_faq_lists_and_selects_questions(capsys):
     assert "A store is SLDB's metadata workspace" in out
 
 
-def test_inbox_writes_desk_note(tmp_path, capsys):
-    desk_root = tmp_path / "desk"
-    assert (
-        cli_main(
-            [
-                "inbox",
-                "The docs should explain tracked doc names more clearly.",
-                "--kind",
-                "suggestion",
-                "--title",
-                "tracked doc names",
-                "--desk-root",
-                str(desk_root),
-            ]
-        )
-        == 0
-    )
-    out = capsys.readouterr().out
-    assert "Wrote" in out
-    inbox_files = list((desk_root / "inbox").glob("*.md"))
-    assert len(inbox_files) == 1
-    text = inbox_files[0].read_text(encoding="utf-8")
-    assert "kind: suggestion" in text
-    assert "# tracked doc names" in text
-    assert "The docs should explain tracked doc names more clearly." in text
-
-
-def test_inbox_rejects_title_only_placeholder(tmp_path):
-    desk_root = tmp_path / "desk"
-    with pytest.raises(SystemExit) as exc:
-        cli_main(
-            [
-                "inbox",
-                "Repo-targeted note",
-                "--kind",
-                "unclear",
-                "--desk-root",
-                str(desk_root),
-            ]
-        )
-    assert "Inbox note needs more detail" in str(exc.value)
-
 
 def test_models_list_lists_registered_models(tmp_path, capsys):
     store, pythonpath = _setup_store(tmp_path)
@@ -516,138 +473,6 @@ def test_models_list_falls_back_to_global_when_no_local(tmp_path, capsys, monkey
     assert "falling back to global store" in stderr
 
 
-def test_inbox_lists_and_shows_notes(tmp_path, capsys):
-    desk_root = tmp_path / "desk"
-    assert (
-        cli_main(
-            [
-                "inbox",
-                "Semantic docs are still a bit unclear.",
-                "--kind",
-                "unclear",
-                "--title",
-                "semantic docs",
-                "--desk-root",
-                str(desk_root),
-            ]
-        )
-        == 0
-    )
-    capsys.readouterr()
-    assert (
-        cli_main(
-            [
-                "inbox",
-                "Add more examples for compose.",
-                "--kind",
-                "suggestion",
-                "--title",
-                "compose examples",
-                "--desk-root",
-                str(desk_root),
-            ]
-        )
-        == 0
-    )
-    capsys.readouterr()
-
-    assert cli_main(["inbox", "--list", "--desk-root", str(desk_root)]) == 0
-    out = capsys.readouterr().out
-    assert "semantic docs" in out
-    assert "compose examples" in out
-
-    assert (
-        cli_main(
-            [
-                "inbox",
-                "--show",
-                "compose-examples",
-                "--desk-root",
-                str(desk_root),
-            ]
-        )
-        == 0
-    )
-    out = capsys.readouterr().out
-    assert "# compose examples" in out
-    assert "kind: suggestion" in out
-    assert "Add more examples for compose." in out
-
-
-def test_inbox_defaults_to_local_store_project_desk(tmp_path, capsys, monkeypatch):
-    project = tmp_path / "target-project"
-    project.mkdir()
-    assert cli_main(["stores", "init", "--path", str(project)]) == 0
-    capsys.readouterr()
-
-    other = tmp_path / "other"
-    other.mkdir()
-    monkeypatch.chdir(other)
-
-    assert (
-        cli_main(
-            [
-                "inbox",
-                "Route this to the target project desk.",
-                "--store",
-                str(project / ".sldb"),
-            ]
-        )
-        == 0
-    )
-    out = capsys.readouterr().out
-    assert str(project / "desk" / "inbox") in out
-    note_files = list((project / "desk" / "inbox").glob("*.md"))
-    assert len(note_files) == 1
-    assert not (other / "desk").exists()
-
-
-def test_inbox_auto_tracks_when_model_registered(tmp_path, capsys, monkeypatch):
-    project = tmp_path / "target-project"
-    project.mkdir()
-    assert cli_main(["stores", "init", "--path", str(project)]) == 0
-    capsys.readouterr()
-
-    repo_pythonpath = str(Path(__file__).resolve().parent)
-    assert (
-        cli_main(
-            [
-                "models",
-                "add",
-                "inbox_note_fixture_models:InboxNoteDoc",
-                "--store",
-                str(project / ".sldb"),
-                "--pythonpath",
-                repo_pythonpath,
-            ]
-        )
-        == 0
-    )
-    capsys.readouterr()
-
-    monkeypatch.chdir(project)
-    assert (
-        cli_main(
-            [
-                "inbox",
-                "Track this inbox note automatically.",
-                "--title",
-                "auto track inbox",
-                "--pythonpath",
-                repo_pythonpath,
-            ]
-        )
-        == 0
-    )
-    out = capsys.readouterr().out
-    assert "Tracked '" in out
-
-    store = project / ".sldb"
-    entry = next(m for m in load_store_index(store).models if m.name == "InboxNoteDoc")
-    model_index = load_models_index(project / entry.models_index)
-    docs_index = load_documents_index(project / model_index.documents_index)
-    tracked = next(doc for doc in docs_index.documents if "auto-track-inbox" in doc.name)
-    assert tracked.path.startswith("desk/inbox/")
 
 
 def test_explore_searches_docs_and_docstrings(tmp_path, capsys):
@@ -1794,20 +1619,3 @@ def test_fields_update_and_append_accept_format(tmp_path, capsys):
     assert "saved: true" in capsys.readouterr().out
 
 
-def test_inbox_show_unknown_note_errors_on_stderr(tmp_path, capsys):
-    desk_root = tmp_path / "desk"
-    desk_root.mkdir()
-    assert cli_main(["inbox", "--show", "nope", "--desk-root", str(desk_root)]) != 0
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert "Unknown inbox note: nope" in captured.err
-
-
-def test_inbox_store_without_sldb_fails_and_writes_nothing(tmp_path, capsys):
-    plain = tmp_path / "plain"
-    plain.mkdir()
-    with pytest.raises(SystemExit) as exc:
-        cli_main(["inbox", "A note that must not land anywhere at all.", "--store", str(plain)])
-    assert ".sldb" in str(exc.value)
-    assert not (tmp_path / "desk").exists()
-    assert not (plain / "desk").exists()

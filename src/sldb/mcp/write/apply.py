@@ -50,10 +50,10 @@ def applied(store_path: Path, proposal: Proposal, report: Any) -> dict[str, Any]
 
 def edge_rejection(store_path: Path, proposal: Proposal) -> dict[str, Any] | None:
     """The refusal of a proposal whose edges violate their relation types (classes, cardinality,
-    condition), found by `apply_batch(dry_run=True)` before anything is written; None when the
+    condition), found by `plan_batch` before anything is written; None when the
     edges hold (any other failure is left to the real apply to report)."""
     try:
-        rejections = api.apply_batch(store_path, [c.batch_form() for c in proposal.changes], dry_run=True).rejections
+        rejections = api.plan_batch(store_path, [c.batch_form() for c in proposal.changes]).rejections
     except Exception:
         return None
     if not rejections:

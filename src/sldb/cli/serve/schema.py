@@ -22,11 +22,6 @@ from sldb.models.structured_doc import StructuredNLDoc
 from sldb.store.io import load_store_index
 
 
-def schema_models(store_path: Path, pythonpath: str) -> list[dict[str, Any]]:
-    store_index = load_store_index(store_path)
-    return [schema_model(entry, pythonpath) for entry in store_index.models]
-
-
 def store_schema(store_path: Path, pythonpath: str) -> StoreSchema:
     """Describe every registered model, declaring the ones that cannot load.
 

@@ -14,7 +14,7 @@ import yaml
 
 from sldb.api import load_edge_index, load_runtime_documents
 from sldb.api.stores.open_store import open_store
-from sldb.api.notations import component_spec_from_graph, document_ref, component_spec_from_python, index_graph, load_node_link_graph, write_component_spec
+from sldb.api.notations import GraphFilter, NodeFields, SpecHeader, component_spec_from_graph, document_ref, component_spec_from_python, index_graph, load_node_link_graph, write_component_spec
 from sldb.api.notations.component_spec_findings import dangling_edges
 from sldb.cli.alert_sink import report
 
@@ -52,12 +52,11 @@ def _read_payloads(args: Any, nodes: dict) -> dict:
 
 
 def _compile(args: Any, nodes: dict, edges: list, attrs: dict | None, source: str, sid: str, payloads: dict) -> dict:
-    return component_spec_from_graph(
-        nodes, edges, node_types=args.node_types, models=args.models, relations=args.relations,
-        exclude_relations=args.exclude_relations or None, drop_isolated=args.drop_isolated,
-        spec_id=sid, title=args.title or f"{sid} graph", source=source, attrs=attrs, module_prefixes=args.module_prefixes,
-        payloads=payloads, label_field=args.label_field, kind_field=args.kind_field, group_field=args.group_field,
-    )
+    graph_filter = GraphFilter(args.node_types, args.models, args.relations, args.exclude_relations or None,
+                               args.drop_isolated, args.module_prefixes)
+    header = SpecHeader(sid, args.title or f"{sid} graph", source)
+    fields = NodeFields(payloads, args.label_field, args.kind_field, args.group_field)
+    return component_spec_from_graph(nodes, edges, graph_filter, header, attrs, fields)
 
 
 def _from_python(args: Any) -> int:

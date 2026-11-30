@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from sldb.api import add_model, describe_model, load_registered_model, reindex_model
-from sldb.cli.graph_ops import ast_for_target
+from sldb.api.records import ast_for_target
 from sldb.cli.model_utils import registered_model
 from sldb.core.exceptions import SLDBModelError, SLDBStoreError
 from sldb.store.io import load_store_index

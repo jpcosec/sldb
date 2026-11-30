@@ -25,12 +25,6 @@ _BUILTIN_ORIGINS = ("structural", "schema", "alias")
 _SHIPPED = {spec["name"]: builtin_payload(spec) for spec in BUILTIN_RELATION_TYPES}
 
 
-def validate_edge_index(index: EdgeIndex) -> list[str]:
-    """The violations found, as sentences; empty when every edge is valid."""
-    own, linked = validate_edge_index_by_store(index)
-    return own + linked
-
-
 def validate_edge_index_by_store(index: EdgeIndex) -> tuple[list[str], list[str]]:
     """(violations of this store's own edges, those only a linked store's edges commit).
 

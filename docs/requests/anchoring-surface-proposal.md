@@ -56,8 +56,8 @@ class ScratchDoc(StructuredNLDoc):
     __template__ = "# ⸢rev•title⸥\n\n⸢rev•body⸥"
 ```
 
-`body` se traga markdown arbitrario y round-trippea. Ejemplo vivo en
-`src/sldb/examples/pandoc_cv/`.
+`body` se traga markdown arbitrario y round-trippea. El ejemplo vivo era
+src/sldb/examples/pandoc_cv/, borrado el 2026-11-30.
 
 ### 2. Anclaje: el texto gana referentes sin ganar estructura
 

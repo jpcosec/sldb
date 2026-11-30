@@ -1,11 +1,34 @@
-"""Validation of a model declaration: its fields and the field names its attributes cite."""
+"""A model declaration: the JSON payload of a model, and the checks of its fields and of the
+field names its attributes cite."""
 
 from __future__ import annotations
 
 import re
+from typing import Any
+
+from pydantic import BaseModel, Field
 
 from sldb.api.model_create.field_decl import FieldDecl
 from sldb.core.exceptions import SLDBModelError
+
+
+class ModelDeclaration(BaseModel):
+    """A model declared as data: what `create_model` generates, writes and registers."""
+
+    name: str = Field(description="CamelCase model name; the class and file name derive from it.")
+    fields: list[dict[str, Any]] = Field(description="`{name, type, description, required?, default?, enum?}` per field.")
+    template: str | None = Field(default=None, description="The Markdown template; None renders one section per field.")
+    base: str | None = Field(default=None, description="A registered model the new one extends; None extends StructuredNLDoc.")
+    containment: dict[str, list[str]] | None = Field(default=None, description="Visual containment: field -> allowed target models.")
+    references: list[str] | None = Field(default=None, description="Fields holding doc ids that are not containment.")
+    compositions: dict[str, dict] | None = Field(default=None, description="Compositions: name -> spec.")
+    semantics: dict[str, list[str]] | None = Field(default=None, description="The model's semantic mapping.")
+    authority: str | None = Field(default=None, description='Model authority ("generated", "authored", ...).')
+
+    def attributes(self) -> dict[str, Any]:
+        """The class attributes the generated module declares beyond fields and template."""
+        return {"containment": self.containment, "references": self.references, "compositions": self.compositions,
+                "semantics": self.semantics, "authority": self.authority}
 
 
 def declared_fields(name: str, fields: list) -> tuple[FieldDecl, ...]:

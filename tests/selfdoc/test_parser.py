@@ -74,9 +74,9 @@ def test_cli_tree_document_matches_the_parser(tmp_path):
 def test_removing_a_subcommand_line_from_the_tree_document_names_it(tmp_path):
     from sldb.cli.parser import build_parser
     from sldb.selfdoc.cli_tree import compare
-    copy = _tree_copy(tmp_path, lambda text: text.replace("├── bench\n", "").replace("│   └── show / verify\n", ""))
+    copy = _tree_copy(tmp_path, lambda text: text.replace("├── move\n", "").replace("│   └── check / record\n", ""))
     missing, stale = compare(build_parser(), copy)
-    assert "bench" in missing and "journal show" in missing and not stale
+    assert "move" in missing and "anchors check" in missing and not stale
 
 
 def test_a_command_the_parser_lacks_is_stale_and_is_an_error_finding(tmp_path):
@@ -84,7 +84,7 @@ def test_a_command_the_parser_lacks_is_stale_and_is_an_error_finding(tmp_path):
     from sldb.selfdoc.cli_tree import compare
     from sldb.selfdoc.report import DocumentationReport
     from sldb.selfdoc.report_findings import report_findings
-    copy = _tree_copy(tmp_path, lambda text: text.replace("├── bench\n", "├── bench\n├── ghost\n│   └── haunt\n"))
+    copy = _tree_copy(tmp_path, lambda text: text.replace("├── move\n", "├── move\n├── ghost\n│   └── haunt\n"))
     missing, stale = compare(build_parser(), copy)
     assert stale == ["ghost", "ghost haunt"] and not missing
     report = DocumentationReport(cli_tree_stale=stale)

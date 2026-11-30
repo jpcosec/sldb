@@ -23,6 +23,8 @@ from sldb.api.stores.declare_store import declare_store
 from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
 from sldb.cli import main
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBRuleViolationError, SLDBStoreError
+from sldb.api.rules import on_check_findings
+from sldb.api.tags import tag_evaluations
 
 MODULE = "sldb_gd27_tag_models"
 MODELS = '''from pydantic import Field
@@ -201,7 +203,7 @@ def test_a_refused_write_inside_a_transaction_is_rolled_back_with_the_rest(place
 def test_a_store_without_tag_namespaces_writes_as_before_and_has_no_builtin_rule(world: World) -> None:
     world.save("n1", ["otro:x", "area:a.b"])
     assert api.rules_check(world.store) == [] and api.tag_check(world.store) == [] and api.tag_namespaces(world.store) == []
-    assert api.on_check_findings(world.store, world.py) == []
+    assert on_check_findings(world.store, world.py) == []
     with pytest.raises(SLDBDocumentTargetError):
         api.rules_explain(world.store, "builtin:tag_namespace:area", "Note:n1", world.py)
 
@@ -217,7 +219,7 @@ def test_tags_check_finds_a_document_created_without_its_anchor(placed: World, c
     assert found.as_dict() == {"level": "error", "code": "rules/builtin:tag_namespace:area", "subject": "Note:n2", "fix": "Create a Anchor document whose `tag` anchors it for each of: area:c; or change the tags area:c of Note:n2 to anchored ones.", "document": "n2.md",
                                "what": 'each prefix anchored by Anchor.tag (seen: {"missing":["area:c"],"namespace":"area","tags":["area:c"]})'}
     assert api.rules_check(placed.store) == [found] == api.rules_check(placed.store, "Note:n2", placed.py)
-    assert [f.code for f in api.on_check_findings(placed.store, placed.py)] == ["rules/builtin:tag_namespace:area"]
+    assert [f.code for f in on_check_findings(placed.store, placed.py)] == ["rules/builtin:tag_namespace:area"]
     code, envelope = placed.cli(capsys, "tags", "check")
     assert (code, envelope["error"]["type"], envelope["data"]["findings"]) == (1, "tags/failed", [found.as_dict()])
     assert placed.cli(capsys, "rules", "check")[1]["data"] == {"findings": [found.as_dict()]}
@@ -232,12 +234,12 @@ def test_tags_check_gives_the_evaluation_as_data_beside_the_findings(placed: Wor
     wanted = [{"document": "Note:n1", "namespace": "area", "rule": "builtin:tag_namespace:area", "holds": True, "clause": "each prefix anchored by Anchor.tag", "tags": ["area:a.b"], "missing": []},
               {"document": "Note:n2", "namespace": "area", "rule": "builtin:tag_namespace:area", "holds": False, "clause": "each prefix anchored by Anchor.tag", "tags": ["area:c"], "missing": ["area:c"]}]
     assert (code, envelope["data"]["evaluations"]) == (1, wanted)
-    assert api.tag_evaluations(placed.store) == wanted
+    assert tag_evaluations(placed.store) == wanted
     assert [e["document"] for e in envelope["data"]["evaluations"] if not e["holds"]] == [f["subject"] for f in envelope["data"]["findings"]]
 
 
 def test_tag_evaluations_are_empty_without_namespaces(world: World) -> None:
-    assert api.tag_evaluations(world.store) == []
+    assert tag_evaluations(world.store) == []
 
 
 def test_tags_check_passes_a_placed_store(placed: World, capsys) -> None:
