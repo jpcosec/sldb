@@ -17,17 +17,11 @@
 #   duda          solo si no se pudo decidir sin una decisión de diseño: qué falta decidir
 #
 # Revisados el 2026-11-30 (docs/spec/mecanismos/plan-refactor-modulos.md, etapa 2b): de los
-# 438 archivos que había, 437 quedaron en su eje y salieron de aquí; queda uno con duda.
+# 438 archivos que había, 437 quedaron en su eje y salieron de aquí; no queda ninguno.
 #
 # Para sacar un archivo de esta lista: mirarlo, dejarlo en el eje que corresponde en
 # contracts/layers.toml y borrar su entrada.
-
-[[file]]
-file = "api/edges/referrers.py"
-eje = "sosten"
-clasificador = "sosten"
-confianza = 0.54
-ajuste = 0.61
-segunda = "relaciones"
-segunda_peso = 0.31
-duda = "es el único archivo de sosten y depende de documentos, relaciones y grafo de proyecto: decidir si sosten existe hoy o si esto va a relaciones"
+#
+# `api/edges/referrers.py` se queda en `sosten` (2026-11-30): responde quién apunta a algo, que es
+# la pregunta de la que parte bajar una consecuencia. Sus imports a documentos, relaciones y grafo
+# de proyecto son deuda del kernel hacia librerías, ya contada en anillos_deuda.toml.

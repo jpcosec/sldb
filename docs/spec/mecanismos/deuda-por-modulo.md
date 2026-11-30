@@ -31,7 +31,7 @@ archivos están en módulos distintos.
 
 No se tocó código: ningún archivo cambió de carpeta ni de imports. Lo que cambió es en qué
 eje está cada archivo. Se revisaron los 438 archivos donde el clasificador dudó: 144 cambiaron
-de eje, 293 quedaron donde estaban y 1 quedó con duda. Fuera de esa lista se movieron 11 más
+de eje, 293 quedaron donde estaban y 1 (`api/edges/referrers.py`) quedó en `sosten` por decisión posterior. Fuera de esa lista se movieron 11 más
 (el resto de la carpeta `mcp/`, `models/__init__.py`, `models/notation_models.py` y
 `store/graph/backend/__init__.py`).
 
