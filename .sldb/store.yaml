@@ -3764,6 +3764,9 @@ tag_models:
 - ProtoAtomDoc
 - TaskDoc
 tag_namespaces:
+- name: area
+  hierarchical: false
+  folder_axis: false
 - name: artifact
   hierarchical: false
   folder_axis: false
@@ -3779,6 +3782,9 @@ tag_namespaces:
   folder_axis: false
 - name: layer
   hierarchical: true
+  folder_axis: false
+- name: priority
+  hierarchical: false
   folder_axis: false
 - name: source
   hierarchical: false
