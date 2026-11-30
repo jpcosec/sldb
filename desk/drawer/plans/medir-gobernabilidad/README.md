@@ -166,9 +166,8 @@ rm -rf "$T"
   reconstrucción de secciones).
   **Decisión de la sesión dueña de `tools/check_axes.py` (`w6G:p1`), 2026-11-30**: la puerta
   queda escrita acá como propuesta, con `cli/selfdoc_write.py` como único caso, y no se
-  agrega ahora. JP reordenó el trabajo (invariantes en Lean desde el spec, evaluar el core en
-  kimun, definir el plugin, refactorizar, CLI); la puerta entra en el paso de refactorizar, y
-  ahí `selfdoc_write.py` pasa primero por `sldb.api` en vez de quedar como deuda.
+  agrega ahora. Entra cuando se refactorice, y ahí `selfdoc_write.py` pasa primero por
+  `sldb.api` en vez de quedar como deuda.
 - **Mismo comportamiento con código distinto**: no tiene detector determinista. Solo
   heurísticas (embeddings, revisión de un agente), que no sirven de puerta.
 - `tests/test_command_taxonomy.py` cubre otra parte: cada nombre de cada cara aparece en una
@@ -232,9 +231,6 @@ Cómo leerlo:
   eje, el candidato es un objeto que reciba el store abierto).
 - Tests con entradas fijas: `tests/test_governability_report.py` y
   `tests/fixtures/governability/`.
-- Los módulos de referencia del kernel van a ser los de `docs/spec/modulos/<modulo>.md` (con
-  su contrato en `docs/spec/lean/SldbSpec/Modulos/`); mientras tanto el reporte agrupa por los
-  ejes de `contracts/layers.toml`.
 
 ## Pendiente
 
