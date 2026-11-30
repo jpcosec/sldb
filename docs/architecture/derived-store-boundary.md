@@ -94,8 +94,11 @@ lo lista en `derived`, con `.sldb/core/` y `.sldb_cache/` que siempre lo son par
 1. `sldb stores migrate-layout --store .sldb`.
 2. `git add .sldb .gitignore` (entra `core/` entero, salen las líneas viejas del `.gitignore`).
 3. `sldb stores check`: sin `stores/core_ignored` ni `stores/cache_not_ignored`.
-4. En el CI, `stores build --check` sigue siendo la verificación; la copia que construye ya no
-   necesita que `.sldb/core/` esté ignorado, porque lo excluye por sí misma.
+4. `stores build --check` es la verificación, y se corre a mano; la copia que construye no
+   necesita que `.sldb/core/` esté ignorado, porque lo excluye por sí misma. El CI no la corre
+   desde el 2026-11-30: reconstruir el store entero del proyecto (5.142 documentos, 90 minutos)
+   comprueba los datos de un proyecto y no el motor. Que el motor reconstruye bien lo prueba
+   `tests/store/test_stores_build.py` sobre un store chico.
 
 Los cinco stores de SLDB_1 (deskops, sldb, spec2viz, pron, scion) se migran con este
 procedimiento al integrar la tarea; pron construye su `.sldb/` con `make world` y sigue sin

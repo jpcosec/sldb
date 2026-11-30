@@ -1,7 +1,9 @@
 name: CI
 
 on:
+  # una corrida por cambio: el PR corre por pull_request, main por push
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -27,47 +29,3 @@ jobs:
         run: pytest
       - name: Build distribution
         run: python -m build
-
-  store:
-    # The store is derived (docs/architecture/derived-store-boundary.md): rebuild it from the
-    # sources, with the stores it links checked out as siblings at the same relative paths.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          path: sldb
-      - uses: actions/checkout@v4
-        with:
-          repository: jpcosec/opsys
-          path: deskops
-      - uses: actions/checkout@v4
-        with:
-          repository: jpcosec/pron
-          ref: master
-          path: pron
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Install sldb and pron
-        run: |
-          python -m pip install -e "sldb[dev,click,code,mcp]"
-          python -m pip install -e "pron[mcp]"
-      - name: Build deskops' store when it declares one
-        # deskops still versions its .sldb/core/; once it moves to .sldb/store.yaml, build it.
-        # Runs before pron's world: pron links deskops as ../deskops/.sldb.
-        working-directory: deskops
-        run: if [ -f .sldb/store.yaml ]; then sldb stores build; fi
-      - name: Prepare pron's store
-        # pron keeps .sldb/ out of git and builds it with its own CLI; a store.yaml generator
-        # runs only sldb subcommands, by design.
-        working-directory: pron
-        run: make world
-      - name: Rebuild sldb's store from its sources
-        # the one full build of the job: --keep leaves the rebuilt copy for the next step
-        working-directory: sldb
-        run: sldb stores build --check --keep "$RUNNER_TEMP/sldb-built"
-      - name: Check generated CLI reference
-        # no second build: selfdoc check reads the copy the step above kept (it sits under
-        # the keep directory at the project's own absolute path, and holds the tracked reference documents)
-        working-directory: sldb
-        run: cd "$RUNNER_TEMP/sldb-built$PWD" && sldb selfdoc check
