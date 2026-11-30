@@ -10,7 +10,7 @@ import yaml
 from sldb.cli.commands.explore_hit import ExploreHit
 from sldb.cli.commands.explore_docs import ExploreDocs
 from sldb.cli.commands.explore_code import ExploreCode
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 
 
 class ExploreCLI:

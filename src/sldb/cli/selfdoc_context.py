@@ -5,7 +5,7 @@ import argparse
 import importlib
 import sys
 from pathlib import Path
-from sldb.cli.store_context import _find_default_store, _resolve_store_arg
+from sldb.api.stores.store_discovery import _find_default_store, _resolve_store_arg
 from sldb.store.layout import project_root, store_exists, store_index_path
 
 

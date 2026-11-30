@@ -11,7 +11,7 @@ from sldb.cli.commands.docs_select import docs_select
 from sldb.cli.commands.explore import ExploreCLI
 from sldb.cli.commands.links import LinkCLI
 from sldb.api.records import ast_for_target
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 from sldb.api.stores.indexed_documents import indexed_documents
 from sldb.api.stores.unresolvable_documents import unresolvable_documents
 

@@ -1,6 +1,6 @@
 """Parse a value written as text (JSON first, YAML otherwise).
 
-Moved here from `sldb.cli.utils`, which re-exports `parse_data_value`.
+Exported by `sldb.api`; `sldb.cli.utils` keeps it only for deskops.
 """
 
 from __future__ import annotations

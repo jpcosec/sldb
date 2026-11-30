@@ -84,6 +84,11 @@ from sldb.api.model_drafts.template_drafts import edit_model_template
 from sldb.api.model_drafts.metadata_drafts import edit_model_metadata
 from sldb.api.model_create.create_model import create_model
 from sldb.api.model_create.field_decl import FieldDecl
+from sldb.api.predicates import add_predicate, check_predicates, export_predicates, list_predicates, predicate, remove_predicate, sync_predicates
+from sldb.api.model_registry.models_catalog import models_catalog
+from sldb.api.model_registry.load_registered_model import registered_model
+from sldb.api.stores.store_context import get_store_context
+from sldb.api.documents.data_values import parse_data_value
 from sldb.api.model_create.model_declaration import ModelDeclaration
 from sldb.api.model_create.model_check import ModelCheck
 from sldb.api.model_registry.add_model import add_model
@@ -103,7 +108,7 @@ from sldb.api.model_registry.model_registration import ModelRegistration
 from sldb.api.model_registry.registered_model import RegisteredModel
 from sldb.api.model_registry.reindex_model import reindex_model
 from sldb.api.schema.describe_field import describe_field, describe_model_fields
-from sldb.api.schema.field_description import FieldDescription
+from sldb.models.field_schema.description import FieldDescription
 from sldb.api.segments import CompositionPiece, CompositionSpec, DocumentSegments, FieldSegment, LiteralSegment, Segment, SourceRef, build_document_segments
 from sldb.api.stores.doc_ref_status import DocRefStatus
 from sldb.api.stores.doc_status import doc_exists, doc_status
@@ -158,7 +163,7 @@ __all__ = [
     "ModelDocumentSummary", "ModelDraft", "ModelFieldSummary", "ModelRegistration",
     "ModelSource", "RegisteredModel", "RelationsInitReport", "StoreFingerprint",
     "StoreLocation", "StoreUpdateReport", "add_model", "add_model_field",
-    "create_model", "anchor_node_id", "bare", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store",
+    "create_model", "add_predicate", "check_predicates", "export_predicates", "list_predicates", "predicate", "remove_predicate", "sync_predicates", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "bare", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store",
     "store_fingerprint", "create_document", "deep_delete", "deep_get", "deep_set",
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
     "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from",

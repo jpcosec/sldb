@@ -20,7 +20,7 @@ from sldb.api.stores.store_declaration import declared_store, save_declaration
 from sldb.cli.commands.stores_build_generators import run_generators
 from sldb.cli.commands.stores_link_alert import link_missing_what
 from sldb.cli.output_format import emit
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 
 
 def declare_command(args: Any) -> int:

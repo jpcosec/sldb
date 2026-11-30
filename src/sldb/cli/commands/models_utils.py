@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.model_drafts.source_location import locate_model_source
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 
 def registered_model_source(args: Any) -> tuple[Path, str, str]:
     source = locate_model_source(args.store, args.model, getattr(args, "pythonpath", None))

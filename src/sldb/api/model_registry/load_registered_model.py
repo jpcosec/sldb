@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pathlib import Path
 
 from sldb.api.model_registry.federated_lookup import _find_federated_model
@@ -36,3 +38,10 @@ def load_registered_model(store_path: Path, model_name: str, pythonpath: str | N
         raise SLDBStoreError(f"Model '{model_name}' not registered.")
     model_type, federated_entry, federated_index = federated
     return RegisteredModel(model_type=model_type, entry=federated_entry, store_index=federated_index)
+
+
+def registered_model(store_path: Path, model_name: str, pythonpath: str | None) -> tuple[type, Any, Any]:
+    """`(model class, model entry, store index)` of a registered or federated model name: the
+    tuple form of `load_registered_model`."""
+    registered = load_registered_model(store_path, model_name, pythonpath)
+    return registered.model_type, registered.entry, registered.store_index

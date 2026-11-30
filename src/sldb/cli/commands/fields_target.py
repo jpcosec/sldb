@@ -1,6 +1,6 @@
 from typing import Any
-from sldb.cli.store_context import get_store_context
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.stores.store_context import get_store_context
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store.query import load_runtime_documents
 
 def resolve_doc_target(target: str, store_arg: str | None, pythonpath: str | None) -> tuple[Any, str]:

@@ -2,14 +2,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
-from sldb.cli.commands.model_add import add_model
-from sldb.cli.commands.fields_save import save_payload
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.documents.payload_save import save_document_payload
+from sldb.api.documents.track_document_file import track_document_file
+from sldb.api.model_registry.add_model import add_model
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.selfdoc.planned_document import PlannedDocument
 from sldb.store.io import load_store_index
 from sldb.store.io.utils import StoreIOUtils
-from sldb.store.ops import track_document
 from sldb.store.source_read import read_source_text
 from sldb.store.edge_rebuild import rebuild_edges_indexes
 from sldb.store.section_rebuild import rebuild_sections_indexes
@@ -49,18 +48,13 @@ def _check_before_images(plans: list[PlannedDocument]) -> None:
 def _register_models(plans, store, root):
     existing = {entry.name for entry in load_store_index(store).models}
     for name in sorted({plan.model_name for plan in plans} - existing):
-        add_model(SimpleNamespace(store=str(store), pythonpath=str(root), canonical=False,
-                                  model=f"sldb.models.knowledge_surface:{name}"))
+        add_model(store, f"sldb.models.knowledge_surface:{name}", str(root))
 
 
 def _save_document(plan, status, store, root):
     if status != "untracked":
-        runtime = SimpleNamespace(model_name=plan.model_name, name=plan.payload.id)
-        save_payload(runtime, plan.payload.model_dump(mode="json"), str(store), str(root))
+        save_document_payload(store, plan.model_name, plan.payload.id, plan.payload.model_dump(mode="json"), str(root))
         return
     if plan.changed:
         StoreIOUtils._atomic_write(plan.path, plan.markdown)
-    index = load_store_index(store)
-    entry = next(m for m in index.models if m.name == plan.model_name)
-    track_document(store, root, index, type(plan.payload), entry, plan.path, plan.payload.id,
-                   resolve_model_ref, str(root))
+    track_document_file(store, plan.model_name, plan.path, plan.payload.id, str(root))

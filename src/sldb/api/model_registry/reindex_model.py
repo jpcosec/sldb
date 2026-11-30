@@ -14,7 +14,7 @@ from sldb.store.models.model_entry import ModelEntry
 from sldb.store.models.store_index import StoreIndex
 
 
-def reindex_model(store: str | Path | None, model_name: str, pythonpath: str | None = None, bump_version: bool = False, actor: str | None = None) -> ModelRegistration:
+def reindex_model(store: str | Path | None, model_name: str, pythonpath: str | None = None, bump_version: bool = False) -> ModelRegistration:
     """Rehash every document of a model and rebuild the store's derived indexes.
 
     Args:
@@ -22,7 +22,6 @@ def reindex_model(store: str | Path | None, model_name: str, pythonpath: str | N
         model_name: Registered model name.
         pythonpath: Directory to import the model module from.
         bump_version: Increase the model's contract version (done when a draft is promoted).
-        actor: Optional caller label; accepted for compatibility, no longer recorded (the journal was retired on 2026-11-04).
 
     Returns:
         The model's registry record after the reindex.

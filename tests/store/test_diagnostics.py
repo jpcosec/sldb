@@ -2,7 +2,7 @@ from pathlib import Path
 from pydantic import Field
 from sldb import StructuredNLDoc
 from sldb.cli import main as cli_main
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store.diagnostics import diagnose_store, DiagnosisNote
 from sldb.store.io import load_store_index, load_models_index, save_models_index
 

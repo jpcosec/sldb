@@ -6,7 +6,7 @@ from typing import Any
 import yaml
 
 from sldb.cli.utils import read_text, write_text
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.runtime.validation import (
     extract_model_data,
     render_model_markdown,

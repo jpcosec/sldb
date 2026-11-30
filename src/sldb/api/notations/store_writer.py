@@ -29,7 +29,7 @@ class StoreWriter:
             try:
                 api.load_registered_model(self.store_path, name, self.pythonpath)
             except Exception:
-                api.add_model(self.store_path, ref, self.pythonpath, actor=self.actor)
+                api.add_model(self.store_path, ref, self.pythonpath)
         api.init_relations(self.store_path, self.pythonpath)
         self._prepared = True
 

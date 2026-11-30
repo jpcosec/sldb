@@ -9,7 +9,8 @@ from sldb.api.documents.frontmatter_keys import _frontmatter_keys, undeclared_fr
 from sldb.api.documents.heading_scan import format_heading, scan_heading_bodies, scan_headings
 from sldb.api.documents.structural_noise import find_structural_noise
 from sldb.api.documents.structural_noise_report import StructuralNoiseReport
-from sldb.api.stores.policy import Policy, Subject
+from sldb.api.stores.policy import Policy
+from sldb.api.stores.policy_subject import Subject
 from sldb.core.exceptions import SLDBValidationError
 from sldb.store.models.document_entry import DocumentEntry
 from sldb.store.source_read import guarded_text

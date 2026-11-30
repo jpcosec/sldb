@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.cli import main as sldb_main
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store.query import find_structural, get_structural, glob_structural, list_structural
 
 MODEL_SRC = (

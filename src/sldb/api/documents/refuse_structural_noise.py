@@ -28,7 +28,8 @@ def refuse_structural_noise(model_type: type, markdown: str, name: str, policy: 
         SLDBValidationError: When the document carries undeclared headings; the message
             names them and points at a child model declaring them as `optrev` fields.
     """
-    from sldb.api.stores.policy import Policy, Subject
+    from sldb.api.stores.policy import Policy
+    from sldb.api.stores.policy_subject import Subject
     from sldb.models.provenance import Provenance
 
     report = find_structural_noise(model_type, markdown, name)

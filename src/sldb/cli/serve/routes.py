@@ -6,7 +6,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from sldb.api import serialize_document  # re-export: data contract moved to sldb.api; kept for backwards compatibility
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.health import health_payload
 from sldb.cli.serve.docs_create_route import dispatch_docs_or_create
 from sldb.cli.serve.docs_select_routes import dispatch_docs_select

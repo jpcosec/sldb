@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api import serialize_document
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.unavailable_models import unavailable_models
 from sldb.store.query import load_runtime_documents
 

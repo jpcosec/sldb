@@ -7,7 +7,7 @@ from typing import Any
 import yaml
 
 from sldb.cli.commands.faq_entry import FAQEntry
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 
 class FAQCLI:
     """Question-oriented FAQ browser."""

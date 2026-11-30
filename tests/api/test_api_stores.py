@@ -14,7 +14,7 @@ from sldb.store.io import load_documents_index, load_models_index, load_semantic
 from sldb.store.io.utils import yaml_dump
 from sldb.store.layout import legacy_semantic_index_path, legacy_store_index_path, store_index_path
 from sldb.cli import main as cli_main
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.io import load_store_index
 

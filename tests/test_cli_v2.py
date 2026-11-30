@@ -1488,10 +1488,9 @@ def _add_summary_draft(store: Path, pythonpath: str) -> None:
 def test_models_promote_failure_restores_model_draft_and_indexes(tmp_path, monkeypatch, failing):
     """A promote whose reindex fails leaves the store as it was: active model, draft and indexes intact.
 
-    Promote dispatches to the real ``models update`` route (``ModelsCLI`` -> ``ModelCLI.update`` in
-    `sldb.cli.commands.model`), so the failure is injected on a module-level name that route actually
-    calls - never on `sldb.cli.commands.model_update`, which the route does not import. Each param is
-    a distinct stage of that route; all must land inside ``restored_on_failure``.
+    Promote dispatches to the real ``models update`` route (``ModelCLI.update``), which calls
+    `sldb.api.reindex_model`; the failure is injected on a module-level name of the API module that
+    runs each stage. Each param is a distinct stage; all must land inside ``restored_on_failure``.
     """
     store, pythonpath = _setup_store(tmp_path)
     module_path = Path(pythonpath) / "cli_v2_models.py"
@@ -1503,7 +1502,8 @@ def test_models_promote_failure_restores_model_draft_and_indexes(tmp_path, monke
     def boom(*args, **kwargs):
         raise RuntimeError("reindex failed")
 
-    monkeypatch.setattr(f"sldb.cli.commands.model.{failing}", boom)
+    where = "sldb.api.model_registry.reindex_model" if failing == "rehash_documents" else "sldb.api.model_registry.model_index_writes"
+    monkeypatch.setattr(f"{where}.{failing}", boom)
     with pytest.raises((SystemExit, RuntimeError)):
         cli_main(["models", "validate", "RoadmapDoc", "--promote", "--store", str(store), "--pythonpath", pythonpath])
     monkeypatch.undo()

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from sldb.cli import main as cli_main
 from sldb.cli.commands.store_update import update_store
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store import section_rebuild, semantic_doc_contribution
 from sldb.store.io import load_store_index
 

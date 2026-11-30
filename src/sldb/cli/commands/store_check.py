@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any
 from sldb.cli import alert_sink
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 from sldb.cli.commands.store_check_apply import exit_after_apply
 from sldb.cli.commands.store_check_report import print_report
 from sldb.core.finding import split
@@ -18,7 +18,7 @@ from sldb.core.finding import split
 def check_store(args: Any) -> int:
     from sldb.api.stores.store_check import all_findings, derived_prefixes
     from sldb.store.diagnostics import diagnose_store
-    from sldb.cli.model_utils import resolve_model_ref
+    from sldb.api.model_registry.model_reference import resolve_model_ref
     sp, root = get_store_context(args.store, mode="readonly")
     if _unbuilt(sp, args.format):
         return 1

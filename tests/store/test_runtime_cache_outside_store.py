@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store import runtime_cache, runtime_cache_disk, user_cache
 from sldb.store.query import _extract_doc, load_runtime_documents
 from tests.store.test_cli_store import _SRC, _doc_track, _init, _model_add

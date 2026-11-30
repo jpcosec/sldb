@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 from sldb.cli.commands.links_all import batch_requested, recover_all
 from sldb.cli.utils import write_text
 from sldb.links import compose_document, recover_links, resolve_document_input

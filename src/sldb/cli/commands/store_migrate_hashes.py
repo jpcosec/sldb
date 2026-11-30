@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from sldb.api.stores.migrate_hash_names import migrate_store_hash_names
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 
 
 def migrate_hashes(args: Any) -> int:

@@ -4,7 +4,7 @@ import json
 from typing import Any
 import yaml
 
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
 
 class ModelsListCLI:

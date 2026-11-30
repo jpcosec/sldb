@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from sldb.api import create_document, serialize_document, track_document_file, untrack_document
 from sldb.api.model_registry.load_registered_model import load_registered_model
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.responses import read_json_body
 from sldb.cli.serve.save_plan import ID_PATTERN, bad, default_document_path
 from sldb.cli.serve.save_routes import SAVE_LOCK

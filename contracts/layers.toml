@@ -97,7 +97,6 @@ depende de ellos.
 
 [allow]
 upward = [
-  ["selfdoc", "cli"],      # R5
   ["models", "store"],     # R6
 ]
 
@@ -161,15 +160,16 @@ almacén las lee por su costura `store/model_contract.py`, y `tests/test_store_s
 rechaza cualquier import del almacén hacia `api`, `cli` o `selfdoc`.
 """
 
-[[pending]]
+[[done]]
 id = "R5"
 edge = "selfdoc → cli"
 at = "src/sldb/selfdoc/python_relation_registry.py#L7"
 imports = "cli.model_utils.resolve_model_ref"
 cycle_weight = "selfdoc→cli: 1 arista · cli→selfdoc: 14 aristas"
-repair = """
-Resolver una referencia a un modelo no es trabajo de la interfaz: es una
-operación. Subirla a la capa 3 y que ambos la llamen desde ahí.
+repaired = """
+Hecho el 2026-11-30: `selfdoc` importa `resolve_model_ref` de
+`api/model_registry/model_reference.py`; `cli/model_utils.py` queda solo como puente para
+deskops y graph_ui.
 """
 
 [[pending]]
@@ -301,6 +301,7 @@ paths = [
   "api/edges/edge_reading.py",
   "api/stores/indexed_documents.py",
   "api/stores/open_store.py",
+  "api/stores/store_context.py",
   "api/stores/read_store.py",
   "api/stores/store_discovery.py",
   "api/stores/store_location.py",
@@ -712,6 +713,7 @@ paths = [
   "api/model_registry/add_model.py",
   "api/model_registry/describe_model.py",
   "api/model_registry/load_registered_model.py",
+  "api/model_registry/models_catalog.py",
   "api/model_registry/model_class_attrs.py",
   "api/model_registry/model_description.py",
   "api/model_registry/model_document_summary.py",
@@ -949,6 +951,7 @@ ring = "lib"
 libs = ["documentos"]
 paths = [
   "api/documents/move_path_links.py",
+  "api/predicates.py",
   "api/segments/composition_piece.py",
   "links/__init__.py",
   "links/audit.py",

@@ -15,7 +15,7 @@ from sldb.store.layout import documents_index_relpath, models_index_relpath
 from sldb.store.models.store_index import StoreIndex
 
 
-def add_model(store: str | Path | None, model_ref: str, pythonpath: str | None = None, canonical: bool = False, actor: str | None = None) -> ModelRegistration:
+def add_model(store: str | Path | None, model_ref: str, pythonpath: str | None = None, canonical: bool = False) -> ModelRegistration:
     """Register the model class a reference names, with an empty documents index.
 
     Args:
@@ -23,7 +23,6 @@ def add_model(store: str | Path | None, model_ref: str, pythonpath: str | None =
         model_ref: `module:ClassName` reference of a StructuredNLDoc subclass.
         pythonpath: Directory to import the model module from.
         canonical: Mark the model as the canonical one of its family.
-        actor: Optional caller label; accepted for compatibility, no longer recorded (the journal was retired on 2026-11-04).
 
     Returns:
         The new registry record (version 1).

@@ -6,7 +6,7 @@ from typing import Any
 
 from sldb.api.model_drafts.field_blocks import check_field_absent, field_block, field_node, insert_field_block, remove_field_block
 from sldb.api.model_drafts.field_drafts import add_model_field, remove_model_field
-from sldb.cli.utils import parse_data_value
+from sldb.api.documents.data_values import parse_data_value
 
 class ModelsFieldsCLI:
     """`sldb models fields add|remove`: thin CLI adapters over `sldb.api` draft field edits."""

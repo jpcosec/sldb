@@ -116,7 +116,7 @@ Markdown; queda abierto con qué modelo.
 | models_register | 0b | escribe | `add_model` | `models add` | — | — | renombre (add, register) |
 | models_reindex | 0b | escribe | `reindex_model` | `models update` | — | — | renombre (update, reindex) |
 | models_remove | 0b | escribe | `remove_model` | `models remove` | — | — | |
-| models_list | 0b | lee | `registered_models` | `models list` | `GET /models` | `list_models` | |
+| models_list | 0b | lee | `registered_models`, `models_catalog` | `models list` | `GET /models` | `list_models` | dup (api: `models_catalog` da las filas de `GET /models`) |
 | models_read | 0b | lee | `describe_model` | `models show` | `GET /models/detail` | `describe_model` | renombre (show, detail, describe) |
 | models_check | 1 | lee | `is_model_registered` | `models check` | — | — | |
 | models_fields_read | 0b | lee | `describe_field`, `describe_model_fields` | — | `GET /schema` | — | hueco: cli (hoy es `fields show models/…`) |
@@ -137,13 +137,13 @@ sección quedaría como `relation_types_*`.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| predicates_create | 0b | escribe | — | `predicates add` | — | — | hueco: api; reemplazo → relation_types |
-| predicates_list | 0b | lee | — | `predicates list` | — | — | hueco: api; reemplazo → relation_types_list |
-| predicates_read | 0b | lee | — | `predicates show` | — | — | hueco: api; reemplazo → relation_types_read |
-| predicates_validate | 1 | lee | — | `predicates validate` | — | — | hueco: api; reemplazo → relation_types |
-| predicates_delete | 0b | escribe | — | `predicates remove` | — | — | hueco: api; reemplazo → relation_types |
-| predicates_sync | 0b | escribe | — | `predicates sync` | — | — | hueco: api; reemplazo → relation_types |
-| predicates_export | 0b | externo | — | `predicates export` | — | — | hueco: api; reemplazo → relation_types |
+| predicates_create | 0b | escribe | `add_predicate` | `predicates add` | — | — | reemplazo → relation_types |
+| predicates_list | 0b | lee | `list_predicates` | `predicates list` | — | — | reemplazo → relation_types_list |
+| predicates_read | 0b | lee | `predicate` | `predicates show` | — | — | reemplazo → relation_types_read |
+| predicates_validate | 1 | lee | `check_predicates` | `predicates validate` | — | — | reemplazo → relation_types |
+| predicates_delete | 0b | escribe | `remove_predicate` | `predicates remove` | — | — | reemplazo → relation_types |
+| predicates_sync | 0b | escribe | `sync_predicates` | `predicates sync` | — | — | reemplazo → relation_types |
+| predicates_export | 0b | externo | `export_predicates` | `predicates export` | — | — | reemplazo → relation_types |
 
 ### Aristas, nodos y tipos de relación
 
@@ -266,9 +266,9 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 | `GET /health` | serve | estado del servidor |
 | `list_signals` | mcp | los avisos de cambio que recibió el servidor MCP: son de la cara |
 | `field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
-| `deep_get`, `deep_set`, `deep_delete`, `ensure_list`, `leaf_paths` | api | rutas dentro de un payload en memoria |
+| `parse_data_value`, `deep_get`, `deep_set`, `deep_delete`, `ensure_list`, `leaf_paths` | api | leer un valor escrito como texto y recorrer rutas de un payload en memoria |
 | `serialize_document`, `serialize_edge_node_records`, `serialize_edge_records` | api | serializar para una cara |
-| `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder` | api | resolución interna que usan las operaciones |
+| `get_store_context`, `registered_model`, `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder` | api | resolución interna que usan las operaciones |
 | `Segment` | api | alias de tipo |
 | `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `LinkedStore`, `ModelCheck`, `ModelDeclaration`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace` | api | tipos de dato, reportes y excepciones de las operaciones |
 

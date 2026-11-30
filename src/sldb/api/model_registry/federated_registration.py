@@ -1,6 +1,6 @@
 """Register, in a destination store, a model class that a linked store owns.
 
-Moved here from `sldb.cli.federated_utils`, which re-exports these names.
+Moved here from `sldb.cli.federated_utils` (removed).
 """
 
 from __future__ import annotations

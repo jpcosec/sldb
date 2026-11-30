@@ -1,6 +1,6 @@
 """Find a model that a linked store registers, addressed as `alias:ModelName`.
 
-Moved here from `sldb.cli.federated_utils`, which re-exports these names.
+Moved here from `sldb.cli.federated_utils` (removed).
 """
 
 from __future__ import annotations

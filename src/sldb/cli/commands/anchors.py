@@ -10,7 +10,7 @@ from sldb.api.anchors import check_anchors, check_doc_anchors, record_anchor
 from sldb.api.anchors.anchor_docs import write_anchor
 from sldb.cli import alert_sink
 from sldb.cli.output_format import emit
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 from sldb.models.anchor_state import AnchorState
 
 

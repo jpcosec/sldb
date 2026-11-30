@@ -1,6 +1,6 @@
 """Import a model class from its `module:ClassName` reference.
 
-Moved here from `sldb.cli.model_utils`, which re-exports these names for existing importers.
+Moved here from `sldb.cli.model_utils`, which keeps `resolve_model_ref` only for deskops and graph_ui.
 """
 
 from __future__ import annotations

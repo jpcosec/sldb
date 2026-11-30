@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-16T20:53:06Z'
+  at: '2026-11-30T06:17:12Z'
   authority: generated
   via: save_document_payload
 id: cmd-sldb-help
@@ -14,7 +14,7 @@ tags:
 - kind:software
 - impl:external
 - entity:cli_command
-provenance: parser:sldb.cli.parser:build_parser#help; contract-sha256:881fa6ebe51dcbc3297882736fcef2bf0a7f8756ab90f5c89979b3ab617cee1c
+provenance: parser:sldb.cli.parser:build_parser#help; contract-sha256:f69a80d57656b736cbaf6ab20b3819b084c4d76e3c91fa058a97a15920f5fbed
 ---
 
 # help
@@ -60,7 +60,7 @@ Implemented under src/sldb/cli/parsers/ as the argparse subcommand 'help'. It pa
       "value_type": null,
       "action": "argparse._StoreAction",
       "const": "null",
-      "help": "stores, models, predicates, docs, fields, sections, ast, find, faq, inbox, explore, selfdoc, legacy"
+      "help": "stores, models, predicates, docs, fields, sections, ast, find, faq, explore, selfdoc, legacy"
     }
   ],
   "exclusive_groups": []

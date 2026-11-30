@@ -4,12 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api import describe_model
+from sldb.api import describe_model, models_catalog
 from sldb.cli.serve.models_create_routes import create_payload, metadata_edit_payload
 from sldb.cli.serve.models_write_routes import fields_add_payload, fields_remove_payload, promote_payload, template_edit_payload, validate_payload
 from sldb.cli.serve.params import query_params, require_param
 from sldb.core.exceptions import SLDBError
-from sldb.store.io import load_documents_index, load_models_index, load_store_index
 
 JsonDict = dict[str, Any]
 
@@ -23,21 +22,9 @@ def dispatch_models(handler, method, route, store_path, project_root, pythonpath
 
 
 def catalog_payload(handler, store_path, project_root, pythonpath):
-    return {"models": _catalog(store_path, project_root)}, 200
+    return {"models": models_catalog(store_path, project_root)}, 200
 
 
-def _model_entry(entry, m_idx, d_idx):
-    return {"name": entry.name, "model_ref": entry.model_ref, "path": entry.path, "version": m_idx.version, "canonical": getattr(m_idx, "canonical", False), "family": getattr(m_idx, "family", None), "semantics": list(getattr(m_idx, "semantics", [])), "documents": len(d_idx.documents)}
-
-
-def _catalog(store_path, root):
-    index = load_store_index(store_path)
-    models = []
-    for entry in sorted(index.models, key=lambda m: m.name):
-        m_idx = load_models_index(root / entry.models_index)
-        d_idx = load_documents_index(root / m_idx.documents_index)
-        models.append(_model_entry(entry, m_idx, d_idx))
-    return models
 
 
 def detail_payload(handler, store_path, project_root, pythonpath):

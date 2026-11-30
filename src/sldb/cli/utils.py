@@ -1,7 +1,7 @@
 from __future__ import annotations
 import sys
 from pathlib import Path
-from sldb.api.documents.data_values import parse_data_value  # noqa: F401 - moved to sldb.api.documents
+from sldb.api.documents.data_values import parse_data_value  # noqa: F401 - only for deskops, until it imports it from sldb.api
 
 def read_text(path: str) -> str:
     """Read text from a file or stdin."""

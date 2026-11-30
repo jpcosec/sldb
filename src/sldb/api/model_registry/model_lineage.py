@@ -1,6 +1,6 @@
 """What a model class declares about its place in the model hierarchy.
 
-Moved here from `sldb.cli.commands.model_add`, which re-exports these names.
+Moved here from `sldb.cli.commands.model_add` (removed).
 """
 
 from __future__ import annotations

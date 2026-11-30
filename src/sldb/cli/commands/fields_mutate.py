@@ -2,7 +2,7 @@ import json
 from typing import Any
 from sldb.api.documents.payload_path_writing import deep_delete, deep_set
 from sldb.api.documents.payload_path_reading import ensure_list
-from sldb.cli.utils import parse_data_value
+from sldb.api.documents.data_values import parse_data_value
 from sldb.cli.commands.fields_target import resolve_doc_target
 from sldb.cli.commands.fields_save import save_payload
 

@@ -70,7 +70,7 @@ def _model_entry(store: Path):
 def _reference(root: Path, store: Path) -> dict[str, tuple[str, str]]:
     """Every tracked Note's (hash_c, hash_d), computed directly from its file — no index,
     no cache, no shard."""
-    from sldb.cli.model_utils import resolve_model_ref
+    from sldb.api.model_registry.model_reference import resolve_model_ref
 
     note_type = resolve_model_ref("shardocs.models:Note", str(root))
     m_idx = load_models_index(root / _model_entry(store).models_index)

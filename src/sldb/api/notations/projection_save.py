@@ -14,7 +14,7 @@ def _register_model(api: Any, store_path: Path, pythonpath: str | None, actor: s
     try:
         api.load_registered_model(store_path, VIEW_MODEL, pythonpath)
     except Exception:
-        api.add_model(store_path, "sldb.models.notation_models:ViewDoc", pythonpath, actor=actor)
+        api.add_model(store_path, "sldb.models.notation_models:ViewDoc", pythonpath)
 
 
 def _payload(view: dict[str, Any], name: str) -> dict[str, Any]:

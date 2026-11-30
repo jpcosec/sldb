@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.cli.commands.fields_save import save_payload
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store.query import load_runtime_documents
 
 

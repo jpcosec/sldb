@@ -8,8 +8,8 @@ import yaml
 
 from sldb.api.stores.store_links import store_links
 from sldb.cli.commands.store import StoreCLI
-from sldb.cli.store_context import get_store_context
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.stores.store_context import get_store_context
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.cli.utils import write_text
 from sldb.store.export import export_semantic_payload
 from sldb.store.catalog_reconcile import reconcile_catalog

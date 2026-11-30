@@ -11,6 +11,7 @@ from sldb.core.finding import Finding, alert, error
 _SYNC = "sldb selfdoc sync (python-sync for the Python variants)"
 CLI_TREE = "docs/architecture/current-cli-tree.md"
 _TREE_FIX = f"edit the tree block in {CLI_TREE} by hand"
+_REMOVED = "sldb docs delete <document> --yes, once nothing written by hand in it is needed (sync keeps it)"
 _ALERTS = (
     ("missing", "selfdoc/missing", "not generated yet"),
     ("changed", "selfdoc/changed", "its generated fields are stale"),
@@ -27,7 +28,7 @@ def report_findings(report) -> list[Finding]:
     errors += [error("selfdoc/graph", g, "the source graph is missing or unreadable", _SYNC) for g in report.graph_errors]
     errors += [error("selfdoc/cli-tree-missing", p, f"the parser defines it and {CLI_TREE} does not list it", _TREE_FIX) for p in report.cli_tree_missing]
     errors += [error("selfdoc/cli-tree-stale", p, f"{CLI_TREE} lists it and the parser no longer defines it", _TREE_FIX) for p in report.cli_tree_stale]
-    alerts = [alert(code, subject, what, _SYNC) for field, code, what in _ALERTS for subject in getattr(report, field)]
+    alerts = [alert(code, subject, what, _REMOVED if field == "removed" else _SYNC) for field, code, what in _ALERTS for subject in getattr(report, field)]
     return errors + alerts + [alert("selfdoc/renamed", r.get("from", "?"), f"maybe renamed to {r.get('to', '?')} (an unverified hint)") for r in report.renamed]
 
 

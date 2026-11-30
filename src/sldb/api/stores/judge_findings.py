@@ -12,7 +12,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.policy import LEVELS, Policy, Subject
+from sldb.api.stores.policy import LEVELS, Policy
+
+from sldb.api.stores.policy_subject import Subject
 from sldb.core.finding import Finding
 
 

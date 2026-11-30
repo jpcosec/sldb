@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api import check_edges
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.links.audit import audit_links
 from sldb.links.tracked import tracked_documents
 from sldb.store.diagnostics import diagnose_store

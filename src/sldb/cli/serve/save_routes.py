@@ -15,7 +15,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from sldb.api.documents.apply_batch import apply_batch
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.save_plan import bad, prevalidate
 from sldb.cli.serve.save_single import save_single
 from sldb.core.exceptions import ConflictError, SLDBStoreError, SLDBValidationError

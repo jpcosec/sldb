@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 import yaml
-from sldb.cli.store_context import get_store_context
+from sldb.api.stores.store_context import get_store_context
 from sldb.core.exceptions import SLDBError
 from sldb.links.audit import audit_links
 from sldb.links.tracked import tracked_documents

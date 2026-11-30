@@ -3,10 +3,10 @@ model_ref: sldb.models.knowledge_surface:SurfaceDoc
 path: src/sldb/models/surface_doc.py
 documents_index: .sldb/core/documents/SurfaceDoc.yaml
 sections_index: .sldb/runtime/sections/SurfaceDoc.yaml
-model_hash: 31ae7f1fe45c70b73610338a7fe618ecbde608d8fc97770e29703ffeeafe6b60
-roster_hash: bfcbbb1129bca125519854f9a91a6c8f59c16be3987fa5e0d735d63164ef278e
+model_hash: 1b476652446ba69204240ba04fab011db1e3ac8b608938173335f16941eb366c
+roster_hash: 1c5054b0192cd6b6641b3dcbcbca98e45c895afea63189b8f06f56c9e167ce68
 contract_hash: 6d49979b0838fe7501430ed29516354b756d984161bea50c2fc27eec9f783a00
-documents_count: 33
+documents_count: 30
 version: 1
 canonical: false
 family: null

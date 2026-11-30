@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.model_registry.model_reference import resolve_model_ref
-from sldb.api.stores.document_field_hashes import _field_hash, _field_hashes  # noqa: F401 - re-exported
+from sldb.api.stores.document_field_hashes import _field_hashes
 from sldb.models.provenance_block import index_block
 from sldb.store.hashing import hash_text
 from sldb.store.field_set_drift import signed_under_other_fields

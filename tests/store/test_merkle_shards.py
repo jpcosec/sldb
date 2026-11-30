@@ -11,7 +11,7 @@ from pathlib import Path
 
 from sldb.cli import main as cli_main
 from sldb.cli.commands.store_update import update_store
-from sldb.cli.model_utils import resolve_model_ref
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store.io import load_documents_index, load_models_index, load_sections_index, load_semantic_index, load_store_index
 from sldb.store.io.utils import yaml_dump
 from sldb.store.layout import (
