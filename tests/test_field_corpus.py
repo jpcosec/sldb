@@ -113,12 +113,12 @@ def test_entries_carry_the_fields_own_hash(tmp_path: Path):
 
 def test_store_without_field_hashes_still_yields_hashes(tmp_path: Path):
     """An empty map means "could not compute" (a pre-migration store), not "nothing changed"."""
-    import yaml
+    from sldb.store.io.shards import load_document_shard, save_document_shard
+    from sldb.store.layout import documents_shard_path
+
     store, root, embedder = project(tmp_path)
-    doc = next(store.glob("core/documents/Note/uno.yaml"))
-    record = yaml.safe_load(doc.read_text(encoding="utf-8"))
-    del record["field_hashes"]
-    doc.write_text(yaml.safe_dump(record, sort_keys=False), encoding="utf-8")
+    shard = documents_shard_path(store, "Note", "uno")  # the index row (SQLite since 2026-12-07)
+    save_document_shard(shard, load_document_shard(shard).model_copy(update={"field_hashes": {}}))
     entries = corpus(store, root, embedder).field_entries()
     entry = next(e for e in entries if e.id == "docs/Note/uno/body")
     assert entry.hash == hash_field_map_of(UNO)["body"]

@@ -180,8 +180,9 @@ def test_sldb_synthetic_store_roundtrip_rules_and_edges(workspace: tuple[Path, P
     )
 
 
-def test_sldb_detects_external_edit_and_breaks_doc_anchor(workspace: tuple[Path, Path]) -> None:
+def test_sldb_detects_external_edit_and_breaks_doc_anchor(workspace: tuple[Path, Path], monkeypatch) -> None:
     """[ANC/PRO/E2E-1] External edit to task-beta triggers stores check data_mutation and rule-reviewed-active."""
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     repo, home = workspace
     store = repo / ".sldb"
     beta = repo / "docs" / "items" / "task-beta.md"

@@ -6,13 +6,16 @@ import importlib
 import sys
 from pathlib import Path
 from sldb.api.stores.store_discovery import _find_default_store, _resolve_store_arg
-from sldb.store.layout import project_root, store_exists, store_index_path
+from sldb.store.layout import project_root, store_exists
+
+
+from sldb.store.io import index_db  # noqa: E402
 
 
 def documentation_store(store_arg: str | None) -> tuple[Path, Path]:
     """Find a canonical store; check and scan must not migrate it implicitly."""
     store = _resolve_store_arg(store_arg) if store_arg else _find_default_store("readonly")
-    if not store_exists(store) or not store_index_path(store).exists():
+    if not store_exists(store) or not index_db.has_store(store):
         raise ValueError(f"Canonical store required at {store}; initialize or migrate it first")
     return store, project_root(store)
 

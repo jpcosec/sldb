@@ -1,5 +1,5 @@
-"""`.sldb/` (`store.yaml`, `core/`: versioned whole, git holds its past) and its sibling `.sldb_cache/`
-(the derived shards: regenerable, ignored; `.sldb/runtime/` until 2026-11-04). docs/architecture/derived-store-boundary.md."""
+"""`.sldb/` (`store.yaml`, versioned; `core/index.sqlite`, the derived index, ignored) and its sibling
+`.sldb_cache/` (other caches, ignored). Paths under `core/` and the cache name index rows (`index_db.key_of`)."""
 
 from __future__ import annotations
 
@@ -139,8 +139,9 @@ def model_name_of_documents_path(path: Path) -> str:
 
 
 def store_exists(store_path: Path) -> bool:
-    return (
-        store_index_path(store_path).exists()
-        or legacy_store_index_path(store_path).exists()
-    )
+    """Its index holds its root, or it has what the index is built from (store.yaml, an old YAML index)."""
+    from sldb.store.io import index_db
+
+    sources = (store_path / "store.yaml", store_index_path(store_path), legacy_store_index_path(store_path))
+    return index_db.has_store(store_path) or any(path.is_file() for path in sources)
 

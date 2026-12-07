@@ -41,8 +41,11 @@ def linked(tmp_path: Path) -> tuple[Path, Path]:
     return a, b
 
 
-def _index_bytes(store: Path) -> bytes:
-    return (store / "core" / "store_index.yaml").read_bytes()
+def _index_bytes(store: Path) -> dict:
+    """The store's index rows (`.sldb/core/index.sqlite` since 2026-12-07), without bookkeeping."""
+    from sldb.store.io.index_documents import contents
+
+    return contents(store)
 
 
 def test_a_new_store_and_a_store_that_only_links_pass_check(tmp_path: Path):

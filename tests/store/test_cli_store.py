@@ -4,7 +4,7 @@ from pathlib import Path
 from pydantic import Field
 from sldb import StructuredNLDoc
 from sldb.cli import main as cli_main
-from sldb.store.io import load_semantic_index, load_store_index, load_models_index, load_documents_index
+from sldb.store.io import index_db, load_semantic_dag, load_semantic_index, load_store_index, load_models_index, load_documents_index
 from sldb.store.layout import (
     semantic_dag_path,
     store_index_path,
@@ -62,11 +62,11 @@ def test_store_init_creates_index(tmp_path):
     assert cli_main(["stores", "init", "--path", str(tmp_path)]) == 0
     index = load_store_index(tmp_path / ".sldb")
     assert index.stores == [] and index.models == []
-    assert store_index_path(tmp_path / ".sldb").exists()
+    assert index_db.has_store(tmp_path / ".sldb")
     # PLAN 15 capa 5: the semantic index is per-document shards, none yet for an empty store —
     # not one store-wide file — so it composes empty rather than existing on disk.
     assert load_semantic_index(tmp_path / ".sldb").documents == {}
-    assert semantic_dag_path(tmp_path / ".sldb").exists()
+    assert load_semantic_dag(tmp_path / ".sldb").equivalences == {}
 
 
 def test_store_init_fails_if_exists(tmp_path):
@@ -146,7 +146,8 @@ def test_store_check_clean_passes(tmp_path, capsys):
     assert "PASS" in capsys.readouterr().out
 
 
-def test_store_check_data_mutation_is_an_alert(tmp_path, capsys):
+def test_store_check_data_mutation_is_an_alert(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     _init(tmp_path)
     _model_add(tmp_path)
     doc = tmp_path / "book.md"
@@ -160,9 +161,10 @@ def test_store_check_data_mutation_is_an_alert(tmp_path, capsys):
     assert "PASS" in out and "alert: [store/data-mutation]" in out
 
 
-def test_store_check_json_format(tmp_path, capsys):
+def test_store_check_json_format(tmp_path, capsys, monkeypatch):
     """A changed field is an alert in `alerts`, a tracked file gone an error in `errors`;
     `valid` is "no error" and the exit follows it."""
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     _init(tmp_path)
     _model_add(tmp_path)
     doc = tmp_path / "book.md"

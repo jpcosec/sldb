@@ -169,9 +169,12 @@ def test_roster_failure_over_absent_documents_names_no_damaged_document(tmp_path
     # The roster is composed from per-document shards, so a clone missing the
     # documents is missing the shards themselves — emptying the list would not
     # reproduce it. `hash_b` keeps signing the document that is no longer there.
-    shard = tmp_path / ".sldb" / "core" / "documents" / "CheckDoc" / "doc.yaml"
-    assert shard.exists(), "precondition: the document has a shard to remove"
-    shard.unlink()
+    from sldb.store.io.shards import delete_shard, shard_exists
+    from sldb.store.layout import documents_shard_path
+
+    shard = documents_shard_path(tmp_path / ".sldb", "CheckDoc", "doc")
+    assert shard_exists(shard), "precondition: the document has a row to remove"
+    delete_shard(shard)
     # `documents_hash.entries_of` caches the composed roster across operations,
     # keyed on hash_b (which we are deliberately leaving stale), so drop it.
     from sldb.store import documents_hash
@@ -226,7 +229,8 @@ def _check_output(tmp_path, capsys, *extra):
     return rc, capsys.readouterr().out
 
 
-def test_report_names_the_damaged_document_and_its_fix(tmp_path, capsys):
+def test_report_names_the_damaged_document_and_its_fix(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     _make_store(tmp_path)
     (tmp_path / "doc.md").write_text("# Different Title\n", encoding="utf-8")
     rc, out = _check_output(tmp_path, capsys)
@@ -244,7 +248,8 @@ def test_report_names_the_damaged_document_and_its_fix(tmp_path, capsys):
     assert "need a decision" in out
 
 
-def test_report_distinguishes_reformatting_from_damage(tmp_path, capsys):
+def test_report_distinguishes_reformatting_from_damage(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     _make_store(tmp_path)
     (tmp_path / "doc.md").write_text("# Hello\n\nextra\n", encoding="utf-8")
     rc, out = _check_output(tmp_path, capsys)
@@ -274,7 +279,8 @@ def test_report_explains_a_roster_only_failure_without_blaming_a_document(tmp_pa
     assert "all 1 documents present are clean" in findings
 
 
-def test_quiet_keeps_the_verdict_line_and_never_hides_an_alert(tmp_path, capsys):
+def test_quiet_keeps_the_verdict_line_and_never_hides_an_alert(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     _make_store(tmp_path)
     (tmp_path / "doc.md").write_text("# Different Title\n", encoding="utf-8")
     rc, out = _check_output(tmp_path, capsys, "--quiet")
@@ -285,9 +291,10 @@ def test_quiet_keeps_the_verdict_line_and_never_hides_an_alert(tmp_path, capsys)
     assert any(line.startswith("alert: [store/data-mutation]") for line in lines[1:])
 
 
-def test_json_carries_both_letter_and_semantic_keys(tmp_path, capsys):
+def test_json_carries_both_letter_and_semantic_keys(tmp_path, capsys, monkeypatch):
     import json
 
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     _make_store(tmp_path)
     (tmp_path / "doc.md").write_text("# Different Title\n", encoding="utf-8")
     _rc, out = _check_output(tmp_path, capsys, "--format", "json")

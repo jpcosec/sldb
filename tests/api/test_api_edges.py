@@ -15,6 +15,8 @@ from pathlib import Path
 import pytest
 
 from sldb import api
+from sldb.store.io import index_db
+from sldb.store.io.shards import delete_shard, shard_exists, shard_rev
 from sldb.store.layout import edges_model_shard_path, edges_shard_path, edges_store_shard_path
 
 MODULE = "sldb_edges_test_models"
@@ -90,9 +92,9 @@ def _pairs(edges) -> list[tuple[str, str]]:
 
 
 def test_a_write_leaves_a_shard_per_document_model_and_store(world: EdgeWorld):
-    assert edges_shard_path(world.store, "Table", "t12").exists()
-    assert edges_model_shard_path(world.store, "Table").exists()
-    assert edges_store_shard_path(world.store).exists()
+    assert shard_exists(edges_shard_path(world.store, "Table", "t12"))
+    assert shard_exists(edges_model_shard_path(world.store, "Table"))
+    assert shard_exists(edges_store_shard_path(world.store))
     assert api.load_edge_index(world.store).stale == []
 
 
@@ -120,10 +122,10 @@ def test_a_relation_doc_is_an_edge_that_inherits_from_its_type(world: EdgeWorld)
 
 def test_editing_one_document_rewrites_only_its_shard(world: EdgeWorld):
     shards = {name: edges_shard_path(world.store, model, name) for model, name in (("Table", "t12"), ("Table", "t14"), ("Booking", "b1"), ("RelationDoc", "b1-t12"))}
-    before = {name: path.stat().st_mtime_ns for name, path in shards.items()}
+    before = {name: shard_rev(path) for name, path in shards.items()}
     old_hash = api.edge_node(world.store, "Table:t14").semantics["hash_c"]
     api.save_document_payload(world.store, "Table", "t14", {"title": "Table 14", "capacity": 10, "notes": ""}, world.py)
-    after = {name: path.stat().st_mtime_ns for name, path in shards.items()}
+    after = {name: shard_rev(path) for name, path in shards.items()}
     assert [name for name in shards if before[name] != after[name]] == ["t14"]
     assert api.edge_node(world.store, "Table:t14").semantics["hash_c"] not in ("", old_hash)
     assert api.load_edge_index(world.store).stale == []
@@ -132,7 +134,7 @@ def test_editing_one_document_rewrites_only_its_shard(world: EdgeWorld):
 
 def test_untracking_a_document_drops_its_shard_and_reports_the_orphan(world: EdgeWorld):
     api.untrack_document(world.store, "t12", world.py)
-    assert not edges_shard_path(world.store, "Table", "t12").exists()
+    assert not shard_exists(edges_shard_path(world.store, "Table", "t12"))
     assert api.edge_node(world.store, "Table:t12") is None
     assert api.edges_from(world.store, "Booking:b1", "assigned_to") == []
     assert api.check_edges(world.store).errors == ["relation 'b1-t12': target 'Table:t12' is not a tracked document"]
@@ -196,8 +198,8 @@ def test_check_edges_tells_own_stale_from_linked_by_owner_not_by_colons(world: E
     other.create("Table", "x:y", {"title": "Theirs", "capacity": 2, "notes": ""})
     api.link_store(world.store, other.store, "annex")
     world.create("Table", "p:q", {"title": "Mine", "capacity": 2, "notes": ""})
-    edges_shard_path(other.store, "Table", "x:y").unlink()
-    edges_shard_path(world.store, "Table", "p:q").unlink()
+    delete_shard(edges_shard_path(other.store, "Table", "x:y"))
+    delete_shard(edges_shard_path(world.store, "Table", "p:q"))
     report = api.check_edges(world.store, include_linked=True)
     assert report.stale == ["Table:p:q"] and report.linked_stale == ["annex:Table:x:y"]
     assert api.check_edges(world.store, include_linked=False).stale == ["Table:p:q"]
@@ -224,27 +226,25 @@ def test_cli_edges_uses_the_api(world: EdgeWorld, capsys):
 
 
 def test_a_hand_edit_reaches_the_index_through_stores_update(world: EdgeWorld):
-    others = {name: edges_shard_path(world.store, "Table", name).stat().st_mtime_ns for name in ("t14",)}
+    others = {name: shard_rev(edges_shard_path(world.store, "Table", name)) for name in ("t14",)}
     old_hash = api.edge_node(world.store, "Table:t12").semantics["hash_c"]
     path = world.root / "t12.md"
     path.write_text(path.read_text(encoding="utf-8").replace("By the window.", "By the door."), encoding="utf-8")
     assert api.update_store_indexes(world.store, world.py).complete
     assert api.edge_node(world.store, "Table:t12").semantics["hash_c"] != old_hash
-    assert edges_shard_path(world.store, "Table", "t14").stat().st_mtime_ns == others["t14"]
+    assert shard_rev(edges_shard_path(world.store, "Table", "t14")) == others["t14"]
     assert api.load_edge_index(world.store).stale == []
 
 
 def test_a_wiped_index_reads_as_stale_and_rebuild_brings_it_back(world: EdgeWorld):
-    import shutil
-
     before = api.load_edge_index(world.store)
-    shutil.rmtree(world.store.parent / ".sldb_cache" / "edges")
+    index_db.drop_cache_kinds(world.store, ["edges", "edges_model"])  # what `.sldb_cache/edges/` held
     wiped = api.load_edge_index(world.store)
     assert "Table:t12" in wiped.stale and wiped.node("Table:t12") is None
     assert api.rebuild_edges(world.store, world.py).docs_written == len(wiped.stale)
     rebuilt = api.load_edge_index(world.store)
     assert rebuilt.stale == [] and rebuilt.nodes == before.nodes and rebuilt.edges == before.edges
-    edges_shard_path(world.store, "Table", "t14").unlink()  # one shard lost, its model's cache key intact
+    delete_shard(edges_shard_path(world.store, "Table", "t14"))  # one shard lost, its model's cache key intact
     assert api.load_edge_index(world.store).stale == ["Table:t14"]
     assert api.rebuild_edges(world.store, world.py).docs_written == 1
     assert api.load_edge_index(world.store).nodes == before.nodes

@@ -97,4 +97,4 @@ def _stamped(node: EdgeNodeRecord, source: dict) -> EdgeNodeRecord:
 
 
 def _source(store_path: Path) -> dict:
-    return {"generated_from": "sldb.store.edge_index", "store_path": str(store_path), "hash_a": load_store_index(store_path).hash_a}
+    return {"generated_from": "sldb.store.edge_index", "store_path": str(store_path), "hash_a": load_store_index(store_path, copy=False).hash_a}

@@ -12,9 +12,11 @@ import json
 import sys
 
 import pytest
-import yaml
 
 from sldb.cli import main as cli_main
+from sldb.store import layout
+from sldb.store.io import load_store_index
+from sldb.store.io.shards import list_shard_names, load_document_shard
 from sldb.store.graph.ingest_sldb import sldb_semantic_export_to_snapshot
 
 from .test_semantic_export import _build_tracked_store
@@ -40,7 +42,7 @@ def test_the_store_index_keeps_its_keys(tmp_path, capsys):
     other.mkdir()
     assert cli_main(["stores", "init", "--path", str(other)]) == 0
     assert cli_main(["stores", "add", str(other / ".sldb"), "--name", "other", "--store", str(store)]) == 0
-    index = yaml.safe_load((store / "core" / "store_index.yaml").read_text(encoding="utf-8"))
+    index = load_store_index(store).model_dump()
     assert isinstance(index, dict)
     model = next(m for m in index["models"] if m["name"] == "TaskDoc")
     assert {"name", "model_ref", "path"} <= model.keys()
@@ -51,9 +53,9 @@ def test_the_store_index_keeps_its_keys(tmp_path, capsys):
 
 def test_a_document_entry_keeps_its_keys(tmp_path, capsys):
     store, _ = _build_tracked_store(tmp_path, capsys)
-    entries = sorted((store / "core" / "documents" / "TaskDoc").glob("*.yaml"))
-    assert entries
-    entry = yaml.safe_load(entries[0].read_text(encoding="utf-8"))
+    names = list_shard_names(layout.documents_shards_dir(store, "TaskDoc"))
+    assert names
+    entry = load_document_shard(layout.documents_shard_path(store, "TaskDoc", names[0])).model_dump()
     assert isinstance(entry["name"], str) and isinstance(entry["path"], str)
     assert isinstance(entry["source_hash"], str) and isinstance(entry["content_hash"], str)
     assert isinstance(entry["semantic_tags"], list)

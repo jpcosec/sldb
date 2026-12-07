@@ -1,25 +1,9 @@
 import contextlib
 import fcntl
 import os
-import tempfile
 from pathlib import Path
 
-import yaml
-
-from sldb.store.layout import (
-    lock_path,
-    semantic_dag_path,
-    semantic_index_path,
-    store_index_path,
-)
-from sldb.store.models import (
-    DocumentsIndex,
-    ModelsIndex,
-    SectionsIndex,
-    SemanticDAG,
-    SemanticIndex,
-    StoreIndex,
-)
+from sldb.store.layout import lock_path
 
 _LOCK_TIMEOUT = 10
 _HELD: dict[str, int] = {}  # resolved store path -> nesting depth of the lock this process holds
@@ -51,7 +35,7 @@ class StoreIOLock:
             with _counted(key):
                 yield
             return
-        with self._locked_fd(wait), _counted(key):
+        with self._locked_fd(wait), _counted(key), index_transaction(self.store_path):
             yield
 
     @contextlib.contextmanager
@@ -75,3 +59,27 @@ class StoreIOLock:
         except BlockingIOError:
             from sldb.store.exceptions import SLDBStoreError
             raise SLDBStoreError(f"Store at {self.store_path} is busy. Use --wait to block.")
+
+
+@contextlib.contextmanager
+def index_transaction(store_path: Path):
+    """One SQLite transaction over the store's index for the whole block (nested blocks join
+    it): a write operation commits every row it wrote at once, or none of them. On a rollback
+    the in-process copies of what it wrote are forgotten."""
+    from sldb.store.io import index_db
+
+    db = index_db.db_of(store_path)
+    if not db.in_transaction:
+        db.on_rollback.append(forget_index_caches)
+    with db.transaction():
+        yield
+
+
+def forget_index_caches() -> None:
+    from sldb.store import documents_hash
+    from sldb.store.io import invalidate_index_cache
+    from sldb.store.io.shards import invalidate_shard_cache
+
+    invalidate_index_cache()
+    invalidate_shard_cache()
+    documents_hash.new_operation(None)

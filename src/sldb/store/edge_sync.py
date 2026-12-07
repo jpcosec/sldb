@@ -44,7 +44,9 @@ def process_model_edges(m_entry, root: Path, report: EdgeRebuildReport, store_pa
 def _untrusted(store_path: Path, model: str, contract: str, model_shard: Path) -> bool:
     """No shards to trust (neither the cache key nor the dirty set): none were written, or they
     were under another contract, which moves every document's edges without moving its hashes."""
-    return not model_shard.exists() or built_cache.get_stale(store_path, "edges_shards", model) != contract + _STAT_BASELINE
+    from sldb.store.io.shards import shard_exists
+
+    return not shard_exists(model_shard) or built_cache.get_stale(store_path, "edges_shards", model) != contract + _STAT_BASELINE
 
 
 def _sync_model_docs(store_path: Path, m_entry, root: Path, report: EdgeRebuildReport, build_one, every: bool, contract: tuple[str, str] = ("", "")) -> None:

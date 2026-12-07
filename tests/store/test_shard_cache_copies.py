@@ -11,9 +11,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.cli import main as sldb_main
+from sldb.store.io import index_db
 from sldb.store.io.shards import load_document_shard, save_document_shard
+from sldb.store.layout import documents_shard_path
 from sldb.store.models.document_entry import DocumentEntry
-from sldb.store.io.utils import yaml_load
 
 MODEL_SRC = (
     "from sldb.models import StructuredNLDoc\nfrom pydantic import Field\n\n"
@@ -23,17 +24,17 @@ MODEL_SRC = (
 
 
 def test_an_edited_shard_is_written(tmp_path: Path):
-    path = tmp_path / "note.yaml"
+    path = documents_shard_path(tmp_path / ".sldb", "Note", "note")
     save_document_shard(path, DocumentEntry(name="note", path="note.md", source_hash="old"))
     entry = load_document_shard(path)
     entry.source_hash = "new"
     save_document_shard(path, entry)
-    assert yaml_load(path.read_text(encoding="utf-8"))["source_hash"] == "new"
+    assert index_db.read(index_db.key_of(path))[1]["source_hash"] == "new"  # the row, not the cache
     assert load_document_shard(path).source_hash == "new"
 
 
 def test_editing_a_loaded_shard_does_not_touch_the_cache(tmp_path: Path):
-    path = tmp_path / "note.yaml"
+    path = documents_shard_path(tmp_path / ".sldb", "Note", "note")
     save_document_shard(path, DocumentEntry(name="note", path="note.md", source_hash="old"))
     load_document_shard(path).source_hash = "edited, never saved"
     assert load_document_shard(path).source_hash == "old"

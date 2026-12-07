@@ -79,18 +79,21 @@ def _shadowed(store_path: Path, pythonpath: str | None) -> list[Finding]:
 
 
 def _gitignore(store_path: Path) -> list[Finding]:
-    """`.sldb/` ignored is an error (the store's past is read from git, so nothing of it may be
-    ignored); the cache not ignored is an alert (it is regenerable, and would be versioned)."""
+    """`store.yaml` ignored is an error (it is the declaration the index is built from); the
+    index (`.sldb/core/`) or the cache not ignored is an alert (regenerable, and would be versioned)."""
     from sldb.api.stores.gitignore_policy import gitignore_policy
 
     policy = gitignore_policy(Path(store_path))
-    if policy is None:
-        return []
-    ignored = [path for path, bad in ((".sldb/core/", policy["core_ignored"]), (".sldb/store.yaml", policy["declaration_ignored"])) if bad]
-    found = [error("stores/core_ignored", ".gitignore", f"git ignores {', '.join(f'`{p}`' for p in ignored)}: the store is versioned whole, its past is read from git", "remove that rule from the root .gitignore (`sldb stores migrate-layout` rewrites it)")] if ignored else []
-    if not policy["cache_ignored"]:
-        found.append(alert("stores/cache_not_ignored", ".gitignore", "`.sldb_cache/` is not ignored by git: it is regenerable and must not be versioned", "add the line `.sldb_cache/` to the root .gitignore (`sldb stores init` and `sldb stores migrate-layout` write it)"))
-    return found
+    return [] if policy is None else _gitignore_findings(policy)
+
+
+def _gitignore_findings(policy: dict[str, bool]) -> list[Finding]:
+    findings = [
+        (policy["declaration_ignored"], error("stores/declaration_ignored", ".gitignore", "git ignores `.sldb/store.yaml`: it is the declaration the store's index is built from", "remove that rule from the root .gitignore")),
+        (not policy["core_ignored"], alert("stores/core_not_ignored", ".gitignore", "`.sldb/core/` is not ignored by git: it holds the SQLite index, derived from `store.yaml` and the Markdown", "add the line `.sldb/core/` to the root .gitignore and `git rm -r --cached .sldb/core` (`sldb stores init` writes the line)")),
+        (not policy["cache_ignored"], alert("stores/cache_not_ignored", ".gitignore", "`.sldb_cache/` is not ignored by git: it is regenerable and must not be versioned", "add the line `.sldb_cache/` to the root .gitignore (`sldb stores init` and `sldb stores migrate-layout` write it)")),
+    ]
+    return [finding for bad, finding in findings if bad]
 
 
 def _merge_driver(store_path: Path) -> list[Finding]:

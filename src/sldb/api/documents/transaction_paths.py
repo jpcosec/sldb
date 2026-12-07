@@ -9,6 +9,7 @@ from pathlib import Path
 from sldb.api.stores.store_declaration import declaration_path
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store import documents_hash
+from sldb.store.io.index_db import DB_NAME
 from sldb.store.layout import cache_dir, documents_shard_path, edges_model_shard_path, edges_shard_path, edges_store_shard_path, lock_path, models_index_relpath, sections_shard_path, semantic_dag_path, semantic_index_path, semantic_shard_path, store_index_path
 
 
@@ -42,12 +43,13 @@ def default_document_path(sp: Path, root: Path, model: str, name: str) -> Path:
 
 
 def store_signatures(sp: Path) -> dict[Path, tuple[int, int]]:
-    """(mtime, size) of every file of the store and of its cache, lock files aside."""
+    """(mtime, size) of every file of the store and of its cache, lock files and the SQLite
+    index aside (its own transaction rolls it back)."""
     locks = lock_path(sp).parent
     found = {}
     for base in (sp, cache_dir(sp)):
         for path in base.rglob("*") if base.is_dir() else []:
-            if path.is_file() and locks not in path.parents:
+            if path.is_file() and locks not in path.parents and not path.name.startswith(DB_NAME):
                 found[path] = _signature(path)
     return found
 

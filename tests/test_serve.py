@@ -906,7 +906,8 @@ def test_stores_describe_current_store(tmp_path: Path) -> None:
         _stop(server, thread)
 
 
-def test_stores_check_reports_mismatched_hash_c(tmp_path: Path) -> None:
+def test_stores_check_reports_mismatched_hash_c(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     store = _build_chapter_store(tmp_path)
     guide = tmp_path / "guide.md"
     guide.write_text("# My Book\n\n## Setup\n\nMutated.\n", encoding="utf-8")

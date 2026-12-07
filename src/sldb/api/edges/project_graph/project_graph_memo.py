@@ -58,7 +58,9 @@ class ReadSignature:
 
 def _index_nodes(store_path: Path) -> object:
     """The composed index's nodes (one object while the shards hold), None without an index."""
-    if not (store_path / "core" / "store_index.yaml").is_file():
+    from sldb.store.io import index_db
+
+    if not index_db.has_store(store_path):
         return None
     return load_edge_index(store_path, include_linked=False).nodes
 
@@ -88,6 +90,7 @@ def _walked(root: Path, top: Path, exclusions: FileExclusions | None) -> list[Pa
         relative = os.path.relpath(dirpath, str(root)).replace(os.sep, "/")
         if exclusions is not None:
             dirnames[:] = [name for name in dirnames if not exclusions.prunes("" if relative == "." else relative, name)]
+        dirnames[:] = [name for name in dirnames if not name.startswith(".sldb")]  # the store's own churn: `shards` covers it
         found.append(Path(dirpath))
     return found
 

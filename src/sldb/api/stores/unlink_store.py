@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from sldb.api.stores.declaration_links import declare_link
 from sldb.api.stores.linked_store import LinkedStore
 from sldb.api.stores.open_store import open_store
 from sldb.core.exceptions import SLDBStoreError
@@ -44,4 +45,5 @@ def drop_link(sp: Path, name: str) -> LinkedStore:
         raise SLDBStoreError(f"No store linked as '{name}'.")
     idx.stores = [s for s in idx.stores if s.name != name]
     save_store_index(sp, idx)
+    declare_link(sp, name, None)
     return LinkedStore(name=entry.name, path=entry.path)

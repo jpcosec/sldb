@@ -16,8 +16,10 @@ from .test_diagnostics import _PYTHONPATH, _make_store
 
 
 @pytest.fixture
-def moved(tmp_path, capsys):
-    """A store whose document changed under it: a `store/data-mutation` alert, no error."""
+def moved(tmp_path, capsys, monkeypatch):
+    """A store whose document changed under it: a `store/data-mutation` alert, no error. Since
+    the SQLite index a read re-indexes a hand edit; the chain is trusted here so the check meets it."""
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     _make_store(tmp_path)
     (tmp_path / "doc.md").write_text("# Different Title\n", encoding="utf-8")
     capsys.readouterr()

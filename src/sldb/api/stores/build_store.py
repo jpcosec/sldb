@@ -10,6 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
+from sldb.api.stores.index_build import building
+from sldb.store.io import index_db
 from sldb.api.stores.include_resolution import conflict_finding, include_conflicts
 from sldb.api.stores.apply_declaration import apply_includes, apply_links, apply_models, apply_predicates, missing_declared, missing_links, undeclared
 from sldb.api.stores.scaffold_store import scaffold_store
@@ -48,10 +50,15 @@ def build_store(store: str | Path | None, *, apply: bool = True, generate: Gener
 
 
 def _built(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, Any]:
-    if not store_exists(store_path):
-        write_empty_store(store_path)
-    report = {"links": apply_links(store_path, root, declaration), "models": apply_models(store_path, root, declaration)}
-    report["predicates_changed"] = apply_predicates(store_path, declaration)
+    with building(store_path):  # the build below is the index's build: opening the store must not start another
+        return _build_steps(store_path, root, declaration, generate)
+
+
+def _build_steps(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, Any]:
+    if not index_db.has_store(store_path):
+        write_empty_store(store_path, built=False)
+    report = {"links": apply_links(store_path, root, declaration), "models": apply_models(store_path, root, declaration),
+              "predicates_changed": apply_predicates(store_path, declaration)}
     report.update(_track(store_path, root, declaration, generate))
     update_store_indexes(store_path, str(root))
     drop_disk_caches(store_path)  # the build leaves the disk caches coherent: they are rebuilt from what it wrote

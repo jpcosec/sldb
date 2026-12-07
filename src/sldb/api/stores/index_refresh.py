@@ -17,19 +17,19 @@ from sldb.store.model_node import contract_moved
 from sldb.store.io import load_documents_index, load_models_index
 from sldb.store.models.store_index import StoreIndex
 from sldb.api.stores.unread_documents import tracked_text
+from sldb.api.stores.unmoved_documents import file_states, unmoved
 
 
-def _process_models(idx: StoreIndex, root: Path, pypath: str | None, skipped_models: list[str], skipped_docs: list[str], pending: list[tuple[Any, Any, Any]], changed: dict[str, list[Any]]) -> None:
-    """Rehash every model's documents; a model whose class fails to import is recorded as skipped.
-
-    The broad catch isolates one broken model module (it may raise anything on import)
-    from the rest of the store, and records it in `skipped_models` for the report. Its
-    documents are not rehashed, but its roster still is: see `_queue_roster_only`.
-    """
-    for m_entry in idx.models:
+def _process_models(idx: StoreIndex, root: Path, pypath: str | None, skipped_models: list[str], skipped_docs: list[str], pending: list[tuple[Any, Any, Any]], changed: dict[str, list[Any]], only: dict[str, list[str]] | None = None) -> None:
+    """Rehash every model's documents (`only`, {model: [names]}: those alone); a model whose
+    class fails to import is recorded as skipped. The broad catch isolates one broken model
+    module (it may raise anything on import) from the rest of the store, and records it in
+    `skipped_models` for the report. Its documents are not rehashed, but its roster still is:
+    see `_queue_roster_only`."""
+    for m_entry in [m for m in idx.models if only is None or m.name in only]:
         try:
             mtype = resolve_model_ref(m_entry.model_ref, pypath)
-            _process_model(m_entry, mtype, root, skipped_docs, pending, changed)
+            _process_model(m_entry, mtype, root, skipped_docs, pending, changed, None if only is None else set(only[m_entry.name]))
         except Exception:
             skipped_models.append(m_entry.name)
             changed.pop(m_entry.name, None)
@@ -51,7 +51,7 @@ def _queue_roster_only(m_entry: Any, root: Path, pending: list[tuple[Any, Any, A
     pending.append((m_entry, m_idx, d_idx, None))
 
 
-def _process_model(m_entry: Any, mtype: Any, root: Path, skipped_docs: list[str], pending: list[tuple[Any, Any, Any, Any]], changed: dict[str, list[Any]]) -> None:
+def _process_model(m_entry: Any, mtype: Any, root: Path, skipped_docs: list[str], pending: list[tuple[Any, Any, Any, Any]], changed: dict[str, list[Any]], names: set[str] | None = None) -> None:
     """Rehash one model's documents and queue its indexes to be saved.
 
     A contract that moved forces every document of the model through extraction again, even
@@ -60,9 +60,11 @@ def _process_model(m_entry: Any, mtype: Any, root: Path, skipped_docs: list[str]
     """
     m_idx = load_models_index(root / m_entry.models_index)
     d_idx = load_documents_index(root / m_idx.documents_index)
+    d_idx.documents = [d for d in d_idx.documents if names is None or d.name in names]
     force = contract_moved(m_idx, mtype)
+    states = file_states(root, m_idx.documents_index, m_entry.name)
     for doc in d_idx.documents:
-        if _process_doc(doc, mtype, m_entry.name, root, skipped_docs, force):
+        if not unmoved(root, doc, states.get(doc.name), force or signed_under_other_fields(doc.field_hashes, mtype)) and _process_doc(doc, mtype, m_entry.name, root, skipped_docs, force):
             changed.setdefault(m_entry.name, []).append(doc)
     pending.append((m_entry, m_idx, d_idx, mtype))
 

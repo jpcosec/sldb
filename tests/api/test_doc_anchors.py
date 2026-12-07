@@ -24,6 +24,7 @@ from sldb.models.provenance_block import attach_block, read_block
 from sldb.store.edge_index.doc_anchor_states import field_states
 from sldb.store.edge_index.node_ids import EDGE_INDEX_VERSION
 from sldb.store.graph.language.contract_hash import contract_hash
+from sldb.store.io import index_db
 from sldb.store.layout import edges_shard_path
 
 MODULE = "sldb_go07_doc_anchor_models"
@@ -160,8 +161,8 @@ def test_the_subject_anchor_is_an_edge_and_the_derived_state_never_reaches_the_s
     world.review()
     edges = api.edges_from(world.store, "Review:a", "references")
     assert [(e.target, e.metadata["field"]) for e in edges] == [("sldb://document/TaskDoc:b", "subject")]
-    shard = edges_shard_path(world.store, "Review", "a").read_text(encoding="utf-8")
-    assert "__anchor_state" not in shard and EDGE_INDEX_VERSION == "5"
+    _, shard = index_db.read(index_db.key_of(edges_shard_path(world.store, "Review", "a")))
+    assert "__anchor_state" not in json.dumps(shard) and EDGE_INDEX_VERSION == "5"
 
 
 def test_the_rule_reads_anchor_state_through_the_inverse_subject(world: World) -> None:

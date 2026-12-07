@@ -17,7 +17,8 @@ _RENAMES = {"hash_a": "store_hash", "hash_b": "model_hash", "hash_c": "source_ha
 
 
 def migrate_hash_names(store_path: Path) -> list[Path]:
-    """Rewrite every `.sldb/core/**.yaml` still carrying a letter key; return the changed files."""
+    """Rewrite every `.sldb/core/**.yaml` still carrying a letter key; return the changed files.
+    A store on the SQLite index has none left (its rows are written with the new names)."""
     from sldb.store.layout import core_dir
 
     return [path for path in sorted(core_dir(store_path).rglob("*.yaml")) if _migrate_file(path)]

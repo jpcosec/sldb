@@ -24,12 +24,13 @@ STORES_HELP = """sldb stores
 Store lifecycle commands.
 
 A store is the `.sldb/` workspace for model registrations, tracked doc indexes and hashes:
-`store.yaml` (what it declares) and `core/` (the indexes), versioned whole so that git holds
-its past. What is only derived (edges, sections, semantic shards, graphs, locks) lives in
-`.sldb_cache/`, a sibling of `.sldb/`, ignored by git and rebuilt by `stores build`.
-`stores init` writes the `.sldb_cache/` line in the root `.gitignore`; `stores check` errors
-(`stores/core_ignored`) when git ignores `.sldb/core/` or `store.yaml` and alerts
-(`stores/cache_not_ignored`) when the cache is not ignored. A store from before 2026-11-04
+`store.yaml` (what it declares, versioned) and `core/index.sqlite` (the index, derived from
+`store.yaml` and the Markdown, ignored by git and built again on the next open when missing).
+Other caches (graphs, locks, composed indexes) live in `.sldb_cache/`, a sibling of `.sldb/`,
+also ignored. `stores init` writes the `.sldb_cache/` and `.sldb/core/` lines in the root
+`.gitignore`; `stores check` errors (`stores/declaration_ignored`) when git ignores
+`store.yaml` and alerts (`stores/core_not_ignored`, `stores/cache_not_ignored`) when the index
+or the cache is not ignored. A store from before 2026-11-04
 kept its cache at `.sldb/runtime/`: `stores migrate-layout` moves it, drops the journal and
 rewrites the `.gitignore`.
 

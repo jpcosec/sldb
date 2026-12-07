@@ -1,24 +1,25 @@
-"""Every file a registered model owns in its store: its two indexes and its derived shards."""
+"""Every record a registered model owns in its store's index: its node, its documents and its
+derived records."""
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 from sldb.store import documents_hash
 from sldb.store.io import invalidate_index_cache
-from sldb.store.io.shards import invalidate_shard_cache
-from sldb.store.layout import documents_shards_dir, edges_model_shard_path, edges_shards_dir, sections_index_relpath, sections_shards_dir, semantic_shards_dir
+from sldb.store.io.shards import delete_shard, invalidate_shard_cache, list_shard_names
+from sldb.store.layout import documents_shards_dir, edges_model_shard_path, edges_shards_dir, sections_shards_dir, semantic_shards_dir
 
 _SHARD_DIRS = (documents_shards_dir, sections_shards_dir, semantic_shards_dir, edges_shards_dir)
 
 
 def drop_model_files(sp: Path, root: Path, name: str, models_index: str, documents_index: str) -> None:
-    """Delete the model's indexes and shard directories; the caller holds the store lock."""
-    for path in (root / models_index, root / documents_index, root / sections_index_relpath(sp, name), edges_model_shard_path(sp, name)):
-        path.unlink(missing_ok=True)
+    """Delete the model's node and every record under it; the caller holds the store lock."""
+    for path in (root / models_index, edges_model_shard_path(sp, name)):
+        delete_shard(path)
     for shard_dir in _SHARD_DIRS:
-        shutil.rmtree(shard_dir(sp, name), ignore_errors=True)
+        for doc in list_shard_names(shard_dir(sp, name)):
+            delete_shard(shard_dir(sp, name) / f"{doc}.yaml")
     forget_store_caches(sp, name)
 
 

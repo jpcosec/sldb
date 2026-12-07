@@ -10,17 +10,25 @@ import pytest
 
 from sldb import api
 from sldb.core.exceptions import SLDBStoreError, SLDBValidationError
+from sldb.store.io import index_documents
 from tests.api.test_rules_evaluation import World, world  # noqa: F401 - the fixture
 
 OK = {"title": "d1", "status": "open"}
 
 
-def _snapshot(world: World) -> dict[str, str]:
-    files: dict[str, str] = {}
+def _snapshot(world: World) -> dict[str, object]:
+    """Every file's bytes, and the index's rows: the SQLite files and the dirty marker move on any
+    read or checkpoint even when no row changed, so the index is compared by its contents."""
+    files: dict[str, object] = {}
     for base in {world.root, Path(world.store)}:
-        for path in sorted(p for p in base.rglob("*") if p.is_file() and ".git" not in p.parts):
+        for path in sorted(p for p in base.rglob("*") if p.is_file() and ".git" not in p.parts and not _bookkeeping(p)):
             files[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    files["index"] = index_documents.contents(Path(world.store))
     return files
+
+
+def _bookkeeping(path: Path) -> bool:
+    return path.name.startswith("index.sqlite") or path.name == "documents_dirty.json"
 
 
 def test_a_valid_dry_run_reports_and_leaves_every_file_identical(world: World) -> None:

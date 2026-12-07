@@ -22,11 +22,13 @@ from sldb.core.exceptions import SLDBModelError
 from sldb.store import built_cache, documents_hash
 from sldb.store.user_cache import built_cache_file
 from sldb.store.diagnostics import diagnose_store
-from sldb.store.io import invalidate_index_cache, load_store_index
-from sldb.store.layout import documents_index_relpath, edges_model_shard_path, models_index_relpath, project_root
+from sldb.store.io import index_db, index_documents, invalidate_index_cache, load_store_index
+from sldb.store.io.shards import shard_exists
+from sldb.store.layout import edges_model_shard_path, models_index_relpath, project_root
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_remove_model_test_models"
+CACHE_KINDS = ("sections", "semantic", "edges", "edges_model", "edges_store", "semantic_dag")
 MODELS = '''from pydantic import Field
 from sldb import StructuredNLDoc
 
@@ -65,14 +67,15 @@ def _forget_the_class(py: str) -> None:
 
 def test_a_model_without_documents_is_removed_whole(store):
     sp, py = store
+    root = project_root(sp)
+    assert shard_exists(root / models_index_relpath(sp, "GoneDoc")) and shard_exists(edges_model_shard_path(sp, "GoneDoc"))
     _forget_the_class(py)
     removed = api.remove_model(sp, "GoneDoc", py)
     assert removed.model_ref == f"{MODULE}:GoneDoc"
     assert [m.name for m in load_store_index(sp).models if m.name.endswith("Doc") and "Relation" not in m.name] == ["KeptDoc"]
-    root = project_root(sp)
-    assert not (root / models_index_relpath(sp, "GoneDoc")).exists()
-    assert not (root / documents_index_relpath(sp, "GoneDoc")).exists()
-    assert not edges_model_shard_path(sp, "GoneDoc").exists()
+    assert not shard_exists(root / models_index_relpath(sp, "GoneDoc"))
+    assert not shard_exists(edges_model_shard_path(sp, "GoneDoc"))
+    assert [key for key in index_documents.contents(sp) if "GoneDoc" in key] == [], "no row of the index is the model's"
     assert diagnose_store(sp, api.resolve_model_ref, root, py).is_valid
     assert api.check_edges(sp).ok
 
@@ -82,6 +85,7 @@ def _gone_with_a_document(store) -> tuple[Path, str]:
     api.create_document(sp, "GoneDoc", project_root(sp) / "gone.md", {"title": "Gone"}, "gone", py)
     _forget_the_class(py)
     shutil.rmtree(sp.parent / ".sldb_cache")  # a fresh clone: no derived shard to reuse, so rebuilds re-extract
+    index_db.drop_cache_kinds(sp, CACHE_KINDS)  # the shards `.sldb_cache/` held are rows of the index now
     (built_cache_file(sp) or Path("/nonexistent")).unlink(missing_ok=True)
     built_cache.clear()
     documents_hash.invalidate(sp, "GoneDoc")  # nor an in-memory baseline: a new process
@@ -110,7 +114,7 @@ def test_a_model_is_removed_with_its_documents_when_asked(store):
 
 def test_a_failed_untrack_leaves_the_store_as_it_was(store, monkeypatch):
     sp, py = store
-    core = sorted((p, p.read_bytes()) for p in (sp / "core").rglob("*") if p.is_file())
+    core = index_documents.contents(sp)
     import sldb.api.documents.untrack_document as untrack
 
     def boom(*args, **kwargs):
@@ -119,7 +123,7 @@ def test_a_failed_untrack_leaves_the_store_as_it_was(store, monkeypatch):
     monkeypatch.setattr(untrack, "rebuild_edges_indexes", boom)
     with pytest.raises(RuntimeError):
         api.untrack_document(sp, "kept", py)
-    assert sorted((p, p.read_bytes()) for p in (sp / "core").rglob("*") if p.is_file()) == core
+    assert index_documents.contents(sp) == core
     assert diagnose_store(sp, api.resolve_model_ref, project_root(sp), py).is_valid
     assert [d.name for d in api.load_runtime_documents(sp, py) if d.model_name == "KeptDoc"] == ["kept"]
 

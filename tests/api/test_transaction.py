@@ -18,7 +18,7 @@ import sldb.api as api
 from sldb.api.documents import transaction_ops
 from sldb.core.exceptions import ConflictError, SLDBStoreError, SLDBValidationError
 from sldb.store.io.rollback import RollbackError
-from sldb.store.io import rollback
+from sldb.store.io import index_documents, rollback
 from sldb.store.io.shards import load_document_shard
 from sldb.store.layout import documents_shard_path
 
@@ -44,10 +44,19 @@ class Linked(StructuredNLDoc):
 '''
 
 
-def _files(root: Path) -> dict[str, str]:
-    """sha256 of every file under the project (lock files and the on-disk composed index aside): bytes, entries and shards.
-    The composed index is a cache H11 keeps outside a transaction (prevalidation reads it before one opens)."""
-    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*")) if p.is_file() and "locks" not in p.parts and "composed" not in p.parts}
+def _files(root: Path) -> dict[str, Any]:
+    """sha256 of every file under the project (lock files and the on-disk composed index aside), and
+    the rows of the store's index: bytes, entries and shards. The composed index is a cache H11
+    keeps outside a transaction (prevalidation reads it before one opens). The SQLite files and
+    the dirty marker move on any read or checkpoint even when no row changed: the index is
+    compared by its rows (`index_documents.contents`), not by their bytes."""
+    files: dict[str, Any] = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*")) if p.is_file() and "locks" not in p.parts and "composed" not in p.parts and not _bookkeeping(p)}
+    files["index"] = index_documents.contents(root / ".sldb")
+    return files
+
+
+def _bookkeeping(path: Path) -> bool:
+    return path.name.startswith("index.sqlite") or path.name == "documents_dirty.json"
 
 
 def _edges(store: Path) -> list:
@@ -276,6 +285,7 @@ def test_the_inverse_after_another_write_is_a_conflict_and_writes_nothing(api_st
 def test_apply_batch_update_over_a_file_with_extra_frontmatter_fails_without_partial_write(api_store):
     path = api_store.root / "login.md"
     path.write_text("---\nstray: 1\n---\n\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+    api.open_store(api_store.store)  # the hand edit is absorbed on read; the batch must add nothing to it
     before = _files(api_store.root)
     with pytest.raises(SLDBValidationError, match="stray"):
         api.apply_batch(api_store.store, [{"id": "login", "action": "update", "payload": {**PAYLOAD, "title": "New"}}], api_store.pythonpath)

@@ -14,8 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.store.edge_index.cache_keys import edge_shard_version
-from sldb.store.io import load_models_index, load_store_index
-from sldb.store.layout import cache_dir, core_dir, project_root, store_index_path
+from sldb.store.layout import cache_dir
 
 FORMAT = "1"
 
@@ -54,17 +53,10 @@ def _file(calling: Path) -> Path:
 
 
 def _state(store_path: Path) -> list:
-    root = project_root(store_path)
-    models = [[m.name, _stat(root / m.models_index), load_models_index(root / m.models_index).roster_hash] for m in load_store_index(store_path).models]
-    return [_stat(store_index_path(store_path)), models, _documents_dirs(store_path)]
+    """Every write to the store's index moves its generation: one query, no stat."""
+    from sldb.store.io import index_db
 
-
-def _documents_dirs(store_path: Path) -> list:
-    try:
-        with os.scandir(core_dir(store_path) / "documents") as found:
-            return sorted([e.name, *_stat(Path(e.path))] for e in found)
-    except OSError:
-        return []
+    return [index_db.generation(store_path)]
 
 
 def _stat(path: Path) -> list[int]:

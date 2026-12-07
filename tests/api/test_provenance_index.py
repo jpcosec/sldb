@@ -4,18 +4,19 @@ from __future__ import annotations
 
 import json
 
-import yaml
-
 import sldb.api as api
 from sldb.cli import main as cli_main
 from sldb.models.provenance_block import attach_block
-from sldb.store.io import invalidate_index_cache
+from sldb.store.io import index_db, invalidate_index_cache
+from sldb.store.layout import documents_shard_path
 
 from .conftest import PAYLOAD
 
 
 def _entry(api_store, name: str) -> dict:
-    return yaml.safe_load((api_store.store / "core" / "documents" / "TicketDoc" / f"{name}.yaml").read_text(encoding="utf-8"))
+    """The document's row in the index, read past every cache."""
+    _, data = index_db.read(index_db.key_of(documents_shard_path(api_store.store, "TicketDoc", name)))
+    return data
 
 
 def test_the_entry_records_the_block_and_none_when_the_document_has_none(api_store):

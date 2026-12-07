@@ -39,8 +39,11 @@ about: ⸢rev•about⸥
 
 
 @pytest.fixture
-def store_with_invalid(tmp_path):
-    """Three memos; `a` and `b` then edited by hand into a status the model rejects."""
+def store_with_invalid(tmp_path, monkeypatch):
+    """Three memos; `a` and `b` then edited by hand into a status the model rejects. The hand
+    edits stay unindexed (`SLDB_TRUST_CHAIN`, inherited by the writes' processes): since the
+    SQLite index a read would absorb them, and these tests are about writes beside them."""
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")
     py = str(tmp_path)
     (tmp_path / f"{MODULE}.py").write_text(_MODELS, encoding="utf-8")
     sys.modules.pop(MODULE, None)

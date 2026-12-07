@@ -209,10 +209,13 @@ def test_delete_removes_the_file_and_the_document_only_when_confirmed(repo):
     assert store_is_whole(repo)
 
 
-def test_an_edit_outside_sldb_is_seen_and_then_absorbed(repo):
+def test_an_edit_outside_sldb_is_absorbed_on_the_next_read(repo):
+    """The SQLite index re-indexes a file whose mtime/size and hash moved on the next read
+    (2026-12-07): no `stores update` in between. `stores update` still runs and changes nothing."""
     path = repo / DOC
     path.write_text(path.read_text().replace("# SLDB Example Guide", "# Editada a mano"))
-    assert not store_is_whole(repo)
+    assert field(repo, "title") == "Editada a mano"
+    assert store_is_whole(repo)
     op(repo, "stores_update")
     assert store_is_whole(repo)
     assert field(repo, "title") == "Editada a mano"
@@ -241,13 +244,19 @@ def test_move_keeps_the_store_whole_and_follows_the_file(repo):
 
 
 def test_rebuild_index_is_idempotent(repo):
-    def snapshot() -> dict[str, bytes]:
-        return {str(p.relative_to(repo)): p.read_bytes() for p in sorted((repo / ".sldb").rglob("*")) if p.is_file()}
+    def snapshot() -> tuple[dict[str, bytes], dict]:
+        """The files of `.sldb/` but the SQLite index, whose bytes move on any checkpoint, and
+        the index's rows through the API (2026-12-07: the index left the YAML files)."""
+        from sldb.store.io.index_documents import contents
+
+        files = {str(p.relative_to(repo)): p.read_bytes() for p in sorted((repo / ".sldb").rglob("*")) if p.is_file() and not p.name.startswith("index.sqlite")}
+        return files, contents(repo / ".sldb")
 
     op(repo, "stores_rebuild_index")
     first = snapshot()
     op(repo, "stores_rebuild_index")
-    assert snapshot() == first
+    second = snapshot()
+    assert second == first
     assert store_is_whole(repo)
 
 

@@ -25,7 +25,8 @@ from sldb.store.diagnostics import diagnose_store
 from sldb.store.edge_index.cache_keys import edge_cache_key
 from sldb.store.io import load_models_index, load_store_index
 from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
-from sldb.store.io.shards import invalidate_shard_cache
+from sldb.store.io.shards import invalidate_shard_cache, load_edges_shard, save_edges_shard
+from sldb.store.models import DocEdges
 from sldb.store.layout import edges_shard_path
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
@@ -156,15 +157,18 @@ def test_a_tracked_symlink_inside_the_root_is_not_followed_either(world):
     assert _findings(sp, root, py) == {"Memo:b": ("store/symlink-not-read", "alert")}
 
 
-def test_an_edited_file_is_read_and_stale_and_only_that_one(world):
+def test_an_edited_file_is_read_and_reindexed_and_only_that_one(world):
+    """Since the SQLite index (2026-12-07) the read that finds the edit re-indexes the file, so
+    the edge index it returns is current: only the edited file is opened, and nothing is stale."""
     tmp_path, root, sp, _ = world
     path = root / "a.md"
     path.write_text(path.read_text(encoding="utf-8").replace("status: open", "status: closed"), encoding="utf-8")
 
     read = _fresh_read(tmp_path, sp)
 
-    assert [Path(p).name for p in read["md"]] == ["a.md"]
-    assert read["stale"] == ["Memo:a"]
+    assert {Path(p).name for p in read["md"]} == {"a.md"}
+    assert read["stale"] == []
+    assert _fresh_read(tmp_path, sp) == {"md": [], "stale": []}
 
 
 def test_a_touched_file_is_read_found_unchanged_and_not_stale(world):
@@ -175,25 +179,25 @@ def test_a_touched_file_is_read_found_unchanged_and_not_stale(world):
 
     read = _fresh_read(tmp_path, sp)
 
-    assert [Path(p).name for p in read["md"]] == ["a.md"] and read["stale"] == []
+    assert {Path(p).name for p in read["md"]} == {"a.md"} and read["stale"] == []
+    assert _fresh_read(tmp_path, sp) == {"md": [], "stale": []}  # the new stat was recorded
 
 
 def test_a_shard_without_source_stat_is_hashed_as_before_and_filled_by_the_next_build(world):
     tmp_path, root, sp, py = world
     shard_path = edges_shard_path(sp, "Memo", "a")
-    shard = yaml.safe_load(shard_path.read_text(encoding="utf-8"))
-    assert shard["source_stat"] == [(root / "a.md").lstat().st_mtime_ns, (root / "a.md").lstat().st_size]
-    shard.pop("source_stat")
-    shard_path.write_text(yaml.safe_dump(shard, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    shard = load_edges_shard(shard_path, DocEdges)
+    assert shard.source_stat == [(root / "a.md").lstat().st_mtime_ns, (root / "a.md").lstat().st_size]
+    save_edges_shard(shard_path, shard.model_copy(update={"source_stat": None}))
     _as_walked_before_source_stat(sp, root)
     invalidate_composed_edge_indexes()
     invalidate_shard_cache()
 
     read = _fresh_read(tmp_path, sp)
-    assert [Path(p).name for p in read["md"]] == ["a.md"] and read["stale"] == []
+    assert read == {"md": [], "stale": []}  # the document's index row keeps the stat the shard lost
 
     api.rebuild_edges(sp, py)
-    assert yaml.safe_load(shard_path.read_text(encoding="utf-8"))["source_stat"] is not None
+    assert load_edges_shard(shard_path, DocEdges).source_stat is not None
     assert _fresh_read(tmp_path, sp) == {"md": [], "stale": []}
 
 

@@ -11,7 +11,13 @@ from sldb.selfdoc.parser import ParserScanner
 
 
 def project_files(root) -> dict:
-    return {p: p.read_bytes() for p in root.rglob("*") if p.is_file() and not _is_interpreter_cache(p)}
+    """Every file's bytes but the SQLite index's (its bytes move on a read) and its rows instead
+    (`.sldb/core/index.sqlite` since 2026-12-07)."""
+    from sldb.store.io.index_documents import contents
+
+    files = {p: p.read_bytes() for p in root.rglob("*") if p.is_file() and not _is_interpreter_cache(p) and not p.name.startswith("index.sqlite")}
+    stores = [s for s in root.rglob("index.sqlite") if s.parent.name == "core"]
+    return {**files, **{str(s): contents(s.parent.parent) for s in stores}}
 
 
 def _is_interpreter_cache(path: Path) -> bool:

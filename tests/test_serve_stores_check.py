@@ -28,7 +28,8 @@ def test_check_lists_every_model_and_document_when_clean(tmp_path: Path) -> None
         _stop(server, thread)
 
 
-def test_check_reports_file_divergence_and_missing_file(tmp_path: Path) -> None:
+def test_check_reports_file_divergence_and_missing_file(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no stale sweep on open: the check, not a read, meets the hand edit (2026-12-07)
     store, py = _edge_store(tmp_path)
     (tmp_path / "n1.md").write_text("# Editado a mano\n", encoding="utf-8")
     (tmp_path / "i1.md").unlink()

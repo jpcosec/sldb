@@ -95,15 +95,7 @@ module = "api.records"
 
 [[import]]
 file = "api/stores/open_store.py"
-module = "store.migration"
-
-[[import]]
-file = "api/stores/open_store.py"
 module = "store.model_origin"
-
-[[import]]
-file = "api/stores/read_store.py"
-module = "store.migration"
 
 [[import]]
 file = "api/stores/read_store.py"
@@ -244,10 +236,6 @@ module = "store.model_contract"
 [[import]]
 file = "store/hashing.py"
 module = "store.semantic_tags"
-
-[[import]]
-file = "store/io/__init__.py"
-module = "store.io.derived_guard"
 
 [[import]]
 file = "store/link_path.py"

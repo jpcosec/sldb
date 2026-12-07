@@ -12,7 +12,7 @@ from pathlib import Path
 
 from sldb.store import documents_hash
 from sldb.store.io import load_models_index, save_models_index
-from sldb.store.io.shards import prune_shards
+from sldb.store.io.shards import has_shards, prune_shards
 from sldb.store.layout import sections_index_relpath, sections_shards_dir
 from sldb.store.section_doc_contribution import sync_doc_shard
 from sldb.store.section_paths import section_cache_key
@@ -65,7 +65,7 @@ def _sync_model_sections(store_path, m_entry, m_idx, root, report, process_doc_s
     is actually opened and re-synced — an untouched document's sections shard is never read
     just to confirm it agrees with a source_hash that has not moved."""
     entries = {e.name: e for e in documents_hash.entries_of(store_path, m_entry.name)}
-    dirty = documents_hash.dirty_names(store_path, m_entry.name, "sections") if sections_shards_dir(store_path, m_entry.name).is_dir() else None  # no shards: no baseline
+    dirty = documents_hash.dirty_names(store_path, m_entry.name, "sections") if has_shards(sections_shards_dir(store_path, m_entry.name)) else None  # no shards: no baseline
     current = {doc.name for doc in entries.values() if _sync_one_section(store_path, doc, m_entry, root, report, process_doc_sections, dirty is None or doc.name in dirty)}
     if store_path:
         prune_shards(sections_shards_dir(store_path, m_entry.name), current)
@@ -103,5 +103,7 @@ def _shards_kept(shards_dir: Path, m_idx) -> bool:
     """The user cache says the shards are current; they are only if they are still there. A
     deleted `.sldb_cache/` (then `.sldb/runtime/`) left the cache trusting shards that no longer existed, so no
     rebuild (nor `stores update`) brought sections back."""
-    return not m_idx.documents_count or shards_dir.is_dir()
+    from sldb.store.io.shards import has_shards
+
+    return not m_idx.documents_count or has_shards(shards_dir)
 

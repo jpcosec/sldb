@@ -18,10 +18,22 @@ from sldb.store.graph.language.predicate_view import edge, node
 
 def index_view(index: Any, projection: dict[str, dict[str, Any] | None] | None = None) -> dict[str, Any]:
     """The view of `index` (None reads as an empty index)."""
-    docs = {bare(n.id): n for n in (index.nodes.values() if index is not None else ()) if kind(n.id) == "document"}
-    payloads = projection if projection is not None else {i: n.payload for i, n in docs.items()}
+    docs, semantics, own = _of_index(index)
+    payloads = projection if projection is not None else own
     read = lambda i: _node(index, docs, payloads, i)  # noqa: E731
-    return {"node": read, "out": lambda i: _edges(index, i, "edges_from"), "in": lambda i: _edges(index, i, "edges_to"), "ids": lambda: sorted(payloads), **index_semantics(index)}
+    return {"node": read, "out": lambda i: _edges(index, i, "edges_from"), "in": lambda i: _edges(index, i, "edges_to"), "ids": lambda: sorted(payloads), **semantics}
+
+
+_LAST: list[Any] = [None, None]  # [index, (docs, semantics, payloads)]: a board evaluates one index once per task
+
+
+def _of_index(index: Any) -> tuple[dict, dict, dict]:
+    """The document nodes, semantics and own payloads of `index`, kept for the last index seen:
+    composed indexes are cached objects that a write replaces, so identity is the key."""
+    if index is None or _LAST[0] is not index:
+        docs = {bare(n.id): n for n in (index.nodes.values() if index is not None else ()) if kind(n.id) == "document"}
+        _LAST[:] = [index, (docs, index_semantics(index), {i: n.payload for i, n in docs.items()})]
+    return _LAST[1]
 
 
 def _node(index: Any, docs: dict, payloads: dict, export_id: str) -> dict[str, Any] | None:

@@ -129,6 +129,7 @@ from sldb.api.model_registry.registration_query import is_model_registered, regi
 from sldb.api.stores.linked_store import LinkedStore
 from sldb.api.stores.migrate_hash_names import migrate_store_hash_names
 from sldb.api.stores.open_store import open_store
+from sldb.api.stores import stale_refresh as _stale_refresh  # noqa: F401  registers the index build and the stale sweep on open_store
 from sldb.api.stores.read_store import read_store, store_is_prepared
 from sldb.api.stores.store_check import check_store
 from sldb.api.stores.store_fingerprint import store_fingerprint

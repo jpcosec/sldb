@@ -21,6 +21,7 @@ from sldb.store.io import (
     load_models_index,
     save_documents_index,
 )
+from sldb.store.io import index_db
 from sldb.store.layout import store_index_path
 
 
@@ -42,7 +43,7 @@ def test_store_index_roundtrip(tmp_path):
     )
     save_store_index(tmp_path, index)
     assert load_store_index(tmp_path) == index
-    assert store_index_path(tmp_path).exists()
+    assert index_db.read(index_db.key_of(store_index_path(tmp_path))) is not None
 
 
 def test_store_index_empty_defaults(tmp_path):
@@ -62,7 +63,7 @@ def test_models_index_roundtrip(tmp_path):
         documents_index=".sldb/documents/Dictionary.yaml",
         hash_b="def456",
     )
-    path = tmp_path / "Dictionary.yaml"
+    path = tmp_path / ".sldb" / "core" / "models" / "Dictionary.yaml"
     save_models_index(path, index)
     assert load_models_index(path) == index
 
@@ -109,7 +110,10 @@ def test_sections_index_roundtrip(tmp_path):
             ),
         ]
     )
-    path = tmp_path / "sections_index.yaml"
+    # The path is the key (`<store>/runtime/sections/<model>.yaml`): its rows live in the
+    # store's SQLite index, so the store is three parents up, inside tmp_path.
+    (tmp_path / ".sldb").mkdir()
+    path = tmp_path / ".sldb" / "runtime" / "sections" / "Roadmap.yaml"
     save_sections_index(path, index)
     loaded = load_sections_index(path)
     assert loaded == index

@@ -20,6 +20,9 @@ dist/
 
 .sldb_cache/
 .sldb/.config/
+# The SQLite index (`.sldb/core/index.sqlite`), derived from .sldb/store.yaml and the Markdown,
+# built again on the next open when missing (2026-12-07; it held the versioned YAML index before).
+.sldb/core/
 # Derived from .sldb/store.yaml, the tracked Markdown and the models: `sldb stores build`
 # regenerates them (docs/architecture/derived-store-boundary.md).
 knowledge/symbols/

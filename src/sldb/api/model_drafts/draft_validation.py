@@ -70,7 +70,7 @@ def _install_draft(store: str | Path | None, model_name: str, source: ModelSourc
 
 def _install_and_reindex(store: str | Path | None, model_name: str, source: ModelSource, new_type: type, plan: list[BackfillDoc], pythonpath: str | None, modules: set[str], actor: str | None, backfill: bool) -> int:
     paths = [source.path, source.draft_path, *store_index_files(store), *(b.path for b in plan)]
-    with restored_on_failure(paths):
+    with restored_on_failure(paths, store):
         if backfill:
             apply_backfill(store, model_name, new_type, plan, actor)
         source.path.write_text(source.draft_path.read_text(encoding="utf-8"), encoding="utf-8")

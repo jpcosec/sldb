@@ -15,7 +15,7 @@ from typing import Any
 
 from sldb.api.stores.policy_subject import Subject
 
-ERRORS = frozenset({"missing", "model-unresolved", "unbuilt", "link-broken", "check", "unparseable", "invalid", "unavailable", "core-ignored", "include-conflict", "doc-invalid"})
+ERRORS = frozenset({"missing", "model-unresolved", "unbuilt", "link-broken", "check", "unparseable", "invalid", "unavailable", "declaration-ignored", "include-conflict", "doc-invalid"})
 LEVELS = {"error": "error", "alert": "alert", "reindex": "alert", "ignore": None, "allow": None}
 
 

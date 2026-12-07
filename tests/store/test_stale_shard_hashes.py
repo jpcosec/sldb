@@ -16,7 +16,7 @@ from sldb.cli import main as cli_main
 from sldb.cli.commands.store_update import update_store
 from sldb.store import documents_hash
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
-from sldb.store.io.utils import yaml_dump, yaml_load
+from sldb.store.io.shards import load_document_shard, save_document_shard, shard_rev
 from sldb.store.layout import documents_shard_path
 
 from tests.store.test_documents_shards import _Args, _store
@@ -34,12 +34,12 @@ def _doc_names(store: Path, root: Path) -> list[str]:
     return [d.name for d in load_documents_index(root / m_idx.documents_index).documents]
 
 
-def _strip_field_hashes(path: Path) -> str:
-    """The shard as a store written before per-field hashes existed: map empty, hash kept."""
-    data = yaml_load(path.read_text(encoding="utf-8"))
-    original = data["content_hash"]
-    data.pop("field_hashes", None)
-    path.write_text(yaml_dump(data), encoding="utf-8")
+def _strip_field_hashes(path: Path, content_hash: str | None = None) -> str:
+    """The shard as a store written before per-field hashes existed: map empty, hash kept
+    (or replaced by `content_hash`, one nothing verified)."""
+    entry = load_document_shard(path)
+    original = entry.content_hash
+    save_document_shard(path, entry.model_copy(update={"field_hashes": {}, "content_hash": content_hash or original}))
     return original
 
 
@@ -52,15 +52,15 @@ def test_update_recomputes_a_content_hash_it_cannot_trust(tmp_path: Path):
     store, root = _store(tmp_path, 1)
     name = _doc_names(store, root)[0]
     shard = _shard(store, root, name)
-    original = _strip_field_hashes(shard)
-    shard.write_text(shard.read_text(encoding="utf-8").replace(original, "d" * 64), encoding="utf-8")
+    original = _strip_field_hashes(shard, "d" * 64)
+    assert load_document_shard(shard).content_hash == "d" * 64
     _reopen(store)
 
     update_store(_Args(store, root))
 
-    reloaded = yaml_load(shard.read_text(encoding="utf-8"))
-    assert reloaded["content_hash"] == original
-    assert reloaded["field_hashes"]
+    reloaded = load_document_shard(shard)
+    assert reloaded.content_hash == original
+    assert reloaded.field_hashes
     assert cli_main(["stores", "check", "--store", str(store), "--pythonpath", str(root)]) == 0
 
 
@@ -72,17 +72,18 @@ def test_update_backfills_field_hashes_of_an_older_shard(tmp_path: Path):
 
     update_store(_Args(store, root))
 
-    reloaded = yaml_load(shard.read_text(encoding="utf-8"))
-    assert reloaded["content_hash"] == original
-    assert reloaded["field_hashes"]
+    reloaded = load_document_shard(shard)
+    assert reloaded.content_hash == original
+    assert reloaded.field_hashes
 
 
 def test_update_leaves_an_already_current_shard_untouched(tmp_path: Path):
     store, root = _store(tmp_path, 1)
     shard = _shard(store, root, _doc_names(store, root)[0])
-    before = shard.read_text(encoding="utf-8")
+    before, rev = load_document_shard(shard), shard_rev(shard)
 
     update_store(_Args(store, root))
     update_store(_Args(store, root))
 
-    assert shard.read_text(encoding="utf-8") == before
+    assert load_document_shard(shard) == before
+    assert shard_rev(shard) == rev

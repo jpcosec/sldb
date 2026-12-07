@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Callable
 
 from sldb.api.stores.store_discovery import _find_default_store, _resolve_store_arg
 from sldb.api.stores.store_location import StoreLocation
 from sldb.store.documents_hash import new_operation as new_documents_hash_operation
 from sldb.store.layout import project_root, store_exists
-from sldb.store.migration import migrate_store_layout
 from sldb.store.model_origin import add_owner_import_roots
 from sldb.store.runtime_cache_signature import new_operation
 
@@ -35,8 +35,21 @@ def open_store(store: str | Path | None = None, mode: str = "default") -> StoreL
     store_path = _resolve_store_arg(str(store)) if store else _find_default_store(mode)
     root = project_root(store_path)
     if store_exists(store_path):
-        migrate_store_layout(store_path, root)
+        _run(BEFORE_OPEN, store_path, root)  # the SQLite index, built from the sources when absent
         add_owner_import_roots(store_path)  # inherited models import from their owner
+        _run(AFTER_OPEN, store_path, root)  # files edited behind sldb's back, re-indexed
     new_operation(store_path)
     new_documents_hash_operation(store_path)
     return StoreLocation(store_path=store_path, project_root=root)
+
+
+#: What runs on every open of an existing store, `(store_path, project_root) -> None`, in order.
+#: The index's build (`index_build`) and its stale sweep (`stale_refresh`) register themselves
+#: here from `sldb.api`'s import: they live in an outer ring and this module may not import them.
+BEFORE_OPEN: list[Callable[[Path, Path], object]] = []
+AFTER_OPEN: list[Callable[[Path, Path], object]] = []
+
+
+def _run(hooks: list[Callable[[Path, Path], object]], store_path: Path, root: Path) -> None:
+    for hook in hooks:
+        hook(store_path, root)

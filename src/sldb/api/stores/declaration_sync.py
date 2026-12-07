@@ -1,5 +1,5 @@
-"""Keep `.sldb/store.yaml` true when a model is registered or a document is tracked or
-untracked through the API.
+"""Keep `.sldb/store.yaml` true when a model is registered, a document is tracked or
+untracked through the API (links and predicates: `declaration_links`).
 
 A declaration lists files by path where no glob says it; a file tracked or untracked by any
 command (`docs track`, `docs untrack`, `deskops retire`...) that left the file stale made a
@@ -96,3 +96,4 @@ def forget_tracked(store_path: Path, path: str) -> None:
             rule["paths"] = [e for e in rule["paths"] if (e if isinstance(e, str) else e["path"]) != path]
     declaration.include = [r for r in declaration.include if "paths" not in r or r["paths"]]
     save_declaration(store_path, declaration)
+

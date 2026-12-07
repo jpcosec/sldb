@@ -30,6 +30,8 @@ def load_project_store(root: Path, document_paths: list[str]) -> ProjectStore | 
         `{path: status}` of the tracked documents.
     """
     store = root / ".sldb"
-    if not (store / "core" / "store_index.yaml").is_file():
+    from sldb.store.io import index_db
+
+    if not index_db.has_store(store):
         return None
     return ProjectStore(index=load_edge_index(store, include_linked=False), tracked=tracked_documents(store, document_paths))

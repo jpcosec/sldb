@@ -177,20 +177,36 @@ def _git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, capture_output=True, text=True, check=True).stdout
 
 
-def test_a_conflicted_derived_index_says_which_command_to_run(tmp_path):
-    """The exact message, for the store index and for a model index, with markers or unparseable."""
-    from sldb.core.exceptions import SLDBStoreError
-    from sldb.store.io import invalidate_index_cache, load_models_index, load_store_index
+def _declare(store_path: Path) -> Path:
+    """The store's `store.yaml`, as `stores declare` writes it."""
+    from sldb.api.stores.apply_declaration import DeclaredStore
 
-    store_path, _ = _setup_store(tmp_path)
-    index_file, model_file = store_path / "core" / "store_index.yaml", store_path / "core" / "models" / "MyDoc.yaml"
-    index_file.write_text("<<<<<<< HEAD\nstore_hash: a\n=======\nstore_hash: b\n>>>>>>> other\n", encoding="utf-8")
-    model_file.write_text("name: [unclosed\n", encoding="utf-8")
+    declared = DeclaredStore.at(store_path)
+    declared.save_declaration(declared.declare())
+    return store_path / "store.yaml"
+
+
+def test_rebuild_index_joins_a_conflicted_store_yaml_and_indexes_both_sides(tmp_path):
+    """The index is derived and never merged; what git can leave conflicted is the source,
+    `store.yaml`: rebuild-index joins both sides' include rules and indexes every file they name."""
+    from sldb.store.io import invalidate_index_cache, load_documents_index, load_models_index, load_store_index
+    from sldb.store.io.derived_guard import has_conflict_markers
+
+    store_path, doc_path = _setup_store(tmp_path)
+    declaration = _declare(store_path)
+    (tmp_path / "doc2.md").write_text(doc_path.read_text(encoding="utf-8").replace("Hello", "Other"), encoding="utf-8")
+    text = declaration.read_text(encoding="utf-8")
+    ours = "- model: MyDoc\n  paths:\n  - doc.md\n"
+    assert ours in text
+    theirs = ours + "  - doc2.md\n"
+    declaration.write_text(text.replace(ours, f"<<<<<<< HEAD\n{ours}=======\n{theirs}>>>>>>> other\n"), encoding="utf-8")
+    assert cli_main(["stores", "rebuild-index", "--store", str(store_path)]) == 0
+    assert not has_conflict_markers(declaration.read_text(encoding="utf-8"))
     invalidate_index_cache()
-    for path, load in ((index_file, lambda: load_store_index(store_path)), (model_file, lambda: load_models_index(model_file))):
-        with pytest.raises(SLDBStoreError) as raised:
-            load()
-        assert str(raised.value) == f"{path} is a derived index that git could not merge: run `sldb stores rebuild-index` (and `sldb stores merge-driver --install` once per clone)"
+    m_entry = next(m for m in load_store_index(store_path).models if m.name == "MyDoc")
+    m_idx = load_models_index(tmp_path / m_entry.models_index)
+    paths = {d.path for d in load_documents_index(tmp_path / m_idx.documents_index).documents}
+    assert paths == {"doc.md", "doc2.md"}
 
 
 def test_merge_driver_install_is_idempotent(tmp_path):
@@ -207,6 +223,7 @@ def test_merge_driver_install_is_idempotent(tmp_path):
 def test_stores_init_alerts_when_another_branch_already_has_a_store(tmp_path, capsys):
     _git(tmp_path, "init", "-q", "-b", "main")
     cli_main(["stores", "init", "--path", str(tmp_path)])
+    _declare(tmp_path / ".sldb")  # what git versions of a store: its declaration (the index is ignored)
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-qm", "store")
     _git(tmp_path, "checkout", "-q", "--orphan", "dev")

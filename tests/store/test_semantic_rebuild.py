@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.store.layout import cache_dir
+from sldb.store.io.shards import delete_shard
+from sldb.store.layout import cache_dir, sections_shard_path
 from sldb.store.section_rebuild import rebuild_sections_indexes
 
 from sldb.store.semantic import RebuildReport
@@ -109,6 +110,8 @@ def test_missing_documents_log_one_summary_warning(tmp_path, monkeypatch, caplog
         for i in range(5):
             api.create_document(sp, "Note", root / "notes" / f"n{i}.md", {"title": f"n{i}", "what": "W."}, f"n{i}", str(tmp_path))
             (root / "notes" / f"n{i}.md").unlink()
+        for i in range(5):  # the sections records live in the index, not the cache: drop them so the rebuild runs
+            delete_shard(sections_shard_path(sp, "Note", f"n{i}"))
         shutil.rmtree(cache_dir(sp), ignore_errors=True)
         shutil.rmtree(tmp_path / "cache", ignore_errors=True)
         caplog.clear()

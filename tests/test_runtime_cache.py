@@ -14,7 +14,6 @@ a row within the same operation, which is what the old, stricter test below used
 
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -24,6 +23,7 @@ from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.store_context import get_store_context
 from sldb.store.codec import default_codec
 from sldb.store.io import load_documents_index, load_models_index, load_store_index, save_documents_index
+from sldb.store.io.shards import shard_rev
 from sldb.store.layout import documents_shard_path
 from sldb.store.query import load_runtime_documents
 from sldb.store.runtime_cache import invalidate_runtime_cache
@@ -161,9 +161,9 @@ def test_a_save_that_changes_nothing_leaves_the_file_alone(tmp_path: Path):
     idx = load_documents_index(d_path)
     save_documents_index(d_path, idx)
     save_documents_index(d_path, idx)
-    stamp = os.stat(shard).st_mtime_ns
+    stamp = shard_rev(shard)  # the row's revision: the index is SQLite since 2026-12-07
     save_documents_index(d_path, load_documents_index(d_path))
-    assert os.stat(shard).st_mtime_ns == stamp
+    assert shard_rev(shard) == stamp
 
 
 def test_a_trusted_chain_skips_the_leaf_sweep(tmp_path: Path, monkeypatch):

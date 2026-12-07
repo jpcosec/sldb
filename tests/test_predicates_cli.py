@@ -1,9 +1,8 @@
 import json
 
-import yaml
 
 from sldb.cli import main as cli_main
-from sldb.store.io import load_store_index
+from sldb.store.io import load_store_index, save_store_index
 
 
 def test_store_init_seeds_editable_predicates(tmp_path, capsys):
@@ -78,10 +77,9 @@ def test_predicates_add_list_validate_and_remove(tmp_path, capsys):
 def test_predicates_validate_reports_duplicate_yaml_entries(tmp_path, capsys):
     assert cli_main(["stores", "init", "--path", str(tmp_path)]) == 0
     store = tmp_path / ".sldb"
-    index_file = store / "core" / "store_index.yaml"
-    payload = yaml.safe_load(index_file.read_text(encoding="utf-8"))
-    payload["predicates"].append(dict(payload["predicates"][0]))
-    index_file.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+    index = load_store_index(store)  # the index row: SQLite since 2026-12-07
+    index.predicates.append(index.predicates[0].model_copy())
+    save_store_index(store, index)
     capsys.readouterr()
 
     assert (

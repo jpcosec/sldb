@@ -2,8 +2,8 @@
 `.sldb/runtime/{semantic,sections}/<Model>/<doc>.yaml`. The invariant: the aggregate
 `load_semantic_index`/`load_sections_index` compose from shards equals what extracting every
 document directly (bypassing the whole index machinery) would produce — after add, change,
-and untrack. Also: untracking removes the shard, and a store still in the old single-file
-shape is migrated into shards (and the old files removed) the next time it is touched."""
+and untrack. Also: untracking removes the shard, and a store whose index is lost is built
+again from its sources into the same shards on its next open."""
 
 from __future__ import annotations
 
@@ -12,17 +12,10 @@ from pathlib import Path
 from sldb.cli import main as cli_main
 from sldb.cli.commands.store_update import update_store
 from sldb.api.model_registry.model_reference import resolve_model_ref
-from sldb.store.io import load_documents_index, load_models_index, load_sections_index, load_semantic_index, load_store_index
-from sldb.store.io.utils import yaml_dump
-from sldb.store.layout import (
-    project_root,
-    sections_index_relpath,
-    sections_shards_dir,
-    semantic_index_path,
-    semantic_shards_dir,
-    store_index_path,
-)
-from sldb.store.migration import migrate_store_layout
+from sldb.api import open_store
+from sldb.store.io import index_db, load_documents_index, load_models_index, load_sections_index, load_semantic_index, load_store_index, save_models_index, save_store_index
+from sldb.store.io.shards import shard_exists
+from sldb.store.layout import sections_shard_path, semantic_shard_path
 from sldb.store.section_rebuild import _extract_sections
 from sldb.store.semantic_tags import collect_document_semantic_tags
 
@@ -126,45 +119,46 @@ def test_shard_aggregate_equals_direct_extraction_after_writes(tmp_path: Path):
 def test_untrack_deletes_the_shards_not_just_the_aggregate_entry(tmp_path: Path):
     store, root = _store(tmp_path, 3)
     update_store(_Args(store, root))
-    sem_dir, sec_dir = semantic_shards_dir(store, "Note"), sections_shards_dir(store, "Note")
-    assert (sem_dir / "note-1.yaml").exists()
-    assert (sec_dir / "note-1.yaml").exists()
+    sem, sec = semantic_shard_path(store, "Note", "note-1"), sections_shard_path(store, "Note", "note-1")
+    assert shard_exists(sem)
+    assert shard_exists(sec)
     assert cli_main(["docs", "untrack", "note-1", "--store", str(store), "--pythonpath", str(root)]) == 0
     update_store(_Args(store, root))
-    assert not (sem_dir / "note-1.yaml").exists()
-    assert not (sec_dir / "note-1.yaml").exists()
+    assert not shard_exists(sem)
+    assert not shard_exists(sec)
 
 
-def test_migrates_a_legacy_single_file_store_into_shards(tmp_path: Path):
+def _declare(store: Path) -> None:
+    """The store's `store.yaml`, as `stores declare` writes it: the sources the index is built from."""
+    from sldb.api.stores.apply_declaration import DeclaredStore
+
+    declared = DeclaredStore.at(store)
+    declared.save_declaration(declared.declare())
+
+
+def _wipe_index(store: Path) -> None:
+    import shutil
+
+    from sldb.ports.sqlite import forget
+
+    forget(index_db.db_path_of(store))
+    for path in (store / "core").glob(index_db.DB_NAME + "*"):
+        path.unlink()
+    shutil.rmtree(store.parent / ".sldb_cache", ignore_errors=True)
+
+
+def test_a_lost_index_is_built_again_into_the_same_shards(tmp_path: Path):
     store, root = _store(tmp_path, 3)
     update_store(_Args(store, root))
     ref_tags, ref_secs = _reference(root, store)
 
-    # Simulate a store still on the old single-file shape: write the legacy files by hand,
-    # and remove the shards a real capa-5 store would already have.
-    m_idx_path = None
-    for m in load_store_index(store).models:
-        if m.name == "Note":
-            m_idx_path = root / m.models_index
-    m_idx = load_models_index(m_idx_path)
-    legacy_semantic = {"tags": {}, "documents": {n: {"model": "Note", "path": f"note-{n.split('-')[1]}.md", "tags": t} for n, t in ref_tags.items()}}
-    semantic_index_path(store).parent.mkdir(parents=True, exist_ok=True)
-    semantic_index_path(store).write_text(yaml_dump(legacy_semantic), encoding="utf-8")
-    legacy_sections_path = root / sections_index_relpath(store, "Note")
-    legacy_sections = {"documents": [{"doc_name": n, "sections": [{"path": t.lower(), "title": t, "breadcrumbs": [t], "semantic_tags": [], "slug": t.lower(), "level": 2} for t in titles]} for n, titles in ref_secs.items()]}
-    legacy_sections_path.parent.mkdir(parents=True, exist_ok=True)
-    legacy_sections_path.write_text(yaml_dump(legacy_sections), encoding="utf-8")
-    import shutil
-
-    shutil.rmtree(semantic_shards_dir(store, "Note").parent, ignore_errors=True)
-    shutil.rmtree(sections_shards_dir(store, "Note"), ignore_errors=True)
-
-    assert semantic_index_path(store).exists()
-    assert legacy_sections_path.exists()
-    migrate_store_layout(store, root)
-    assert not semantic_index_path(store).exists()
-    assert not legacy_sections_path.exists()
-    assert (semantic_shards_dir(store, "Note") / "note-0.yaml").exists()
+    _declare(store)
+    _wipe_index(store)
+    assert not shard_exists(semantic_shard_path(store, "Note", "note-0"))
+    open_store(store)
+    update_store(_Args(store, root))
+    assert shard_exists(semantic_shard_path(store, "Note", "note-0"))
+    assert shard_exists(sections_shard_path(store, "Note", "note-0"))
     got_tags, got_secs = _composed(root, store)
     assert got_tags == ref_tags
     assert got_secs == ref_secs
@@ -173,24 +167,21 @@ def test_migrates_a_legacy_single_file_store_into_shards(tmp_path: Path):
 # -- merging two branches that touched .sldb/ (stores rebuild-index, stores merge-driver) --------
 
 
-def _conflicted(ours: str, theirs: str) -> str:
-    """A file the way git leaves it when both branches changed it."""
-    return f"<<<<<<< HEAD\n{ours}=======\n{theirs}>>>>>>> other-branch\n"
-
-
-def test_rebuild_index_turns_conflicted_indexes_into_the_clean_ones(tmp_path: Path):
+def test_rebuild_index_turns_a_stale_index_into_the_clean_one(tmp_path: Path):
+    """After a merge the index may hold hashes neither branch's Markdown gives: rebuild-index
+    recomputes every one of them from the sources."""
     store, root = _store(tmp_path, 3)
     update_store(_Args(store, root))
-    index_file = store_index_path(store)
+    _declare(store)
     model_file = root / next(m for m in load_store_index(store).models if m.name == "Note").models_index
-    clean = {index_file: index_file.read_text(encoding="utf-8"), model_file: model_file.read_text(encoding="utf-8")}
-    other_side = {index_file: "store_hash: " + "a" * 64 + "\n", model_file: clean[model_file].replace("documents_count: 3", "documents_count: 9")}
-    roster, root_hash = load_models_index(model_file).roster_hash, load_store_index(store).store_hash
-    for path, text in clean.items():  # this branch's side carries stale hashes, the other a different count
-        stale = text.replace(roster, "b" * 64).replace(root_hash, "c" * 64)
-        path.write_text(_conflicted(stale, other_side[path]), encoding="utf-8")
+    clean_model, clean_index = load_models_index(model_file), load_store_index(store)
+    save_models_index(model_file, clean_model.model_copy(update={"roster_hash": "b" * 64, "documents_count": 9}))
+    save_store_index(store, clean_index.model_copy(update={"store_hash": "c" * 64}))
+    assert load_store_index(store).store_hash != clean_index.store_hash
     assert cli_main(["stores", "rebuild-index", "--store", str(store)]) == 0
-    assert {path: path.read_text(encoding="utf-8") for path in clean} == clean
+    assert load_models_index(model_file).roster_hash == clean_model.roster_hash
+    assert load_models_index(model_file).documents_count == 3
+    assert load_store_index(store).store_hash == clean_index.store_hash
 
 
 def test_merge_driver_joins_the_include_rules_of_store_yaml(tmp_path: Path):

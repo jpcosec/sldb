@@ -138,11 +138,12 @@ def test_an_alert_rule_lets_the_write_pass_and_reports_it_in_warnings(world: Wor
 
 
 def test_a_document_not_yet_indexed_is_refused_by_a_rule_on_its_base_family(world: World) -> None:
+    from sldb.store.io.shards import delete_shard
     from sldb.store.layout import edges_shard_path
 
     world.rule("closed", moment="on_write")
     world.doc("Sub", "s1", {"title": "s1", "status": "closed"})
-    edges_shard_path(world.store, "Sub", "s1").unlink()
+    delete_shard(edges_shard_path(world.store, "Sub", "s1"))
     assert api.edge_node(world.store, "Sub:s1") is None
     before = (world.root / "s1.md").read_text(encoding="utf-8")
     with pytest.raises(SLDBRuleViolationError, match="rules/closed"):

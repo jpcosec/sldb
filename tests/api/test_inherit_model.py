@@ -125,7 +125,9 @@ def test_the_graph_shows_the_link_and_where_a_model_comes_from(stores):
 
 def test_a_store_that_owns_its_models_writes_no_origin_key(stores):
     owner, local, sp = stores
-    raw = yaml.safe_load((owner / ".sldb" / "core" / "store_index.yaml").read_text(encoding="utf-8"))
+    from sldb.store.io import load_store_index
+
+    raw = load_store_index(owner / ".sldb").model_dump(exclude_none=True)  # the index row, as the YAML file was
     assert all("origin" not in m for m in raw["models"])
 
 
@@ -193,8 +195,10 @@ def test_a_child_store_check_does_not_fail_on_its_owners_edges(stores):
     (owner / "theirs.md").write_text("# Theirs\n", encoding="utf-8")
     track_document_file(owner / ".sldb", "NoteDoc", owner / "theirs.md", "theirs", str(owner))
     inherit_model(sp, "deskops:NoteDoc")
-    for shard in (owner / ".sldb_cache" / "edges").rglob("theirs.yaml"):
-        shard.unlink()                                       # the owner's shard is gone: stale there
+    from sldb.store.io.shards import delete_shard
+    from sldb.store.layout import edges_shard_path
+
+    delete_shard(edges_shard_path(owner / ".sldb", "NoteDoc", "theirs"))  # the owner's shard is gone: stale there
     report = check_edges(sp)
     assert report.ok and report.stale == []
     assert report.linked_stale == ["deskops:NoteDoc:theirs"]

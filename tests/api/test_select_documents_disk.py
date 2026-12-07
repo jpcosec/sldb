@@ -83,14 +83,15 @@ def test_a_view_gives_the_same_result_and_revision_with_and_without_the_file(wor
 
 
 def _stamps(store_path: Path) -> dict[Path, tuple[int, int]]:
-    """The mtimes of every directory and top-level file of the edge shards and of the document shards."""
-    found: dict[Path, tuple[int, int]] = {}
-    index = store_path / "core" / "store_index.yaml"
-    found[index] = (index.stat().st_atime_ns, index.stat().st_mtime_ns)
-    for base in (store_path.parent / ".sldb_cache" / "edges", store_path / "core" / "documents"):
-        found[base] = (base.stat().st_atime_ns, base.stat().st_mtime_ns)
-        for entry in base.iterdir():
-            found[entry] = (entry.stat().st_atime_ns, entry.stat().st_mtime_ns)
+    """The times of the index (the SQLite database, its WAL and shared memory, and the directory
+    holding them): every file a key could stat to see a write."""
+    from sldb.store.io import index_db
+
+    db = index_db.db_path_of(store_path)
+    found = {db.parent: (db.parent.stat().st_atime_ns, db.parent.stat().st_mtime_ns)}
+    for path in db.parent.glob(f"{db.name}*"):
+        found[path] = (path.stat().st_atime_ns, path.stat().st_mtime_ns)
+    assert db in found
     return found
 
 

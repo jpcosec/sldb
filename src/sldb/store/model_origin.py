@@ -25,7 +25,7 @@ from sldb.store.model_import_root import import_root
 def linked_store(store_path: Path, alias: str) -> Path | None:
     """The existing store this store links under `alias`, if any."""
     root = project_root(store_path)
-    link = next((s for s in load_store_index(store_path).stores if s.name == alias), None)
+    link = next((s for s in load_store_index(store_path, copy=False).stores if s.name == alias), None)
     if link is None:
         return None
     candidate = resolve_link(root, alias, link.path)
@@ -38,7 +38,7 @@ def owner_entry(store_path: Path, entry: Any) -> tuple[Path, Any] | None:
     owner = linked_store(store_path, entry.origin) if entry.origin else None
     if owner is None:
         return None
-    found = next((m for m in load_store_index(owner).models if m.name == entry.name and not m.origin), None)
+    found = next((m for m in load_store_index(owner, copy=False).models if m.name == entry.name and not m.origin), None)
     return (owner, found) if found is not None else None
 
 

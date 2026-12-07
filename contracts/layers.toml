@@ -360,6 +360,13 @@ paths = [
   "store/hashing.py",
   "store/io/__init__.py",
   "store/io/documents_index.py",
+  "store/io/index_db.py",
+  "store/io/index_key.py",
+  "store/io/index_lists.py",
+  "store/io/index_rows.py",
+  "store/io/index_schema.py",
+  "store/io/index_whole.py",
+  "store/io/index_documents.py",
   "store/io/lock.py",
   "store/io/models_index.py",
   "store/io/sections_index.py",
@@ -367,6 +374,8 @@ paths = [
   "store/io/semantic_index.py",
   "store/io/shard_compose.py",
   "store/io/shards.py",
+  "store/io/shard_cache.py",
+  "store/io/shard_dirs.py",
   "store/io/store_index.py",
   "store/io/utils.py",
   "store/layout.py",
@@ -395,6 +404,7 @@ paths = [
   "store/resolver.py",
   "store/runtime_cache_signature.py",
   "store/section_doc_contribution.py",
+  "store/section_merkle.py",
   "store/section_paths.py",
 ]
 external = []
@@ -947,7 +957,7 @@ does = "grafo de un repositorio desde sus archivos"
 [[axis]]
 id = "enlaces"
 ring = "lib"
-libs = ["documentos"]
+libs = ["admin_del_store", "documentos"]
 paths = [
   "api/documents/move_path_links.py",
   "api/predicates.py",
@@ -1249,6 +1259,7 @@ paths = [
   "api/stores/apply_findings.py",
   "api/stores/build_store.py",
   "api/stores/declaration_sync.py",
+  "api/stores/declaration_links.py",
   "api/stores/declare_store.py",
   "api/stores/declared_files.py",
   "api/stores/declared_includes.py",
@@ -1257,6 +1268,7 @@ paths = [
   "api/stores/include_resolution.py",
   "api/stores/index_commit.py",
   "api/stores/index_refresh.py",
+  "api/stores/unmoved_documents.py",
   "api/stores/init_store.py",
   "api/stores/merged_includes.py",
   "api/stores/migrate_hash_names.py",
@@ -1279,6 +1291,10 @@ paths = [
   "api/stores/unread_documents.py",
   "api/stores/unresolvable_documents.py",
   "api/stores/update_store_indexes.py",
+  "api/stores/index_build.py",
+  "api/stores/index_sources.py",
+  "api/stores/stale_refresh.py",
+  "api/stores/stale_scan.py",
   "store/catalog_reconcile.py",
   "store/derived_rebuild.py",
   "store/diagnostics.py",
@@ -1290,6 +1306,7 @@ paths = [
   "store/diagnostics_models/model_diagnosis.py",
   "store/diagnostics_models/store_diagnosis.py",
   "store/diagnostics_models/unread_verdict.py",
+  "store/diagnostics_models/unmoved_verdict.py",
   "store/diagnostics_models/verdict_notes.py",
   "store/edge_rebuild.py",
   "store/edge_sync.py",
@@ -1394,7 +1411,7 @@ why = "el vocabulario común: lo usan 24 módulos y no importa a ninguno (core/e
 [[unit]]
 id = "grafo"
 axes = ["grafo"]
-needs = 12
+needs = 11
 needed_by = 20
 extractable_today = false
 why = "el centro: 20 módulos lo usan"
@@ -1530,7 +1547,7 @@ why = "punta: grafo de un repositorio"
 [[unit]]
 id = "enlaces"
 axes = ["enlaces"]
-needs = 5
+needs = 6
 needed_by = 1
 extractable_today = false
 why = "punta: enlaces en el texto"
@@ -1571,7 +1588,7 @@ why = "enlazar stores y migrar formatos"
 id = "git_encima"
 axes = ["git_encima"]
 needs = 4
-needed_by = 3
+needed_by = 2
 extractable_today = false
 why = "lo que se hace con git por encima del puerto"
 
@@ -1579,7 +1596,7 @@ why = "lo que se hace con git por encima del puerto"
 id = "admin_del_store"
 axes = ["admin_del_store"]
 needs = 15
-needed_by = 13
+needed_by = 14
 extractable_today = false
 why = "punta: compone casi todo lo demás"
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -18,9 +19,16 @@ from pydantic import ValidationError
 import sldb.api as api
 from sldb.cli import main as cli_main
 from sldb.core.exceptions import SLDBValidationError
+from sldb.store.io import index_documents
 from tests.test_serve import _request_json, _serve, _stop
 
 MODULE = "sldb_write_paths_test_models"
+
+
+def _bookkeeping(path: Path) -> bool:
+    return path.name.startswith("index.sqlite") or path.name == "documents_dirty.json"
+
+
 MODELS = '''from pydantic import Field, model_validator
 from sldb import StructuredNLDoc
 
@@ -50,9 +58,14 @@ class Guarded:
         api.create_document(self.store, "GuardedDoc", "g1.md", INITIAL, "g1", self.py)
         self.before = self.state()
 
-    def state(self) -> dict[str, str]:
-        """sha256 of every file of the project: the Markdown, `.sldb/` entries, `.sldb_cache/` shards."""
-        return {p.relative_to(self.root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(self.root.rglob("*")) if p.is_file() and "locks" not in p.parts}
+    def state(self) -> dict[str, Any]:
+        """sha256 of every file of the project (the Markdown, `.sldb/store.yaml`, what is left in
+        `.sldb_cache/`) and the rows of the index (entries and derived shards). The SQLite files and
+        the dirty marker move on any read or checkpoint even when no row changed, so the index is
+        compared by its rows, not by their bytes."""
+        files: dict[str, Any] = {p.relative_to(self.root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(self.root.rglob("*")) if p.is_file() and "locks" not in p.parts and not _bookkeeping(p)}
+        files["index"] = index_documents.contents(self.store)
+        return files
 
     def unchanged(self) -> bool:
         return self.state() == self.before and api.check_store(self.store, self.root, self.py)["ok"]

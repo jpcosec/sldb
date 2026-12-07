@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from sldb.api.stores.declaration_links import declare_link
 from sldb.api.stores.doc_ref import LINK_NAME, LOCAL
 from sldb.api.stores.linked_store import LinkedStore
 from sldb.api.stores.open_store import open_store
@@ -93,4 +94,5 @@ def record_store_link(sp: Path, root: Path, other: Path, name: str, *, raw: str 
     rel = raw if raw and kept_as_written(raw) else os.path.relpath(other, root)
     idx.stores.append(StoreEntry(name=name, path=rel))
     save_store_index(sp, idx)
+    declare_link(sp, name, rel)
     return rel

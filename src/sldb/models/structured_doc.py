@@ -1,4 +1,5 @@
 from __future__ import annotations
+import copy
 import os
 from importlib import import_module
 from pathlib import Path
@@ -87,7 +88,15 @@ class StructuredNLDoc(BaseModel):
     def _extract_composed_payload(self, model_type: type[StructuredNLDoc], path: Path) -> dict[str, Any]:
         from sldb.runtime.validation import extract_model_data
         with open(os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)), encoding="utf-8") as f:
-            return extract_model_data(model_type, f.read())
+            st = os.fstat(f.fileno())
+            key = (model_type, str(path), st.st_mtime_ns, st.st_size)
+            if (hit := _EXTRACTED.get(key)) is None:  # one operation renders the same refs several times
+                if len(_EXTRACTED) > 2048: _EXTRACTED.clear()
+                hit = _EXTRACTED[key] = extract_model_data(model_type, f.read())
+            return copy.deepcopy(hit)
+
+
+_EXTRACTED: dict[tuple, dict[str, Any]] = {}
 
 
 def _format_field_val(val: Any, payload: dict[str, Any], template: str) -> str:

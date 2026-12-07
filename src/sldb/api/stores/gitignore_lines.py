@@ -1,4 +1,5 @@
-"""The lines sldb owns in the project's `.gitignore`: `.sldb_cache/` in, `.sldb/core/` and `.sldb/runtime/` out.
+"""The lines sldb owns in the project's `.gitignore`: `.sldb_cache/` and `.sldb/core/` in (the
+SQLite index lives in `.sldb/core/` since 2026-12-07), `.sldb/runtime/` out.
 
 The file edited is the one at the project root, the parent of `.sldb/`. `stores init` adds the
 cache line when no line already says it; `stores migrate-layout` also drops the two lines that
@@ -11,7 +12,8 @@ from __future__ import annotations
 from pathlib import Path
 
 CACHE_LINE = ".sldb_cache/"
-_OLD_SPLIT = frozenset({".sldb/core", ".sldb/runtime"})
+INDEX_LINE = ".sldb/core/"
+_OLD_SPLIT = frozenset({".sldb/runtime"})
 
 
 def pattern_of(line: str) -> str | None:
@@ -23,11 +25,12 @@ def pattern_of(line: str) -> str | None:
 
 
 def ensure_cache_ignored(gitignore: Path) -> bool:
-    """Add `.sldb_cache/` unless a line already names it; True when the line was added."""
+    """Add `.sldb_cache/` and `.sldb/core/` unless a line already names each; True when one was added."""
     lines = _lines(gitignore)
-    if any(pattern_of(line) == CACHE_LINE.strip("/") for line in lines):
+    missing = [line for line in (CACHE_LINE, INDEX_LINE) if not any(pattern_of(have) == line.strip("/") for have in lines)]
+    if not missing:
         return False
-    _write(gitignore, [*lines, CACHE_LINE])
+    _write(gitignore, [*lines, *missing])
     return True
 
 

@@ -17,7 +17,7 @@ from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.live_stale import ModelTypeOf
 from sldb.store.edge_index.shard_signature import shards_signature
 from sldb.store.io import load_store_index
-from sldb.store.layout import cache_dir, core_dir, project_root
+from sldb.store.layout import cache_dir, project_root
 
 FORMAT = "1"
 
@@ -80,12 +80,10 @@ def _file(calling: Path, key: dict[str, Any]) -> Path:
 
 
 def _documents_state(store_path: Path) -> list:
-    """Where the tracked paths come from: the mtime of each model's document-shard directory."""
-    try:
-        with os.scandir(core_dir(store_path) / "documents") as found:
-            return sorted([e.name, e.stat().st_mtime_ns] for e in found)
-    except OSError:
-        return []
+    """Where the tracked paths come from: the index generation (any write moves it)."""
+    from sldb.store.io import index_db
+
+    return [index_db.generation(store_path)]
 
 
 def _stamp(store_path: Path, model_type_of: ModelTypeOf) -> list[str]:

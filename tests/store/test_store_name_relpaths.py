@@ -10,6 +10,7 @@ from pathlib import Path
 
 from sldb.cli import main as cli_main
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
+from sldb.store.io.shards import shard_exists
 from sldb.store.layout import documents_shard_path, models_index_relpath
 
 
@@ -30,11 +31,18 @@ def _write_model(project: Path) -> str:
 
 
 def _renamed_store(tmp_path: Path, name: str) -> tuple[Path, Path]:
-    """Init a store under the default name, then rename it to `name` (the repro's `mv`)."""
+    """Init a store under the default name, then rename it to `name` (the repro's `mv`).
+
+    The index rows are keyed by the store directory's name, so what travels with the rename is
+    the store's source, its `store.yaml`: the renamed store's index is built from it on open."""
+    from sldb.api.stores.apply_declaration import DeclaredStore
+
     root = tmp_path / "kb"
     root.mkdir()
     assert cli_main(["stores", "init", "--path", str(root)]) == 0
     store = root / ".sldb"
+    declared = DeclaredStore.at(store)
+    declared.save_declaration(declared.declare())
     renamed = root / name
     store.rename(renamed)
     return renamed, root
@@ -49,8 +57,8 @@ def test_renamed_store_stays_fully_readable(tmp_path: Path, capsys) -> None:
     # The model index and document shard live under the real store directory...
     m_entry = next(m for m in load_store_index(store).models if m.name == "Note")
     assert m_entry.models_index == models_index_relpath(store, "Note")
-    assert (root / m_entry.models_index).exists()
-    assert documents_shard_path(store, "Note", "x2").exists()
+    assert load_models_index(root / m_entry.models_index).name == "Note"
+    assert shard_exists(documents_shard_path(store, "Note", "x2"))
     # ...and `docs list` composes the tracked document from them.
     out = capsys.readouterr().out
     assert cli_main(["docs", "list", "--store", str(store)]) == 0

@@ -6,8 +6,8 @@ untrack — and the model's `hash_b`/store's `hash_a` match what a full scan of 
 content gives via `hashing.hash_document_entries` (order-independent by design: see
 `hashing.hash_documents_index`'s docstring for why that is a deliberate change from the old,
 insertion-order-dependent definition). Also: untracking removes the shard, not just the
-aggregate entry, and a store still in the old single-file shape is migrated into shards (old
-file removed) the next time it is touched, with hash_b unchanged by the migration itself."""
+aggregate entry, and a store whose index is lost is built again from its sources into the same
+shards on its next open, with hash_b unchanged by the rebuild itself."""
 
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from pathlib import Path
 from sldb.cli import main as cli_main
 from sldb.cli.commands.store_update import update_store
 from sldb.store.hashing import hash_document_entries, hash_fields, hash_text
-from sldb.store.io import load_documents_index, load_models_index, load_store_index
-from sldb.store.io.utils import yaml_dump
-from sldb.store.layout import documents_index_relpath, documents_shards_dir
-from sldb.store.migration import migrate_store_layout
+from sldb.api import open_store
+from sldb.store.io import index_db, load_documents_index, load_models_index, load_store_index
+from sldb.store.io.shards import shard_exists
+from sldb.store.layout import documents_shard_path
 
 
 def _write_model(project: Path) -> str:
@@ -108,10 +108,10 @@ def test_shard_aggregate_equals_direct_extraction_after_writes(tmp_path: Path):
 
 def test_untrack_deletes_the_shard_not_just_the_aggregate_entry(tmp_path: Path):
     store, root = _store(tmp_path, 3)
-    shard = documents_shards_dir(store, "Note") / "note-1.yaml"
-    assert shard.exists()
+    shard = documents_shard_path(store, "Note", "note-1")
+    assert shard_exists(shard)
     assert cli_main(["docs", "untrack", "note-1", "--store", str(store), "--pythonpath", str(root)]) == 0
-    assert not shard.exists()
+    assert not shard_exists(shard)
 
 
 def test_hash_b_matches_a_full_scan_of_the_same_content(tmp_path: Path):
@@ -140,28 +140,36 @@ def test_hash_b_is_order_independent(tmp_path: Path):
     assert m_idx_after.hash_b == m_idx_before.hash_b
 
 
-def test_migrates_a_legacy_single_file_documents_index_into_shards(tmp_path: Path):
+def _declare(store: Path) -> None:
+    """The store's `store.yaml`, as `stores declare` writes it: the sources the index is built from."""
+    from sldb.api.stores.apply_declaration import DeclaredStore
+
+    declared = DeclaredStore.at(store)
+    declared.save_declaration(declared.declare())
+
+
+def _wipe_index(store: Path) -> None:
+    import shutil
+
+    from sldb.ports.sqlite import forget
+
+    forget(index_db.db_path_of(store))
+    for path in (store / "core").glob(index_db.DB_NAME + "*"):
+        path.unlink()
+    shutil.rmtree(store.parent / ".sldb_cache", ignore_errors=True)
+
+
+def test_a_lost_index_is_built_again_into_the_same_shards(tmp_path: Path):
     store, root = _store(tmp_path, 3)
     update_store(_Args(store, root))
     ref = _reference(root, store)
-    m_entry = _model_entry(store)
-    m_idx_path = root / m_entry.models_index
-    m_idx = load_models_index(m_idx_path)
-    hash_b_before = m_idx.hash_b
+    m_idx_path = root / _model_entry(store).models_index
+    hash_b_before = load_models_index(m_idx_path).hash_b
 
-    # Simulate a store still on the old single-file shape: write the legacy file by hand, and
-    # remove the shards a real capa-7 store would already have.
-    legacy_path = root / documents_index_relpath(store, "Note")
-    legacy = {"documents": [{"name": n, "path": f"note-{n.split('-')[1]}.md", "hash_c": hc, "hash_d": hd} for n, (hc, hd) in ref.items()]}
-    legacy_path.parent.mkdir(parents=True, exist_ok=True)
-    legacy_path.write_text(yaml_dump(legacy), encoding="utf-8")
-    import shutil
-
-    shutil.rmtree(documents_shards_dir(store, "Note"), ignore_errors=True)
-
-    assert legacy_path.exists()
-    migrate_store_layout(store, root)
-    assert not legacy_path.exists()
-    assert (documents_shards_dir(store, "Note") / "note-0.yaml").exists()
+    _declare(store)
+    _wipe_index(store)
+    assert not shard_exists(documents_shard_path(store, "Note", "note-0"))
+    open_store(store)
+    assert shard_exists(documents_shard_path(store, "Note", "note-0"))
     assert _composed(root, store) == ref
     assert load_models_index(m_idx_path).hash_b == hash_b_before

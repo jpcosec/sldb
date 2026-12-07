@@ -12,6 +12,7 @@ from typing import Any
 from sldb.store import user_cache
 
 _MEM: dict[str, dict] = {}
+_IDENTITY = "_index_identity"
 
 
 def _file(s_path: Path) -> Path | None:
@@ -19,14 +20,23 @@ def _file(s_path: Path) -> Path | None:
 
 
 def _all(s_path: Path) -> dict:
-    key = str(s_path)
-    if key not in _MEM:
-        try:
-            path = _file(s_path)
-            _MEM[key] = json.loads(path.read_text(encoding="utf-8")) if path else {}
-        except (OSError, ValueError):
-            _MEM[key] = {}
+    """The entries derived from the store's current index: none when the index was built
+    again since (its `identity` moved), as its rows are what these entries stand for."""
+    from sldb.store.io import index_db
+
+    key, identity = str(s_path), index_db.identity(s_path)
+    if _MEM.get(key, {}).get(_IDENTITY) != identity:
+        loaded = _load(s_path)
+        _MEM[key] = loaded if loaded.get(_IDENTITY) == identity else {_IDENTITY: identity}
     return _MEM[key]
+
+
+def _load(s_path: Path) -> dict:
+    try:
+        path = _file(s_path)
+        return json.loads(path.read_text(encoding="utf-8")) if path else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def model_key(m_idx: Any) -> str:

@@ -176,7 +176,8 @@ def test_a_folder_with_one_tracked_file_is_listed_not_globbed(tmp_path, capsys):
     (root / "boards" / "board.md").write_text("# Board\n\n## Overview\n\nBody\n", encoding="utf-8")
     assert cli_main(["docs", "track", str(root / "boards" / "board.md"), "--model", "TaskDoc", "--store", str(store), "--pythonpath", str(root)]) == 0
     rules = [r for r in declare_store(store, root).include if "boards/board.md" in str(r)]
-    assert rules == [{"model": "TaskDoc", "paths": ["boards/board.md"]}]
+    # init writes store.yaml (2026-12-07): the path joins the model's path list `docs track` kept current
+    assert len(rules) == 1 and rules[0]["model"] == "TaskDoc" and "boards/board.md" in rules[0]["paths"] and "glob" not in rules[0]
 
 
 def test_untracking_a_document_takes_it_out_of_the_declaration(tmp_path, capsys):
@@ -279,15 +280,22 @@ def test_an_absent_linked_store_does_not_fail_the_build_and_is_reported(tmp_path
     assert report["links_missing"] == [{"name": "sibling", "path": "../sibling/.sldb"}]
 
 
-def test_a_declared_store_that_was_not_built_fails_the_check(tmp_path, capsys):
-    """`stores check` passed on it with 0 documents in 0 models (inbox 20261020-024137)."""
+def test_a_declared_store_that_was_not_built_is_built_on_its_next_open(tmp_path, capsys):
+    """`stores check` passed on it with 0 documents in 0 models (inbox 20261020-024137). Since
+    the SQLite index (2026-12-07) a store with no index is built from its declaration when it is
+    opened, so the check sees the declared documents, not an empty store."""
     store, root = _declared(tmp_path, capsys)
+    before = tracked_rows(store, root)
+    from sldb.ports.sqlite import forget
+    from sldb.store.io import index_db
+
+    forget(index_db.db_path_of(store))
     for derived in (store / "core", store.parent / ".sldb_cache"):
         shutil.rmtree(derived, ignore_errors=True)
     invalidate_index_cache()
     capsys.readouterr()
-    assert cli_main(["stores", "check", "--store", str(store)]) == 1
-    assert "error: [store/unbuilt]" in capsys.readouterr().out
+    assert cli_main(["stores", "check", "--store", str(store)]) == 0
+    assert tracked_rows(store, root) == before
 
 
 def test_a_declared_store_left_empty_by_a_failed_build_fails_the_check(tmp_path, capsys):

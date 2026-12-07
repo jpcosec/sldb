@@ -7,7 +7,6 @@ from __future__ import annotations
 import sys
 
 import pytest
-import yaml
 
 from sldb import api
 from sldb.api.graph import execute_query as api_execute_query
@@ -21,10 +20,11 @@ from sldb.store.edge_index.node_ids import EDGE_INDEX_VERSION
 from sldb.store.graph.executor import execute_query
 from sldb.store.graph.language import FacetFilter, StructuredQuery
 from sldb.store.graph.payload_match import where_holds
-from sldb.store.io.shards import invalidate_shard_cache
+from sldb.store.io import index_db
+from sldb.store.io.shards import invalidate_shard_cache, load_edges_shard, save_edges_shard
 from sldb.store.layout import edges_shard_path
 from sldb.store.model_contract import contract_signature, indexed_fields, projected_fields
-from sldb.store.models import DocumentEntry, EdgeNodeRecord
+from sldb.store.models import DocEdges, DocumentEntry, EdgeNodeRecord
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_payload_projection_test_models"
@@ -91,6 +91,11 @@ def world(tmp_path):
         sys.modules.pop(MODULE, None)
 
 
+def _stored_shard(sp, model: str, name: str) -> dict:
+    """The edges shard as it is persisted (the row's data), not as a model with its defaults."""
+    return index_db.read(index_db.key_of(edges_shard_path(sp, model, name)))[1]
+
+
 def _status_is(value: str) -> StructuredQuery:
     return StructuredQuery(filters=[FacetFilter(facet="payload", where=f'status = "{value}"')])
 
@@ -113,7 +118,7 @@ def test_a_written_document_node_exposes_its_projection_and_omits_nested_fields(
 
 def test_the_shard_persists_the_four_fields_only_on_the_document_node(world):
     _, _, sp, _ = world
-    shard = yaml.safe_load(edges_shard_path(sp, "Ticket", "a").read_text(encoding="utf-8"))
+    shard = _stored_shard(sp, "Ticket", "a")
     doc = next(n for n in shard["nodes"] if n["id"] == "sldb://document/Ticket:a")
     assert {"payload", "field_hashes", "source_hash", "contract_signature"} <= set(doc)
     others = [n for n in shard["nodes"] if n["id"] != doc["id"]]
@@ -179,8 +184,9 @@ def test_payload_operators_follow_the_contract(value, where, expected):
     assert where_holds(where, payload) is expected
 
 
-def test_an_edit_from_outside_sldb_is_stale_and_the_rebuild_updates_the_projection(world):
+def test_an_edit_from_outside_sldb_is_stale_and_the_rebuild_updates_the_projection(world, monkeypatch):
     _, root, sp, py = world
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")  # no re-index on open: the edit stays behind sldb's back
     path = root / "a.md"
     path.write_text(path.read_text(encoding="utf-8").replace("status: open", "status: closed"), encoding="utf-8")
     assert "Ticket:a" in api.load_edge_index(sp).stale
@@ -217,17 +223,18 @@ def test_a_new_indexed_is_stale_and_the_rebuild_projects_the_new_field(world):
 def test_a_version_4_shard_is_stale_on_open_and_rebuilt_on_the_next_write(world):
     _, root, sp, py = world
     path = edges_shard_path(sp, "Ticket", "a")
-    shard = yaml.safe_load(path.read_text(encoding="utf-8"))
+    shard = load_edges_shard(path, DocEdges).model_dump()
     shard["edges_version"] = shard["edges_version"].replace("5|", "4|", 1)
     for node in shard["nodes"]:
         for key in ("payload", "field_hashes", "source_hash", "contract_signature"):
             node.pop(key, None)
-    path.write_text(yaml.safe_dump(shard, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    save_edges_shard(path, DocEdges(**shard))
+    assert not any({"payload", "field_hashes"} & set(n) for n in _stored_shard(sp, "Ticket", "a")["nodes"])
     _fresh_read()
     assert api.load_edge_index(sp).stale == ["Ticket:a"]
     api.create_document(sp, "Ticket", root / "c.md", _payload("c", "open"), "c", py)
     _fresh_read()
-    assert yaml.safe_load(path.read_text(encoding="utf-8"))["edges_version"].startswith("5|")
+    assert _stored_shard(sp, "Ticket", "a")["edges_version"].startswith("5|")
     assert api.edge_node(sp, "Ticket:a").payload["status"] == "open"
     assert api.load_edge_index(sp).stale == []
 

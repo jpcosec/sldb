@@ -22,7 +22,20 @@ def sync_doc_shard(store_path, doc, d_path, m_entry, report, process_doc_section
         return _reused(cached, report)
     fresh = process_doc_sections(doc, d_path, report).model_copy(update={"source_hash": doc.source_hash, "sections_version": SECTION_INDEX_VERSION})
     save_sections_shard(path, fresh)
+    if store_path:
+        _record_merkle(store_path, m_entry.name, doc.name, d_path, fresh)
     return fresh
+
+
+def _record_merkle(store_path, model: str, name: str, d_path, fresh: DocSections) -> None:
+    """The document's section hashes, from the same text its sections were parsed from."""
+    from sldb.store.section_merkle import record_sections
+    from sldb.store.source_read import read_source_text
+
+    try:
+        record_sections(store_path, model, name, read_source_text(d_path), fresh.sections)
+    except (OSError, UnicodeDecodeError):
+        return
 
 
 def _reused(cached: DocSections, report) -> DocSections:

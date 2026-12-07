@@ -12,11 +12,11 @@ from sldb.api.stores.indexed_documents import indexed_documents
 from sldb.runtime.validation import extract_model_data
 from sldb.store.io import load_documents_index, load_models_index, load_semantic_index
 from sldb.store.io.utils import yaml_dump
-from sldb.store.layout import legacy_semantic_index_path, legacy_store_index_path, store_index_path
+from sldb.store.layout import legacy_semantic_index_path, legacy_store_index_path
 from sldb.cli import main as cli_main
 from sldb.api.stores.store_context import get_store_context
 from sldb.core.exceptions import SLDBStoreError
-from sldb.store.io import load_store_index
+from sldb.store.io import index_db, load_store_index
 
 from tests.api.conftest import MODULE, PAYLOAD
 from tests.store.test_documents_shards import _store
@@ -127,7 +127,7 @@ def test_read_store_refuses_an_unprepared_store_and_leaves_it_unmigrated(tmp_pat
     with pytest.raises(SLDBStoreError, match="store not prepared: run `sldb stores update`"):
         read_store(store)
     assert _snapshot(store.parent) == before
-    assert legacy_store_index_path(store).exists() and not store_index_path(store).exists()
+    assert legacy_store_index_path(store).exists() and not index_db.has_store(store)  # nothing migrated into the index
 
 
 def test_store_is_prepared_is_false_without_a_store(tmp_path):

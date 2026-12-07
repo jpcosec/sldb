@@ -16,12 +16,13 @@ from sldb.store.models import DocEdges, EdgeContribution, ModelEdges
 
 
 def read_store_contributions(store_path: Path, exclude_tags: frozenset[str]) -> tuple[list[EdgeContribution], list[str]]:
-    """(contributions in a stable order, export ids of the documents whose shard is stale)."""
-    parts: list[EdgeContribution] = [p for p in [load_edges_shard(edges_store_shard_path(store_path), EdgeContribution)] if p]
+    """(contributions in a stable order, export ids of the documents whose shard is stale).
+    The contributions are the cached instances (nothing here edits them; `compose` copies what it stamps)."""
+    parts: list[EdgeContribution] = [p for p in [load_edges_shard(edges_store_shard_path(store_path), EdgeContribution, copy=False)] if p]
     stale: list[str] = []
-    for m in sorted(load_store_index(store_path).models, key=lambda m: m.name):
-        parts += [p for p in [load_edges_shard(edges_model_shard_path(store_path, m.name), ModelEdges)] if p]
-        shards = compose_edges_documents(store_path, m.name)
+    for m in sorted(load_store_index(store_path, copy=False).models, key=lambda m: m.name):
+        parts += [p for p in [load_edges_shard(edges_model_shard_path(store_path, m.name), ModelEdges, copy=False)] if p]
+        shards = compose_edges_documents(store_path, m.name, copy=False)
         parts += [_filtered(shard, exclude_tags) for shard in shards]
         stale += _stale_documents(store_path, m.name, {s.doc_name: (s.source_hash, s.content_hash, s.edges_version) for s in shards})
     return parts, stale

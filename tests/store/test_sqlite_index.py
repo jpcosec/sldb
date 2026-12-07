@@ -1,0 +1,149 @@
+"""The derived index in SQLite (2026-12-07): `.sldb/core/index.sqlite` behind
+`sldb.store.io`, rebuilt from the Markdown and `store.yaml`, never versioned (`.sldb/core/` is
+ignored by git).
+
+What it promises, each through the API and never by reading the database by hand except for
+the section level, which has no other reader yet:
+
+- no YAML index is written under `.sldb/core/`: the database is the only file there;
+- a write is one transaction: a failure inside the store lock leaves no row behind;
+- a Markdown file edited behind sldb's back is re-indexed on the next read;
+- a changed section moves its own hash and the document root, not its siblings';
+- a store whose index is gone, or that only has the old YAML `.sldb/core/`, is built from the
+  sources on its next open, and the YAML is not trusted.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from sldb.api import open_store
+from sldb.cli import main as cli_main
+from sldb.store.hashing import hash_text
+from sldb.store.io import index_db, index_documents, load_documents_index, load_models_index, load_store_index, store_lock
+from sldb.store.io.shards import save_document_shard
+from sldb.store.layout import documents_shard_path
+from sldb.store.models import DocumentEntry
+
+
+def _write_model(project: Path) -> str:
+    package = project / "sqlnotes"
+    package.mkdir()
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (package / "models.py").write_text(
+        "from pydantic import Field\n"
+        "from sldb import StructuredNLDoc\n\n"
+        "class Note(StructuredNLDoc):\n"
+        "    __template__ = '# ⸢rev•title⸥\\n\\n## Body\\n\\n⸢rev•body⸥\\n\\n## Tail\\n\\n⸢rev•tail⸥'\n"
+        "    title: str = Field(description='Title')\n"
+        "    body: str = Field(description='Body')\n"
+        "    tail: str = Field(description='Tail')\n",
+        encoding="utf-8",
+    )
+    return "sqlnotes.models:Note"
+
+
+@pytest.fixture
+def store(tmp_path: Path) -> Path:
+    model_ref = _write_model(tmp_path)
+    store = tmp_path / ".sldb"
+    assert cli_main(["stores", "init", "--path", str(tmp_path)]) == 0
+    assert cli_main(["models", "add", model_ref, "--store", str(store), "--pythonpath", str(tmp_path)]) == 0
+    for i in range(3):
+        payload = {"title": f"Note {i}", "body": f"Body {i}", "tail": f"Tail {i}"}
+        assert cli_main(["docs", "create", "--model", "Note", "-o", str(tmp_path / f"note-{i}.md"), "--name", f"note-{i}",
+                         json.dumps(payload), "--store", str(store), "--pythonpath", str(tmp_path)]) == 0
+    return store
+
+
+def _entry(store: Path, name: str) -> DocumentEntry:
+    root = store.parent
+    m_entry = next(m for m in load_store_index(store).models if m.name == "Note")
+    d_idx = load_documents_index(root / load_models_index(root / m_entry.models_index).documents_index)
+    return next(d for d in d_idx.documents if d.name == name)
+
+
+def _declare(store: Path) -> None:
+    """The store's `store.yaml`, as `stores declare` writes it: the sources the index is built from."""
+    from sldb.api.stores.apply_declaration import DeclaredStore
+
+    declared = DeclaredStore.at(store)
+    declared.save_declaration(declared.declare())
+
+
+def _wipe_index(store: Path) -> None:
+    from sldb.ports.sqlite import forget
+
+    forget(index_db.db_path_of(store))
+    for path in (store / "core").glob(index_db.DB_NAME + "*"):
+        path.unlink()
+    shutil.rmtree(store.parent / ".sldb_cache", ignore_errors=True)
+
+
+def test_the_index_is_one_database_and_no_yaml(store: Path):
+    assert index_db.db_path_of(store).is_file()
+    assert not list((store / "core").rglob("*.yaml"))
+    assert not (store.parent / ".sldb_cache" / "sections").exists()
+    assert {e.name for e in load_documents_index(store.parent / ".sldb/core/documents/Note.yaml").documents} == {"note-0", "note-1", "note-2"}
+
+
+def test_a_failed_write_leaves_no_row_behind(store: Path):
+    before = load_store_index(store).store_hash
+    with pytest.raises(RuntimeError), store_lock(store):
+        save_document_shard(documents_shard_path(store, "Note", "ghost"), DocumentEntry(name="ghost", path="ghost.md"))
+        raise RuntimeError("half way")
+    assert "ghost" not in {e.name for e in load_documents_index(store.parent / ".sldb/core/documents/Note.yaml").documents}
+    assert load_store_index(store).store_hash == before
+
+
+def test_a_hand_edit_is_reindexed_on_the_next_read(store: Path):
+    path = store.parent / "note-1.md"
+    before = _entry(store, "note-1").source_hash
+    path.write_text(path.read_text(encoding="utf-8").replace("Body 1", "Body edited by hand"), encoding="utf-8")
+    open_store(store)
+    after = _entry(store, "note-1")
+    assert after.source_hash != before
+    assert after.source_hash == hash_text(path.read_text(encoding="utf-8"))
+
+
+def test_a_changed_section_moves_its_own_hash_and_the_root_only(store: Path):
+    path = store.parent / "note-2.md"
+    sections_before = dict(index_documents.section_hashes(store, "Note", "note-2"))
+    root_before = index_documents.document_root(store, "Note", "note-2")
+    assert root_before and len(sections_before) >= 2
+    path.write_text(path.read_text(encoding="utf-8").replace("Tail 2", "Tail changed"), encoding="utf-8")
+    open_store(store)
+    sections_after = dict(index_documents.section_hashes(store, "Note", "note-2"))
+    moved = {p for p in sections_after if sections_after[p] != sections_before.get(p)}
+    assert any(p.endswith("tail") for p in moved)
+    assert not any(p.endswith("body") for p in moved)
+    assert index_documents.document_root(store, "Note", "note-2") != root_before
+    assert index_documents.document_root(store, "Note", "note-0") and dict(index_documents.section_hashes(store, "Note", "note-0"))
+
+
+def test_a_lost_index_is_built_again_from_the_sources(store: Path):
+    hashes = {n: _entry(store, n).source_hash for n in ("note-0", "note-1", "note-2")}
+    root_hash = load_store_index(store).store_hash
+    _declare(store)
+    _wipe_index(store)
+    open_store(store)
+    assert {n: _entry(store, n).source_hash for n in hashes} == hashes
+    assert load_store_index(store).store_hash == root_hash
+
+
+def test_an_old_yaml_core_is_not_trusted(store: Path):
+    """A store from before SQLite: the junk in `.sldb/core/` is ignored, the Markdown wins."""
+    hashes = {n: _entry(store, n).source_hash for n in ("note-0", "note-1", "note-2")}
+    _declare(store)
+    _wipe_index(store)
+    junk = store / "core" / "documents" / "Note"
+    junk.mkdir(parents=True)
+    (store / "core" / "store_index.yaml").write_text("store_hash: junk\nmodels: []\n", encoding="utf-8")
+    (junk / "note-0.yaml").write_text("name: note-0\npath: note-0.md\nsource_hash: junk\n", encoding="utf-8")
+    open_store(store)
+    assert {n: _entry(store, n).source_hash for n in hashes} == hashes
+    assert load_store_index(store).store_hash != "junk"

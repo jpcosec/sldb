@@ -10,6 +10,7 @@ from sldb.store.hashing import hash_documents_index, hash_models_layer, hash_tex
 from sldb.store.diagnostics_models.invalid_verdict import fields_state
 from sldb.store.source_read import read_source_text
 from sldb.store.diagnostics_models.unread_verdict import unread_diagnosis
+from sldb.store.diagnostics_models.unmoved_verdict import indexed_file_states, unmoved_diagnosis
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
 from sldb.store.legacy_contract import legacy_contract
 from sldb.store.model_origin import add_owner_import_roots
@@ -32,7 +33,7 @@ def _try_resolve_model(
         return None
 
 
-def _diagnose_doc(doc, root: Path, model_type: Any, contract_ok: bool = True) -> DocumentDiagnosis:
+def _diagnose_doc(doc, root: Path, model_type: Any, contract_ok: bool = True, state: tuple[int, int] | None = None) -> DocumentDiagnosis:
     """Compare the document on disk against what the store recorded for it.
 
     `content` is the markdown text; `fields` is the payload extracted under the
@@ -44,8 +45,8 @@ def _diagnose_doc(doc, root: Path, model_type: Any, contract_ok: bool = True) ->
     the operator to restore a file nobody touched. The model is named as unresolved.
     """
     doc_path = root / doc.path
-    if (unread := unread_diagnosis(doc, root, doc_path)) is not None:
-        return unread
+    if (early := unread_diagnosis(doc, root, doc_path) or unmoved_diagnosis(doc, root, state, contract_ok)) is not None:
+        return early  # not read: unreadable, or vouched for by the index's file state
     text = read_source_text(doc_path)
     content_on_disk = hash_text(text)
     state = fields_state(model_type, text, doc, content_on_disk)
@@ -68,7 +69,7 @@ def _is_generated_missing(doc, root: Path, derived: Sequence[str]) -> bool:
     return under and not (root / doc.path).exists()
 
 
-def _diagnose_model(model_entry, root, pythonpath, resolve_model_ref: Callable, derived: Sequence[str] = ()) -> tuple[ModelDiagnosis, ModelsIndex]:
+def _diagnose_model(model_entry, root, pythonpath, resolve_model_ref: Callable, derived: Sequence[str] = (), states: dict | None = None) -> tuple[ModelDiagnosis, ModelsIndex]:
     """The model node, split into the two children that can move it: its document roster and
     its contract. Attributing the node to one of them is the whole point of storing both."""
     models_idx = load_models_index(root / model_entry.models_index)
@@ -78,7 +79,7 @@ def _diagnose_model(model_entry, root, pythonpath, resolve_model_ref: Callable, 
     contract_ok = contract_stands(models_idx, docs_idx, root, model_type, legacy)
     generated = [d for d in docs_idx.documents if derived and _is_generated_missing(d, root, derived)]
     present = [d for d in docs_idx.documents if d not in generated]
-    doc_diagnoses = [_with_history(_diagnose_doc(d, root, model_type, contract_ok), root) for d in present]
+    doc_diagnoses = [_with_history(_diagnose_doc(d, root, model_type, contract_ok, (states or {}).get((model_entry.name, d.name))), root) for d in present]
     roster_ok = hash_documents_index(docs_idx) == models_idx.roster_hash
     return ModelDiagnosis(name=models_idx.name, roster_ok=roster_ok, contract_ok=contract_ok, legacy_contract=legacy, resolved=model_type is not None, source_path=models_idx.path, documents=doc_diagnoses, generated_missing=len(generated)), models_idx
 
@@ -95,7 +96,9 @@ def diagnose_store(store_path: Path, resolve_model_ref: Callable, project_root: 
     root = project_root or store_project_root(store_path)
     add_owner_import_roots(store_path)  # inherited models import from their owner
     store_index = load_store_index(store_path)
-    diagnoses = [_diagnose_model(m, root, pythonpath, resolve_model_ref, derived) for m in store_index.models]
+    states = indexed_file_states(store_path)
+    diagnoses = [_diagnose_model(m, root, pythonpath, resolve_model_ref, derived, states) for m in store_index.models]
     model_diagnoses = [d[0] for d in diagnoses]
     loaded_models_indices = [d[1] for d in diagnoses]
     return StoreDiagnosis(root_ok=hash_models_layer(loaded_models_indices) == store_index.hash_a, models=model_diagnoses)
+

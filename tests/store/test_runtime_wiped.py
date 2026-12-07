@@ -3,6 +3,9 @@
 The user cache (outside the store) and the in-process dirty set both vouched for shards that
 were gone, so a rebuild wrote only the edges: no sections, no semantic shards, and a graph
 snapshot without `has_section` or `semantic_parent`.
+
+Since 2026-12-07 those records are rows of `.sldb/core/index.sqlite`: wiping the cache does not
+take them along, and a rebuild after the wipe still leaves every one of them readable.
 """
 
 from __future__ import annotations
@@ -11,7 +14,8 @@ import shutil
 import sys
 
 from sldb import api
-from sldb.store.layout import cache_dir
+from sldb.store.io.shards import shard_exists
+from sldb.store.layout import cache_dir, edges_shard_path, sections_shard_path, semantic_shard_path
 
 MODULE = "sldb_runtime_wiped_models"
 _MODELS = '''from pydantic import Field
@@ -38,12 +42,13 @@ def test_a_rebuild_after_wiping_runtime_restores_sections_and_semantic_shards(tm
         api.rebuild_edges(sp, str(tmp_path))
         cache = cache_dir(sp)
         assert cache == root / ".sldb_cache" and not (sp / "runtime").exists()
-        kinds = lambda: sorted(p.name for p in cache.iterdir() if p.is_dir())  # noqa: E731
-        before = kinds()
+        derived = lambda: {path.__name__: shard_exists(path(sp, "Note", "n")) for path in (sections_shard_path, semantic_shard_path, edges_shard_path)}  # noqa: E731
+        assert all(derived().values())
         shutil.rmtree(cache)
+        assert all(derived().values())  # the wipe takes no derived record along
         api.rebuild_edges(sp, str(tmp_path))
-        derived = {"sections", "semantic", "edges"}
-        assert derived <= set(before) and derived <= set(kinds())
+        assert all(derived().values())
+        assert any(e.relation == "has_section" for e in api.load_edge_index(sp).edges)
     finally:
         sys.path.remove(str(tmp_path))
         sys.modules.pop(MODULE, None)

@@ -8,19 +8,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.store.io import load_documents_index, load_models_index, load_store_index
-from sldb.store.layout import project_root
+from sldb.store.io import index_documents, load_store_index
 
 
 def indexed_documents(store_path: Path) -> list[dict[str, str]]:
-    """`{name, model, path}` of every tracked document, models in name order.
+    """`{name, model, path}` of every tracked document, by model and name: one query to the
+    SQLite index, not one composed roster per model.
 
     Args:
         store_path: The store's `.sldb` directory.
     """
-    root = project_root(store_path)
-    docs: list[dict[str, str]] = []
-    for entry in sorted(load_store_index(store_path).models, key=lambda item: item.name):
-        index = load_documents_index(root / load_models_index(root / entry.models_index).documents_index)
-        docs.extend({"name": d.name, "model": entry.name, "path": d.path} for d in index.documents)
-    return docs
+    registered = {entry.name for entry in load_store_index(store_path).models}
+    return [{"name": name, "model": model, "path": path} for model, name, path in index_documents.tracked_rows(store_path) if model in registered]

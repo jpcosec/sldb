@@ -8,9 +8,7 @@ from sldb.api.stores.store_discovery import _find_default_store, _resolve_store_
 from sldb.api.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.documents_hash import new_operation as new_documents_hash_operation
-from sldb.store.io import load_store_index
-from sldb.store.layout import project_root, store_exists, store_index_path
-from sldb.store.migration import _already_canonical
+from sldb.store.layout import project_root, store_exists
 from sldb.store.model_origin import add_owner_import_roots
 from sldb.store.runtime_cache_signature import new_operation
 
@@ -25,9 +23,9 @@ def store_is_prepared(store: Path) -> bool:
         store: The store's `.sldb` directory.
     """
     store_path = Path(store)
-    if not store_exists(store_path) or not store_index_path(store_path).exists():
-        return False
-    return _already_canonical(load_store_index(store_path), store_path, project_root(store_path))
+    from sldb.store.io import index_db
+
+    return store_exists(store_path) and index_db.is_built(store_path)
 
 
 def read_store(store: str | Path | None = None) -> StoreLocation:

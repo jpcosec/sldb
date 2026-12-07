@@ -1,9 +1,11 @@
-"""The store's split in git: `.sldb/` versioned whole, `.sldb_cache/` ignored (owner, 2026-10-29).
+"""The store's split in git: `.sldb/store.yaml` versioned, `.sldb/core/` (the SQLite index) and
+`.sldb_cache/` ignored (2026-12-07; it reverses the 2026-11-04 decision to version `.sldb/core/`).
 
-`stores init` writes the `.sldb_cache/` line in the root `.gitignore` and never touches another
-line; `stores check` errors (`stores/core_ignored`, exit 1) when git ignores `.sldb/core/` or
-`.sldb/store.yaml`, and alerts (`stores/cache_not_ignored`, exit 0) when the cache is not ignored.
-deskops guarded the older split with a test of its own (inbox 20260904).
+`stores init` writes the `.sldb_cache/` and `.sldb/core/` lines in the root `.gitignore` and never
+touches another line; `stores check` errors (`stores/declaration_ignored`, exit 1) when git ignores
+`.sldb/store.yaml`, and alerts (`stores/core_not_ignored`, `stores/cache_not_ignored`, exit 0) when
+the index or the cache is not ignored. deskops guarded the older split with a test of its own
+(inbox 20260904).
 """
 
 from __future__ import annotations
@@ -32,51 +34,61 @@ def _check(sp, capsys) -> tuple[int, dict]:
     return code, json.loads(capsys.readouterr().out)
 
 
-def test_init_writes_the_cache_line_and_keeps_every_other_line(tmp_path):
+def test_init_writes_the_cache_and_index_lines_and_keeps_every_other_line(tmp_path):
     _repo(tmp_path, "# mine\n.venv/\n")
-    assert (tmp_path / ".gitignore").read_text(encoding="utf-8") == "# mine\n.venv/\n.sldb_cache/\n"
+    assert (tmp_path / ".gitignore").read_text(encoding="utf-8") == "# mine\n.venv/\n.sldb_cache/\n.sldb/core/\n"
 
 
 def test_init_creates_the_gitignore_when_there_is_none(tmp_path):
     _repo(tmp_path, None)
-    assert (tmp_path / ".gitignore").read_text(encoding="utf-8") == ".sldb_cache/\n"
+    assert (tmp_path / ".gitignore").read_text(encoding="utf-8") == ".sldb_cache/\n.sldb/core/\n"
 
 
-def test_the_cache_line_is_added_once(tmp_path):
+def test_the_lines_are_added_once(tmp_path):
     _repo(tmp_path, ".sldb_cache\n")
+    assert (tmp_path / ".gitignore").read_text(encoding="utf-8") == ".sldb_cache\n.sldb/core/\n"
     assert ensure_cache_ignored(tmp_path / ".gitignore") is False
     assert main(["stores", "init", "--path", str(tmp_path), "--force"]) == 0
-    assert (tmp_path / ".gitignore").read_text(encoding="utf-8") == ".sldb_cache\n"
+    assert (tmp_path / ".gitignore").read_text(encoding="utf-8") == ".sldb_cache\n.sldb/core/\n"
 
 
-def test_a_repo_that_ignores_the_cache_and_versions_the_store_is_fine(tmp_path, capsys):
+def test_a_repo_that_ignores_the_index_and_the_cache_and_versions_the_declaration_is_fine(tmp_path, capsys):
     sp = _repo(tmp_path, None)
-    assert check_store(sp, tmp_path)["gitignore_policy"] == {"core_ignored": False, "declaration_ignored": False, "cache_ignored": True, "ok": True}
+    assert check_store(sp, tmp_path)["gitignore_policy"] == {"core_ignored": True, "declaration_ignored": False, "cache_ignored": True, "ok": True}
     code, payload = _check(sp, capsys)
     assert code == 0 and payload["errors"] == []
     assert _codes(payload) == ["merge-driver-missing"]  # init_store (API) does not install the driver; the CLI does
 
 
-def test_core_ignored_is_an_error(tmp_path, capsys):
-    sp = _repo(tmp_path, ".sldb/core/\n")
-    assert check_store(sp, tmp_path)["gitignore_policy"]["core_ignored"] is True
+def test_the_declaration_ignored_is_an_error(tmp_path, capsys):
+    sp = _repo(tmp_path, ".sldb/store.yaml\n")
+    policy = check_store(sp, tmp_path)["gitignore_policy"]
+    assert policy["declaration_ignored"] is True and policy["ok"] is False
     code, payload = _check(sp, capsys)
     assert code == 1
-    assert [e["code"] for e in payload["errors"]] == ["stores/core_ignored"]
-    assert "`.sldb/core/`" in payload["errors"][0]["what"] and "migrate-layout" in payload["errors"][0]["fix"]
+    assert [e["code"] for e in payload["errors"]] == ["stores/declaration_ignored"]
+    assert "`.sldb/store.yaml`" in payload["errors"][0]["what"]
 
 
-def test_the_whole_store_ignored_names_the_declaration_too(tmp_path, capsys):
+def test_the_whole_store_ignored_names_the_declaration(tmp_path, capsys):
     sp = _repo(tmp_path, ".sldb/\n")
-    (sp / "store.yaml").write_text("version: 1\n", encoding="utf-8")
     code, payload = _check(sp, capsys)
     assert code == 1
     assert "`.sldb/store.yaml`" in payload["errors"][0]["what"]
 
 
+def test_the_index_not_ignored_is_an_alert(tmp_path, capsys):
+    sp = _repo(tmp_path, None)
+    (tmp_path / ".gitignore").write_text(".sldb_cache/\n", encoding="utf-8")
+    assert check_store(sp, tmp_path)["gitignore_policy"] == {"core_ignored": False, "declaration_ignored": False, "cache_ignored": True, "ok": False}
+    code, payload = _check(sp, capsys)
+    assert code == 0 and payload["errors"] == []
+    assert _codes(payload) == ["stores/core_not_ignored", "merge-driver-missing"]
+
+
 def test_the_cache_not_ignored_is_an_alert(tmp_path, capsys):
     sp = _repo(tmp_path, None)
-    (tmp_path / ".gitignore").write_text("# nothing here\n", encoding="utf-8")
+    (tmp_path / ".gitignore").write_text("# nothing here\n.sldb/core/\n", encoding="utf-8")
     code, payload = _check(sp, capsys)
     assert code == 0 and payload["errors"] == []
     assert _codes(payload) == ["stores/cache_not_ignored", "merge-driver-missing"]

@@ -14,6 +14,7 @@ from sldb.api.documents.document_reference import DocumentReference
 from sldb.api.documents.transaction_state import TransactionState
 from sldb.api.stores.open_store import open_store
 from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
+from sldb.store.io.lock import index_transaction
 from sldb.store.io.rollback import RollbackError
 
 __all__ = ["RollbackError", "Transaction", "transaction"]
@@ -42,7 +43,8 @@ def transaction(store: str | Path | None = None, pythonpath: str | None = None) 
     """
     state = _join(open_store(store), pythonpath)
     try:
-        yield Transaction(state)
+        with index_transaction(state.store_path):
+            yield Transaction(state)
     except BaseException as exc:
         _leave(state, exc)
         raise

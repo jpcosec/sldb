@@ -37,7 +37,7 @@ def add_predicate(store: str | Path | None, name: str, axis: str, description: s
     if errors := validate_predicate(entry):
         raise SLDBStoreError(" ".join(errors))
     idx.predicates.append(entry)
-    save_store_index(sp, idx)
+    _save(sp, idx)
     return entry
 
 
@@ -49,7 +49,7 @@ def remove_predicate(store: str | Path | None, name: str) -> None:
     if len(kept) == len(idx.predicates):
         raise SLDBStoreError(f"Predicate '{name}' is not registered.")
     idx.predicates = kept
-    save_store_index(sp, idx)
+    _save(sp, idx)
 
 
 def check_predicates(store: str | Path | None, name: str | None = None) -> list[str]:
@@ -75,7 +75,7 @@ def sync_predicates(store: str | Path | None, mapping: dict[str, Any], prune: bo
     idx = load_store_index(sp)
     idx.predicates, report = _plan(idx.predicates, wanted, prune)
     if any(report.values()):
-        save_store_index(sp, idx)
+        _save(sp, idx)
     return report
 
 
@@ -85,3 +85,11 @@ def _plan(current: list[PredicateEntry], wanted: list[PredicateEntry], prune: bo
               "removed": [n for n in cur if prune and n not in want]}
     keep = [e for n, e in cur.items() if n not in want and n not in report["removed"]]
     return keep + list(want.values()), report
+
+
+def _save(sp: Path, idx) -> None:
+    """The index and the declaration (`declaration_sync`): the index alone is derived."""
+    from sldb.api.stores.declaration_links import declare_predicates
+
+    save_store_index(sp, idx)
+    declare_predicates(sp, idx.predicates)

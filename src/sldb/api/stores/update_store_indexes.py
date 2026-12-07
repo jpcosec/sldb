@@ -49,3 +49,15 @@ class StoreIndexRefresh:
         _process_models(idx, root, self.pythonpath, self.skipped_models, self.skipped_documents, self.pending, self.changed)
         sem, sec = commit_index_updates(sp, root, idx, self.pending, self.changed, self.pythonpath, wait)
         return StoreUpdateReport(store_path=sp, skipped_models=self.skipped_models, skipped_documents=self.skipped_documents, semantic_index=sem, sections_index=sec)
+
+
+def refresh_documents(store_path: Path, root: Path, only: dict[str, list[str]], pythonpath: str | None = None) -> StoreUpdateReport:
+    """Rehash just the named documents ({model: [names]}) and bring the derived indexes up to
+    them, under the store lock (without waiting) and in one transaction: what a read does
+    when `stale_refresh` finds a file edited behind sldb's back."""
+    location = StoreLocation(store_path=store_path, project_root=root)
+    refresh = StoreIndexRefresh(location, pythonpath or str(root))
+    idx = load_store_index(store_path)
+    _process_models(idx, root, refresh.pythonpath, refresh.skipped_models, refresh.skipped_documents, refresh.pending, refresh.changed, only)
+    sem, sec = commit_index_updates(store_path, root, idx, refresh.pending, refresh.changed, refresh.pythonpath, False)
+    return StoreUpdateReport(store_path=store_path, skipped_models=refresh.skipped_models, skipped_documents=refresh.skipped_documents, semantic_index=sem, sections_index=sec)

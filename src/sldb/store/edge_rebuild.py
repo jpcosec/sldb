@@ -19,7 +19,7 @@ from sldb.store.edge_index.store_contribution import build_store_edges
 from sldb.store.edge_sync import process_model_edges
 from sldb.store.io import load_semantic_dag, load_store_index
 from sldb.store.io.shards import delete_shard, load_sections_shard, save_edges_shard
-from sldb.store.layout import edges_shards_root, edges_store_shard_path, sections_shard_path
+from sldb.store.layout import edges_model_shard_path, edges_shards_dir, edges_store_shard_path, sections_shard_path
 from sldb.store.source_read import guarded_text
 
 logger = logging.getLogger(__name__)
@@ -71,11 +71,13 @@ def _doc_edges(store_path: Path, root: Path, m_entry, model_type: Any | None, do
 
 def _prune_models(store_path: Path, registered: set[str]) -> None:
     """Shards of a model that is no longer registered go with it: its file and its directory."""
-    root = edges_shards_root(store_path)
-    for path in sorted(root.iterdir()) if root.is_dir() else []:
-        if (path.stem if path.is_file() else path.name) in registered:
-            continue
-        for shard in [path] if path.is_file() else sorted(path.glob("*.yaml")):
-            delete_shard(shard)
-        if path.is_dir():
-            path.rmdir()
+    from sldb.store.io import index_db
+    from sldb.store.io.shards import list_shard_names
+
+    probe = index_db.key_of(edges_model_shard_path(store_path, "_"))
+    kinds = (probe, index_db.Key(probe.db_path, probe.scope, "edges")) if probe.db_path.is_file() else ()
+    owned = {model for key in kinds for model in index_db.models_of_kind(key)}
+    for model in sorted(owned - registered):
+        shards_dir = edges_shards_dir(store_path, model)
+        for path in [edges_model_shard_path(store_path, model), *(shards_dir / f"{name}.yaml" for name in list_shard_names(shards_dir))]:
+            delete_shard(path)

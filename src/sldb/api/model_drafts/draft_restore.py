@@ -10,21 +10,23 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from sldb.api.stores.open_store import open_store
-from sldb.store.layout import core_dir, semantic_dag_path, semantic_index_path
 
 
 def store_index_files(store: str | Path | None) -> list[Path]:
-    """Every file a model reindex may rewrite: the store core indexes and the semantic runtime indexes."""
-    sp = open_store(store).store_path
-    return [*(p for p in core_dir(sp).rglob("*") if p.is_file()), semantic_index_path(sp), semantic_dag_path(sp)]
+    """Every file a model reindex may rewrite besides the SQLite index (`restored_on_failure`
+    rolls that back with its transaction): none today."""
+    open_store(store)
+    return []
 
 
 @contextlib.contextmanager
-def restored_on_failure(paths: list[Path]) -> Iterator[None]:
-    """Snapshot ``paths``; if the block raises, write them back and re-raise."""
+def restored_on_failure(paths: list[Path], store: str | Path | None = None) -> Iterator[None]:
+    """Snapshot ``paths``; if the block raises, write them back and re-raise. With `store`, the
+    block is also one transaction of that store's index: a failure leaves no row behind."""
     snapshot = {p: p.read_bytes() if p.exists() else None for p in paths}
     try:
-        yield
+        with _index_transaction(store):
+            yield
     except BaseException:
         _restore(snapshot)
         raise
@@ -37,3 +39,14 @@ def _restore(snapshot: dict[Path, bytes | None]) -> None:
             p.unlink(missing_ok=True)
         else:
             p.write_bytes(content)
+
+
+@contextlib.contextmanager
+def _index_transaction(store: str | Path | None) -> Iterator[None]:
+    if store is None:
+        yield
+        return
+    from sldb.store.io.lock import index_transaction
+
+    with index_transaction(open_store(store).store_path):
+        yield
