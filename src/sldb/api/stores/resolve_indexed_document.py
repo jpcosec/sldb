@@ -10,9 +10,10 @@ class is imported.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from sldb.api.stores.ambiguous_document import AmbiguousDocument
-from sldb.store.io import load_documents_index, load_models_index, load_store_index
+from sldb.store.io import index_documents, load_documents_index, load_models_index, load_store_index
 from sldb.store.layout import project_root
 from sldb.store.model_owners import Owners
 
@@ -79,3 +80,15 @@ def indexed_model_bases(store_path: Path) -> dict[str, list[str]]:
         entry.name: _bases(owner_of, entry, load_models_index(root / entry.models_index))
         for entry in sorted(load_store_index(store_path).models, key=lambda item: item.name)
     }
+
+
+def indexed_payloads(store_path: Path, base_model: str) -> list[dict[str, Any]]:
+    """`{model, name, path, source_hash, mtime_ns, size, payload}` for `base_model` and every
+    registered model inheriting from it, in one SQLite query."""
+    bases = indexed_model_bases(store_path)
+    family = [model for model, model_bases in bases.items() if model == base_model or base_model in model_bases]
+    rows = index_documents.document_payloads(store_path, family)
+    return [
+        {"model": m, "name": n, "path": p, "source_hash": sh, "mtime_ns": mt, "size": sz, "payload": payload}
+        for m, n, p, sh, mt, sz, payload in rows
+    ]

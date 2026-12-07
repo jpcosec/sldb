@@ -77,11 +77,16 @@ def apply_predicates(store_path: Path, declaration: StoreDeclaration) -> bool:
     return True
 
 
-def apply_includes(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
+def apply_includes(store_path: Path, root: Path, declaration: StoreDeclaration, *, defer_index: bool = False) -> list[str]:
     """Track every declared file that is not tracked yet under its declared model and name."""
     tracked = set(tracked_rows(store_path, root))
     pending = [row for row in declared_files(root, declaration, store_bases(store_path)) if row not in tracked]
     new = [row for row in pending if warn_unread(root, root / row[1], row[1]) is None and (root / row[1]).is_file()]  # a symlink or an escape: named, not tracked
+    if defer_index and new:
+        from sldb.api.stores.index_sources import _write_rows
+
+        _write_rows(store_path, new)
+        return [path for _, path, _ in new]
     for model, path, name in new:
         track_document_file(store_path, model, root / path, name, str(root), force=True)
     return [path for _, path, _ in new]

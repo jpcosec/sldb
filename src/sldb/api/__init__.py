@@ -121,7 +121,8 @@ from sldb.api.stores.scaffold_store import scaffold_store
 from sldb.api.stores.seed import Seed
 from sldb.api.stores.store_declaration import StoreDeclaration
 from sldb.api.stores.tag_namespace import TagNamespace
-from sldb.api.stores.resolve_indexed_document import indexed_model_bases, resolve_indexed_document
+from sldb.api.stores.indexed_documents import indexed_entries, indexed_payload
+from sldb.api.stores.resolve_indexed_document import indexed_model_bases, indexed_payloads, resolve_indexed_document
 from sldb.api.stores.init_store import init_store
 from sldb.api.stores.link_store import link_store
 from sldb.api.stores.unlink_store import unlink_store
@@ -130,6 +131,7 @@ from sldb.api.stores.linked_store import LinkedStore
 from sldb.api.stores.migrate_hash_names import migrate_store_hash_names
 from sldb.api.stores.open_store import open_store
 from sldb.api.stores import stale_refresh as _stale_refresh  # noqa: F401  registers the index build and the stale sweep on open_store
+from sldb.api.stores.stale_refresh import stale_checked_once
 from sldb.api.stores.read_store import read_store, store_is_prepared
 from sldb.api.stores.store_check import check_store
 from sldb.api.stores.store_fingerprint import store_fingerprint
@@ -176,14 +178,14 @@ __all__ = [
     "edges_to", "edit_model_metadata", "edit_model_template", "ensure_list", "extract_document_payload",
     "field_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "migrate_store_hash_names",
-    "load_registered_model", "locate_model_source", "model_node_id", "open_store", "read_store", "store_is_prepared", "extract_payload",
+    "load_registered_model", "locate_model_source", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_is_prepared", "extract_payload",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
     "remove_model_field", "render_document_markdown", "render_model_template",
     "resolve_model_ref", "runtime_document", "save_document_payload", "search",
     "section_node_id", "serialize_document", "serialize_edge_node_records",
     "serialize_edge_records", "tag_node_id", "track_document_file", "untrack_document",
     "update_store_indexes", "validate_model_draft", "AmbiguousSelectionError", "Selector", "select_documents",
-    "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_model_bases", "resolve_indexed_document", "store_links",
+    "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_entries", "indexed_model_bases", "indexed_payload", "indexed_payloads", "resolve_indexed_document", "store_links",
     "WherePredicateError", "apply_effects", "edges_blocked", "edges_holding", "refuse_unknown_family", "rules_check", "rules_explain", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
     "StructuredNLDoc", "UnresolvedReference", "unresolved_references",
     "BatchReport", "ConflictError", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",

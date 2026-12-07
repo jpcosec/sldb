@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 from sldb.api.documents.on_write_gate import deferring_errors
 from sldb.api.stores.index_build import building
+from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 from sldb.store.io import index_db
 from sldb.api.stores.include_resolution import conflict_finding, include_conflicts
 from sldb.api.stores.apply_declaration import apply_includes, apply_links, apply_models, apply_predicates, missing_declared, missing_links, undeclared
@@ -54,7 +55,11 @@ def build_store(store: str | Path | None, *, apply: bool = True, generate: Gener
 
 def _built(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, Any]:
     with building(store_path):  # the build below is the index's build: opening the store must not start another
-        return _build_steps(store_path, root, declaration, generate)
+        hold_persistence(store_path)
+        try:
+            return _build_steps(store_path, root, declaration, generate)
+        finally:
+            release_persistence(store_path)
 
 
 def _build_steps(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, Any]:
@@ -62,31 +67,59 @@ def _build_steps(store_path: Path, root: Path, declaration: StoreDeclaration, ge
         write_empty_store(store_path, built=False)
     report = {"links": apply_links(store_path, root, declaration), "models": apply_models(store_path, root, declaration),
               "predicates_changed": apply_predicates(store_path, declaration)}
-    report.update(_track(store_path, root, declaration, generate))
+    tracked_info = _track(store_path, root, declaration, generate)
+    new_paths = tracked_info.pop("_new_paths", [])
+    tracked_info.pop("rule_errors", None)
+    report.update(tracked_info)
     update_store_indexes(store_path, str(root))
     drop_disk_caches(store_path)  # the build leaves the disk caches coherent: they are rebuilt from what it wrote
     report.update(_pending(store_path, root, declaration, apply=True))
-    report["rule_errors"] = _still_broken(store_path, root, report.pop("rule_errors"))
+    report["rule_errors"] = _new_rule_errors(store_path, root, new_paths)
     return report
 
 
-def _still_broken(store_path: Path, root: Path, refused: list[Any]) -> list[dict[str, Any]]:
-    """The error findings of the documents a rule refused while the build tracked them, read
-    again over the whole index: one refused only because a file it needs came later is not."""
-    from sldb.api.rules.rules_check import rules_check
+def _new_rule_errors(store_path: Path, root: Path, new_paths: list[str]) -> list[dict[str, Any]]:
+    """Run `on_write` rules once over newly tracked files after the index is whole."""
+    if not new_paths:
+        return []
+    from sldb.api.model_registry.load_registered_model import load_registered_model
+    from sldb.api.rules.builtin_tag_rules import tag_rules
+    from sldb.api.rules.rules_on_transition import has_rules
+    from sldb.api.rules.rules_on_write import check_on_write_batch
+    from sldb.api.stores.declared_includes import tracked_rows
+    from sldb.core.exceptions import SLDBRuleViolationError
+    from sldb.runtime.validation import extract_model_data
+    from sldb.store.source_read import read_source_text
 
-    subjects = list(dict.fromkeys(f.subject for f in refused))
-    return [f.as_dict() for subject in subjects for f in rules_check(store_path, subject, str(root)) if f.level == "error"]
+    if not has_rules(store_path) and not tag_rules(store_path):
+        return []
+    wanted = set(new_paths)
+    items = []
+    for model, rel_path, name in tracked_rows(store_path, root):
+        if rel_path not in wanted:
+            continue
+        m_type = load_registered_model(store_path, model, str(root)).model_type
+        try:
+            payload = extract_model_data(m_type, read_source_text(root / rel_path))
+        except Exception:
+            continue
+        items.append((m_type, f"{model}:{name}", payload))
+    try:
+        check_on_write_batch(store_path, items)
+    except SLDBRuleViolationError as exc:
+        return [f.as_dict() for f in exc.findings]
+    return []
 
 
 def _track(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, list]:
-    """Sources first (generators read them), then what the generators wrote. A declared file that
-    breaks an `on_write` rule is tracked all the same and its findings are `rule_errors`."""
+    """Sources first (generators read them), then what the generators wrote."""
     with deferring_errors() as findings:
-        tracked = apply_includes(store_path, root, declaration)
+        tracked = apply_includes(store_path, root, declaration, defer_index=True)
+        if generate is not None and tracked:
+            update_store_indexes(store_path, str(root))
         generated = generate(store_path, root, declaration) if generate is not None else []
-        tracked += apply_includes(store_path, root, declaration)
-    return {"tracked": tracked, "generated": generated, "rule_errors": findings}
+        tracked += apply_includes(store_path, root, declaration, defer_index=True)
+    return {"tracked": tracked, "generated": generated, "rule_errors": findings, "_new_paths": tracked}
 
 
 def _planned(store_path: Path, root: Path, declaration: StoreDeclaration) -> dict[str, Any]:

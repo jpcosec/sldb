@@ -34,16 +34,29 @@ def check_on_write(store_path: Path, model_type: type, node: str, payload: dict[
     """Evaluate the `on_write` rules on `node` (`Model:name`) as `payload`; raise on an error.
 
     Returns the alerts of the write as `Finding.as_dict()` (they are also routed)."""
+    return check_on_write_batch(store_path, [(model_type, node, payload)])
+
+
+def check_on_write_batch(store_path: Path, items: list[tuple[type, str, dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Evaluate `on_write` rules for all `(model_type, node, payload)` items sharing one `rule_graph`."""
+    if not items:
+        return []
     declared = has_rules(store_path)
     if not declared and not tag_rules(store_path):
         return []
-    graph, read = rule_graph(store_path, None), anchored(store_path, model_type, payload)
-    graph = graph.with_edges(node, payload_edges(node, model_type, payload))
-    errors, alerts = split(_write_findings(graph, node, read, declared))
-    _settle(store_path, graph, node, alerts)
-    if errors:
-        raise SLDBRuleViolationError(errors)
-    return [a.as_dict() for a in alerts]
+    graph = rule_graph(store_path, None)
+    all_errors: list[Any] = []
+    all_alerts: list[Any] = []
+    for model_type, node, payload in items:
+        read = anchored(store_path, model_type, payload)
+        scoped = graph.with_edges(node, payload_edges(node, model_type, payload))
+        errors, alerts = split(_write_findings(scoped, node, read, declared))
+        _settle(store_path, scoped, node, alerts)
+        all_errors.extend(errors)
+        all_alerts.extend(alerts)
+    if all_errors:
+        raise SLDBRuleViolationError(all_errors)
+    return [a.as_dict() for a in all_alerts]
 
 
 def _settle(store_path: Path, graph: Any, node: str, alerts: list[Any]) -> None:

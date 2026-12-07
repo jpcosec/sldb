@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import fnmatch
+import functools
 import re
 from pathlib import Path
 from typing import Any, Callable
@@ -23,7 +24,8 @@ def keep_matching(
     if ref is not None:
         rows = [row for row in rows if row["store"] == ref[0] and names_document(ref[1], row)]
     if path_glob is not None:
-        rows = [row for row in rows if glob_regex(path_glob).fullmatch(row["path"])]
+        rx = glob_regex(path_glob)
+        rows = [row for row in rows if rx.fullmatch(row["path"])]
     if model is not None:
         rows = [row for row in rows if row["model"] == model or model in row["bases"]]
     if where is not None:
@@ -37,6 +39,7 @@ def names_document(reference: str, row: dict[str, Any]) -> bool:
     return reference in (row["name"], row["path"], f"{row['model']}/{row['name']}", f"{row['model']}:{row['name']}")
 
 
+@functools.lru_cache(maxsize=256)
 def glob_regex(pattern: str) -> re.Pattern[str]:
     """A shell pattern as a regex over posix paths: `*` and `?` stop at `/`, `**` crosses it
     (`sub/**/*.md` is every `.md` under `sub/`, at any depth); `[seq]` as in `fnmatch`."""

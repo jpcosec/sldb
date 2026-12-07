@@ -96,7 +96,7 @@ def write_rendered_document(root: Path, doc_entry: DocumentEntry, model_type: ty
     doc_entry.provenance = index_block(text)
 
 
-def save_document_indexes(sp: Path, root: Path, idx: StoreIndex, m_idx: ModelsIndex, m_entry: ModelEntry, doc_entry: DocumentEntry, pythonpath: str | None, model_type: type | None = None) -> None:
+def save_document_indexes(sp: Path, root: Path, idx: StoreIndex, m_idx: ModelsIndex, m_entry: ModelEntry, doc_entry: DocumentEntry, pythonpath: str | None, model_type: type | None = None, *, defer_derived: bool = False) -> None:
     """Save the document shard and model hashes, then rebuild derived indexes, under the store lock.
 
     The model's roster hash covers its documents' hashes: a field write must move it, or
@@ -105,6 +105,8 @@ def save_document_indexes(sp: Path, root: Path, idx: StoreIndex, m_idx: ModelsIn
     with store_lock(sp):
         save_document_shard(documents_shard_path(sp, m_entry.name, doc_entry.name), doc_entry)
         documents_hash.note(sp, m_entry.name, doc_entry)
+        if defer_derived:
+            return
         stamp_model_node(m_idx, documents_hash.roster_hash_of(sp, m_entry.name), model_type)
         m_idx.documents_count = documents_hash.count_of(sp, m_entry.name)
         save_models_index(root / m_entry.models_index, m_idx)

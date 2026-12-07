@@ -4,7 +4,7 @@ nested, what every touched file held before its first write, and what to forget 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 from sldb.api.documents.transaction_paths import inside, store_signatures, unsnapshotted_drift
 from sldb.api.model_registry.model_files import forget_store_caches
@@ -17,6 +17,22 @@ from sldb.store.io.rollback import RollbackError, restore_all, snapshot
 from sldb.store.io.shards import invalidate_shard_cache
 
 
+_OPEN: dict[str, "TransactionState"] = {}
+
+
+def active_state(store: str | Path | None = None) -> "TransactionState | None":
+    """Return the open `TransactionState` matching `store`, or None."""
+    if not _OPEN:
+        return None
+    if store is None:
+        return next(iter(_OPEN.values())) if len(_OPEN) == 1 else None
+    raw = str(store)
+    if raw in _OPEN:
+        return _OPEN[raw]
+    resolved = Path(store).resolve()
+    return _OPEN.get(str(resolved)) or _OPEN.get(str(resolved / ".sldb"))
+
+
 class TransactionState:
     """One store's open transaction: `depth` counts the nested `with` blocks sharing it, `saved`
     holds the first-seen bytes (or absence) of each file touched, `models` the models whose
@@ -24,8 +40,11 @@ class TransactionState:
     moved without a snapshot. The rules dirty set and the persisted document dirty set are
     snapshotted on entry: any write of the transaction may rewrite them (GO08)."""
 
-    def __init__(self, location: StoreLocation, pythonpath: str | None) -> None:
+    def __init__(self, location: StoreLocation, pythonpath: str | None, defer_reindex: bool = False) -> None:
         self.location, self.pythonpath, self.depth = location, pythonpath, 0
+        self.defer_reindex = defer_reindex
+        self.pending_writes: list[tuple[type, str, dict[str, Any]]] = []
+        self.pending_models: dict[str, tuple[Any, type | None]] = {}
         self.saved: dict[Path, bytes | None] = {}
         self.models: set[str] = set()
         self.signatures = store_signatures(location.store_path)

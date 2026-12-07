@@ -11,54 +11,62 @@ from typing import Any, Iterator
 
 from sldb.api.documents import transaction_ops as ops
 from sldb.api.documents.document_reference import DocumentReference
-from sldb.api.documents.transaction_state import TransactionState
+from sldb.api.documents.transaction_state import _OPEN, TransactionState, active_state
 from sldb.api.stores.open_store import open_store
+from sldb.api.stores.stale_refresh import stale_checked_once
 from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 from sldb.store.io.lock import index_transaction
 from sldb.store.io.rollback import RollbackError
 
-__all__ = ["RollbackError", "Transaction", "transaction"]
-
-_OPEN: dict[str, TransactionState] = {}
+__all__ = ["RollbackError", "Transaction", "active_state", "transaction"]
 
 
 @contextmanager
-def transaction(store: str | Path | None = None, pythonpath: str | None = None) -> Iterator[Transaction]:
+def transaction(store: str | Path | None = None, pythonpath: str | None = None, *, defer_reindex: bool = False) -> Iterator[Transaction]:
     """Open a transaction over a store; nested blocks over the same store join the open one.
 
     Every operation writes immediately and is visible to the next one. If the block raises,
     the outermost transaction restores every file its operations (and its nested blocks')
     touched, then forgets the in-memory caches; a nested block that raises defers to it.
-
-    Args:
-        store: The store (path, alias, or None to discover it), resolved with `open_store`.
-        pythonpath: Directory to import the store's model modules from.
-
-    Yields:
-        The transaction's operations.
-
-    Raises:
-        RollbackError: When the rollback itself could not restore some file; chained to the
-            exception that triggered it, with `unrestored` naming the files.
+    With `defer_reindex=True`, `on_write` rules and derived index rebuilds run once on commit.
     """
-    state = _join(open_store(store), pythonpath)
+    state = _join(store, pythonpath, defer_reindex)
     try:
-        with index_transaction(state.store_path):
+        with stale_checked_once(state.store_path), index_transaction(state.store_path):
             yield Transaction(state)
+            if state.depth == 1 and state.defer_reindex:
+                _flush_deferred(state)
     except BaseException as exc:
         _leave(state, exc)
         raise
     _leave(state, None)
 
 
-def _join(location, pythonpath: str | None) -> TransactionState:
-    key = str(location.store_path.resolve())
-    state = _OPEN.get(key)
+def _join(store: str | Path | None, pythonpath: str | None, defer_reindex: bool) -> TransactionState:
+    state = active_state(store)
     if state is None:
-        state = _OPEN[key] = TransactionState(location, pythonpath)
-        hold_persistence(location.store_path)  # the composed index stays in memory while it is open
+        location = open_store(store)
+        key = str(location.store_path.resolve())
+        state = _OPEN.get(key)
+        if state is None:
+            state = _OPEN[key] = TransactionState(location, pythonpath, defer_reindex=defer_reindex)
+            hold_persistence(location.store_path)  # the composed index stays in memory while it is open
     state.depth += 1
     return state
+
+
+def _flush_deferred(state: TransactionState) -> None:
+    if not state.pending_writes and not state.pending_models:
+        return
+    from sldb.api.model_registry.model_reference import resolve_model_ref
+    from sldb.api.rules.rules_on_write import check_on_write_batch
+    from sldb.store.ops import flush_deferred_indexes
+
+    sp, root = state.store_path, state.root
+    check_on_write_batch(sp, state.pending_writes)
+    flush_deferred_indexes(sp, root, state.pending_models.values(), resolve_model_ref, state.pythonpath)
+    state.pending_writes.clear()
+    state.pending_models.clear()
 
 
 def _leave(state: TransactionState, exc: BaseException | None) -> None:

@@ -8,10 +8,11 @@ import them one by one from `sldb.store`.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from pydantic import BaseModel, Field
 
-from sldb.api.stores.indexed_documents import indexed_documents
+from sldb.api.stores.indexed_documents import indexed_documents, indexed_entries, indexed_payload
 from sldb.store import layout
 from sldb.store.io import load_semantic_index
 from sldb.store.models import SemanticIndex
@@ -49,3 +50,11 @@ class StoreLocation(BaseModel):
     def indexed_documents(self) -> list[dict[str, str]]:
         """`{name, model, path}` of every tracked document, read from the indexes alone."""
         return indexed_documents(self.store_path)
+
+    def indexed_entries(self) -> list[dict[str, Any]]:
+        """`{name, model, path, source_hash, mtime_ns, size}` of every tracked document in one query."""
+        return indexed_entries(self.store_path)
+
+    def indexed_payload(self, model: str, name: str) -> dict[str, Any] | None:
+        """The indexed row and projected payload for `(model, name)`, or None."""
+        return indexed_payload(self.store_path, model, name)

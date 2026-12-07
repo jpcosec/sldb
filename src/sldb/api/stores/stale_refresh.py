@@ -11,9 +11,27 @@ holds is left for that writer, and a nested call inside a write is skipped.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Iterator
 
 from sldb.api.stores.stale_scan import stale_documents
+
+_SESSION_CHECKED: dict[str, list[bool]] = {}
+
+
+@contextmanager
+def stale_checked_once(store_path: str | Path) -> Iterator[None]:
+    """Ensure `refresh_on_open` scans mtimes at most once for `store_path` inside the block."""
+    key = str(Path(store_path).resolve())
+    stack = _SESSION_CHECKED.setdefault(key, [])
+    stack.append(False)
+    try:
+        yield
+    finally:
+        stack.pop()
+        if not stack:
+            _SESSION_CHECKED.pop(key, None)
 
 
 def refresh_stale(store_path: Path, root: Path, pythonpath: str | None = None) -> list[str]:
@@ -65,6 +83,11 @@ def refresh_on_open(store_path: Path, root: Path) -> None:
     key = str(Path(store_path).resolve())
     if trust_chain() or _BUILDING or _HELD.get(key):
         return
+    stack = _SESSION_CHECKED.get(key)
+    if stack is not None:
+        if stack[-1]:
+            return
+        stack[-1] = True
     refresh_stale(store_path, root)
 
 

@@ -4,9 +4,12 @@ section level of the Merkle tree (`sldb.store.section_merkle`)."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any, Iterable
 
+from sldb.store.edge_index.cache_keys import edge_shard_version
+from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.io.index_db import db_of, db_path_of
 
 
@@ -63,6 +66,103 @@ def tracked_rows(store: Path) -> list[tuple[str, str, str]]:
     if not db_path_of(store).is_file():
         return []
     return db_of(store).rows("SELECT model, name, path FROM documents WHERE scope=? ORDER BY model, name", (Path(store).name,))
+
+
+def _prefix_upper(prefix: str) -> str:
+    return prefix[:-1] + chr(ord(prefix[-1]) + 1)
+
+
+def query_rows(
+    store_path: Path,
+    *,
+    models: Iterable[str] | None = None,
+    path_prefix: str | None = None,
+    name_prefix: str | None = None,
+    exact_name: str | None = None,
+    exact_path: str | None = None,
+    name_or_path: str | None = None,
+) -> list[tuple[str, str, str]]:
+    """Filtered `(model, name, path)` rows from SQLite using `documents` keys and `documents_by_path`."""
+    if not db_path_of(store_path).is_file():
+        return []
+    clauses, params = ["scope=?"], [Path(store_path).name]
+    if models is not None:
+        model_list = list(models)
+        if not model_list:
+            return []
+        clauses.append(f"model IN ({','.join('?' * len(model_list))})")
+        params.extend(model_list)
+    if exact_path is not None:
+        clauses.append("path=?")
+        params.append(exact_path)
+    elif path_prefix:
+        clauses.extend(["path>=?", "path<?"])
+        params.extend([path_prefix, _prefix_upper(path_prefix)])
+    if name_or_path is not None:
+        clauses.append("(name=? OR path=?)")
+        params.extend([name_or_path, name_or_path])
+    elif exact_name is not None:
+        clauses.append("name=?")
+        params.append(exact_name)
+    elif name_prefix:
+        clauses.extend(["name>=?", "name<?"])
+        params.extend([name_prefix, _prefix_upper(name_prefix)])
+    sql = f"SELECT model, name, path FROM documents WHERE {' AND '.join(clauses)} ORDER BY path"
+    return db_of(store_path).rows(sql, tuple(params))
+
+
+def document_entry_rows(store_path: Path) -> list[tuple[str, str, str, str, int, int]]:
+    """`(model, name, path, source_hash, mtime_ns, size)` of every tracked document in one query."""
+    if not db_path_of(store_path).is_file():
+        return []
+    sql = "SELECT model, name, path, source_hash, mtime_ns, size FROM documents WHERE scope=? ORDER BY model, name"
+    return db_of(store_path).rows(sql, (Path(store_path).name,))
+
+
+def _extract_node_payload(raw_edges: str | None, model: str, name: str, source_hash: str) -> dict[str, Any] | None:
+    if not raw_edges:
+        return None
+    shard = json.loads(raw_edges)
+    if shard.get("source_hash") != source_hash or shard.get("edges_version") != edge_shard_version():
+        return None
+    target_id = doc_node_id(f"{model}:{name}")
+    for node in shard.get("nodes") or ():
+        if node.get("id") == target_id:
+            return dict(node.get("payload") or {})
+    return None
+
+
+def document_payload(store_path: Path, model: str, name: str) -> tuple[str, str, int, int, dict[str, Any] | None] | None:
+    """`(path, source_hash, mtime_ns, size, payload)` for `(model, name)` from SQLite in one lookup."""
+    if not db_path_of(store_path).is_file():
+        return None
+    sql = (
+        "SELECT d.path, d.source_hash, d.mtime_ns, d.size, r.data "
+        "FROM documents d LEFT JOIN records r "
+        "ON r.scope='' AND r.kind='edges' AND r.model=d.model AND r.name=d.name "
+        "WHERE d.scope=? AND d.model=? AND d.name=?"
+    )
+    row = db_of(store_path).one(sql, (Path(store_path).name, model, name))
+    if row is None:
+        return None
+    path, source_hash, mtime_ns, size, raw_edges = row
+    return path, source_hash, mtime_ns, size, _extract_node_payload(raw_edges, model, name, source_hash)
+
+
+def document_payloads(store_path: Path, models: Iterable[str]) -> list[tuple[str, str, str, str, int, int, dict[str, Any] | None]]:
+    """`(model, name, path, source_hash, mtime_ns, size, payload)` for all documents of `models` in one query."""
+    model_list = list(models)
+    if not model_list or not db_path_of(store_path).is_file():
+        return []
+    marks = ",".join("?" * len(model_list))
+    sql = (
+        "SELECT d.model, d.name, d.path, d.source_hash, d.mtime_ns, d.size, r.data "
+        "FROM documents d LEFT JOIN records r "
+        "ON r.scope='' AND r.kind='edges' AND r.model=d.model AND r.name=d.name "
+        f"WHERE d.scope=? AND d.model IN ({marks}) ORDER BY d.path"
+    )
+    rows = db_of(store_path).rows(sql, (Path(store_path).name, *model_list))
+    return [(m, n, p, sh, mt, sz, _extract_node_payload(raw, m, n, sh)) for m, n, p, sh, mt, sz, raw in rows]
 
 
 def contents(store: Path) -> dict[tuple[str, ...], Any]:

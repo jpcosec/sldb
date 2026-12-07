@@ -12,6 +12,7 @@ from sldb.api.model_registry.load_registered_model import load_registered_model
 from sldb.api.documents.on_write_gate import check_entering
 from sldb.api.documents.refuse_structural_noise import refuse_structural_noise
 from sldb.api.documents.frontmatter_keys import refuse_undeclared_frontmatter
+from sldb.api.documents.transaction_state import active_state
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.rules.rule_writes import refuse_unknown_family
 from sldb.api.stores.open_store import open_store
@@ -49,15 +50,17 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
     are pinned with the target's contract hash before writing, as `save_document_payload` does
     (GO07); an untracked target leaves the value as it is.
     """
-    location = open_store(store)
+    state = active_state(store)
+    location = state.location if state is not None else open_store(store)
     registered = load_registered_model(location.store_path, model_name, pythonpath)
     payload = pin_payload(location.store_path, registered.model_type, payload)
     rendered = _rendered(location, registered.model_type, payload, pythonpath)
     doc_path = _resolve_path(path, location.project_root)
     doc_name = name or doc_path.stem
-    _admit(location.store_path, registered, rendered, doc_name, payload)
+    deferred = state is not None and state.defer_reindex
+    _admit(location.store_path, registered, rendered, doc_name, payload, state if deferred else None)
     _write(location.store_path, registered.model_type, rendered, doc_path, actor)
-    _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath)
+    _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath, defer_derived=deferred)
     return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path)
 
 
@@ -85,8 +88,8 @@ def _write(sp: Path, model_type: type, rendered: str, doc_path: Path, actor: str
     write_source_text(doc_path, pin_provenance(sp, stamped(rendered + "\n", model_type, "create_document", actor)))
 
 
-def _track(sp: Path, root: Path, registered, doc_path: Path, doc_name: str, pythonpath: str | None) -> None:
-    track_document(sp, root, registered.store_index, registered.model_type, registered.entry, doc_path, doc_name, resolve_model_ref, pythonpath)
+def _track(sp: Path, root: Path, registered, doc_path: Path, doc_name: str, pythonpath: str | None, *, defer_derived: bool = False) -> None:
+    track_document(sp, root, registered.store_index, registered.model_type, registered.entry, doc_path, doc_name, resolve_model_ref, pythonpath, defer_derived=defer_derived)
     declare_tracked(sp, root, registered.entry.name, project_relative(root, doc_path), doc_name)
 
 
@@ -110,7 +113,11 @@ def _render_roundtrip(model_type: type, payload: dict[str, Any], ref_root: Path)
     return rendered
 
 
-def _admit(sp: Path, registered, rendered: str, doc_name: str, payload: dict[str, Any]) -> None:
+def _admit(sp: Path, registered, rendered: str, doc_name: str, payload: dict[str, Any], deferred_state: Any = None) -> None:
     """Refuse a document the model's structure or an `on_write` rule (H4) does not admit."""
     refuse_noise(registered.model_type, rendered, doc_name, sp)
+    if deferred_state is not None:
+        deferred_state.pending_writes.append((registered.model_type, f"{registered.entry.name}:{doc_name}", payload))
+        deferred_state.pending_models[registered.entry.name] = (registered.entry, registered.model_type)
+        return
     check_entering(sp, registered.model_type, registered.entry.name, doc_name, payload)
