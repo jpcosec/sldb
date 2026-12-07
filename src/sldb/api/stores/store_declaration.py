@@ -11,6 +11,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated, Any
 
+import copy
+
 import yaml
 from pydantic import AfterValidator, BaseModel, Field, SerializerFunctionWrapHandler, field_validator, model_serializer
 
@@ -72,10 +74,25 @@ def load_declaration(store_path: Path) -> StoreDeclaration:
     path = declaration_path(store_path)
     if not path.is_file():
         raise FileNotFoundError(f"{path} does not exist: run `sldb stores declare --write` first")
-    definition = yaml.load(path.read_text(encoding="utf-8"), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {}  # safe_load with libyaml when present
+    definition = _definition(path)
     if definition.get("graph_backend", "networkx") != "networkx":  # a backend this phase cannot run
         raise ValueError(f'graph_backend {definition["graph_backend"]} no admitido; admitidos: ["networkx"]')
     return StoreDeclaration.model_validate(definition)
+
+
+_READ: dict[str, tuple[tuple[int, int, int], dict]] = {}
+
+
+def _definition(path: Path) -> dict:
+    """The file's YAML, parsed once per file state (inode, mtime, size): every operation reads the
+    declaration several times. A copy is handed out, so a caller editing it edits only its own."""
+    st = path.stat()
+    state = (st.st_ino, st.st_mtime_ns, st.st_size)
+    hit = _READ.get(str(path))
+    if hit is None or hit[0] != state:
+        text = path.read_text(encoding="utf-8")
+        hit = _READ[str(path)] = (state, yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {})  # safe_load with libyaml when present
+    return copy.deepcopy(hit[1])
 
 
 def declared_graph_backend(store_path: str | Path | None = None) -> str:

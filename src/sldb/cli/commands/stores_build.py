@@ -58,12 +58,13 @@ def _build_in_place(args: Any) -> int:
     report = build_store(store, root)
     ensure_merge_driver(store)
     emit(report, args.format, _summary(report))
-    return 1 if report["undeclared"] or report["missing"] or report["include_conflicts"] else 0
+    return 1 if report["undeclared"] or report["missing"] or report["include_conflicts"] or report.get("rule_errors") else 0
 
 
 def _summary(report: dict[str, Any]) -> str:
-    counts = ", ".join(f"{k}: {len(v)}" for k, v in report.items() if isinstance(v, list) and k not in ("links_missing", "include_conflicts"))
+    counts = ", ".join(f"{k}: {len(v)}" for k, v in report.items() if isinstance(v, list) and k not in ("links_missing", "include_conflicts", "rule_errors"))
     flagged = "".join(f"\n{key}: " + ", ".join(report[key]) for key in ("undeclared", "missing") if report[key])
     absent = "".join(f"\nalert: [build/link-missing] {link['name']}: {link_missing_what(link)}" for link in report.get("links_missing", []))
     conflicts = "".join(f"\nerror: [{c['code']}] {c['subject']}: {c['what']}" for c in report["include_conflicts"])
-    return f"built: {counts}{flagged}{conflicts}{absent}"
+    rules = "".join(f"\nerror: [{f['code']}] {f['subject']}: {f['what']}" for f in report.get("rule_errors", []))
+    return f"built: {counts}{flagged}{conflicts}{rules}{absent}"

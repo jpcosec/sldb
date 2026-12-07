@@ -30,7 +30,7 @@ class BaseRenderer:
         source = "\n".join(re.sub(r"⸢([^⸥]+)⸥", lambda m: self._bind(m, data, values), line) for line in kept)
         if values and source.endswith(_REF % (len(values) - 1)):
             values[-1] = unshield_trailing_newline(values[-1]).removesuffix("\n")
-        return self.jinja_env.from_string(source).render({**data, "_sldb_marker_values": values})
+        return _template(self.jinja_env, source).render({**data, "_sldb_marker_values": values})
 
     def _bind(self, match: re.Match, data: dict[str, Any], values: list[str]) -> str:
         """Keep a marker's value out of the template: Jinja prints it from the context, never compiles it."""
@@ -106,3 +106,19 @@ class BaseRenderer:
         start = node.map[0] - block_start_line
         end = node.map[1] - block_start_line
         return "\n".join(lines[start:end])
+
+
+_TEMPLATES_MAX = 512
+
+
+def _template(env: Environment, source: str) -> Any:
+    """`env.from_string(source)`, compiled once per source and environment: a template's text
+    with its markers bound (`_bind`) is the same on every render of a model, and a compiled
+    jinja2 Template is immutable."""
+    kept = env.__dict__.setdefault("_sldb_templates", {})
+    found = kept.get(source)
+    if found is None:
+        if len(kept) >= _TEMPLATES_MAX:
+            kept.clear()
+        found = kept[source] = env.from_string(source)
+    return found

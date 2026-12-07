@@ -33,8 +33,22 @@ def _store_of_cache(cache: Path) -> Path:
     return others[0] if others else default
 
 
+_CORE_KEYS: dict[str, Key | None] = {}
+
+
 def key_of(path: Path) -> Key | None:
-    """The record a legacy index path names, or None when it names none of them."""
+    """The record a legacy index path names, or None when it names none of them. A path under
+    a store's `core/` names the same row whatever is on disk, so its key is computed once."""
+    known = _CORE_KEYS.get(str(path), _CORE_KEYS)
+    if known is not _CORE_KEYS:
+        return known
+    key = _key_of(path)
+    if key is not None and key.scope:
+        _CORE_KEYS[str(path)] = key
+    return key
+
+
+def _key_of(path: Path) -> Key | None:
     parts = Path(path).parts
     for i in range(len(parts) - 1, -1, -1):
         if parts[i] == CACHE_DIR_NAME:

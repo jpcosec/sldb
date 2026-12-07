@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.ports.sqlite import Database, database
+from sldb.ports.sqlite import Database, database, forget
 
 SCHEMA_VERSION = "1"
 DB_NAME = "index.sqlite"
 
-SCHEMA = """
+_SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS documents (
     scope TEXT NOT NULL, model TEXT NOT NULL, name TEXT NOT NULL,
@@ -26,10 +26,11 @@ CREATE TABLE IF NOT EXISTS records (
     scope TEXT NOT NULL, kind TEXT NOT NULL, model TEXT NOT NULL, name TEXT NOT NULL,
     data TEXT NOT NULL, rev INTEGER NOT NULL,
     PRIMARY KEY (scope, kind, model, name));
-INSERT OR IGNORE INTO meta VALUES ('schema', '1');
+INSERT OR IGNORE INTO meta VALUES ('schema', '{version}');
 INSERT OR IGNORE INTO meta VALUES ('identity', lower(hex(randomblob(8))));
 INSERT OR IGNORE INTO meta VALUES ('generation', CAST((julianday('now') - 2440587.5) * 86400000000 AS INTEGER));
 """
+SCHEMA = _SCHEMA.replace("{version}", SCHEMA_VERSION)
 
 
 def db_path_of(store_path: Path) -> Path:
@@ -48,7 +49,23 @@ def open_index(db_path: Path, create: bool = False) -> Database:
     must not create one. A writer creates it."""
     if not create and not db_path.parent.parent.is_dir():
         return Database(Path(":memory:"), SCHEMA)
-    return database(db_path, SCHEMA)
+    db = database(db_path, SCHEMA)
+    return db if getattr(db, "schema_checked", False) else _current_schema(db_path, db)
+
+
+def _current_schema(db_path: Path, db: Database) -> Database:
+    """The index is derived (docs/architecture/derived-store-boundary.md): one written under
+    another `SCHEMA_VERSION` is not migrated but deleted, and opened again empty, so the store
+    reads as not built and `index_build.ensure_index` builds it again from `.sldb/store.yaml`
+    and the Markdown. Checked once per connection."""
+    row = db.one("SELECT value FROM meta WHERE key = 'schema'")
+    if row is not None and row[0] != SCHEMA_VERSION and not db.in_transaction:
+        forget(db_path)
+        for path in (db_path, db_path.with_name(db_path.name + "-wal"), db_path.with_name(db_path.name + "-shm")):
+            path.unlink(missing_ok=True)
+        db = database(db_path, SCHEMA)
+    db.schema_checked = True
+    return db
 
 
 def next_rev(db: Database) -> int:

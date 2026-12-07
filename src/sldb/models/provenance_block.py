@@ -13,6 +13,7 @@ from typing import Any
 import yaml
 
 from sldb.models.provenance import BLOCK_KEY
+from sldb.core.yaml_text import safe_load_text
 
 _FENCE = re.compile(r"\A---\n(.*?)\n---\n?", re.DOTALL)
 _OWN_LINE = re.compile(rf"^{BLOCK_KEY}:.*\n(?:[ \t]+.*\n?|\n)*", re.MULTILINE)
@@ -24,7 +25,7 @@ def read_block(text: str) -> dict[str, Any] | None:
     if fence is None:
         return None
     try:
-        data = yaml.safe_load(fence.group(1))
+        data = safe_load_text(fence.group(1))
     except yaml.YAMLError:
         return None
     return data.get(BLOCK_KEY) if isinstance(data, dict) and isinstance(data.get(BLOCK_KEY), dict) else None

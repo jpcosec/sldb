@@ -2,11 +2,11 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 from typing import Any
-import yaml
 from sldb.core.exceptions import SLDBASTError
 from sldb.core.handlers.base import BaseNodeHandler
 from sldb.core.handlers.utils import parse_marker
 from sldb.core.node import SLDBNode
+from sldb.core.yaml_text import safe_load_text
 
 MARKER_PATTERN = r"⸢([^⸥]+)⸥"
 
@@ -67,7 +67,7 @@ class YamlNodeHandler(BaseNodeHandler):
 
     def _parse_and_extract_yaml(self, content: str, recipe: dict[str, Any]) -> Any:
         clean_content = re.sub(MARKER_PATTERN, "", content).strip() or content
-        data = yaml.safe_load(clean_content)
+        data = safe_load_text(clean_content)
         if "markers" in recipe:
             if not isinstance(data, dict):
                 return None

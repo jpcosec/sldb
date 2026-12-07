@@ -17,50 +17,57 @@ a path in a field that declares models.
 
 from __future__ import annotations
 
-from sldb.store.edge_index.composition_targets import _normalized, _owners_by_path
+from typing import Any
+
+from sldb.store.edge_index.composition_targets import normalized_ref
 from sldb.store.edge_index.declared_references import CONTAINS, PENDING_TARGET, is_export_id, looks_like_path
 from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
 _DOC = "sldb://document/"
-_MODEL = "sldb://model/"
 
 
 def resolve_declared_edges(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord]) -> tuple[list[EdgeRecord], list[UnresolvedReference]]:
     """(every edge, each declared one pointed at its document or left out; what named nothing)."""
-    owners = _owners_by_path(nodes)
+    from sldb.store.edge_index.resolve_context import ResolveContext
+
+    return declared_with(ResolveContext.of(nodes), edges)
+
+
+def declared_with(ctx: Any, edges: list[EdgeRecord]) -> tuple[list[EdgeRecord], list[UnresolvedReference]]:
+    """`resolve_declared_edges` over a `resolve_context.ResolveContext`."""
     kept: list[EdgeRecord] = []
     unresolved: list[UnresolvedReference] = []
     for e in edges:
         if "declared" not in e.metadata or e.metadata.get("origin") != "schema":
             kept.append(e)
         else:
-            _place(e, nodes, owners, kept, unresolved)
+            _place(e, ctx, kept, unresolved)
     return kept, unresolved
 
 
-def _place(e: EdgeRecord, nodes: dict, owners: dict[str, str], kept: list[EdgeRecord], unresolved: list[UnresolvedReference]) -> None:
+def _place(e: EdgeRecord, ctx: Any, kept: list[EdgeRecord], unresolved: list[UnresolvedReference]) -> None:
     """The declared edge, pointed at its document; or its report; or nothing (a free field's value)."""
-    target, reason, export_id = _resolve(e, nodes, owners)
+    target, reason, export_id = _resolve(e, ctx)
     if target is not None:
         kept.append(EdgeRecord(source=e.source, target=target, relation=e.relation, metadata=e.metadata))
     elif reason is not None:
-        unresolved.append(_report(e, nodes, reason, export_id))
+        unresolved.append(_report(e, ctx.nodes, reason, export_id))
 
 
-def _resolve(e: EdgeRecord, nodes: dict, owners: dict[str, str]) -> tuple[str | None, str | None, str | None]:
+def _resolve(e: EdgeRecord, ctx: Any) -> tuple[str | None, str | None, str | None]:
     """(target node id or None, why not, the export id the value names when known)."""
     value, allowed = e.metadata["declared"], list(e.metadata.get("allowed_models") or [])
     if not e.target.startswith(PENDING_TARGET):
-        return _by_export_id(e.target, nodes)
+        return _by_export_id(e.target, ctx.nodes)
     store = _store_of(e.source)
-    owner = owners.get(_normalized(value)) if store is None else None
+    owner = ctx.owners.get(normalized_ref(value)) if store is None else None
     if owner is not None:
         return owner, None, None
     if looks_like_path(value):
         return None, ("unknown_path" if allowed or e.relation == CONTAINS else None), None
-    return _by_allowed_models(value, allowed, store, nodes)
+    return _by_allowed_models(value, allowed, store, ctx)
 
 
 def _by_export_id(target: str, nodes: dict) -> tuple[str | None, str | None, str | None]:
@@ -68,12 +75,12 @@ def _by_export_id(target: str, nodes: dict) -> tuple[str | None, str | None, str
     return (target if found else None), (None if found else "missing_document"), target[len(_DOC):]
 
 
-def _by_allowed_models(value: str, allowed: list[str], store: str | None, nodes: dict) -> tuple[str | None, str | None, str | None]:
-    prefix = f"{store}:" if store else ""
+def _by_allowed_models(value: str, allowed: list[str], store: str | None, ctx: Any) -> tuple[str | None, str | None, str | None]:
+    prefix, nodes = (f"{store}:" if store else ""), ctx.nodes
     ids = [f"{prefix}{model}:{value}" for model in allowed]
     hits = [doc_node_id(i) for i in ids if doc_node_id(i) in nodes]
     if not hits:  # an instance of a submodel is an instance of the allowed model
-        hits = [doc_node_id(f"{prefix}{model}:{value}") for model in _submodels(allowed, nodes) if doc_node_id(f"{prefix}{model}:{value}") in nodes]
+        hits = [doc_node_id(f"{prefix}{model}:{value}") for model in _submodels(allowed, ctx.models) if doc_node_id(f"{prefix}{model}:{value}") in nodes]
     if len(hits) == 1:
         return hits[0], None, None
     if len(hits) > 1:
@@ -81,10 +88,9 @@ def _by_allowed_models(value: str, allowed: list[str], store: str | None, nodes:
     return None, ("missing_document" if allowed else None), (ids[0] if len(ids) == 1 else None)
 
 
-def _submodels(allowed: list[str], nodes: dict) -> list[str]:
-    """Registered models whose `base_models` include one of `allowed`."""
-    models = ((key[len(_MODEL):], rec) for key, rec in nodes.items() if key.startswith(_MODEL))
-    return [name for name, rec in models if set(allowed) & set(rec.semantics.get("base_models") or [])]
+def _submodels(allowed: list[str], models: tuple[tuple[str, tuple[str, ...]], ...]) -> list[str]:
+    """Registered models (`ResolveContext.models`) whose `base_models` include one of `allowed`."""
+    return [name for name, bases in models if set(allowed) & set(bases)]
 
 
 def _store_of(source: str) -> str | None:

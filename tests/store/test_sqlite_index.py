@@ -9,8 +9,8 @@ the section level, which has no other reader yet:
 - a write is one transaction: a failure inside the store lock leaves no row behind;
 - a Markdown file edited behind sldb's back is re-indexed on the next read;
 - a changed section moves its own hash and the document root, not its siblings';
-- a store whose index is gone, or that only has the old YAML `.sldb/core/`, is built from the
-  sources on its next open, and the YAML is not trusted.
+- a store whose index is gone, written under another schema version, or that only has the
+  old YAML `.sldb/core/`, is built from the sources on its next open, and the YAML is not trusted.
 """
 
 from __future__ import annotations
@@ -133,6 +133,25 @@ def test_a_lost_index_is_built_again_from_the_sources(store: Path):
     open_store(store)
     assert {n: _entry(store, n).source_hash for n in hashes} == hashes
     assert load_store_index(store).store_hash == root_hash
+
+
+def test_an_index_of_another_schema_version_is_dropped_and_built_again(store: Path):
+    """The index is derived: one stamped with another `SCHEMA_VERSION` is never migrated; the
+    next open deletes it and builds it from `store.yaml` and the Markdown, with the same result."""
+    from sldb.ports.sqlite import forget
+
+    hashes = {n: _entry(store, n).source_hash for n in ("note-0", "note-1", "note-2")}
+    rows = index_documents.contents(store)
+    _declare(store)
+    index_db.db_of(store).write("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", ("0-old",))
+    index_db.db_of(store).write("INSERT OR REPLACE INTO meta VALUES ('stale-marker', 'from the old index')")
+    forget(index_db.db_path_of(store))  # a new process: the next open reads the file's stamp
+    open_store(store)
+    db = index_db.db_of(store)
+    assert db.one("SELECT value FROM meta WHERE key='schema'")[0] == index_db.SCHEMA_VERSION
+    assert db.one("SELECT value FROM meta WHERE key='stale-marker'") is None
+    assert {n: _entry(store, n).source_hash for n in hashes} == hashes
+    assert index_documents.contents(store) == rows
 
 
 def test_an_old_yaml_core_is_not_trusted(store: Path):

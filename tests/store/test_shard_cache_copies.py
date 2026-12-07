@@ -59,14 +59,14 @@ def test_concurrent_cold_compositions_of_one_key_compose_once(tmp_path: Path, mo
     from sldb.store.edge_index import compose
 
     assert sldb_main(["stores", "init", "--path", str(tmp_path)]) == 0
-    composed, real = [], compose._compose
+    composed, real = [], compose.LayeredComposition.compose
 
     def counted(*args):
         composed.append(1)
         time.sleep(0.2)
         return real(*args)
 
-    monkeypatch.setattr(compose, "_compose", counted)
+    monkeypatch.setattr(compose.LayeredComposition, "compose", counted)
     compose.invalidate_composed_edge_indexes()
     start = threading.Barrier(8)
     threads = [threading.Thread(target=lambda: (start.wait(), compose.compose_edge_index(tmp_path / ".sldb", False))) for _ in range(8)]

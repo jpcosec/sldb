@@ -313,3 +313,25 @@ def test_sldb_api_reexports_the_semantic_dag_functions() -> None:
     from sldb.api import semantic
 
     assert (api.add_semantic_parent, api.remove_semantic_parent, api.add_semantic_equivalence, api.semantic_tag) == (semantic.add_semantic_parent, semantic.remove_semantic_parent, semantic.add_semantic_equivalence, semantic.semantic_tag)
+
+
+def test_a_build_indexes_every_declared_file_and_then_reports_the_rules_they_break(placed: World, capsys) -> None:
+    """`stores build` over sources that break an `on_write` rule (a clean clone): every declared
+    file is tracked and the findings come after, never a half-built index."""
+    import shutil
+
+    from sldb.api.stores.declared_includes import tracked_rows
+    from sldb.store.io import invalidate_index_cache
+
+    placed.orphan("n2", ["area:c"])
+    declaration = declare_store(placed.store, placed.root)
+    declaration.tag_namespaces = load_declaration(placed.store).tag_namespaces
+    save_declaration(placed.store, declaration)
+    before = tracked_rows(placed.store, placed.root)
+    for derived in (placed.store / "core", placed.root / ".sldb_cache"):
+        shutil.rmtree(derived, ignore_errors=True)
+    invalidate_index_cache()
+    assert main(["stores", "build", "--store", str(placed.store), "--format", "json"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert [(f["code"], f["subject"]) for f in report["rule_errors"]] == [("rules/builtin:tag_namespace:area", "Note:n2")]
+    assert tracked_rows(placed.store, placed.root) == before

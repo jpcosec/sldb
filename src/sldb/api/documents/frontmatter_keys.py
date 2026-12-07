@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import re
 
-import yaml
 
 from sldb.core.ast import AST_Handler
 from sldb.core.exceptions import SLDBValidationError
+from sldb.core.yaml_text import safe_load_text
 
 #: A top-level YAML key: no leading whitespace, `name` then optional space and `:`.
 _TOP_LEVEL_KEY = re.compile(r"^([A-Za-z0-9_-]+)\s*:")
@@ -68,7 +68,7 @@ def _frontmatter_is_dict(template: str) -> bool:
 
 def _yaml_keys(content: str) -> set[str]:
     try:
-        data = yaml.safe_load(content)
+        data = safe_load_text(content)
     except Exception:
         return set()
     return set(data) if isinstance(data, dict) else set()

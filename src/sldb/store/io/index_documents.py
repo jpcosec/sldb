@@ -16,6 +16,15 @@ def document_states(store_path: Path) -> list[tuple[str, str, str, str, int, int
     return db_of(store_path).rows("SELECT model, name, path, source_hash, mtime_ns, size FROM documents WHERE scope=?", (Path(store_path).name,))
 
 
+def document_rows(store_path: Path) -> list[tuple[str, str, str, str, str, int, int]]:
+    """(model, name, path, source_hash, content_hash, mtime_ns, size) of every tracked document
+    of the store, by model and name: one query."""
+    if not db_path_of(store_path).is_file():
+        return []
+    return db_of(store_path).rows("SELECT model, name, path, source_hash, content_hash, mtime_ns, size FROM documents WHERE scope=? ORDER BY model, name",
+                                  (Path(store_path).name,))
+
+
 def set_file_states(store_path: Path, states: Iterable[tuple[str, str, int, int]]) -> None:
     """Record (model, name, mtime_ns, size) for documents whose text was found unchanged."""
     db = db_of(store_path, create=True)

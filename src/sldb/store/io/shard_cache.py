@@ -4,13 +4,17 @@ deletes that keep it true (`sldb.store.io.shards`)."""
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any, Callable, TypeVar
 
 from sldb.store.io import index_db
 
 T = TypeVar("T")
 
 _SHARDS: dict[str, tuple[int, Any]] = {}
+#: Called whenever the cache is dropped (a rollback, a model's files removed): a reader that
+#: keeps parsed records by rev elsewhere (`sldb.store.edge_index.store_layer`) drops them too,
+#: since a rolled-back generation hands out the same revs again.
+_ON_INVALIDATE: list[Callable[[], None]] = []
 
 
 def _key(path: Path) -> index_db.Key:
@@ -46,6 +50,14 @@ def cached_shard(path: Path, shard_type: type[T]) -> T | None:
 
 def invalidate_shard_cache() -> None:
     _SHARDS.clear()
+    for forget in _ON_INVALIDATE:
+        forget()
+
+
+def on_invalidate(forget: Callable[[], None]) -> None:
+    """Call `forget` whenever this cache is dropped."""
+    if forget not in _ON_INVALIDATE:
+        _ON_INVALIDATE.append(forget)
 
 
 def save_shard(path: Path, value: Any, file_state: tuple[int, int] | None = None) -> None:

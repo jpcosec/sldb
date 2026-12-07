@@ -5,16 +5,39 @@ model, its tags and the new payload, and no previous edges."""
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from sldb.api.rules.rules_on_write import check_on_write
+from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.runtime.validation import extract_model_data
+
+_DEFERRED: list[list[Any]] = []
+
+
+@contextmanager
+def deferring_errors() -> Iterator[list[Any]]:
+    """Inside the block an `error` finding does not refuse the document: it is tracked and the
+    finding collected in the list yielded. `stores build` indexes sources that already exist,
+    so a rule they break is reported once the index is whole, never left half built."""
+    found: list[Any] = []
+    _DEFERRED.append(found)
+    try:
+        yield found
+    finally:
+        _DEFERRED.pop()
 
 
 def check_entering(store_path: Path, model_type: type, model_name: str, doc_name: str, payload: dict[str, Any]) -> None:
-    """Raise `SLDBRuleViolationError` when `payload` as `model_name:doc_name` breaks an `on_write` rule."""
-    check_on_write(store_path, model_type, f"{model_name}:{doc_name}", payload)
+    """Raise `SLDBRuleViolationError` when `payload` as `model_name:doc_name` breaks an `on_write`
+    rule (collected instead inside `deferring_errors`)."""
+    try:
+        check_on_write(store_path, model_type, f"{model_name}:{doc_name}", payload)
+    except SLDBRuleViolationError as exc:
+        if not _DEFERRED:
+            raise
+        _DEFERRED[-1].extend(exc.findings)
 
 
 def check_entering_text(store_path: Path, model_type: type, model_name: str, doc_name: str, text: str, force: bool = False) -> None:

@@ -1,26 +1,35 @@
 """Shards -> one EdgeIndex: every store's contributions merged (the same node id is one node,
 the first contributor's), the cross-document rules applied. Composed once per state of the
-shards: the result is kept while no shard file, and no store index, has moved."""
+shards: the result is kept while no store's index generation has moved, and brought current
+by what moved (`layered_compose`) when one has. A one-shot process first looks for the index an
+earlier process kept on disk (`composed_disk`) and keeps what it composes there; a long-lived
+one (a command scope is open: `sldb.resident`) keeps it in memory only."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Iterable
 
+from sldb.core.command_scope import current
 from sldb.store.edge_index.compose_lock import compose_lock
-from sldb.store.edge_index.composed_reading import read_or_compose, with_live_stale
-from sldb.store.edge_index.composition_targets import resolve_composition_edges
+from sldb.store.edge_index.composed_reading import read_from_disk, save_to_disk, with_live_stale
+from sldb.store.edge_index import doc_anchor_states as anchors
+from sldb.store.edge_index.composition_targets import composition_resolved, resolve_composition_edges
 from sldb.store.edge_index.doc_anchor_states import with_anchor_states
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.federation import federated_stores, qualify
+from sldb.store.edge_index.layered_compose import LayeredComposition, OuterRules, forget_layers
 from sldb.store.edge_index.live_stale import ModelTypeOf
 from sldb.store.edge_index.resolve import resolve_edges_reporting
 from sldb.store.edge_index.shard_reading import read_store_contributions
 from sldb.store.edge_index.shard_signature import shards_signature
 from sldb.store.io import load_store_index
+from sldb.store.io.shard_cache import on_invalidate
 from sldb.store.models import EdgeContribution, EdgeNodeRecord, EdgeRecord, ModelEdges
 
 _COMPOSED: dict[tuple, tuple[tuple, EdgeIndex, list]] = {}
+_LAYERED: dict[tuple, LayeredComposition] = {}
+_RULES = OuterRules(qualify, composition_resolved, anchors.SUFFIX, anchors.field_states, anchors.nodes_current, anchors.store_classes, anchors.class_key, anchors.anchor_fields)
 
 
 def compose_edge_index(store_path: Path, include_linked: bool = True, exclude_tags: Iterable[str] = (), model_type_of: ModelTypeOf | None = None) -> EdgeIndex:
@@ -55,13 +64,41 @@ def _composed_once(key: tuple, signature: tuple, stores: list, include_linked: b
     with compose_lock(key):
         hit = _COMPOSED.get(key)
         if hit is None or hit[0] != signature:
-            hit = _COMPOSED[key] = (signature, *read_or_compose(stores, include_linked, key[2], model_type_of, _compose))
+            hit = _COMPOSED[key] = (signature, *_read(key, signature, stores, include_linked, model_type_of))
         return hit
 
 
+def _read(key: tuple, signature: tuple, stores: list, include_linked: bool, model_type_of: ModelTypeOf | None) -> tuple[EdgeIndex, list]:
+    """(index, facts): the kept composition brought current; else, in a one-shot process, the
+    one kept on disk; else composed now (and, in a one-shot process, kept on disk)."""
+    layered = _LAYERED.get(key)
+    one_shot = current() is None
+    if layered is None and one_shot and (found := read_from_disk(stores, include_linked, key[2], model_type_of)) is not None:
+        return found
+    if layered is None or layered.stores != stores:
+        layered = _LAYERED[key] = LayeredComposition(stores, key[2], model_type_of, _RULES)
+    found = (layered.compose(signature), layered.facts())
+    if one_shot:
+        save_to_disk(stores, include_linked, key[2], model_type_of, *found)
+    return found
+
+
 def invalidate_composed_edge_indexes() -> None:
-    """Forget every composed index (tests, or a caller that rewrote shards by hand)."""
+    """Forget every composed index (tests, a caller that rewrote shards by hand, a rollback:
+    `shard_cache.invalidate_shard_cache` calls it, since a rolled-back generation hands out
+    the same revs again)."""
     _COMPOSED.clear()
+    _LAYERED.clear()
+    forget_layers()
+
+
+on_invalidate(invalidate_composed_edge_indexes)
+
+
+def compose_from_scratch(stores: list[tuple[Path, str | None]], exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None) -> EdgeIndex:
+    """The composition read whole from the shards, with nothing kept: the reference the kept
+    composition (`layered_compose`) is held equal to."""
+    return _compose(stores, exclude_tags, model_type_of)
 
 
 def _compose(stores: list[tuple[Path, str | None]], exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None) -> EdgeIndex:

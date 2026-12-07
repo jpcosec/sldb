@@ -1,18 +1,45 @@
+from collections import OrderedDict
 from typing import List
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 from markdown_it.tree import SyntaxTreeNode
 from sldb.core.node import SLDBNode
 from .base_ast_handler import BaseASTHandler
 
+#: The token streams of the texts parsed last, by text: one write parses the same document
+#: and the same templates several times (extract, render round trip, front matter, headings).
+#: A stream is only read (`SyntaxTreeNode` walks it), so the same one serves every parse.
+_PARSED: "OrderedDict[str, list[Token]]" = OrderedDict()
+_PARSED_MAX = 128
+_PARSER: list[MarkdownIt] = []
+
+
+def _parser() -> MarkdownIt:
+    if not _PARSER:
+        from mdit_py_plugins.front_matter import front_matter_plugin
+        _PARSER.append(MarkdownIt("gfm-like").enable("table").use(front_matter_plugin))
+    return _PARSER[0]
+
+
+def parsed_tokens(raw_markdown: str) -> list[Token]:
+    """The token stream of `raw_markdown`, parsed once while it is among the last ones parsed."""
+    tokens = _PARSED.get(raw_markdown)
+    if tokens is None:
+        tokens = _PARSED[raw_markdown] = _parser().parse(raw_markdown)
+        if len(_PARSED) > _PARSED_MAX:
+            _PARSED.popitem(last=False)
+    else:
+        _PARSED.move_to_end(raw_markdown)
+    return tokens
+
+
 class MarkdownASTHandler(BaseASTHandler):
     """Handles parsing markdown strictly into high-level SLDBNode block nodes."""
     def __init__(self):
-        from mdit_py_plugins.front_matter import front_matter_plugin
-        self.md = MarkdownIt("gfm-like").enable("table").use(front_matter_plugin)
+        self.md = _parser()
 
     def split_nodes(self, raw_markdown: str) -> List[SLDBNode]:
-        tokens = self.md.parse(raw_markdown)
-        root = SyntaxTreeNode(tokens)
+        root = SyntaxTreeNode(parsed_tokens(raw_markdown))
         return [self._convert(child) for child in root.children]
 
     def _convert(self, node: SyntaxTreeNode) -> SLDBNode:

@@ -52,10 +52,13 @@ class EdgeIndex(BaseModel):
         """Nodes of one class, sorted by id; a document's class is its model's name."""
         return sorted((n for n in self.nodes.values() if n.node_type == node_type), key=lambda n: n.id)
 
+    def use_maps(self, out: dict[str, list[EdgeRecord]], into: dict[str, list[EdgeRecord]]) -> None:
+        """Adjacency the composer already holds for exactly these edges (`edge_maps`), in their order."""
+        self._out, self._in = out, into
+
     def _ensure_maps(self) -> None:
         if self._out is not None:
             return
-        self._out, self._in = {}, {}
-        for e in self.edges:
-            self._out.setdefault(e.source, []).append(e)
-            self._in.setdefault(e.target, []).append(e)
+        from sldb.store.edge_index.edge_maps import adjacency
+
+        self._out, self._in = adjacency(self.edges)

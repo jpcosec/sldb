@@ -10,17 +10,15 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.store.edge_index.declared_resolution import resolve_declared_edges
-from sldb.store.edge_index.node_ids import RELATION_TYPE_MODEL, doc_node_id
+from sldb.store.edge_index.declared_resolution import declared_with
+from sldb.store.edge_index.resolve_context import ResolveContext, relation_types_of
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
 _DROPPED_IF_DANGLING = ("schema", "alias")
 
 
-def relation_types_of(nodes: dict[str, EdgeNodeRecord]) -> dict[str, dict[str, Any]]:
-    """Relation type name -> the payload of the RelationTypeDoc that declares it."""
-    return {n.semantics.get("name", ""): n.semantics for n in nodes.values() if n.node_type == "relation_type"}
+__all__ = ["relation_types_of", "resolved_with", "resolve_authored", "resolve_edges", "resolve_edges_reporting"]
 
 
 def resolve_edges(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord]) -> tuple[list[EdgeRecord], list[str]]:
@@ -31,13 +29,19 @@ def resolve_edges(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord]) -> 
 
 def resolve_edges_reporting(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord]) -> tuple[list[EdgeRecord], list[str], list[UnresolvedReference]]:
     """`resolve_edges`, plus the declared references that name no document (`declared_resolution`)."""
-    relation_types = relation_types_of(nodes)
-    edges, unresolved = resolve_declared_edges(nodes, _onto_relation_type_nodes(nodes, edges))
-    kept, problems = _apply_rules(nodes, edges, relation_types)
+    return resolved_with(ResolveContext.of(nodes), edges)
+
+
+def resolved_with(ctx: ResolveContext, edges: list[EdgeRecord]) -> tuple[list[EdgeRecord], list[str], list[UnresolvedReference]]:
+    """`resolve_edges_reporting` over a `resolve_context.ResolveContext`. Each edge is mapped on
+    its own, so applying it to consecutive slices and joining the results equals applying it
+    to the whole list."""
+    edges, unresolved = declared_with(ctx, _onto_relation_type_nodes(ctx.moved, edges))
+    kept, problems = _apply_rules(ctx.nodes, edges, ctx.relation_types)
     return kept, problems, unresolved
 
 
-def _apply_rules(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord], relation_types: dict[str, dict[str, Any]]) -> tuple[list[EdgeRecord], list[str]]:
+def _apply_rules(nodes: Any, edges: list[EdgeRecord], relation_types: dict[str, dict[str, Any]]) -> tuple[list[EdgeRecord], list[str]]:
     kept: list[EdgeRecord] = []
     problems: list[str] = []
     for e in edges:
@@ -55,7 +59,7 @@ def resolve_authored(e: EdgeRecord, nodes: dict[str, EdgeNodeRecord]) -> tuple[l
     return _authored(e, nodes, relation_types_of(nodes).get(e.relation) or {}, problems), problems
 
 
-def _authored(e: EdgeRecord, nodes: dict[str, EdgeNodeRecord], rt: dict[str, Any], problems: list[str]) -> list[EdgeRecord]:
+def _authored(e: EdgeRecord, nodes: Any, rt: dict[str, Any], problems: list[str]) -> list[EdgeRecord]:
     for end, node_id in (("source", e.source), ("target", e.target)):
         if node_id not in nodes:
             export_id = node_id[len("sldb://document/"):]
@@ -68,14 +72,20 @@ def _authored(e: EdgeRecord, nodes: dict[str, EdgeNodeRecord], rt: dict[str, Any
     return [forward, EdgeRecord(source=e.target, target=e.source, relation=e.relation, metadata={**meta, "reverse": True})]
 
 
-def _onto_relation_type_nodes(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord]) -> list[EdgeRecord]:
-    """Edges whose end is a RelationTypeDoc's export id, pointed at its `relation_type` node.
+def _onto_relation_type_nodes(moved: dict[str, str], edges: list[EdgeRecord]) -> list[EdgeRecord]:
+    """Edges whose end is a RelationTypeDoc's export id, pointed at its `relation_type` node
+    (`moved`, `resolve_context.moved_of`).
 
     A reference field holding `RelationTypeDoc:<doc>` names a tracked document, but the index
     holds that document as `sldb://relation_type/<payload name>`, so the edge used to dangle
     and be dropped in silence while `doc_exists` said the target was there.
     """
-    moved = {doc_node_id(f"{RELATION_TYPE_MODEL}:{n.semantics['doc']}"): n.id for n in nodes.values() if n.node_type == "relation_type" and n.semantics.get("doc")}
     if not moved:
         return edges
-    return [e.model_copy(update={"source": moved.get(e.source, e.source), "target": moved.get(e.target, e.target)}) for e in edges]
+    return [_moved(e, moved) for e in edges]
+
+
+def _moved(e: EdgeRecord, moved: dict[str, str]) -> EdgeRecord:
+    if e.source not in moved and e.target not in moved:
+        return e
+    return e.model_copy(update={"source": moved.get(e.source, e.source), "target": moved.get(e.target, e.target)})

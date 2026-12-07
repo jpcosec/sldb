@@ -100,8 +100,8 @@ def test_a_new_process_reads_the_composed_index_from_disk_and_a_moved_store_reco
     a, add_b_note = linked
     first = api.run_view(a, "local")
     composed = []
-    original = compose._compose
-    monkeypatch.setattr(compose, "_compose", lambda *args: composed.append(1) or original(*args))
+    original = compose.LayeredComposition.compose
+    monkeypatch.setattr(compose.LayeredComposition, "compose", lambda *args: composed.append(1) or original(*args))
     forget_process()
     assert api.run_view(a, "local") == first and composed == []
     add_b_note("moves B")

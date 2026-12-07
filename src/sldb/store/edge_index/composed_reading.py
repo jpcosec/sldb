@@ -5,26 +5,25 @@ documents a file edited from outside left stale, checked on every read."""
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable
 
 from sldb.store.edge_index.composed_disk import disk_key, load_composed, save_composed
 from sldb.store.edge_index.edge_index import EdgeIndex
-from sldb.store.edge_index.live_stale import ModelTypeOf, live_facts, stale_of_facts
+from sldb.store.edge_index.live_stale import ModelTypeOf, stale_of_facts
 
 Stores = list[tuple[Path, str | None]]
 
 
-def read_or_compose(stores: Stores, include_linked: bool, exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None, compose: Callable) -> tuple[EdgeIndex, list]:
-    """(index, each store's `live_facts`): as an earlier process composed it from these very
-    shards, else composed now by `compose(stores, exclude_tags, model_type_of)` and kept."""
-    key = disk_key(stores, include_linked, exclude_tags, model_type_of)
-    found = load_composed(stores[0][0], key)
+def read_from_disk(stores: Stores, include_linked: bool, exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None) -> tuple[EdgeIndex, list] | None:
+    """(index, facts) as an earlier process composed it from these very shards; None when none did."""
+    found = load_composed(stores[0][0], disk_key(stores, include_linked, exclude_tags, model_type_of))
     if found is not None:
         mark_stale_dirty(found[0].stale, stores)
-        return found
-    found = (compose(stores, exclude_tags, model_type_of), [live_facts(path) for path, _ in stores])
-    save_composed(stores[0][0], key, *found)
     return found
+
+
+def save_to_disk(stores: Stores, include_linked: bool, exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None, index: EdgeIndex, facts: list) -> None:
+    """Keep a composed index for the next process (`composed_disk`)."""
+    save_composed(stores[0][0], disk_key(stores, include_linked, exclude_tags, model_type_of), index, facts)
 
 
 def mark_stale_dirty(stale: list[str], stores: Stores) -> None:

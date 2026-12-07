@@ -101,6 +101,13 @@ def with_anchor_states(nodes: dict[str, EdgeNodeRecord], store_paths: list[Path]
     return {node_id: _derived(node, nodes, classes, fields) for node_id, node in nodes.items()}
 
 
+def anchor_fields(model_type: Any | None) -> list[str]:
+    """The class's `__doc_anchors__` names (`model_contract.doc_anchor_fields`)."""
+    from sldb.store.model_contract import doc_anchor_fields
+
+    return doc_anchor_fields(model_type)
+
+
 def _derived(node: EdgeNodeRecord, nodes: dict[str, EdgeNodeRecord], classes: dict, fields: dict[str, list[str]]) -> EdgeNodeRecord:
     from sldb.store.model_contract import doc_anchor_fields
 

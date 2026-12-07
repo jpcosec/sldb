@@ -12,43 +12,34 @@ target is not tracked.
 
 from __future__ import annotations
 
-from posixpath import normpath
+from typing import Any
 
 from sldb.store.edge_index.composition_edges import COMPOSES, UNRESOLVED_TARGET
+from sldb.store.edge_index.resolve_context import normalized_ref
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
 
 def resolve_composition_edges(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord]) -> list[EdgeRecord]:
     """Every edge, with each `composes` target rewritten from its path to a document node id."""
     owners = _owners_by_path(nodes)
-    return [_resolved(e, owners) for e in edges]
+    return [composition_resolved(e, owners) for e in edges]
 
 
-def _resolved(edge: EdgeRecord, owners: dict[str, str]) -> EdgeRecord:
+def composition_resolved(edge: EdgeRecord, owners: Any) -> EdgeRecord:
     """The edge pointing at the document that owns its `ref_path`, or left unresolved to be dropped."""
     if edge.relation != COMPOSES or not edge.target.startswith(UNRESOLVED_TARGET):
         return edge
-    owner = owners.get(_normalized(edge.metadata.get("ref_path", "")))
+    owner = owners.get(normalized_ref(edge.metadata.get("ref_path", "")))
     if owner is None:
         return edge
     return EdgeRecord(source=edge.source, target=owner, relation=edge.relation, metadata=edge.metadata)
 
 
 def _owners_by_path(nodes: dict[str, EdgeNodeRecord]) -> dict[str, str]:
-    """Project-relative path -> node id of the document tracked at it.
+    """Project-relative path -> node id of the document tracked at it (`resolve_context.owners_by_path`)."""
+    from sldb.store.edge_index.resolve_context import owners_by_path
 
-    A linked store's documents are left out: its paths are relative to its own root, so the
-    same path can name a document in each store and a ref means the composing store's one.
-    """
-    owners: dict[str, str] = {}
-    for node in nodes.values():
-        # A section's semantics carry a `path` too (its heading path): only documents own files.
-        path = node.semantics.get("path") if node.id.startswith("sldb://document/") else None
-        if path and not node.semantics.get("store"):
-            owners.setdefault(_normalized(str(path)), node.id)
-    return owners
+    return owners_by_path(nodes)
 
 
-def _normalized(path: str) -> str:
-    """A ref and a tracked path compared the way the renderer resolves them, under the root."""
-    return normpath(path.strip().strip("`").replace("\\", "/")).lstrip("/")
+_normalized = normalized_ref
