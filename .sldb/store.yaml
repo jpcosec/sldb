@@ -431,6 +431,7 @@ include:
   - desk/inbox/20261127-141135-unclear-sldb-no-tiene-comando-para-declarar-un-espacio-de-nombres-de-etiquetas.md
   - desk/inbox/20261127-144500-suggestion-el-error-de-builtin-tag-namespace-deber-a-nombrar-deskops-atoms-add-namespace.md
   - desk/inbox/20261127-150114-unclear-desde-mepu-unclear-suggestion.md
+  - desk/inbox/20261202-020226-suggestion-validaci-n-y-notaci-n-del-tipo-state-statecharts.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -3708,6 +3709,7 @@ include:
   - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
   - desk/tasks/task-proceso-residente-la-cli-de-deskops-y-sldb-le-habla-a-un-proceso-vivo-en-vez-de-arrancar-python-en-c.md
   - desk/tasks/task-indice-de-aristas-incremental-una-escritura-aplica-el-delta-de-sus-aristas-y-las-reglas-consultan-el.md
+  - desk/tasks/task-sldb-sobre-sqlite-el-indice-derivado-sale-de-git-y-deja-de-mantenerse-a-mano.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-reproducir-si-sldb-docs-update-reescribe-índices-de-documentos-ajenos-al-que-actualiza-reviewdoc-de.md
