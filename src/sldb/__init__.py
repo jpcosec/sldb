@@ -1,9 +1,23 @@
-from sldb.core.ast import AST_Handler
-from sldb.core.data_extractor import DataExtractor
-from sldb.core.renderer import SLDBRenderer
-from sldb.core.template_extractor import TemplateExtractor
-from sldb.models.structured_doc import StructuredNLDoc
-from sldb.core.renderer_engine.config import SLDBConfig, configure, get_config, reset_config
+"""sldb: structured Markdown to Pydantic and back.
+
+The public names below are imported on first use (PEP 562), so importing a light submodule
+(`sldb.resident.client`, the thin client a CLI starts with) does not load the renderer, the
+extractor and pydantic.
+"""
+
+from importlib import import_module
+
+_EXPORTS = {
+    "StructuredNLDoc": "sldb.models.structured_doc",
+    "AST_Handler": "sldb.core.ast",
+    "TemplateExtractor": "sldb.core.template_extractor",
+    "DataExtractor": "sldb.core.data_extractor",
+    "SLDBRenderer": "sldb.core.renderer",
+    "SLDBConfig": "sldb.core.renderer_engine.config",
+    "configure": "sldb.core.renderer_engine.config",
+    "get_config": "sldb.core.renderer_engine.config",
+    "reset_config": "sldb.core.renderer_engine.config",
+}
 
 __all__ = [
     "StructuredNLDoc",
@@ -16,3 +30,16 @@ __all__ = [
     "get_config",
     "reset_config",
 ]
+
+
+def __getattr__(name: str):
+    module = _EXPORTS.get(name)
+    if module is None:
+        raise AttributeError(f"module 'sldb' has no attribute {name!r}")
+    value = getattr(import_module(module), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted([*globals(), *__all__])

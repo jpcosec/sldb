@@ -27,7 +27,7 @@ dependencies = [
 ]
 
 [project.scripts]
-sldb = "sldb.cli:main"
+sldb = "sldb.resident.cli:main"
 
 [build-system]
 requires = ["setuptools>=61.0"]

@@ -14,14 +14,15 @@ from pathlib import Path
 from sldb.api.stores.ambiguous_document import AmbiguousDocument
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
 from sldb.store.layout import project_root
-from sldb.store.model_origin import owner_entry
+from sldb.store.model_owners import Owners
 
 
-def _bases(store_path: Path, entry, models_index) -> list[str]:
-    """The model's bases; an inherited entry keeps them in its owner's model index."""
+def _bases(owner_of, entry, models_index) -> list[str]:
+    """The model's bases; an inherited entry keeps them in its owner's model index
+    (`owner_of`: the store's `sldb.store.model_owners.Owners`)."""
     if models_index.base_models or not entry.origin:
         return list(models_index.base_models)
-    owned = owner_entry(store_path, entry)
+    owned = owner_of(entry)
     if owned is None:
         return []
     owner, owner_model = owned
@@ -30,10 +31,10 @@ def _bases(store_path: Path, entry, models_index) -> list[str]:
 
 def _family_hits(store_path: Path, model: str, name: str) -> list[dict[str, str]]:
     """`{name, model, path}` of `name` in `model` and in every model whose bases include it."""
-    root, hits = project_root(store_path), []
+    root, hits, owner_of = project_root(store_path), [], Owners(store_path)
     for entry in sorted(load_store_index(store_path).models, key=lambda item: item.name):
         models_index = load_models_index(root / entry.models_index)
-        if entry.name != model and model not in _bases(store_path, entry, models_index):
+        if entry.name != model and model not in _bases(owner_of, entry, models_index):
             continue
         documents = load_documents_index(root / models_index.documents_index).documents
         hits += [{"name": d.name, "model": entry.name, "path": d.path} for d in documents if d.name == name]
@@ -73,8 +74,8 @@ def indexed_model_bases(store_path: Path) -> dict[str, list[str]]:
     Returns:
         `{model name: [base names]}`, an empty list for a model with no document bases.
     """
-    root = project_root(store_path)
+    root, owner_of = project_root(store_path), Owners(store_path)
     return {
-        entry.name: _bases(store_path, entry, load_models_index(root / entry.models_index))
+        entry.name: _bases(owner_of, entry, load_models_index(root / entry.models_index))
         for entry in sorted(load_store_index(store_path).models, key=lambda item: item.name)
     }

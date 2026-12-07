@@ -65,7 +65,7 @@ Es la frontera pública para quien integra sin pasar por la línea de comandos.
 [[layers]]
 level = 4
 name = "transporte"
-packages = ["cli", "selfdoc", "mcp"]
+packages = ["cli", "selfdoc", "mcp", "resident"]
 rationale = """
 `selfdoc` está acá y no más arriba porque la interfaz lo importa en 14 sitios: no
 es un derivado del sistema, es parte de lo que el sistema expone. Clasificarlo
@@ -334,6 +334,7 @@ paths = [
   "store/edge_index/edge_rebuild_report.py",
   "store/edge_index/form_targets.py",
   "store/edge_index/live_stale.py",
+  "store/edge_index/file_probe.py",
   "store/edge_index/model_contribution.py",
   "store/edge_index/node_ids.py",
   "store/edge_index/payload_projection.py",
@@ -403,6 +404,7 @@ paths = [
   "store/predicates.py",
   "store/resolver.py",
   "store/runtime_cache_signature.py",
+  "core/command_scope.py",
   "store/section_doc_contribution.py",
   "store/section_merkle.py",
   "store/section_paths.py",
@@ -1213,6 +1215,7 @@ paths = [
   "store/migration_hash_names.py",
   "store/migration_legacy_layout.py",
   "store/model_origin.py",
+  "store/model_owners.py",
   "store/query_engine/store_prefix.py",
 ]
 external = []
@@ -1374,6 +1377,25 @@ paths = [
 external = ["mcp"]
 does = "el servidor MCP: servir un store a un cliente MCP por stdio, sobre sldb.api"
 
+[[axis]]
+id = "residente"
+ring = "faces"
+paths = [
+  "resident/abandon.py",
+  "resident/cli.py",
+  "resident/client.py",
+  "resident/fingerprint.py",
+  "resident/process_state.py",
+  "resident/protocol.py",
+  "resident/roots.py",
+  "resident/server.py",
+  "resident/session.py",
+  "resident/spawn.py",
+  "resident/start.py",
+]
+external = []
+does = "el proceso residente por store y el cliente delgado de la CLI: un comando sin arrancar Python ni importar sldb"
+
 # ---------------------------------------------------------------------------
 # Unidades
 #
@@ -1412,9 +1434,9 @@ why = "el vocabulario común: lo usan 24 módulos y no importa a ninguno (core/e
 id = "grafo"
 axes = ["grafo"]
 needs = 11
-needed_by = 20
+needed_by = 22
 extractable_today = false
-why = "el centro: 20 módulos lo usan"
+why = "el centro: 22 módulos lo usan"
 
 [[unit]]
 id = "consulta"
@@ -1467,7 +1489,7 @@ why = "un solo archivo (core/finding_route.py): el módulo casi no existe"
 [[unit]]
 id = "modelos_base"
 axes = ["modelos_base"]
-needs = 7
+needs = 8
 needed_by = 14
 extractable_today = false
 why = "el centro equivocado de hoy: 14 módulos dependen de él, kernel incluido"
@@ -1607,6 +1629,14 @@ needs = 2
 needed_by = 0
 extractable_today = false
 why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"
+
+[[unit]]
+id = "residente"
+axes = ["residente"]
+needs = 1
+needed_by = 0
+extractable_today = false
+why = "cara: el residente y su cliente delgado; ningún otro módulo lo importa"
 
 # ---------------------------------------------------------------------------
 # Deuda de ejes: lo que un módulo tiene mal y no es un import

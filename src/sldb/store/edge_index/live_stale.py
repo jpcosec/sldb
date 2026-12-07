@@ -15,10 +15,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
+from sldb.core.command_scope import remembered
 from sldb.store import documents_hash
+from sldb.store.edge_index.file_probe import FileProbe
 from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.hashing import hash_text
-from sldb.store.source_read import read_source_text, source_stat, unreadable_reason
+from sldb.store.source_read import read_source_text
 from sldb.store.io import load_store_index
 from sldb.store.io.shard_compose import compose_edges_documents
 from sldb.store.layout import project_root
@@ -62,12 +64,20 @@ def _doc_fact(model: str, shard: DocEdges, path: str, indexed: tuple[str, int, i
 
 
 def stale_of_facts(store_path: Path, facts: list[dict[str, Any]], model_type_of: ModelTypeOf | None) -> list[str]:
-    """`live_stale` over facts: the files' stats now, and the models' contracts now."""
+    """`live_stale` over facts: the files' stats now, and the models' contracts now; inside a
+    command scope (`sldb.core.command_scope`), once per command and index generation."""
+    from sldb.store.io import index_db
+
+    key = (str(store_path), id(facts), model_type_of, index_db.generation(store_path))
+    return list(remembered("live_stale", key, lambda: (facts, _stale_of_facts(store_path, facts, model_type_of)))[1])
+
+
+def _stale_of_facts(store_path: Path, facts: list[dict[str, Any]], model_type_of: ModelTypeOf | None) -> list[str]:
     root = project_root(store_path)
-    stale: list[str] = []
+    probe, stale = FileProbe(root), []
     for fact in facts:
         signature = _signature(fact["model_ref"], root, model_type_of)
-        stale += [f"{fact['model']}:{d[0]}" for d in fact["docs"] if _moved(d, root, signature)]
+        stale += [f"{fact['model']}:{d[0]}" for d in fact["docs"] if _moved(d, probe, signature)]
     return stale
 
 
@@ -77,17 +87,16 @@ def _signature(model_ref: str, root: Path, model_type_of: ModelTypeOf | None) ->
     return None if model_type_of is None else contract_signature(model_type_of(model_ref, root))
 
 
-def _moved(doc: list[Any], root: Path, signature: str | None) -> bool:
+def _moved(doc: list[Any], probe: FileProbe, signature: str | None) -> bool:
     name, rel, stat, source_hash, has_node, node_signature = doc
-    path = root / rel
-    if unreadable_reason(root, path) is not None or _text_moved(stat, source_hash, path):
+    path, current_stat, unreadable = probe.state(rel)
+    if unreadable or _text_moved(stat, source_hash, path, current_stat):
         return True
     return signature is not None and has_node and node_signature != signature
 
 
-def _text_moved(shard_stat: list[int] | None, source_hash: str, path: Path) -> bool:
+def _text_moved(shard_stat: list[int] | None, source_hash: str, path: Path, current_stat: list[int] | None) -> bool:
     """Whether the file's text left the shard's `source_hash`; read only when its stat moved."""
-    current_stat = source_stat(path)
     if current_stat is None:
         return False  # missing: the shard reader and `stores check` name it, as before
     if shard_stat is not None and shard_stat == current_stat:

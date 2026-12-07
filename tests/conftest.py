@@ -5,6 +5,9 @@ import pytest
 
 def pytest_configure():
     os.environ.setdefault("SLDB_SUPPRESS_DEPRECATION", "1")
+    # Every CLI run in a test (in process or as `python -m sldb`) stays in its own process;
+    # tests/test_resident.py drops it for the runs it sends to a resident.
+    os.environ.setdefault("SLDB_NO_RESIDENT", "1")
 
 
 @pytest.fixture(autouse=True)

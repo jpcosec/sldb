@@ -45,9 +45,11 @@ def owner_entry(store_path: Path, entry: Any) -> tuple[Path, Any] | None:
 def owner_import_roots(store_path: Path) -> list[Path]:
     """The directories the store's inherited models import from (the owner's package root),
     once each, in entry order."""
-    roots: list[Path] = []
-    for entry in load_store_index(store_path).models:
-        found = owner_entry(store_path, entry)
+    from sldb.store.model_owners import Owners
+
+    roots, owner_of = [], Owners(store_path)
+    for entry in load_store_index(store_path, copy=False).models:
+        found = owner_of(entry)
         root = import_root(project_root(found[0]), found[1].model_ref, found[1].path) if found else None
         if root is not None and root not in roots:
             roots.append(root)

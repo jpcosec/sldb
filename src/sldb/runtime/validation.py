@@ -1,8 +1,11 @@
 from __future__ import annotations
+import json
 from functools import lru_cache
 from pathlib import Path
 from typing import get_args, Any, Literal
 from sldb.core.ast import AST_Handler
+from sldb.core.command_scope import memo
+from sldb.core.renderer_engine.config import get_config
 from sldb.core.data_extractor import DataExtractor
 from sldb.core.renderer import SLDBRenderer
 from sldb.core.template_extractor import TemplateExtractor
@@ -19,6 +22,15 @@ class Validator:
         return _recipes(self.model_type.__template__)
 
     def extract(self, markdown: str) -> dict[str, Any]:
+        kept = memo("validator.extract")
+        if kept is None:
+            return self._extract(markdown)
+        key = (self.model_type, get_config(), markdown)
+        if key not in kept:
+            kept[key] = json.dumps(self._extract(markdown))
+        return json.loads(kept[key])
+
+    def _extract(self, markdown: str) -> dict[str, Any]:
         values = self.data_extractor.extract_values(self.ast_handler.split_nodes(markdown), self._get_recipes(), raw_markdown=markdown)
         return self.model_type(**self._without_absent_defaults(values)).model_dump(mode="json", exclude_none=True)
 
@@ -36,7 +48,18 @@ class Validator:
         return isinstance(value, str) and value.strip() == "null" and field is not None and type(None) in get_args(field.annotation)
 
     def render(self, data: dict[str, Any], ref_root: Path | None = None) -> str:
-        return self.renderer.render(self.model_type(**data), ref_root)
+        """The model's Markdown for `data`. Inside a command scope (`sldb.core.command_scope`)
+        the same payload of the same model is rendered once per command (a write renders its
+        document to check it, then again to check its round trip); a render that reads other
+        files (`ref_root`) is never kept."""
+        kept = memo("validator.render") if ref_root is None else None
+        if kept is None:
+            return self.renderer.render(self.model_type(**data), ref_root)
+        model = self.model_type(**data)
+        key = (self.model_type, get_config(), model.model_dump_json())
+        if key not in kept:
+            kept[key] = self.renderer.render(model, ref_root)
+        return kept[key]
 
     def _get_input_data(self, markdown: str | None, data: dict[str, Any] | None) -> dict[str, Any]:
         if markdown is not None: return self.extract(markdown)
