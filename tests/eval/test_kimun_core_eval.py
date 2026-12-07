@@ -1,4 +1,13 @@
-"""Executable evaluation and parity suite: sldb spec vs. kimun kernel on synthetic data."""
+"""Executable evaluation and parity suite: sldb spec vs. kimun kernel on synthetic data.
+
+The kimun side goes through kimun's own API only: the `bin/kimun` CLI (`declare`,
+`extract`, `doctor`) and the SDK of `src/kimun/ops/sdk.cljc` evaluated with
+`kimun eval` (`projection-report`, `projection-rules`, `write-projection!`,
+`fields-remove!`, `save-many!`, `anchors`, `q`, `hooks`, `run-hook`, `proposals`,
+`export-rdf`). The documents are read through `def-projection` over the real
+`sldb/onto` Ring 1 package of the kimun checkout. Parity is the same capability
+checked by an acceptance test, never the same bytes or spelling as sldb.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +18,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -77,11 +87,49 @@ def _kimun_eval(cwd: Path, home: Path, expr: str, ok: bool = True) -> tuple[dict
     return payload, ms
 
 
+def _kimun_value(cwd: Path, home: Path, expr: str) -> Any:
+    """Value of an SDK expression that must succeed."""
+    res, _ = _kimun_eval(cwd, home, expr)
+    assert res["ok"] is True, res
+    return res["data"]["value"]
+
+
+def _kimun_json(cwd: Path, home: Path, *args: str) -> dict:
+    """JSON envelope of a CLI command, whatever its exit code (doctor exits 3 on errors)."""
+    proc, _ = _run_kimun(cwd, home, *args, ok=False)
+    return json.loads(proc.stdout)
+
+
+def _clj(text: str) -> str:
+    """Clojure string literal (JSON string escapes are valid Clojure)."""
+    return json.dumps(text, ensure_ascii=False)
+
+
+def _pins(rows: list[dict]) -> dict[str, dict]:
+    """`pins-contract` target rows of an anchors result, keyed by anchor ref."""
+    return {r["ref"]: r for r in rows if r["r"] == "eval.contract/pins-contract" and r["role"] == "b"}
+
+
+# Loss kinds the real `sldb/docs` package catalogs for SLDB documents
+# (kimun/packages/sldb/docs/src/sldb/docs.cljc, `cataloged-losses`).
+SLDB_DOC_CATALOGED_LOSSES = {
+    "sldb-frontmatter-block",
+    "frontmatter-comments",
+    "extra-unmodeled-sections",
+    "yaml-or-section-normalization",
+    "whitespace-or-line-endings",
+    "provenance-ids",
+}
+BETA = "docs/items/task-beta.md"
+ALPHA = "docs/items/item-alpha.md"
+GAMMA = "docs/items/task-gamma.md"
+
+
 @pytest.fixture(scope="session")
 def synthetic_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     base = tmp_path_factory.mktemp("kernel-eval-template")
     repo = base / "repo"
-    build_synthetic_workspace(repo, sldb_src=SLDB_SRC)
+    build_synthetic_workspace(repo, sldb_src=SLDB_SRC, kimun_root=KIMUN_ROOT)
     return repo
 
 
@@ -156,19 +204,28 @@ def test_sldb_detects_external_edit_and_breaks_doc_anchor(workspace: tuple[Path,
     assert any(f.code == "rules/rule-reviewed-active" and f.subject == "SpecTaskDoc:task-beta" for f in findings)
 
 
+
+
 # ---------------------------------------------------------------------------
-# 2. Capabilities already solved by kimun on the same synthetic files
+# 2. The same capabilities through kimun's own API on the same synthetic files
 # ---------------------------------------------------------------------------
 
 
 def test_kimun_reads_declarations_literals_and_terms(workspace: tuple[Path, Path]) -> None:
-    """[GRA/ARB] kimun parses kimun/eval_core.clj, relations, typed literals, and anchors via tree-sitter."""
+    """[GRA/ARB] `declare read|terms|about` evaluate the kimun/*.clj declarations (relations, typed literals)."""
     repo, home = workspace
     read_proc, ms_read = _run_kimun(repo, home, "declare", "read")
     read_data = json.loads(read_proc.stdout)["data"]
+    by_file = {f["file"]: f for f in read_data["files"]}
+    assert set(by_file["kimun/eval_core.clj"]["relations"]) == {
+        "depends-on",
+        "reviewed-by",
+        "requires-review",
+        "tag-of",
+    }
+    assert "pins-contract" in by_file["kimun/eval_contract.clj"]["relations"]
+    assert "status" in by_file["kimun/packages/sldb/onto/src/sldb/onto.clj"]["relations"]
     assert read_data["summary"]["propositions"] >= 4
-    assert read_data["summary"]["relations"] == 4
-    assert "depends-on" in read_data["files"][0]["relations"]
     assert ms_read > 0
 
     hooks_res, _ = _kimun_eval(repo, home, "(count (hooks))")
@@ -185,10 +242,54 @@ def test_kimun_reads_declarations_literals_and_terms(workspace: tuple[Path, Path
     assert "evaluacion" in about_text
 
 
+def test_kimun_projection_report_reads_corpus_shapes_and_dangling_refs(workspace: tuple[Path, Path]) -> None:
+    """[GRA/PRO/ACC] Parity with the sldb baseline: every document reads through `def-projection`
+    over `sldb/onto` (0 unreadable, only cataloged round-trip losses); SHACL flags exactly the
+    dangling reference of task-gamma; `q` sees the resolved vs. dangling depends_on; `kimun extract`
+    gives the field values sldb extracts."""
+    repo, home = workspace
+    val = _kimun_value(
+        repo,
+        home,
+        """
+        {:report (projection-report)
+         :rules (projection-rules "SpecTaskDoc")
+         :requires (q {:r "vocab.dcterms/requires"})}
+        """,
+    )
+    rep = val["report"]
+    assert (rep["files"], rep["read"], rep["findings"]) == (4, 4, [])
+    assert {p["projection"]: (p["files"], p["unreadable"]) for p in rep["per-projection"]} == {
+        "WorkItemDoc": (1, 0),
+        "SpecTaskDoc": (2, 0),
+        "ReviewNoteDoc": (1, 0),
+    }
+    assert set(rep["roundtrip-summary"]["losses-by-kind"]) <= SLDB_DOC_CATALOGED_LOSSES
+    assert rep["conforms"] is False
+    assert {(v["focus"], v["path"], v["value"], v["constraint"]) for v in rep["violations"]} == {
+        ("at:" + GAMMA, "vocab.dcterms/requires", "WorkItemDoc:missing-item", "sh:ClassConstraintComponent")
+    }
+
+    rules = {r["key"]: r for r in val["rules"]["rules"]}
+    assert rules["status"]["in"] == ["open", "active", "closed"]
+    assert rules["goal"]["required?"] is True
+    assert rules["depends_on"]["class"] == "sldb.onto/WorkItem"
+
+    requires = {r["a"]["anchor"]["path"]: r["b"] for r in val["requires"]}
+    assert requires == {BETA: {"anchor": {"path": ALPHA, "locator": []}}, GAMMA: "WorkItemDoc:missing-item"}
+    assert {r["how"] for r in val["requires"]} == {"observed"}
+
+    payload = _kimun_json(repo, home, "extract", "SpecTaskDoc", "--input", BETA)["data"]["payload"]
+    sldb_data = extract_model_data(SpecTaskDoc, (repo / BETA).read_text(encoding="utf-8"))
+    assert payload["owner"] == "alice"
+    assert payload["depends_on"] == ["WorkItemDoc:item-alpha"]
+    assert {k: payload[k] for k in payload} == {k: sldb_data[k] for k in payload}
+
+
 def test_kimun_anchoring_e2e_1_and_e2e_2_on_markdown_sections(workspace: tuple[Path, Path]) -> None:
     """[ANC/SOS/E2E-1/E2E-2] Unrelated section edits stay intact; anchored section edits report :mutated."""
     repo, home = workspace
-    beta = repo / "docs" / "items" / "task-beta.md"
+    beta = repo / BETA
 
     baseline = json.loads(_run_kimun(repo, home, "declare", "anchors")[0].stdout)["data"]
     assert baseline["summary"]["by-status"].get("resolved", 0) >= 3
@@ -210,69 +311,156 @@ def test_kimun_anchoring_e2e_1_and_e2e_2_on_markdown_sections(workspace: tuple[P
         ),
         encoding="utf-8",
     )
-    anchors_res, _ = _kimun_eval(repo, home, '(anchors {:path "docs/items/task-beta.md" :since "HEAD"})')
-    assert anchors_res["ok"] is True
-    rows = anchors_res["data"]["value"]
+    rows = _kimun_value(repo, home, f'(anchors {{:path "{BETA}" :since "HEAD"}})')
     assert any(r.get("status") == "mutated" for r in rows), f"Expected mutated anchor row, got: {rows}"
 
 
-def test_kimun_projection_write_concurrency_and_conflict_e2e_4_e2e_5(workspace: tuple[Path, Path]) -> None:
-    """[PRO/E2E-4/E2E-5] write-file! merges non-overlapping edits and rejects true clashes without corrupting disk."""
+def test_kimun_contract_pin_hashes_only_contract_fields(workspace: tuple[Path, Path]) -> None:
+    """[ANC] Former gap 2. sldb pins review-beta to `doc:SpecTaskDoc:task-beta@sha256:H`, H taken over
+    the `__contract__` fields through pydantic. kimun pins the same fields part by part and hashes
+    each part itself (estrategia.md §6.1, option a): the sldb hash bytes are not a parity target.
+    Editing a non-contract field (owner) keeps every pin and its hash; editing a contract field
+    (status) mutates exactly that pin."""
     repo, home = workspace
-    notes = repo / "docs" / "items" / "merge-note.md"
-    initial = "# Merge Note\n\nLine A.\n\nLine B.\n"
-    notes.write_text(initial, encoding="utf-8")
+    beta = repo / BETA
 
-    seen_res, _ = _kimun_eval(repo, home, '(decompose-doc "docs/items/merge-note.md")')
-    h0 = seen_res["data"]["value"]["content-hash"]
-    base = seen_res["data"]["value"]["content"]
+    base = _pins(json.loads(_run_kimun(repo, home, "declare", "anchors")[0].stdout)["data"]["anchors"])
+    assert len(base) == 5
+    assert {r["status"] for r in base.values()} == {"resolved"}
+    status_ref = next(ref for ref in base if '{:key ["status"]}' in ref)
 
-    # Non-overlapping external edit (Line B) + our edit (Line A) -> 3-way merge succeeds (E2E-4).
-    notes.write_text("# Merge Note\n\nLine A.\n\nLine B external.\n", encoding="utf-8")
-    ours = base.replace("Line A.", "Line A ours.")
-    expr_merge = (
-        f'(write-file! "docs/items/merge-note.md" {json.dumps(ours)} '
-        f'{{:expected-hash {json.dumps(h0)} :base {json.dumps(base)}}})'
+    beta.write_text(beta.read_text(encoding="utf-8").replace("owner: alice", "owner: carol"), encoding="utf-8")
+    after_owner = _pins(
+        json.loads(_run_kimun(repo, home, "declare", "anchors", "--since", "HEAD")[0].stdout)["data"]["anchors"]
     )
-    res_merge, _ = _kimun_eval(repo, home, expr_merge)
-    assert res_merge["ok"] is True
-    assert res_merge["data"]["value"]["merged"] is True
-    merged_text = notes.read_text(encoding="utf-8")
-    assert "Line A ours." in merged_text
-    assert "Line B external." in merged_text
+    assert {ref: r["status"] for ref, r in after_owner.items()} == dict.fromkeys(base, "anchored")
+    assert {ref: r["hash"] for ref, r in after_owner.items()} == {ref: r["hash"] for ref, r in base.items()}
 
-    # Overlapping edit on the same line -> authoring/conflict, disk untouched (E2E-5).
-    h1 = res_merge["data"]["value"]["document"]["content-hash"]
-    base1 = res_merge["data"]["value"]["document"]["content"]
-    notes.write_text(base1.replace("Line A ours.", "Line A external."), encoding="utf-8")
-    before_conflict = notes.read_text(encoding="utf-8")
-    clash_ours = base1.replace("Line A ours.", "Line A conflicting.")
-    expr_clash = (
-        f'(write-file! "docs/items/merge-note.md" {json.dumps(clash_ours)} '
-        f'{{:expected-hash {json.dumps(h1)} :base {json.dumps(base1)}}})'
+    beta.write_text(beta.read_text(encoding="utf-8").replace("status: active", "status: closed"), encoding="utf-8")
+    after_status = _pins(
+        json.loads(_run_kimun(repo, home, "declare", "anchors", "--since", "HEAD")[0].stdout)["data"]["anchors"]
     )
-    res_clash, _ = _kimun_eval(repo, home, expr_clash, ok=False)
-    assert res_clash["ok"] is False
-    assert res_clash["error"]["type"] == "authoring/conflict"
-    assert notes.read_text(encoding="utf-8") == before_conflict
+    assert {ref for ref, r in after_status.items() if r["status"] == "mutated"} == {status_ref}
+
+
+_REVIEW_STATE = """
+{:status (q [:find ?a ?b :where [?p :prop/r "sldb.onto/status"] [?p :prop/a ?a] [?p :prop/b ?b]])
+ :verdict (q [:find ?a ?b :where [?p :prop/r "sldb.onto/verdict"] [?p :prop/a ?a] [?p :prop/b ?b]])
+ :pins (filterv #(and (= "eval.contract/pins-contract" (:r %)) (= :b (:role %))) (anchors {:since "HEAD"}))}
+"""
+
+
+def _unreviewed_active_tasks(state: dict) -> set[str]:
+    """What rule-reviewed-active states, over kimun's answers: an active task needs an accepted
+    review whose pins on it are all intact. Written by hand; compiling the RuleDoc is stage E2."""
+    active = {a.removeprefix("anchor:") for a, b in state["status"] if b == "term:sldb.onto/status-active"}
+    accepted = {a.removeprefix("anchor:") for a, b in state["verdict"] if b == "term:sldb.onto/verdict-accepted"}
+    intact: dict[str, bool] = {}
+    for row in state["pins"]:
+        task = row["anchor"]["path"]
+        ok = row["status"] == "anchored" and row["other"]["anchor"]["path"] in accepted
+        intact[task] = intact.get(task, True) and ok
+    return {t for t in active if not intact.get(t, False)}
+
+
+def test_kimun_external_edit_flags_the_active_reviewed_task_e2e_1(workspace: tuple[Path, Path]) -> None:
+    """[ANC/PRO/E2E-1] The edit of the sldb baseline: `kimun doctor` reports task-beta's anchors as
+    repairable, and the rule-reviewed-active condition computed with `q` + `anchors` flags task-beta
+    after the edit and nothing before it."""
+    repo, home = workspace
+    beta = repo / BETA
+    assert _unreviewed_active_tasks(_kimun_value(repo, home, _REVIEW_STATE)) == set()
+
+    beta.write_text(
+        beta.read_text(encoding="utf-8").replace(
+            "Demonstrate synthetic evaluation across sldb and kimun.",
+            "Edited externally without updating review anchor.",
+        ),
+        encoding="utf-8",
+    )
+    doctor = _kimun_json(repo, home, "doctor")
+    report = doctor["data"] if doctor["ok"] else doctor["error"]["data"]
+    assert any(f["category"] == "anchors" and f["doc"] == BETA for f in report["by-severity"]["repairable"])
+    assert _unreviewed_active_tasks(_kimun_value(repo, home, _REVIEW_STATE)) == {BETA}
+
+
+def test_kimun_write_projection_merges_and_rejects_clashes_e2e_4_e2e_5(workspace: tuple[Path, Path]) -> None:
+    """[PRO/E2E-4/E2E-5] `write-projection!` checks the value against the SHACL shape, merges a
+    non-overlapping external edit (3-way, `:expected-hash` + `:base`) and refuses a same-line clash
+    without touching disk; `fields-remove!` drops an optional field and the document still reads."""
+    repo, home = workspace
+    alpha = repo / ALPHA
+    seen = _kimun_value(repo, home, f'(let [d (decompose-doc "{ALPHA}")] {{:h (:content-hash d) :base (:content d)}})')
+
+    # sh:in rejects what sldb's pydantic before-validator would normalise ("  OPEN " -> "open").
+    pristine = alpha.read_text(encoding="utf-8")
+    bad, _ = _kimun_eval(repo, home, f'(write-projection! "{ALPHA}" {{:status "  OPEN "}})', ok=False)
+    assert bad["ok"] is False
+    assert bad["error"]["type"] == "projection/bad-value"
+    assert alpha.read_text(encoding="utf-8") == pristine
+
+    # E2E-4: external edit of the Summary + our status change -> merged, both kept.
+    alpha.write_text(
+        pristine.replace("Base item summary for synthetic anchor checks.", "Summary edited externally."),
+        encoding="utf-8",
+    )
+    merged = _kimun_value(
+        repo,
+        home,
+        f'(write-projection! "{ALPHA}" {{:status "closed"}} '
+        f'{{:expected-hash {_clj(seen["h"])} :base {_clj(seen["base"])}}})',
+    )
+    assert (merged["merged"], merged["written"], merged["projection"]) == (True, True, "WorkItemDoc")
+    merged_text = alpha.read_text(encoding="utf-8")
+    assert "status: closed" in merged_text
+    assert "Summary edited externally." in merged_text
+
+    # E2E-5: external and ours change the same line -> authoring/conflict, disk untouched.
+    alpha.write_text(merged_text.replace("status: closed", "status: active"), encoding="utf-8")
+    before_conflict = alpha.read_text(encoding="utf-8")
+    clash, _ = _kimun_eval(
+        repo,
+        home,
+        f'(write-projection! "{ALPHA}" {{:status "open"}} '
+        f'{{:expected-hash {_clj(merged["content-hash"])} :base {_clj(merged_text)}}})',
+        ok=False,
+    )
+    assert clash["ok"] is False
+    assert clash["error"]["type"] == "authoring/conflict"
+    assert alpha.read_text(encoding="utf-8") == before_conflict
+
+    after = _kimun_value(
+        repo, home, f'(do (fields-remove! "{ALPHA}" [:summary]) (projection-report "WorkItemDoc"))'
+    )
+    assert (after["read"], after["findings"]) == (1, [])
+    assert "Summary edited externally." not in alpha.read_text(encoding="utf-8")
+    assert "status: active" in alpha.read_text(encoding="utf-8")
 
 
 def test_kimun_query_and_action_hooks_e2e_6(workspace: tuple[Path, Path]) -> None:
-    """[CON/ACC/E2E-6] Pure queries do not mutate facts; hooks reject bad writes and emit :proposed."""
+    """[CON/ACC/E2E-6] :before-write hooks guard `write-projection!` and `save-many!` (all or nothing);
+    pure queries do not mutate facts; a :propose hook emits a signed proposal."""
     repo, home = workspace
-    beta = repo / "docs" / "items" / "task-beta.md"
+    beta = repo / BETA
     before = beta.read_text(encoding="utf-8")
 
-    # :before-write reject hook blocks FORBIDDEN write and preserves file on disk.
     rej, _ = _kimun_eval(
-        repo,
-        home,
-        '(write-file! "docs/items/task-beta.md" "# Beta task\\n\\nFORBIDDEN\\n")',
-        ok=False,
+        repo, home, f'(write-projection! "{BETA}" {{:goal "FORBIDDEN goal text for the task."}})', ok=False
     )
     assert rej["ok"] is False
     assert rej["error"]["type"] == "action/rejected"
     assert beta.read_text(encoding="utf-8") == before
+
+    rej_many, _ = _kimun_eval(
+        repo,
+        home,
+        '(save-many! [{:path "docs/items/new-note.md" :content "# New\\n"} '
+        f'{{:path "{BETA}" :content "# Beta task\\n\\nFORBIDDEN\\n"}}])',
+        ok=False,
+    )
+    assert rej_many["error"]["type"] == "action/rejected"
+    assert beta.read_text(encoding="utf-8") == before
+    assert not (repo / "docs" / "items" / "new-note.md").exists()
 
     # Pure Datalog query leaves proposal count untouched; run-hook creates signed :proposed fact.
     res, ms_eval = _kimun_eval(
@@ -293,14 +481,14 @@ def test_kimun_query_and_action_hooks_e2e_6(workspace: tuple[Path, Path]) -> Non
     assert val["after-query"] == 0
     assert val["status"] == "proposed"
     assert val["proposals"] == 1
-    assert val["by"] == 'hook propose-review-on-open (declared by eval-suite)'
+    assert val["by"] == "hook propose-review-on-open (declared by eval-suite)"
     assert ms_eval > 0
 
 
 def test_kimun_rdf_turtle_compilation_is_deterministic(workspace: tuple[Path, Path]) -> None:
     """[PRO] Deterministic Clojure->TriG compilation yields identical bytes on repeated runs."""
     repo, home = workspace
-    res, _ = _kimun_eval(
+    val = _kimun_value(
         repo,
         home,
         """
@@ -312,8 +500,6 @@ def test_kimun_rdf_turtle_compilation_is_deterministic(workspace: tuple[Path, Pa
            :has-lang (clojure.string/includes? (:text a) "\\"evaluacion\\"@es")})
         """,
     )
-    assert res["ok"] is True
-    val = res["data"]["value"]
     assert val["equal"] is True
     assert val["triples"] > 0
     assert val["has-date"] is True
@@ -332,60 +518,48 @@ def test_measure_cli_cold_latency_baseline(workspace: tuple[Path, Path]) -> None
 
 
 # ---------------------------------------------------------------------------
-# 3. Documented gaps (strict xfail -> XPASS triggers promotion to green)
+# 3. Capabilities of later stages (strict xfail: an XPASS means the stage landed)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Gap 1: kimun does not yet read Python StructuredNLDoc classes + ⸢rev•…⸥ templates "
-    "into class+SHACL projections (pending task-modelo-de-documento-como-proyeccion-de-clase-y-forma-shacl).",
+    reason="Stage E2 (pydantic -> Ring 1 compiler): the sldb/onto shapes are hand-ported, not compiled "
+    "from the pydantic models, and they diverge (status has default 'open' in WorkItemDoc but sh:minCount 1 "
+    "in sldb/onto). kimun is not meant to read Python classes (estrategia.md §7).",
 )
-def test_gap_kimun_reads_python_structured_nldoc_models_directly(workspace: tuple[Path, Path]) -> None:
+def test_gap_e2_projection_shape_compiled_from_pydantic_model(workspace: tuple[Path, Path]) -> None:
     repo, home = workspace
-    res, _ = _kimun_eval(
-        repo,
-        home,
-        '(read-sldb-model "tests.fixtures.kernel_eval.models:SpecTaskDoc" "docs/items/task-beta.md")',
-        ok=False,
-    )
-    assert res["ok"] is True
+    rules = {r["key"]: r for r in _kimun_value(repo, home, '(projection-rules "SpecTaskDoc")')["rules"]}
+    expected = {name: field.is_required() for name, field in SpecTaskDoc.model_fields.items()}
+    assert {key: rule["required?"] for key, rule in rules.items()} == expected
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Gap 2: kimun does not reproduce sldb __contract__ hashes that depend on Pydantic "
-    "defaults/before-validators (e.g., '  OPEN ' -> 'open' in WorkItemDoc).",
+    reason="Stage E2 (sldb predicate language -> Datalog/SHACL/hooks compiler): the RuleDoc files under "
+    "docs/rules are not compiled into kimun checks, so no kimun diagnostic carries their findings.",
 )
-def test_gap_kimun_reproduces_pydantic_contract_hash(workspace: tuple[Path, Path]) -> None:
+def test_gap_e2_ruledoc_predicates_compiled_into_kimun_checks(workspace: tuple[Path, Path]) -> None:
     repo, home = workspace
-    res, _ = _kimun_eval(
-        repo,
-        home,
-        '(sldb-contract-hash "WorkItemDoc" "docs/items/item-alpha.md")',
-        ok=False,
+    beta = repo / BETA
+    beta.write_text(
+        beta.read_text(encoding="utf-8").replace(
+            "Demonstrate synthetic evaluation across sldb and kimun.",
+            "Edited externally without updating review anchor.",
+        ),
+        encoding="utf-8",
     )
-    assert res["ok"] is True
+    doctor = _kimun_json(repo, home, "doctor")
+    report = doctor["data"] if doctor["ok"] else doctor["error"]["data"]
+    message = "Active SpecTaskDoc requires an intact accepted ReviewNoteDoc."
+    assert any(message in (f.get("detail") or "") for f in report["findings"])
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Gap 3: kimun does not parse/evaluate sldb RuleDoc predicate strings natively yet.",
+    reason="Stage E1 (Python client of kimun's line protocol, one resident session per store): it does not "
+    "exist yet (kimun docs/v2/12 C2 deferred; `kimun mcp` and `kimun serve` are the resident faces).",
 )
-def test_gap_kimun_evaluates_sldb_ruledoc_predicates(workspace: tuple[Path, Path]) -> None:
-    repo, home = workspace
-    res, _ = _kimun_eval(
-        repo,
-        home,
-        '(eval-sldb-rule "docs/rules/rule-reviewed-active.md" "SpecTaskDoc:task-beta")',
-        ok=False,
-    )
-    assert res["ok"] is True
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="Gap 4: no resident Python SDK client exists yet in sldb talking to kimun MCP/REPL over stdio/HTTP.",
-)
-def test_gap_python_resident_sdk_client_for_kimun() -> None:
+def test_gap_e1_python_resident_client_for_kimun() -> None:
     import sldb.kimun_client  # type: ignore[import-not-found]  # noqa: F401

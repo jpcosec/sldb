@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
 
 from sldb import api
+from tests.fixtures.kernel_eval.models import ReviewNoteDoc, SpecTaskDoc, WorkItemDoc
 
 MODEL_DEFS: tuple[str, ...] = (
     "tests.fixtures.kernel_eval.models:WorkItemDoc",
@@ -80,11 +83,103 @@ def _kimun_declarations() -> dict[str, str]:
           {:propositions [['requires-review 'task-beta "synthetic-check"]]
            :why "dependency present"})})
 """
-    return {"kimun/eval_core.clj": core_clj}
+    contract_clj = """\
+(ns eval.contract
+  "review-beta pinned part by part to the __contract__ fields of task-beta
+   (id, status, depends_on, title, goal): kimun hashes each anchored part itself."
+  {:by "eval-suite"})
+
+(relation pins-contract "Review A is pinned to contract part B of its subject.")
+
+(pins-contract (at "docs/reviews/review-beta.md")
+               (at "docs/items/task-beta.md" [] {:type :opaque :n 1} {:in :yaml} {:key ["id"]}))
+(pins-contract (at "docs/reviews/review-beta.md")
+               (at "docs/items/task-beta.md" [] {:type :opaque :n 1} {:in :yaml} {:key ["status"]}))
+(pins-contract (at "docs/reviews/review-beta.md")
+               (at "docs/items/task-beta.md" [] {:type :opaque :n 1} {:in :yaml} {:key ["depends_on"]}))
+(pins-contract (at "docs/reviews/review-beta.md")
+               (at "docs/items/task-beta.md" ["Beta task"] {:type :heading :n 1}))
+(pins-contract (at "docs/reviews/review-beta.md")
+               (at "docs/items/task-beta.md" ["Beta task" "Goal"]))
+"""
+    return {"kimun/eval_core.clj": core_clj, "kimun/eval_contract.clj": contract_clj}
 
 
-def build_synthetic_workspace(root: Path, *, sldb_src: Path) -> dict[str, Any]:
-    """Create a self-contained git repo with both sldb store docs and kimun declarations."""
+def _clj_str(text: str) -> str:
+    """Clojure string literal for `text` (JSON string escapes are valid Clojure)."""
+    return json.dumps(text, ensure_ascii=False)
+
+
+def _kimun_projections() -> dict[str, str]:
+    """`def-projection` declarations over the real `sldb/onto` Ring 1 package.
+
+    The class and SHACL shape come from `sldb/onto` (hand-ported, not compiled from
+    pydantic: that compiler is stage E2). The templates are the pydantic models'
+    own `__template__` strings, which kimun's projection reads natively.
+    """
+    projections_clj = f"""\
+(ns eval.projections
+  "Document projections binding the synthetic Markdown files to sldb.onto classes and shapes."
+  {{:iri "urn:kimun:eval:projections:" :how :declared :by "eval-suite"}}
+  (:require [sldb.onto :as onto]
+            [vocab.dcterms :as dcterms]
+            [vocab.prov :as prov]))
+
+(def work-item-template {_clj_str(WorkItemDoc.__template__)})
+
+(def spec-task-template {_clj_str(SpecTaskDoc.__template__)})
+
+(def review-note-template {_clj_str(ReviewNoteDoc.__template__)})
+
+(def-projection WorkItemDoc
+  "WorkItem Markdown documents under sldb.onto/WorkItemShape."
+  {{:class sldb.onto/WorkItem
+   :shape sldb.onto/WorkItemShape
+   :template work-item-template
+   :fields {{dcterms/identifier {{:key "id" :placement :frontmatter}}
+            sldb.onto/status {{:key "status" :placement :frontmatter}}
+            sldb.onto/tags {{:key "tags" :placement :frontmatter}}
+            dcterms/requires {{:key "depends_on" :placement :frontmatter}}
+            dcterms/title {{:key "title" :placement :title}}
+            dcterms/abstract {{:key "summary" :placement :section :title "Summary"}}}}}})
+
+(def-projection SpecTaskDoc
+  "SpecTask Markdown documents under sldb.onto/SpecTaskShape."
+  {{:class sldb.onto/SpecTask
+   :shape sldb.onto/SpecTaskShape
+   :template spec-task-template
+   :fields {{dcterms/identifier {{:key "id" :placement :frontmatter}}
+            sldb.onto/status {{:key "status" :placement :frontmatter}}
+            prov/wasAttributedTo {{:key "owner" :placement :frontmatter}}
+            sldb.onto/tags {{:key "tags" :placement :frontmatter}}
+            dcterms/requires {{:key "depends_on" :placement :frontmatter}}
+            dcterms/title {{:key "title" :placement :title}}
+            sldb.onto/goal {{:key "goal" :placement :section :title "Goal"}}
+            dcterms/abstract {{:key "summary" :placement :section :title "Summary"}}}}}})
+
+(def-projection ReviewNoteDoc
+  "ReviewNote Markdown documents under sldb.onto/ReviewNoteShape."
+  {{:class sldb.onto/ReviewNote
+   :shape sldb.onto/ReviewNoteShape
+   :template review-note-template
+   :fields {{dcterms/identifier {{:key "id" :placement :frontmatter}}
+            dcterms/subject {{:key "subject" :placement :frontmatter}}
+            sldb.onto/verdict {{:key "verdict" :placement :frontmatter}}
+            dcterms/title {{:key "title" :placement :title}}}}}})
+
+(onto/isa (files "docs/items/item-*.md") sldb.onto/WorkItem)
+(onto/isa (files "docs/items/task-*.md") sldb.onto/SpecTask)
+(onto/isa (files "docs/reviews/review-*.md") sldb.onto/ReviewNote)
+"""
+    return {"kimun/eval_projections.clj": projections_clj}
+
+
+def build_synthetic_workspace(root: Path, *, sldb_src: Path, kimun_root: Path | None = None) -> dict[str, Any]:
+    """Create a self-contained git repo with both sldb store docs and kimun declarations.
+
+    With `kimun_root`, the real `sldb/onto` package of that kimun checkout is copied
+    under `kimun/packages/` and the document projections over it are declared.
+    """
     root.mkdir(parents=True, exist_ok=True)
     _git(root, "init", "-q")
     _git(root, "config", "user.email", "eval@synthetic.local")
@@ -215,7 +310,14 @@ def build_synthetic_workspace(root: Path, *, sldb_src: Path) -> dict[str, Any]:
 
     # 6. Build initial edge index and materialize equivalent Clojure declarations for kimun.
     api.rebuild_edges(store, py_path)
-    for rel_path, content in _kimun_declarations().items():
+    declarations = _kimun_declarations()
+    if kimun_root is not None:
+        shutil.copytree(
+            kimun_root / "kimun" / "packages" / "sldb" / "onto",
+            root / "kimun" / "packages" / "sldb" / "onto",
+        )
+        declarations.update(_kimun_projections())
+    for rel_path, content in declarations.items():
         target = root / rel_path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
