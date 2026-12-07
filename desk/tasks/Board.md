@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-07T15:26:36Z'
+  at: '2026-12-07T16:25:49Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -95,6 +95,7 @@ tasks:
 - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
 - desk/tasks/task-sldb-sobre-sqlite-el-indice-derivado-sale-de-git-y-deja-de-mantenerse-a-mano.md
 - desk/tasks/task-proceso-residente-la-cli-de-deskops-y-sldb-le-habla-a-un-proceso-vivo-en-vez-de-arrancar-python-en-c.md
+- desk/tasks/task-indice-de-aristas-incremental-una-escritura-aplica-el-delta-de-sus-aristas-y-las-reglas-consultan-el.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -225,3 +226,4 @@ _Generated from the task references above._
 - Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
 - sldb sobre SQLite: el indice derivado sale de git y deja de mantenerse a mano [draft] - El indice de sldb vive en un SQLite derivado y no versionado, detras del puerto de almacenamiento de sldb; los .md siguen siendo la verdad. Una operacion sobre un documento es una sola transaccion y rehashea solo el camino de ese documento (documento -> secciones) hasta la raiz. .sldb/core sale de git en sldb y en los desks.
 - Proceso residente: la CLI de deskops y sldb le habla a un proceso vivo en vez de arrancar Python en cada comando [draft] - Un proceso residente por store (partiendo de lo que ya existe en sldb serve) mantiene cargados modelos, registro de comandos, indice SQLite y el indice de aristas compuesto en memoria; la CLI de deskops y sldb es un cliente delgado (sin importar sldb ni pydantic) que le reenvia el comando por un socket local en .sldb_cache y, si no hay residente, lo levanta o corre en proceso. Invalida lo que cambio por el barrido lstat que ya tiene el indice SQLite.
+- Indice de aristas incremental: una escritura aplica el delta de sus aristas y las reglas consultan el grafo mantenido, sin recomponer [draft] - Las aristas viven en el indice SQLite por documento de origen; escribir un documento extrae solo sus aristas, calcula el delta contra lo guardado y lo aplica en la misma transaccion; la composicion se cachea por store con la generacion de cada uno (los enlazados no se invalidan por escrituras propias) y el residente mantiene el grafo en memoria aplicando el mismo delta; las reglas al escribir consultan ese grafo; add task hace una sola transaccion (tarea + Board) y corre las reglas una vez.
