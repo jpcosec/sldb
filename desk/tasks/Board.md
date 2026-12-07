@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-30T18:03:00Z'
+  at: '2026-12-07T10:47:40Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -93,6 +93,7 @@ tasks:
 - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
 - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
 - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
+- desk/tasks/task-sldb-sobre-sqlite-el-indice-derivado-sale-de-git-y-deja-de-mantenerse-a-mano.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -221,3 +222,4 @@ _Generated from the task references above._
 - La CLI expone solo las operaciones de la taxonomía: se retiran los alias, los grupos legacy y lo que otra operación ya hace [draft] - Cada comando hoja de la CLI corresponde a una fila de docs/architecture/command-taxonomy.md con su nombre canónico; lo marcado para reemplazo ya no existe y cada consumidor del workspace que lo usaba llama a la operación que lo reemplaza.
 - Rediseñar los comandos de sldb aplicando la metodología: primitivas con payload JSON, code mode, y operación y búsqueda aparte [draft] - Un catálogo de operaciones primitivas aprobado por JP, con su ficha de contrato cada una, válido para sldb y para kimun, más las listas de lo que sale de la CLI y las recetas de composición.
 - Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
+- sldb sobre SQLite: el indice derivado sale de git y deja de mantenerse a mano [draft] - El indice de sldb vive en un SQLite derivado y no versionado, detras del puerto de almacenamiento de sldb; los .md siguen siendo la verdad. Una operacion sobre un documento es una sola transaccion y rehashea solo el camino de ese documento (documento -> secciones) hasta la raiz. .sldb/core sale de git en sldb y en los desks.
