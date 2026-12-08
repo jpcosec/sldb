@@ -135,6 +135,23 @@ class CompiledPackage:
     models: list[str]
 
 
+def _default_prefix_for(pkg_id: str, ctx_parts: list[str], default_prefix: str | None) -> str:
+    """Normalize explicit or package-derived `:default-prefix` to `^[a-z][a-z0-9-]*$`."""
+    raw = default_prefix or (pkg_id.split("/", 1)[0] if "/" in pkg_id else (ctx_parts[0] if ctx_parts else "pkg"))
+    cleaned = re.sub(r"[^a-z0-9-]+", "-", raw.strip().lower().replace("_", "-")).strip("-")
+    if not cleaned or not cleaned[0].isalpha():
+        return f"p-{cleaned}" if cleaned else "pkg"
+    return cleaned
+
+
+def _normalize_relation_kind(kind: str | None) -> str:
+    """Normalize relation kind string to `:object` or `:property`."""
+    cleaned = str(kind or ":property").strip().lower()
+    if cleaned in ("object", ":object"):
+        return ":object"
+    return ":property"
+
+
 def compile_models_to_package(
     models: Iterable[type[StructuredNLDoc]],
     *,
@@ -142,12 +159,15 @@ def compile_models_to_package(
     context: str = "sldb.domain",
     version: str = "0.1.0",
     iri: str | None = None,
+    default_prefix: str | None = None,
+    extra_relations: Iterable[tuple[str, str, str]] | None = None,
 ) -> CompiledPackage:
     """Compile Pydantic `StructuredNLDoc` models into deterministic Ring 1 Clojure + `pkg.edn`.
 
     Emits classes (`rdfs/Class`, `rdfs/subClassOf`), typed field relations (`relation`),
-    SHACL shapes (`sh/NodeShape`), SKOS semantic tags, and template strings, while explicitly
-    cataloging Python validators, `⸢py•...⸥` template code, and custom compositions in `lost`.
+    optional domain `extra_relations`, SHACL shapes (`sh/NodeShape`), semantic facet
+    tokens, and template strings, while explicitly cataloging Python validators,
+    `⸢py•...⸥` template code, and custom compositions in `lost`.
     """
     ordered = _class_hierarchy_sort(models)
     if not ordered:
@@ -156,10 +176,21 @@ def compile_models_to_package(
     pkg_iri = iri or f"urn:kimun:pkg:{pkg_id.replace('/', ':')}:"
     ctx_parts = [p for p in context.split(".") if p]
     entry_rel = "src/" + "/".join(ctx_parts) + ".clj"
-    default_prefix = ctx_parts[-1]
+    pfx = _default_prefix_for(pkg_id, ctx_parts, default_prefix)
 
     lost: list[dict[str, str]] = []
     relations: dict[str, tuple[str, str]] = {}  # clj-rel-sym -> (kind_kw, doc)
+
+    # Collect domain extra_relations first, then model fields, promoting :object over :property.
+    for rel_name, rel_doc, rel_kind in extra_relations or ():
+        sym = _sanitize_sym(rel_name)
+        kind = _normalize_relation_kind(rel_kind)
+        doc = str(rel_doc or rel_name).strip()
+        prev = relations.get(sym)
+        if prev is None:
+            relations[sym] = (kind, doc)
+        elif prev[0] != kind and ":object" in (prev[0], kind):
+            relations[sym] = (":object", prev[1])
 
     # Collect relations across all models in deterministic order before emitting forms.
     for cls in ordered:
@@ -296,7 +327,7 @@ def compile_models_to_package(
         f":version {_clj_str(version)}, "
         f":iri {_clj_str(pkg_iri)}, "
         f":entry {_clj_str(entry_rel)}, "
-        f":default-prefix {_clj_str(default_prefix)}, "
+        f":default-prefix {_clj_str(pfx)}, "
         f':requires #:vocab{{rdf "1.0.0", rdfs "1.0.0", sh "1.0.0"}}, '
         f":provides {{:ontologies [{context}], :shapes [{shapes_list}]}}, "
         f":sha256 {_clj_str(sha)}}}\n"

@@ -35,12 +35,23 @@ def test_compile_models_to_package_is_deterministic_and_catalogs_lost() -> None:
     assert p1.clojure_text == p2.clojure_text
     assert p1.pkg_edn == p2.pkg_edn
     assert p1.models == ["WorkItemDoc", "SpecTaskDoc"]
+    assert ':default-prefix "eval"' in p1.pkg_edn
     assert "(rdfs/subClassOf eval.domain/SpecTaskDoc eval.domain/WorkItemDoc)" in p1.clojure_text
     assert "(sh/NodeShape eval.domain/SpecTaskDocShape" in p1.clojure_text
     assert any(
         item["what"] == "pydantic-validator" and item["name"] == "_normalize_status"
         for item in p1.lost
     )
+
+    p_extra = compile_models_to_package(
+        [WorkItemDoc],
+        pkg_id="eval/onto",
+        context="eval.onto",
+        default_prefix="custom-pfx",
+        extra_relations=[("depends_on", "Work item A depends on B.", ":object")],
+    )
+    assert ':default-prefix "custom-pfx"' in p_extra.pkg_edn
+    assert '(relation depends-on "Work item A depends on B." {:kind :object})' in p_extra.clojure_text
 
 
 def test_compile_model_to_kimun_records_embedded_py_marker_in_lost() -> None:
