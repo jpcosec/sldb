@@ -56,7 +56,7 @@ def run_section(reading: "ViewReading", view: Any, section: Any, values: dict[st
 
 def add_row_keys(reading: "ViewReading", section: Any, rules: list[dict[str, Any]], row: dict[str, Any]) -> None:
     for edge in section.edges:
-        row[edge.row_key()] = row_neighbours(reading.index, reading.project(), row, edge)
+        row[edge.row_key()] = row_neighbours(reading.index, reading.project(), row, edge, reading.tracked)
     if section.rules:
         row["findings"] = row_findings(reading.rules(), rules, row["export_id"])
     if section.transitions:

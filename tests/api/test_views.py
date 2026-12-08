@@ -134,6 +134,23 @@ def test_edges_add_the_incoming_and_outgoing_depends_on_ids(world: World) -> Non
     assert cards["i1"]["depends_on"] == [] and cards["i1"]["blocked_by"] == ["Item:i2", "Item:i3"]
 
 
+def test_a_declared_project_graph_maps_its_neighbours_reading_the_tracked_paths_once_per_view(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    from sldb.api.stores.store_declaration import load_declaration, save_declaration
+    from sldb.api.views import view_reading
+
+    mentions = {"kinds": ["item"], "patterns": [{"regex": r"\bItem:(?P<n>i\d+)\b", "target": "item:{n}"}], "role": "depends_on", "locator": "item"}
+    graph = {"document_extractor": "d", "file_extractor": "f", "edge_extractor": "e", "surfaces": [{"kind": "item", "directory": "item", "pattern": "*.md"}], "line_mentions": [mentions]}
+    save_declaration(world.store, load_declaration(world.store).model_copy(update={"project_graph": graph}))
+    calls, tracked_ids = [], view_reading.tracked_ids
+    monkeypatch.setattr(view_reading, "tracked_ids", lambda index: calls.append(index) or tracked_ids(index))
+
+    cards = _cards(api.run_view(world.store, "tablero"))
+
+    assert cards["i3"]["depends_on"] == ["Item:i1", "Item:i2"]
+    assert cards["i1"]["blocked_by"] == ["Item:i2", "Item:i3"]
+    assert len(calls) == 1
+
+
 def test_rules_add_the_findings_with_the_clause_that_decided_them(world: World) -> None:
     cards = _cards(api.run_view(world.store, "tablero"))
     assert cards["i1"]["findings"] == []

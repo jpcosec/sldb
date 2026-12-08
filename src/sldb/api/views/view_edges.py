@@ -7,15 +7,16 @@ each a document's export id when the index tracks it and a project node id other
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 from sldb.store.edge_index.node_ids import bare, kind
 
 
-def row_neighbours(index: Any, graph: Any, row: dict[str, Any], edge: Any) -> list[str]:
-    """The ids reached from the row along `edge.relation` in `edge.direction`."""
+def row_neighbours(index: Any, graph: Any, row: dict[str, Any], edge: Any, tracked: Callable[[], dict[str, str]]) -> list[str]:
+    """The ids reached from the row along `edge.relation` in `edge.direction`; `tracked()` is
+    `tracked_ids(index)`, read once per view by the caller."""
     found = index_neighbours(index, row["export_id"], edge.relation, edge.direction)
-    for node_id in project_neighbours(index, graph, row["path"], edge.relation, edge.direction):
+    for node_id in project_neighbours(graph, row["path"], edge.relation, edge.direction, tracked):
         if node_id not in found:
             found.append(node_id)
     return found
@@ -31,15 +32,17 @@ def _is_relation(record: Any, relation: str) -> bool:
     return record.relation == relation or (record.metadata or {}).get("field") == relation
 
 
-def project_neighbours(index: Any, graph: Any, path: str, relation: str, direction: str) -> list[str]:
+def project_neighbours(graph: Any, path: str, relation: str, direction: str, tracked: Callable[[], dict[str, str]]) -> list[str]:
     """The project graph's neighbours of the node at `path`, as export ids when tracked."""
     node = graph.nodes.lookup.by_path.get(path) if graph is not None else None
     if node is None:
         return []
     edges = graph.edges_from(node.id) if direction == "out" else graph.edges_to(node.id)
     ends = {e.target_id if direction == "out" else e.source_id for e in edges if e.role == relation}
-    tracked = tracked_ids(index)
-    return sorted({_export_id(graph, tracked, end) for end in ends})
+    if not ends:
+        return []
+    paths = tracked()
+    return sorted({_export_id(graph, paths, end) for end in ends})
 
 
 def _export_id(graph: Any, tracked: dict[str, str], node_id: str) -> str:

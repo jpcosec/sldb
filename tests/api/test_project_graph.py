@@ -267,6 +267,15 @@ def test_a_declared_directory_is_a_node_and_a_missing_one_stays_missing(project:
     assert "source_file:nowhere" not in nodes
 
 
+def test_an_unwalked_tree_still_holds_the_files_a_document_declares(project: Path) -> None:
+    def files(**exclusions: tuple[str, ...]) -> set[str]:
+        config = CONFIG.model_copy(update={"exclusions": CONFIG.exclusions.model_copy(update=exclusions)})
+        return {node.id for node in extract_file_nodes(project, config)}
+
+    assert files(unwalked_prefixes=("src", "generated")) == {"test_file:tests/test_app.py", "source_file:generated/out.py"}
+    assert "source_file:generated/out.py" not in files(path_prefixes=("generated",))
+
+
 def test_a_declared_directory_with_or_without_a_trailing_slash_is_not_missing(project: Path) -> None:
     config = CONFIG.model_copy(update={"reference_fields": (*CONFIG.reference_fields, ReferenceField(path=("dir",), default_role="mentions"), ReferenceField(path=("gone",), default_role="mentions"))})
     _write(project / "cards" / "card-d.md", "---\nid: card-d\ntarget: generated/\ndir: generated/\n---\n\n# Card D\n")

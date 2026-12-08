@@ -12,6 +12,7 @@ from sldb.api.rules.rule_graph import rule_graph
 from sldb.api.rules.rules_on_transition import has_rules
 from sldb.api.stores.store_declaration import load_declaration
 from sldb.api.views.list_views import load_view
+from sldb.api.views.view_edges import tracked_ids
 from sldb.api.views.view_rules import SharedRules
 from sldb.core.exceptions import SLDBDocumentTargetError
 
@@ -28,6 +29,7 @@ class ViewReading:
         self._rules: SharedRules | None = None
         self._transitions: tuple | None = None
         self._project: Any = None
+        self._tracked: tuple[Any, dict[str, str]] | None = None
         self._project_read = False
 
     def widen(self) -> None:
@@ -57,6 +59,12 @@ class ViewReading:
         if self._transitions is None and has_rules(self.store_path):
             self._transitions = (self.rules(), [r for r in self.rules().rules() if r.get("moment") == "on_transition"])
         return self._transitions
+
+    def tracked(self) -> dict[str, str]:
+        """`{path: export_id}` of every document the index reads, once per index (it widens)."""
+        if self._tracked is None or self._tracked[0] is not self.index:
+            self._tracked = (self.index, tracked_ids(self.index))
+        return self._tracked[1]
 
     def project(self) -> Any:
         """The declared project graph (GD21), or None when `store.yaml` is absent or declares none."""

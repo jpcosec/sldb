@@ -21,7 +21,7 @@ declares the configuration in `.sldb/store.yaml` under the key `project_graph`
 | `document_extractor`, `file_extractor`, `edge_extractor` | str | The `extractor` stamped on document nodes, file nodes, edges and missing targets (name and version of the reading). |
 | `surfaces` | list of `DocumentSurface` | Where one kind of document lives: `kind`, `directory`, `pattern` (glob below the directory), `suffixes`, `excluded_names`, `excluded_parts`, `identity` (`path`, `document_id`, `document_id_or_slug`), `closed` (see below). The node id is `kind:identity`. |
 | `file_rules` | list of `FileRule` | Ordered rules making project files nodes (`kind`, `file_kind`, `path_prefixes`, `suffixes`, `hidden_name`, `stem_keywords`); the first match wins; the node id is `kind:path`. |
-| `exclusions` | `FileExclusions` | What the file walk never reads: `directories` (names, at any depth), `path_prefixes`, `suffixes`, `path_endings`. |
+| `exclusions` | `FileExclusions` | What the file walk never reads: `directories` (names, at any depth), `path_prefixes`, `suffixes`, `path_endings`; `unwalked_prefixes` are trees the walk skips whose files a `declared_file_targets` field can still name. |
 | `declared_file_targets` | list of `DeclaredFileTargets` | A frontmatter `field` (in `directory`/`pattern` documents) whose value is a project file that must be a node (`kind`, `file_kind`, `source_kind`). |
 | `reference_fields` | list of `ReferenceField` | Mapping fields (frontmatter, fenced YAML blocks) holding references: `path` (keys from the top), `target_prefix`, `default_role`, `allowed_roles`, `scalar_only`, `index_owned`. |
 | `read_yaml_blocks` | bool | Also read `reference_fields` in fenced YAML blocks of the body (default true). |
