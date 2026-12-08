@@ -166,3 +166,34 @@ def test_an_old_yaml_core_is_not_trusted(store: Path):
     open_store(store)
     assert {n: _entry(store, n).source_hash for n in hashes} == hashes
     assert load_store_index(store).store_hash != "junk"
+
+
+def test_processes_that_find_no_index_at_once_build_it_once(store: Path):
+    """A fresh clone opened by several processes at the same moment (a test run with workers,
+    two terminals): each one that finds no index builds it, under the store lock, asking again
+    inside; every process reads the whole store, none an index another one was refilling."""
+    import os
+    import subprocess
+    import sys
+
+    import sldb
+
+    shutil.rmtree(store / "core")
+    project = store.parent
+    script = (
+        "from pathlib import Path\n"
+        "import sldb.api.stores.index_build\n"
+        "from sldb.store.io import load_store_index\n"
+        f"print(len(load_store_index(Path({str(store)!r})).models))\n"
+    )
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(Path(sldb.__file__).parent.parent), str(project)])}
+    import time
+
+    # Held while the processes start, so they all reach the empty index together.
+    with store_lock(store, wait=True):
+        runs = [subprocess.Popen([sys.executable, "-c", script], cwd=project, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(6)]
+        time.sleep(1.5)
+    outputs = [run.communicate(timeout=120) for run in runs]
+    assert [run.returncode for run in runs] == [0] * 6, [err for _, err in outputs]
+    assert [out.strip() for out, _ in outputs] == ["1"] * 6
+    assert [m.name for m in load_store_index(store).models] == ["Note"]

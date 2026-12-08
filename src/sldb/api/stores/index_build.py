@@ -25,10 +25,17 @@ _BUILDING: set[str] = set()
 
 
 def ensure_index(store_path: Path, root: Path) -> bool:
-    """Build the index of a store that has none; True when it built one."""
+    """Build the index of a store that has none; True when it built one. Under the store lock,
+    asked again inside: two processes opening a fresh clone at once build it once (each
+    dropping and refilling what the other was writing left an index with no models)."""
+    from sldb.store.io import store_lock
+
     if str(Path(store_path).resolve()) in _BUILDING or index_db.is_built(store_path):
         return False
-    build_index(store_path, root)
+    with store_lock(store_path, wait=True):
+        if index_db.is_built(store_path):
+            return False
+        build_index(store_path, root)
     return True
 
 

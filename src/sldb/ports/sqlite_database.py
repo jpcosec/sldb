@@ -11,6 +11,24 @@ from typing import Any, Iterable, Iterator
 _BUSY_TIMEOUT_MS = 30_000
 
 
+def _ensure_wal(conn: sqlite3.Connection) -> None:
+    """WAL is a property of the file, kept once set: only switch when it is not WAL yet. The switch
+    needs the file to itself and SQLite does not always wait for it, so while another process
+    is creating the same index it is retried for as long as the busy timeout."""
+    import time
+
+    deadline = time.monotonic() + _BUSY_TIMEOUT_MS / 1000
+    while True:
+        try:
+            if conn.execute("PRAGMA journal_mode").fetchone()[0].lower() != "wal":
+                conn.execute("PRAGMA journal_mode=WAL")
+            return
+        except sqlite3.OperationalError as exc:
+            if "locked" not in str(exc) or time.monotonic() > deadline:
+                raise
+            time.sleep(0.02)
+
+
 class Database:
     """One connection to one file, with a re-entrant transaction."""
 
@@ -19,7 +37,7 @@ class Database:
         path.parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(str(path), isolation_level=None, timeout=_BUSY_TIMEOUT_MS / 1000)
         self._conn.execute(f"PRAGMA busy_timeout={_BUSY_TIMEOUT_MS}")
-        self._conn.execute("PRAGMA journal_mode=WAL")
+        _ensure_wal(self._conn)
         self._conn.execute("PRAGMA synchronous=NORMAL")
         self._conn.executescript(schema)
         self.depth = 0
