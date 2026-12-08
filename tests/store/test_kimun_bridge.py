@@ -68,11 +68,12 @@ def test_compile_model_to_kimun_records_embedded_py_marker_in_lost() -> None:
 
 @pytest.mark.skipif(_find_kimun_bin() is None, reason="kimun launcher not installed on PATH or ~/.local/bin/kimun")
 def test_resident_client_loads_compiled_pydantic_package_in_shm(tmp_path: Path) -> None:
-    # Keep resident workspace inside /dev/shm when available for fast I/O, cleaning up in finally.
+    # Keep resident workspace inside /dev/shm when free space allows, cleaning up in finally.
     shm_root = Path("/dev/shm")
-    base = shm_root if shm_root.is_dir() else tmp_path
+    use_shm = shm_root.is_dir() and shutil.disk_usage(shm_root).free > 512 * 1024 * 1024
+    base = shm_root if use_shm else Path("/tmp")
     proj = base / f"sldb-kimun-bridge-{os.getpid()}"
-    rdir = base / f"sldb-kimun-run-{os.getpid()}"
+    rdir = base / f"skr-{os.getpid()}"
     shutil.rmtree(proj, ignore_errors=True)
     shutil.rmtree(rdir, ignore_errors=True)
 
