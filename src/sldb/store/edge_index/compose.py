@@ -23,7 +23,6 @@ from sldb.store.edge_index.live_stale import ModelTypeOf
 from sldb.store.edge_index.resolve import resolve_edges_reporting
 from sldb.store.edge_index.shard_reading import read_store_contributions
 from sldb.store.edge_index.shard_signature import shards_signature
-from sldb.store.io import load_store_index
 from sldb.store.io.shard_cache import on_invalidate
 from sldb.store.models import EdgeContribution, EdgeNodeRecord, EdgeRecord, ModelEdges
 
@@ -134,4 +133,4 @@ def _stamped(node: EdgeNodeRecord, source: dict) -> EdgeNodeRecord:
 
 
 def _source(store_path: Path) -> dict:
-    return {"generated_from": "sldb.store.edge_index", "store_path": str(store_path), "hash_a": load_store_index(store_path, copy=False).hash_a}
+    return {"generated_from": "sldb.store.edge_index", "store_path": str(store_path)}

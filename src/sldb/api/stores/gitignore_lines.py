@@ -35,13 +35,14 @@ def ensure_cache_ignored(gitignore: Path) -> bool:
 
 
 def rewrite_for_split(gitignore: Path) -> dict:
-    """Drop the lines ignoring `.sldb/core/` or `.sldb/runtime/`, add `.sldb_cache/` where the
-    first of them was (at the end when there was none), keep everything else verbatim."""
+    """Drop the line ignoring `.sldb/runtime/`, add `.sldb_cache/` and `.sldb/core/` where it was
+    (at the end when there was none) unless a line already names each, keep everything else verbatim."""
     kept, removed, slot = _without_old_split(_lines(gitignore))
-    added = not any(pattern_of(line) == CACHE_LINE.strip("/") for line in kept)
-    if added:
-        kept.insert(len(kept) if slot is None else slot, CACHE_LINE)
-    if removed or added:
+    missing = [line for line in (CACHE_LINE, INDEX_LINE) if not any(pattern_of(have) == line.strip("/") for have in kept)]
+    at = len(kept) if slot is None else slot
+    kept[at:at] = missing
+    added = CACHE_LINE in missing
+    if removed or missing:
         _write(gitignore, kept)
     return {"path": str(gitignore), "removed": removed, "added": added}
 

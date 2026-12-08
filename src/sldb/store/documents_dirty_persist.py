@@ -21,10 +21,14 @@ def _file(s_path: Path) -> Path:
 
 
 def _signature(s_path: Path) -> str | None:
-    from sldb.store.runtime_cache_signature import signature
+    """The SQLite index's identity and generation: any committed write, by any process, moves
+    it, and a hand edit is absorbed (a write) by the stale sweep of the next open. Constant
+    time: the file is saved on every mark, and a signature over every document's stat made each
+    write cost as much as the store is large."""
+    from sldb.store.io import index_db
 
     try:
-        return json.dumps(list(signature(s_path)), default=str)
+        return json.dumps([index_db.identity(s_path), index_db.generation(s_path)])
     except Exception:
         return None
 

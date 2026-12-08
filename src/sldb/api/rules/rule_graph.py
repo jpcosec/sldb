@@ -72,9 +72,18 @@ class RuleGraph:
     def _view(self) -> dict[str, Any]:
         return index_view(self.index)
 
+    @cached_property
+    def _domains(self) -> dict[str, list[str]]:
+        return {}
+
     def domain(self, predicate: str) -> list[str]:
-        """The local documents `predicate` holds on, over its domain (rules-language.md §6)."""
-        return [f["node"] for f in self.backend.eval(predicate) if f["holds"] == "true" and f["node"] in self.local]
+        """The local documents `predicate` holds on, over its domain (rules-language.md §6).
+        Evaluated once per graph: it reads the backend only, never the override, and a pass
+        that checks many documents (a board, one transition per task) asks the same
+        predicates (`rules_of`) of the same graph each time."""
+        if predicate not in self._domains:
+            self._domains[predicate] = [f["node"] for f in self.backend.eval(predicate) if f["holds"] == "true" and f["node"] in self.local]
+        return list(self._domains[predicate])
 
     def semantics(self, node: str) -> dict[str, Any]:
         """What the index records of a document: its name, model and path."""

@@ -62,6 +62,25 @@ def build_index(store_path: Path, root: Path) -> None:
         update_store_indexes(store_path, str(root), wait=True)
 
 
+def _build_missing(store_path: Path) -> bool:
+    """`ensure_index` for a store read before it was ever opened (a linked store)."""
+    from sldb.store.layout import project_root
+
+    if not Path(store_path).is_dir() or index_db.is_built(store_path):
+        return False
+    return ensure_index(store_path, project_root(store_path))
+
+
+def _register() -> None:
+    from sldb.store import io as store_io
+
+    if _build_missing not in store_io.BUILD_MISSING_INDEX:
+        store_io.BUILD_MISSING_INDEX.append(_build_missing)
+
+
+_register()
+
+
 def _legacy_index(store_path: Path):
     from sldb.store.io.store_index import StoreIndexIO
 

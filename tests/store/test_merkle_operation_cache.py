@@ -212,11 +212,25 @@ def test_a_corrupt_dirty_file_falls_back_to_the_full_computation(tmp_path: Path)
         assert not _dirty_file(store).exists()
 
 
-def test_a_changed_store_signature_invalidates_the_dirty_file(tmp_path: Path):
+def test_a_hand_edit_is_absorbed_on_open_and_never_read_against_an_old_baseline(tmp_path: Path):
+    """The dirty file is signed by the SQLite index's identity and generation. A hand edit
+    moves neither by itself: the next process's open sweeps it in (a write, which moves the
+    generation), so what that process reads has the edited text in the index and no stale
+    baseline left over."""
+    from sldb.api import indexed_payload
+
     store, root = _store(tmp_path, 2)
     documents_hash.clear_dirty(store, "Note", "semantic")
     assert _dirty_file(store).exists()
+    before = indexed_payload(store, "Note", "note-0")["source_hash"]
     (root / "note-0.md").write_text("# Opcache note 0\n\n## Body\n\nEdited behind sldb's back\n", encoding="utf-8")
-    out = _in_new_process(store, "print(documents_hash.dirty_names(store, 'Note', 'semantic'))")
-    assert out == "None"
-    assert not _dirty_file(store).exists()
+    code = (
+        "from sldb.api.stores.open_store import open_store\n"
+        "from sldb.api import indexed_payload\n"
+        "open_store(store)\n"
+        "print(indexed_payload(store, 'Note', 'note-0')['source_hash'])\n"
+        "print(documents_hash.dirty_names(store, 'Note', 'semantic'))"
+    )
+    after, dirty = _in_new_process(store, code).splitlines()
+    assert after != before
+    assert dirty == "set()"

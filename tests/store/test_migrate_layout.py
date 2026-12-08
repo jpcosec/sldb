@@ -170,4 +170,4 @@ def test_a_gitignore_that_never_existed_is_created(old_store):
     sp, root = old_store
     (root / ".gitignore").unlink()
     assert migrate_layout(sp)["gitignore"] == {"path": str(root / ".gitignore"), "removed": [], "added": True}
-    assert (root / ".gitignore").read_text(encoding="utf-8") == ".sldb_cache/\n"
+    assert (root / ".gitignore").read_text(encoding="utf-8") == ".sldb_cache/\n.sldb/core/\n"

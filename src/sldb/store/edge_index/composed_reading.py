@@ -43,4 +43,12 @@ def with_live_stale(index: EdgeIndex, stores: Stores, facts: list, model_type_of
     moved = [f"{name}:{e}" if name else e for (path, name), f in zip(stores, facts) for e in stale_of_facts(path, f, model_type_of)]
     known = set(index.stale)
     extra = [e for e in dict.fromkeys(moved) if e not in known]
-    return index.model_copy(update={"stale": index.stale + extra}) if extra else index
+    if not extra:
+        return index
+    # Same edges, more `stale`: the copy shares the kept index's adjacency (built once, on the
+    # kept index), so a store whose files moved behind sldb's back does not pay a rebuild of
+    # every node's edge lists on each read (a board over linked stores: ~300k edges).
+    index._ensure_maps()
+    copy = index.model_copy(update={"stale": index.stale + extra})
+    copy.use_maps(index._out, index._in)
+    return copy

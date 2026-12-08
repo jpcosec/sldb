@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -9,8 +10,8 @@ import yaml
 from sldb.api.edges.project_graph.frontmatter_mapping import frontmatter_mapping
 from sldb.store.source_guard import aggregate_text
 
-# path -> (text, metadata)
-_METADATA: dict[str, tuple[str, dict[str, str]]] = {}
+# path -> (lstat signature, metadata)
+_METADATA: dict[str, tuple[tuple[int, int, int, int] | None, dict[str, str]]] = {}
 
 
 def document_metadata(path: Path, root: Path | None = None) -> dict[str, str]:
@@ -25,12 +26,26 @@ def document_metadata(path: Path, root: Path | None = None) -> dict[str, str]:
         A fresh mapping holding the keys that were found.
     """
     root = root if root is not None else path.absolute().parent
-    if (text := aggregate_text(root, path, path.relative_to(root).as_posix() if path.is_relative_to(root) else path.name)) is None:
-        return {}
+    signature = _lstat_signature(path)
     hit = _METADATA.get(str(path))
-    if hit is None or hit[0] != text:
-        hit = _METADATA[str(path)] = (text, _parse_metadata(path, text))
+    if hit is not None and signature is not None and hit[0] == signature:
+        return dict(hit[1])
+    if (text := aggregate_text(root, path, path.relative_to(root).as_posix() if path.is_relative_to(root) else path.name)) is None:
+        _METADATA.pop(str(path), None)
+        return {}
+    hit = _METADATA[str(path)] = (signature, _parse_metadata(path, text))
     return dict(hit[1])
+
+
+def _lstat_signature(path: Path) -> tuple[int, int, int, int] | None:
+    """The file's state without reading it: an unchanged file keeps its parse (a board reads every
+    document's id and title on each call). `lstat`, so a file replaced by a symlink is read again
+    and refused by the guard."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return None
+    return (st.st_mtime_ns, st.st_size, st.st_ino, st.st_mode)
 
 
 def _parse_metadata(path: Path, text: str) -> dict[str, str]:

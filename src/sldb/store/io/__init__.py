@@ -76,9 +76,24 @@ def invalidate_index_cache() -> None:
     _INDEXES.clear()
 
 
+#: Builds the SQLite index of a store that has none, `(store_path) -> bool` (True when it built
+#: one). Registered by the operations layer (`sldb.api.stores.index_build`), which owns the build:
+#: a linked store read before any open of its own (a fresh clone, where `.sldb/core` is not in
+#: git) gets its index from its sources instead of falling back to the YAML it no longer has.
+BUILD_MISSING_INDEX: list = []
+
+
+def _missing_store_index(store_path: Path) -> StoreIndex:
+    if any(build(store_path) for build in BUILD_MISSING_INDEX):
+        found = index_db.read(index_db.key_of(_store_index_path(store_path)))
+        if found is not None:
+            return StoreIndex(**found[1])
+    return StoreIndexIO.load(store_path)
+
+
 def load_store_index(store_path: Path, copy: bool = True) -> StoreIndex:
     """The store's index; `copy=False`: the cached instance, read-only (a caller that edits it must copy)."""
-    return _load_record(_store_index_path(store_path), StoreIndex, lambda: StoreIndexIO.load(store_path), copy)
+    return _load_record(_store_index_path(store_path), StoreIndex, lambda: _missing_store_index(store_path), copy)
 
 def save_store_index(store_path: Path, index: StoreIndex) -> None:
     _save_record(_store_index_path(store_path), index)

@@ -109,7 +109,8 @@ def declared_graph_backend(store_path: str | Path | None = None) -> str:
 def save_declaration(store_path: Path, declaration: StoreDeclaration) -> Path:
     """Write the declaration in a stable, reviewable order."""
     path = declaration_path(store_path)
-    path.write_text(yaml.safe_dump(declaration.model_dump(), sort_keys=False, allow_unicode=True, width=100), encoding="utf-8")
+    dumper = getattr(yaml, "CSafeDumper", yaml.SafeDumper)  # libyaml when present: the same bytes, ~10x faster on a desk's declaration
+    path.write_text(yaml.dump(declaration.model_dump(), Dumper=dumper, sort_keys=False, allow_unicode=True, width=100), encoding="utf-8")
     return path
 
 

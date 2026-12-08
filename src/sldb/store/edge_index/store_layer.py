@@ -64,7 +64,9 @@ class StoreLayer:
             return self.version
         index = load_store_index(self.path, copy=False)
         self.models = tuple((m.name, m.model_ref) for m in index.models)
-        self.source = {"generated_from": "sldb.store.edge_index", "store_path": str(self.path), "hash_a": index.hash_a}
+        # No `hash_a` here: every write moves the store's root, and a root stamped on each node
+        # made every write restamp every node of the store (the root is the store node's).
+        self.source = {"generated_from": "sldb.store.edge_index", "store_path": str(self.path)}
         rows = LayerRows(self.path)
         known = {p.key: p for p in self.parts}
         self.parts = [self._part(key, rev, rows, known.get(key)) for key, rev in rows.wanted(sorted(n for n, _ in self.models))]
