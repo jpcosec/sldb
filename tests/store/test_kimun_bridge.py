@@ -136,7 +136,7 @@ def _temp_base(tmp_path: Path) -> Path:
 def test_sldb_builtin_models_package_and_workspace_bridge(tmp_path: Path) -> None:
     sldb_root = Path(__file__).resolve().parents[2]
     deskops_root = sldb_root.parent / "deskops"
-    ir_root = sldb_root.parent / "IR"
+    ir_root = sldb_root.parent / "specir"
 
     # Compile script output matches committed sldb/models package deterministically.
     import sys

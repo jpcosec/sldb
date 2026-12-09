@@ -296,7 +296,7 @@ producto —describe cualquier código Python— pero sabe dónde escribe *acá*
 # ---------------------------------------------------------------------------
 
 [surface]
-consumers = ["deskops", "IR", "UIs/graph_ui", "hum-scrapper", "ontology"]  # IR y graph_ui agregados el 2026-11-30
+consumers = ["deskops", "specir", "UIs/graph_ui", "hum-scrapper", "ontology"]  # IR (hoy specir) y graph_ui agregados el 2026-11-30
 symbols_requested = 53
 already_exported = 32
 note = """
