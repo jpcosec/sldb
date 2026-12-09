@@ -435,6 +435,9 @@ include:
   - desk/inbox/20261209-174231-suggestion-referrers-y-rewrite-references-para-un-proyecto-sin-store.md
   - desk/inbox/20261209-174235-unclear-los-recibos-anclados-con-sha256-no-generan-arista-hacia-su-sujeto.md
   - desk/inbox/20261209-174238-unclear-template-anchors-ya-no-est-en-sldb-api.md
+  - desk/inbox/20261209-170254-suggestion-un-campo-propio-por-nodo-en-las-specs-de-componentes.md
+  - desk/inbox/20261209-170300-suggestion-inicio-y-fin-opcionales-en-las-specs-de-actividad.md
+  - desk/inbox/20261209-201815-suggestion-el-board-de-deskops-como-viewdoc-pura-necesita-herencia-de-documentos-y-transiciones-de-todas-las-aristas-en-las-vistas.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
