@@ -432,6 +432,9 @@ include:
   - desk/inbox/20261127-144500-suggestion-el-error-de-builtin-tag-namespace-deber-a-nombrar-deskops-atoms-add-namespace.md
   - desk/inbox/20261127-150114-unclear-desde-mepu-unclear-suggestion.md
   - desk/inbox/20261202-020226-suggestion-validaci-n-y-notaci-n-del-tipo-state-statecharts.md
+  - desk/inbox/20261209-174231-suggestion-referrers-y-rewrite-references-para-un-proyecto-sin-store.md
+  - desk/inbox/20261209-174235-unclear-los-recibos-anclados-con-sha256-no-generan-arista-hacia-su-sujeto.md
+  - desk/inbox/20261209-174238-unclear-template-anchors-ya-no-est-en-sldb-api.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
