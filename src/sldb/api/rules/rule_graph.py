@@ -116,10 +116,22 @@ def reading(graph: RuleGraph, node: str) -> RuleGraph:
     return graph if graph.linked or node in graph.local else rule_graph(graph.store_path, True)
 
 
+_GRAPHS: dict[tuple[str, bool], tuple[Any, frozenset[str], RuleGraph]] = {}
+
+
 def _loaded(index: Any, local: frozenset[str], store_path: Path, linked: bool) -> RuleGraph:
+    """The graph over `index`, loaded once per index: `load_edge_index` shares one index while
+    the shards hold, and a `RuleGraph` is immutable, so a process that reads the same store
+    again (the resident, one board after another) reuses the loaded backend and its domains."""
+    key = (str(store_path), linked)
+    hit = _GRAPHS.get(key)
+    if hit is not None and hit[0] is index and hit[1] == local:
+        return hit[2]
     backend = backend_for(store_path)
     backend.load(index, {bare(n.id): n.payload for n in index.nodes.values() if kind(n.id) == "document"})
-    return RuleGraph(backend, index, local, store_path, linked=linked)
+    graph = RuleGraph(backend, index, local, store_path, linked=linked)
+    _GRAPHS[key] = (index, local, graph)
+    return graph
 
 
 def _documents(index: Any) -> frozenset[str]:

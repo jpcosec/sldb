@@ -107,3 +107,13 @@ def test_an_anchor_to_a_local_document_is_not_a_linked_one() -> None:
 
     assert not qualified("doc:X:x1") and not qualified("X:x1") and not qualified("x1")
     assert qualified("other:X:o1") and qualified("doc:other:X:o1@sha256:" + "0" * 64)
+
+
+def test_the_graph_is_loaded_once_while_the_indexes_hold_and_again_when_a_linked_store_moves(federation: Federation) -> None:
+    federation.rule(CROSSING)
+    graph = rule_graph(federation.store, None)
+    assert rule_graph(federation.store, None) is graph
+    assert _codes(api.rules_check(federation.store, pythonpath=federation.py)) == [("error", "rules/deps", "X:x1")]
+    api.save_document_payload(federation.other, "X", "o1", {"title": "o1", "status": "closed"}, federation.py)
+    assert rule_graph(federation.store, None) is not graph
+    assert api.rules_check(federation.store, pythonpath=federation.py) == []
