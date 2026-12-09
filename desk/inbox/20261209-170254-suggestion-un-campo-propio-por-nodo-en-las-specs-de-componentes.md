@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-09T20:33:59Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion
 kind: suggestion
 # e.g., other_repo
@@ -25,3 +30,4 @@ Consecuencia en el caso: para dibujar en carriles tuve que convertir las specs a
 Pedido: aceptar partition en los nodos de componentes, o los campos x-… que StepModel ya acepta (extensions), y que lleguen al SpecNodeDoc para que layout.by los lea.
 Va junto con la nota a graph_ui «Carriles a partir de las zonas cuando el diagrama es un lazo»: si graph_ui puede partir por la caja contenedora, este campo sería la alternativa explícita.
 Origen: una sesión de trabajo en MEPU (heyantonia/mepu), 09-12-2026. Caso: commit db5de2c45 en dev, carpeta specs/rediseno/ (lazo-homologacion-hoy.yml, lazo-homologacion-objetivo.yml, notacion-lazo.yml). Reproducir: sldb stores init --path <dir>; sldb notations sync --notation specs/rediseno/notacion-lazo.yml --store <dir>/.sldb; sldb notations sync --notation lazo --spec <cada spec> --store <dir>/.sldb; SLDB_STORE=<dir>/.sldb graph-ui <puerto>; abrir /specs/notation.
+Alcance: specIR no define modelos de spec, los importa de sldb (IR/src/specir/visual/spec_models.py: «taken from SLDB (D3), never defined here»), así que el cambio va aquí. Quien lo tome avisa a specIR: sus exportadores (mermaid, plantuml, d2) tendrán que decidir qué hacen con el campo nuevo.
