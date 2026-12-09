@@ -43,3 +43,10 @@ def test_declared_store_tracks_a_declared_file_once(api_store):
 def test_the_single_operations_of_their_module_are_public():
     for name in ("DeclaredStore", "has_rules", "install_merge_driver", "federated_stores"):
         assert name in api.__all__ and callable(getattr(api, name))
+
+
+def test_a_file_tracked_under_another_model_is_not_pending_again(api_store):
+    store = DeclaredStore.at(api_store.store)
+    api_store.write_document("logout", {"title": "Logout", "status": "closed", "tags": []})
+    broader = store.declare().model_copy(update={"include": [{"model": "BroaderDoc", "glob": "*.md"}]})
+    assert [path for _, path, _ in store.pending_includes(broader)] == ["logout.md"]

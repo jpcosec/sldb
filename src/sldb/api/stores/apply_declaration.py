@@ -78,9 +78,14 @@ def apply_predicates(store_path: Path, declaration: StoreDeclaration) -> bool:
 
 
 def apply_includes(store_path: Path, root: Path, declaration: StoreDeclaration, *, defer_index: bool = False) -> list[str]:
-    """Track every declared file that is not tracked yet under its declared model and name."""
-    tracked = set(tracked_rows(store_path, root))
-    pending = [row for row in declared_files(root, declaration, store_bases(store_path)) if row not in tracked]
+    """Track every declared file the store does not track yet under its declared model and name.
+
+    A file already tracked under another model is not pending: the store holds it once, and a
+    narrower model chosen when it was tracked (`AtomAdrDoc` for a file a glob declares as
+    `AtomDoc`) is not undone by tracking it again under the broader one. `undeclared` names a
+    tracked model the declaration does not.
+    """
+    pending = pending_includes(store_path, root, declaration)
     new = [row for row in pending if warn_unread(root, root / row[1], row[1]) is None and (root / row[1]).is_file()]  # a symlink or an escape: named, not tracked
     if defer_index and new:
         from sldb.api.stores.index_sources import _write_rows
@@ -90,6 +95,12 @@ def apply_includes(store_path: Path, root: Path, declaration: StoreDeclaration, 
     for model, path, name in new:
         track_document_file(store_path, model, root / path, name, str(root), force=True)
     return [path for _, path, _ in new]
+
+
+def pending_includes(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[tuple[str, str, str]]:
+    """`(model, path, name)` of each declared file whose path the store does not track yet."""
+    tracked = {path for _, path, _ in tracked_rows(store_path, root)}
+    return [row for row in declared_files(root, declaration, store_bases(store_path)) if row[1] not in tracked]
 
 
 def undeclared(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
@@ -132,6 +143,10 @@ class DeclaredStore(StoreLocation):
     def tracked_rows(self) -> list[tuple[str, str, str]]:
         """`(model, path, name)` of every tracked document, sorted."""
         return tracked_rows(self.store_path, self.project_root)
+
+    def pending_includes(self, declaration: StoreDeclaration) -> list[tuple[str, str, str]]:
+        """`(model, path, name)` of each declared file whose path the store does not track yet."""
+        return pending_includes(self.store_path, self.project_root, declaration)
 
     def apply_includes(self, declaration: StoreDeclaration) -> list[str]:
         """Track every declared file that is not tracked yet under its declared model and name."""
