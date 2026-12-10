@@ -110,14 +110,15 @@ object, in the envelope's `data`):
 
 ```json
 {"namespace": "area",
- "roots": [{"tag": "area:a", "document": "Anchor:a",
-            "children": [{"tag": "area:a.b", "document": "Anchor:ab", "children": []}]}],
+ "roots": [{"tag": "area:a", "document": "Anchor:a", "used_by": [],
+            "children": [{"tag": "area:a.b", "document": "Anchor:ab", "used_by": ["Note:n1"], "children": []}]}],
  "orphans": [{"tag": "area:c", "used_by": ["Note:n2"]}],
  "unplaced": [{"tag": "area:a.x", "document": "Anchor:ax"}]}
 ```
 
 - Everything is limited to the namespace asked; tags are complete (`area:a.b`); each level
-  is alphabetical by tag; an undeclared namespace is `SLDBStoreError`.
+  is alphabetical by tag; each node's `used_by` lists the documents in scope that carry
+  exactly its tag (a document under `area:a.b` is not listed on `area:a`); an undeclared namespace is `SLDBStoreError`.
 - With `anchored_by`, `roots` is the anchors' tree: every prefix of an anchored value is a
   node, `document` its anchor's export id or `null` for a prefix without one; `orphans` are
   the tags local documents use that no anchor declares (`used_by`: their export ids);

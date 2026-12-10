@@ -287,7 +287,7 @@ def test_tag_tree_nests_the_anchors_and_lists_the_orphan_and_the_unplaced(placed
     placed.anchor("ax", "area:a.x")
     tree = api.tag_tree(placed.store, "area")
     assert tree == {"namespace": "area",
-                    "roots": [{"tag": "area:a", "document": "Anchor:a", "children": [{"tag": "area:a.b", "document": "Anchor:ab", "children": []}, {"tag": "area:a.x", "document": "Anchor:ax", "children": []}]}],
+                    "roots": [{"tag": "area:a", "document": "Anchor:a", "used_by": [], "children": [{"tag": "area:a.b", "document": "Anchor:ab", "used_by": ["Note:n1"], "children": []}, {"tag": "area:a.x", "document": "Anchor:ax", "used_by": [], "children": []}]}],
                     "orphans": [{"tag": "area:c", "used_by": ["Note:n2"]}],
                     "unplaced": [{"tag": "area:a.x", "document": "Anchor:ax"}]}
     code, envelope = placed.cli(capsys, "tags", "tree", "area")
@@ -299,14 +299,14 @@ def test_tag_tree_nests_the_anchors_and_lists_the_orphan_and_the_unplaced(placed
 def test_tag_tree_fills_a_missing_intermediate_prefix_with_a_null_document(world: World) -> None:
     world.declare(AREA)
     world.anchor("abc", "area:a.b.c")
-    assert api.tag_tree(world.store, "area")["roots"] == [{"tag": "area:a", "document": None, "children": [{"tag": "area:a.b", "document": None, "children": [{"tag": "area:a.b.c", "document": "Anchor:abc", "children": []}]}]}]
+    assert api.tag_tree(world.store, "area")["roots"] == [{"tag": "area:a", "document": None, "used_by": [], "children": [{"tag": "area:a.b", "document": None, "used_by": [], "children": [{"tag": "area:a.b.c", "document": "Anchor:abc", "used_by": [], "children": []}]}]}]
 
 
 def test_tag_tree_of_a_flat_or_unanchored_namespace_and_of_an_undeclared_one(placed: World) -> None:
     placed.anchor("fab", "flat:a.b")
     placed.save("n1", ["flat:a.b", "free:x.y"])
-    assert api.tag_tree(placed.store, "flat") == {"namespace": "flat", "roots": [{"tag": "flat:a.b", "document": "Anchor:fab", "children": []}], "orphans": [], "unplaced": []}
-    assert api.tag_tree(placed.store, "free") == {"namespace": "free", "roots": [{"tag": "free:x", "document": None, "children": [{"tag": "free:x.y", "document": None, "children": []}]}], "orphans": [], "unplaced": []}
+    assert api.tag_tree(placed.store, "flat") == {"namespace": "flat", "roots": [{"tag": "flat:a.b", "document": "Anchor:fab", "used_by": ["Note:n1"], "children": []}], "orphans": [], "unplaced": []}
+    assert api.tag_tree(placed.store, "free") == {"namespace": "free", "roots": [{"tag": "free:x", "document": None, "used_by": [], "children": [{"tag": "free:x.y", "document": None, "used_by": ["Note:n1"], "children": []}]}], "orphans": [], "unplaced": []}
     with pytest.raises(SLDBStoreError, match="'nope' is not declared"):
         api.tag_tree(placed.store, "nope")
 

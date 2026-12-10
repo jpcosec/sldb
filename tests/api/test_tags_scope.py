@@ -106,7 +106,7 @@ def test_a_bare_path_anchors_its_tag_the_tree_has_the_root_and_check_is_clean(de
     desk.create("AtomDoc", "atom", {"tags": ["domain:a.b"]})
     assert api.tag_check(desk.store) == []
     assert api.tag_tree(desk.store, "domain") == {"namespace": "domain", "orphans": [], "unplaced": [],
-        "roots": [{"tag": "domain:a", "document": "CrossroadDoc:a", "children": [{"tag": "domain:a.b", "document": "CrossroadDoc:ab", "children": []}]}]}
+        "roots": [{"tag": "domain:a", "document": "CrossroadDoc:a", "used_by": [], "children": [{"tag": "domain:a.b", "document": "CrossroadDoc:ab", "used_by": ["AtomDoc:atom"], "children": []}]}]}
 
 
 def test_with_bare_a_path_carrying_the_namespace_anchors_nothing(desk: Desk) -> None:
