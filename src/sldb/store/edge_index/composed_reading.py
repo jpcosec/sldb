@@ -48,7 +48,19 @@ def with_live_stale(index: EdgeIndex, stores: Stores, facts: list, model_type_of
     # Same edges, more `stale`: the copy shares the kept index's adjacency (built once, on the
     # kept index), so a store whose files moved behind sldb's back does not pay a rebuild of
     # every node's edge lists on each read (a board over linked stores: ~300k edges).
+    # The same extra on the same kept index is the same copy: a reader that memoizes on the
+    # index it got (`rule_graph`, a view's shared rules) keeps its work from one read to the next.
+    hit = _COPIES.get(id(index))
+    if hit is not None and hit[0] is index and hit[1] == extra:
+        return hit[2]
     index._ensure_maps()
     copy = index.model_copy(update={"stale": index.stale + extra})
     copy.use_maps(index._out, index._in)
+    if len(_COPIES) > 16:
+        _COPIES.clear()
+    _COPIES[id(index)] = (index, extra, copy)
     return copy
+
+
+#: id(kept index) -> (kept index, extra stale, the copy handed out for them).
+_COPIES: dict[int, tuple[EdgeIndex, list[str], EdgeIndex]] = {}

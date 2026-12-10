@@ -173,3 +173,14 @@ def test_a_write_to_the_calling_store_does_not_read_a_linked_store_again(desk: D
     desk.save(desk.b, "NoteDoc", "n1", {"title": "note, edited"})
     _kept(desk.a, True)
     assert linked.version == version + 1
+
+
+def test_a_linked_file_edited_behind_sldb_is_stale_in_one_copy_shared_by_every_read(desk: Desk) -> None:
+    """The kept index plus what `live_stale` finds is handed out as one copy while neither moves,
+    so a reader that memoizes on the index it got (a rule graph) keeps its work between reads."""
+    desk.create(desk.b, "NoteDoc", "n1", {"title": "N1", "body": "first"})
+    note = desk.b_root / "n1.md"
+    note.write_text(note.read_text(encoding="utf-8").replace("first", "edited by hand"), encoding="utf-8")
+    first, second = _kept(desk.a, True), _kept(desk.a, True)
+    assert "b:NoteDoc:n1" in first.stale
+    assert first is second
