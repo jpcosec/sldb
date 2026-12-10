@@ -31,7 +31,7 @@ sections:              # ordered; each key is a key of the result
       - {relation: depends_on, direction: in, as: blocked_by}
       - {relation: item, direction: in, as: receipts}
     rules: [owned]                        # RuleDocs evaluated on each row (`findings`)
-    transitions: {from_field: stage, relation: moves_to}   # `holding` and `blocked` per row
+    transitions: {from_field: stage, relation: moves_to}   # `holding`, `blocked` and `waiting` per row
   - key: mine
     select: {model: Item, where: "owner = {owner}"}
     fields: [title]
@@ -43,8 +43,8 @@ written (`create_document`, `save_document_payload`, `sldb docs ...`): `params` 
 section keys are unique; `select` is a non-empty mapping of selector keys (`ref`, `prefix`,
 `path_glob`, `model`, `where`, `include_linked`) whose strings are not blank and whose
 `where` parses; every `{param}` a selector value references is declared; `edges` entries have
-a `relation` and a `direction` (`out` | `in`); `transitions` is exactly `{from_field,
-relation}`; the name `projection` is refused. A rejected document is not written.
+a `relation` and a `direction` (`out` | `in`); `transitions` is `{from_field, relation}` and
+optionally `from_model`, where `relation` is one relation type or a non-empty list of them; the name `projection` is refused. A rejected document is not written.
 
 Whether a rule names a RuleDoc the store has depends on the store, so `run_view` checks it:
 an unknown rule is `SLDBDocumentTargetError` naming the view, the section and the rule.
@@ -83,6 +83,7 @@ only when the section declares them:
 | one per `edges` entry, named by its `as` (default `<direction>:<relation>`) | `edges` | the sorted ids reached along that relation in that direction: the index's neighbours (a relation type, or a declaring field of a references or contains (containment) edge) first, then, when the store declares a `project_graph` (GD21), the project graph's for the same relation, each as the document's export id when the index tracks it and as its project node id otherwise, without duplicates |
 | `findings` | `rules` | the findings (`Finding.as_dict()`: level, code `rules/<name>`, subject, what, fix, document) of the named rules that apply to the row's document and do not hold, as `sldb rules check` reports them; `what` carries the clause that decided it |
 | `holding`, `blocked` | `transitions` | what `edges_holding` and `edges_blocked` answer for the node whose id is the row's `from_field` value (`Model:name`), with the row's projected payload as subject and the row's document for its `on_transition` rules: each edge with its `effects` and, in a store with RuleDocs, its `findings`; an `error` finding moves every edge to `blocked`. Both empty when the row has no `from_field` value |
+| `waiting` | `transitions` | the edges leaving that node (along every listed relation) whose condition does not hold on the row's payload yet, as `edges_from` dumps them, without effects or findings: with `holding` and `blocked` they are every edge leaving the node. `from_model` qualifies a bare `from_field` value (`open` with `from_model: Stage` leaves from `Stage:open`). The payload includes the `<field>__effective` values of `__inherits__` (model-authoring.md), so a condition reads an inherited value by that name |
 
 ## The revision
 

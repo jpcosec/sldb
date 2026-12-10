@@ -24,7 +24,7 @@ class ViewSection(BaseModel):
     group_by: str = Field(default="", description="Field the rows are grouped by; empty = no groups.")
     group_order: list[str] = Field(default_factory=list, description="Order of the groups' values; other values follow, sorted.")
     rules: list[str] = Field(default_factory=list, description="Names of RuleDocs evaluated on each row (`findings`).")
-    transitions: dict[str, str] | None = Field(default=None, description="`{from_field, relation}`: the holding and blocked edges leaving the node `from_field` names.")
+    transitions: dict[str, Any] | None = Field(default=None, description="`{from_field, relation, from_model?}`: the edges leaving the node `from_field` names (qualified by `from_model` when bare), along one relation or a list: holding, blocked and waiting.")
 
     @field_validator("key", "group_by")
     @classmethod
@@ -54,5 +54,5 @@ class ViewSection(BaseModel):
 
     @field_validator("transitions", mode="before")
     @classmethod
-    def _transitions(cls, value: Any) -> dict[str, str] | None:
+    def _transitions(cls, value: Any) -> dict[str, Any] | None:
         return normalize_transitions(value)

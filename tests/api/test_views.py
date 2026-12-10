@@ -125,7 +125,7 @@ def test_the_tablero_groups_the_columns_in_the_declared_order_and_a_column_witho
 def test_a_row_has_its_fields_and_the_keys_its_section_declares(world: World) -> None:
     row = _cards(api.run_view(world.store, "tablero"))["i3"]
     assert {k: row[k] for k in ("export_id", "model", "name", "path", "fields")} == {"export_id": "Item:i3", "model": "Item", "name": "i3", "path": "item/i3.md", "fields": {"title": "I3", "status": "review", "owner": "bo"}}
-    assert sorted(row) == ["blocked", "blocked_by", "depends_on", "export_id", "fields", "findings", "holding", "model", "name", "path", "receipts"]
+    assert sorted(row) == ["blocked", "blocked_by", "depends_on", "export_id", "fields", "findings", "holding", "model", "name", "path", "receipts", "waiting"]
 
 
 def test_edges_add_the_incoming_and_outgoing_depends_on_ids(world: World) -> None:
@@ -289,3 +289,15 @@ def test_the_tablero_over_two_hundred_items_runs_warm_under_a_second(world: Worl
     assert sum(len(g["rows"]) for g in result["sections"]["cards"]["groups"]) == 204
     print(f"\nq12 tablero over 204 items, warm, median of 5: {statistics.median(timings):.3f} s (runs: {[round(t, 3) for t in timings]})")
     assert statistics.median(timings) < 1.0
+
+
+def test_transitions_qualify_a_bare_node_follow_several_relations_and_list_the_edges_still_waiting(world: World) -> None:
+    """A row naming its node bare (`open`) with `from_model: Stage`, two relations, and the edges whose condition does not hold."""
+    world.doc("RelationTypeDoc", "rt-skips", {"title": "skips", "name": "skips_to", "source_types": ["Stage"], "target_types": ["Stage"], "description": "A shortcut."})
+    world.doc("RelationDoc", "e-skip", {"title": "skip", "source_id": "Stage:open", "target_id": "Stage:done", "relation_type": "skips_to", "condition": 'owner = "nobody"', "attributes": {"sets": {"status": "done"}}})
+    world.doc("Item", "bare", {"title": "BARE", "status": "open", "owner": "ana", "stage": "open", "depends_on": []})
+    section = {"key": "bare", "select": {"model": "Item", "ref": "bare"}, "fields": ["title"], "transitions": {"from_field": "stage", "from_model": "Stage", "relation": ["moves_to", "skips_to"]}}
+    world.doc("ViewDoc", "bare-view", {"id": "bare-view", "name": "bare-view", "title": "Bare", "sections": [section]})
+    [row] = api.run_view(world.store, "bare-view")["sections"]["bare"]["rows"]
+    assert [e["target"] for e in row["holding"]] == ["sldb://document/Stage:review"]
+    assert [(e["target"], e["metadata"]["condition"]) for e in row["waiting"]] == [("sldb://document/Stage:done", 'owner = "nobody"')]

@@ -44,15 +44,24 @@ class ViewEdge(BaseModel):
         return self.key or f"{self.direction}:{self.relation}"
 
 
-def normalize_transitions(value: Any) -> dict[str, str] | None:
-    """`{from_field, relation}` with both non-blank, or None when absent."""
+def normalize_transitions(value: Any) -> dict[str, Any] | None:
+    """`{from_field, relation}` (and optionally `from_model`), or None when absent. `relation` is
+    one relation type or a list of them; `from_model` qualifies a bare `from_field` value
+    (`open` reads as `<from_model>:open`)."""
     if value is None:
         return None
-    if not isinstance(value, dict) or set(value) != set(TRANSITION_KEYS):
-        raise ValueError(f"transitions must be a mapping with exactly {list(TRANSITION_KEYS)}, got {value!r}")
-    cleaned = {key: str(value[key] or "").strip() for key in TRANSITION_KEYS}
-    if not all(cleaned.values()):
+    if not isinstance(value, dict) or not set(TRANSITION_KEYS) <= set(value) or set(value) - {*TRANSITION_KEYS, "from_model"}:
+        raise ValueError(f"transitions must be a mapping with exactly {list(TRANSITION_KEYS)} and optionally from_model, got {value!r}")
+    relations = value["relation"] if isinstance(value["relation"], list) else [value["relation"]]
+    cleaned: dict[str, Any] = {"from_field": str(value["from_field"] or "").strip(), "relation": [str(r or "").strip() for r in relations]}
+    if not cleaned["from_field"] or not cleaned["relation"] or not all(cleaned["relation"]):
         raise ValueError("transitions.from_field and transitions.relation cannot be blank")
+    if not isinstance(value["relation"], list):
+        cleaned["relation"] = cleaned["relation"][0]
+    if "from_model" in value:
+        if not str(value["from_model"] or "").strip():
+            raise ValueError("transitions.from_model cannot be blank")
+        cleaned["from_model"] = str(value["from_model"]).strip()
     return cleaned
 
 

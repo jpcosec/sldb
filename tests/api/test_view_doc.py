@@ -54,6 +54,9 @@ def test_a_section_dumps_as_it_was_declared() -> None:
     ({"sections": [{**SECTION, "edges": [{"relation": " ", "direction": "in"}]}]}, "needs a relation"),
     ({"sections": [{**SECTION, "transitions": {"from_field": "stage"}}]}, "exactly"),
     ({"sections": [{**SECTION, "transitions": {"from_field": "", "relation": "r"}}]}, "cannot be blank"),
+    ({"sections": [{**SECTION, "transitions": {"from_field": "stage", "relation": []}}]}, "cannot be blank"),
+    ({"sections": [{**SECTION, "transitions": {"from_field": "stage", "relation": "r", "from_model": " "}}]}, "cannot be blank"),
+    ({"sections": [{**SECTION, "transitions": {"from_field": "stage", "relation": "r", "other": "x"}}]}, "exactly"),
     ({"sections": [{**SECTION, "rules": ["owned", 3]}]}, "rules must be a list of non-blank strings"),
     ({"sections": [{**SECTION, "extra": 1}]}, "extra"),
 ])
