@@ -297,3 +297,24 @@ def test_a_build_keeps_the_declared_path_when_the_store_is_found_by_name(api_sto
     assert cli_main(["stores", "build", "--store", str(api_store.store)]) == 0
     assert [(s.name, s.path) for s in load_store_index(api_store.store).stores] == [("shared", "../../somewhere/else/.sldb")]
     assert _linked_stores(api_store.store.resolve()) == [(other.resolve(), "shared")]
+
+
+def test_recording_a_declared_link_again_keeps_its_place_in_store_yaml(api_store, tmp_path):
+    """Rebuilding the derived index records each declared link again (`apply_links`); a link
+    already declared keeps its position, so a read never reorders a versioned store.yaml."""
+    from sldb.api.stores.declaration_links import declare_link
+    from sldb.api.stores.store_declaration import load_declaration
+
+    assert cli_main(["stores", "declare", "--write", "--store", str(api_store.store)]) == 0
+    declaration = load_declaration(api_store.store)
+    declaration.links = [{"name": "first", "path": "../a/.sldb"}, {"name": "second", "path": "../b/.sldb"}]
+    from sldb.api.stores.store_declaration import save_declaration
+
+    save_declaration(api_store.store, declaration)
+    declare_link(api_store.store, "first", "../a/.sldb")
+    assert [link["name"] for link in load_declaration(api_store.store).links] == ["first", "second"]
+    declare_link(api_store.store, "second", "../moved/.sldb")
+    assert load_declaration(api_store.store).links == [{"name": "first", "path": "../a/.sldb"}, {"name": "second", "path": "../moved/.sldb"}]
+    declare_link(api_store.store, "third", "../c/.sldb")
+    declare_link(api_store.store, "first", None)
+    assert [link["name"] for link in load_declaration(api_store.store).links] == ["second", "third"]

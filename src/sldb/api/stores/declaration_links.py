@@ -15,10 +15,19 @@ def declare_link(store_path: Path, name: str, path: str | None) -> None:
     if not declaration_path(store_path).is_file():
         return
     declaration = load_declaration(store_path)
-    links = [link for link in declaration.links if link.get("name") != name] + ([{"name": name, "path": path}] if path is not None else [])
+    links = _with_link(declaration.links, name, path)
     if links != declaration.links:
         declaration.links = links
         save_declaration(store_path, declaration)
+
+
+def _with_link(links: list[dict], name: str, path: str | None) -> list[dict]:
+    """`links` with `name` at `path` in its own place (a new one goes last), or without it."""
+    if path is None:
+        return [link for link in links if link.get("name") != name]
+    if any(link.get("name") == name for link in links):
+        return [{**link, "path": path} if link.get("name") == name else link for link in links]
+    return [*links, {"name": name, "path": path}]
 
 
 def declare_predicates(store_path: Path, predicates) -> None:
