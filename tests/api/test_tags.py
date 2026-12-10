@@ -272,6 +272,13 @@ def test_tags_namespaces_lists_the_declaration(placed: World, capsys) -> None:
     assert (code, envelope["data"]) == (0, {"namespaces": api.tag_namespaces(placed.store)})
 
 
+def test_the_text_listing_shows_a_namespace_definition() -> None:
+    from sldb.cli.commands.tags import _namespace_line
+
+    assert _namespace_line({"name": "kind", "hierarchical": False, "definition": "What the document is."}) == "kind: flat - What the document is."
+    assert _namespace_line({"name": "kind", "hierarchical": False}) == "kind: flat"
+
+
 # --- tag_tree and tag_folder -----------------------------------------------------------------------
 
 
