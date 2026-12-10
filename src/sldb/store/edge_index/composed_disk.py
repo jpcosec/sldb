@@ -87,9 +87,9 @@ def _documents_state(store_path: Path) -> list:
 
 
 def _stamp(store_path: Path, model_type_of: ModelTypeOf) -> list[str]:
-    """Per registered model, what the anchor states read of its class."""
+    """Per registered model, what the anchor states and the inherited fields read of its class."""
     from sldb.store.model_contract import contract_signature
 
     root = project_root(store_path)
     classes = [model_type_of(m.model_ref, root) for m in load_store_index(store_path).models]
-    return [f"{contract_signature(c)}|{getattr(c, '__doc_anchors__', None)!r}|{getattr(c, '__contract__', None)!r}" for c in classes]
+    return [f"{contract_signature(c)}|{getattr(c, '__doc_anchors__', None)!r}|{getattr(c, '__contract__', None)!r}|{getattr(c, '__inherits__', None)!r}" for c in classes]

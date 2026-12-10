@@ -28,6 +28,7 @@ from itertools import chain
 from pathlib import Path
 from typing import Any, Callable
 
+from sldb.store.edge_index.inherited_fields import inheriting, with_inherited
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.edge_maps import EdgeMaps, adjacency
 from sldb.store.edge_index.live_stale import ModelTypeOf
@@ -128,6 +129,8 @@ class LayeredComposition:
         self.merged, self.context, self.owners = merged, (ctx.relation_types, ctx.moved, ctx.models), ctx.owners
         self._finalize(ctx, delta, paths, whole)
         nodes, fields = self._anchored(merged, delta)
+        if self.model_type_of is not None:
+            nodes = with_inherited(nodes, inheriting(nodes, self._classes()[0], self.rules.class_key), fields)
         finals = list(self.finals.values())
         self.index = EdgeIndex(nodes=nodes, edges=list(chain.from_iterable(f.kept for f in finals)), problems=list(chain.from_iterable(f.problems for f in finals)),
                                stale=list(chain.from_iterable(layer.stale for layer in self.layers)), unresolved_references=list(chain.from_iterable(f.unresolved for f in finals)),

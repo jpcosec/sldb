@@ -319,6 +319,7 @@ paths = [
   "store/edge_index/anchor_targets.py",
   "store/edge_index/cache_keys.py",
   "store/edge_index/compose.py",
+  "store/edge_index/inherited_fields.py",
   "store/edge_index/compose_lock.py",
   "store/edge_index/composed_disk.py",
   "store/edge_index/composed_reading.py",

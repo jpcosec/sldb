@@ -11,6 +11,7 @@ Every `StructuredNLDoc` subclass may declare:
 - `__containment__`: Mapping of `field_name -> list[target_model_names]`, establishing visual containment relations in the knowledge graph.
 - `__references__`: List of field names holding document identifiers that represent non-containment graph references.
 - `__compositions__`: Mapping of `comp_name -> spec_dict` where `spec_dict` defines `source_field`, `model`, `template`, and `separator`. Each composition must be rendered via a non-reversible `⸢render•<comp_name>⸥` marker in `__template__`.
+- `__inherits__`: `{"from": <field>, "fields": {<field>: "union" | "first" | {"mode": ..., "when": <field>}}}`. The document inherits the named fields from the documents its `from` field names (an id, a list of ids or `Model:name`, of models that also declare `__inherits__`, in the same store). `union` joins lists (the parents' effective values in order, then its own, without duplicates); `first` keeps its own value when it is not empty, else the first parent's. `when` names a field of the document: while it is empty or false the document keeps its own value. The result is composed into the index as `<field>__effective` (never written to the document or a shard), so predicates, rules and views read it by that name (`nonempty(validation__effective)`); a cycle is skipped. Registration refuses a declaration that names a field the model lacks or another mode (`src/sldb/store/edge_index/inherited_fields.py`, `tests/store/test_inherited_fields.py`).
 
 ## 2. Programmatic Creation (`sldb.api.create_model`)
 

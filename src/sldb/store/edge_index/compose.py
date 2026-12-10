@@ -18,6 +18,7 @@ from sldb.store.edge_index.composition_targets import composition_resolved, reso
 from sldb.store.edge_index.doc_anchor_states import with_anchor_states
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.federation import federated_stores, qualify
+from sldb.store.edge_index.inherited_fields import inheriting, with_inherited
 from sldb.store.edge_index.layered_compose import LayeredComposition, OuterRules, forget_layers
 from sldb.store.edge_index.live_stale import ModelTypeOf
 from sldb.store.edge_index.resolve import resolve_edges_reporting
@@ -42,7 +43,8 @@ def compose_edge_index(store_path: Path, include_linked: bool = True, exclude_ta
         model_type_of: Loads a model class (`(model_ref, project_root) -> class | None`), so
             `stale` also names documents built under another contract of their model, and a
             document node's payload gains `<field>__anchor_state` for each of its model's
-            `__doc_anchors__` (GO07: on copies, never in a shard; without it, none).
+            `__doc_anchors__` (GO07: on copies, never in a shard; without it, none), and
+            `<field>__effective` for each field its model's `__inherits__` names (`inherited_fields`).
 
     Returns:
         The composed index; shared between callers, so treat it as read-only. Its `stale` is
@@ -108,6 +110,8 @@ def _compose(stores: list[tuple[Path, str | None]], exclude_tags: frozenset[str]
     for path, name in stores:
         stale += _merge_store(path, name, exclude_tags, nodes, edges, fields)
     nodes = with_anchor_states(nodes, [path for path, _ in stores], model_type_of, fields)
+    if model_type_of is not None:
+        nodes = with_inherited(nodes, inheriting(nodes, anchors.store_classes([path for path, _ in stores], model_type_of), anchors.class_key), fields)
     kept, problems, unresolved = resolve_edges_reporting(nodes, resolve_composition_edges(nodes, edges))
     return EdgeIndex(nodes=nodes, edges=kept, problems=problems, stale=stale, unresolved_references=unresolved, payload_fields=fields)
 
