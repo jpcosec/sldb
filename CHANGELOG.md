@@ -2,7 +2,7 @@
 
 Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12`; it was `0.1.0` while PyPI already had `0.1.1`. Existing entries below are historical development records, not a verified registry release inventory. The product-generation label “v1” is separate from package versioning. No new package version or release is created by this documentation reconciliation.
 
-## 0.1.13 — not released yet (no tag, not on PyPI)
+## 0.1.14 - 2026-12-09 — índice derivado en SQLite (`.sldb/core` sale de git), proceso residente, grafo del proyecto declarado en `store.yaml`
 
 - `StoreReader.edges_of` (y con él `attach_atom_edges`) carga el índice de aristas una vez por store y resuelve `edges_from`/`edges_to` de cada referencia sobre ese índice, en vez de llamar a `load_edge_index` (con su `with_live_stale` y la reconstrucción de mapas) dos veces por referencia; el `catalog build` de IR con átomos pasa de más de 300 s a unos 55 s con el mismo resultado (la semántica de stale no cambia). Test: `tests/matching/test_matching_refs.py::test_attach_atom_edges_loads_the_edge_index_at_most_twice_for_ten_refs`.
 - `refuse_lossy_overwrite` ya no rechaza una escritura de campo cuando cada encabezado no declarado que se pierde tiene su texto (normalizado en espacios) en el texto nuevo, sea en un campo o como párrafo (p. ej. un `## Tags` cuyo contenido ya está en `tags`); si el contenido se pierde sigue rechazando. Así `sldb fields set` y `deskops edit atom` pueden limpiar ese ruido estructural. Los cuerpos salen del mismo AST que `scan_headings` (`scan_heading_bodies`), así que los encabezados setext e indentados tienen su cuerpo real; un encabezado sin cuerpo calculado cuenta como perdido (falla cerrado). Tests: `tests/api/test_lossy_overwrite_content.py`.
