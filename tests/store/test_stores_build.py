@@ -21,7 +21,7 @@ from sldb.api.stores.store_declaration import load_declaration, save_declaration
 from sldb.cli import main as cli_main
 from sldb.cli.commands.stores_build import build_store
 from sldb.cli.commands.stores_build_check import check_build
-from sldb.store.io import invalidate_index_cache
+from sldb.store.io import invalidate_index_cache, load_store_index, save_store_index
 
 from .test_semantic_export import _build_tracked_store
 
@@ -68,6 +68,23 @@ def test_building_a_current_store_changes_nothing(tmp_path, capsys):
     report = build_store(store, root)
     assert report["links"] == report["models"] == report["tracked"] == report["undeclared"] == []
     assert report["predicates_changed"] is False
+
+
+def test_a_declaration_without_predicates_keeps_sldbs_own_and_drops_an_undeclared_one(tmp_path, capsys):
+    """sldb's predicates (init's and the builtin relations') are not declared: a store.yaml that
+    names no predicate keeps them; a predicate the store has and nothing declares goes."""
+    from sldb.store.models import PredicateEntry
+
+    store, root = _declared(tmp_path, capsys)
+    save_declaration(store, load_declaration(store).model_copy(update={"predicates": {}}))
+    index = load_store_index(store)
+    own = [entry.name for entry in index.predicates]
+    assert own
+    save_store_index(store, index.model_copy(update={"predicates": [*index.predicates, PredicateEntry(name="mine", axis="WHAT", description="")]}))
+
+    assert build_store(store, root)["predicates_changed"] is True
+    assert [entry.name for entry in load_store_index(store).predicates] == own
+    assert build_store(store, root)["predicates_changed"] is False
 
 
 def test_the_build_report_is_the_golden_one_plus_an_empty_scaffold_section(tmp_path, capsys):

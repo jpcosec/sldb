@@ -164,6 +164,10 @@ run by the CLI, and `sldb.api` does not import `sldb.cli`, so the CLI hands them
 `generate(store, root, declaration) -> list[str]` (`run_generators`); with `generate=None`
 no generator runs and `generated` is `[]`.
 
+The predicates the build sets are the declared ones plus sldb's own (`init`'s defaults and one
+per builtin relation type), which a declaration need not name: a `store.yaml` without
+`predicates` keeps them and drops any other.
+
 With `apply=False` nothing is written: `links`, `models`, `tracked` and `generated` come back
 empty and `predicates_changed` false, while `scaffold` (not applied), `undeclared` and
 `missing` say what is pending.

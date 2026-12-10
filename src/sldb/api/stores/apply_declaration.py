@@ -68,9 +68,19 @@ def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration) ->
 
 
 def apply_predicates(store_path: Path, declaration: StoreDeclaration) -> bool:
-    """Set the store's predicates to exactly the declared ones; True when they changed."""
+    """Set the store's predicates to the declared ones plus sldb's own; True when they changed.
+
+    sldb's own predicates (``init``'s defaults and one per builtin relation type) are not
+    declared: a declaration that names none of them keeps them as the store has them, and one
+    that names one of them sets it as declared.
+    """
+    from sldb.models.builtin_relation_types import BUILTIN_RELATION_TYPES
+    from sldb.store.predicates import default_predicates
+
     index = load_store_index(store_path)
-    wanted = [PredicateEntry(name=n, axis=v["axis"], description=v.get("description", "")) for n, v in declaration.predicates.items()]
+    own = {entry.name for entry in default_predicates()} | {spec["name"] for spec in BUILTIN_RELATION_TYPES}
+    declared = [PredicateEntry(name=n, axis=v["axis"], description=v.get("description", "")) for n, v in declaration.predicates.items()]
+    wanted = [entry for entry in index.predicates if entry.name in own and entry.name not in declaration.predicates] + declared
     if sorted(index.predicates, key=lambda p: p.name) == sorted(wanted, key=lambda p: p.name):
         return False
     save_store_index(store_path, index.model_copy(update={"predicates": wanted}))
