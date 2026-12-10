@@ -811,6 +811,7 @@ paths = [
   "api/edges/rewrite_references.py",
   "api/edges/rewrite_report.py",
   "api/edges/rewrite_values.py",
+  "api/edges/storeless_references.py",
   "api/edges/unresolved_references.py",
   "api/notations/spec_sync_edges.py",
   "api/stores/doc_ref_status.py",

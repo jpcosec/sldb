@@ -35,6 +35,7 @@ from sldb.api.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBStoreError
 
 Hit = tuple[Referrer, str | None]
+STORE_DIR = ".sldb"
 
 
 class Target(NamedTuple):
@@ -56,7 +57,7 @@ def referrers(store: str | Path | None, target: str, pythonpath: str | None = No
     """Every reference to `target`, fields first (by source, field and position), then mentions (by path and line).
 
     Args:
-        store: The store (path, alias, or None to discover it).
+        store: The store (path, alias, or None: the one at the graph's root when `graph` is given, else discovered).
         target: A tracked document (`name`, `Model/name`, `Model:name`, tracked path) or a project node id.
         pythonpath: Unused by the read; accepted so callers pass what they pass `rewrite_references`.
         graph: A project graph built in process, used instead of the one the store declares; None reads the declared one.
@@ -64,9 +65,34 @@ def referrers(store: str | Path | None, target: str, pythonpath: str | None = No
     Raises:
         SLDBDocumentTargetError: `target` names no document and no project node, or several documents.
     """
-    location = open_store(store, mode="readonly")
+    if is_storeless(store, graph):
+        return [referrer for referrer, _ in mention_hits(graph, node_of(graph, target))]
+    location = open_store(graph_store(store, graph), mode="readonly")
     graph = graph if graph is not None else optional_graph(location.store_path)
     return [referrer for referrer, _ in find_hits(location, resolve_target(location, graph, target), graph)]
+
+
+def graph_store(store: str | Path | None, graph: ProjectGraph | None) -> str | Path | None:
+    """`store` as given; with none and a graph, the store at the graph's root (None when it has none), never one found by walking up."""
+    if store is not None or graph is None:
+        return store
+    candidate = graph.root / STORE_DIR
+    return candidate if candidate.is_dir() else None
+
+
+def is_storeless(store: str | Path | None, graph: ProjectGraph | None) -> bool:
+    """True when the caller passed a graph whose project has no store yet: only its mentions exist."""
+    return store is None and graph is not None and graph_store(None, graph) is None
+
+
+def node_of(graph: ProjectGraph, given: str) -> str:
+    """The project node `given` names (its id or its path); else `SLDBDocumentTargetError`."""
+    if given in graph.nodes.lookup.by_id:
+        return given
+    node = graph.nodes.lookup.by_path.get(given.strip().strip("/"))
+    if node is None:
+        raise SLDBDocumentTargetError(f"Unknown document target: {given}")
+    return node.id
 
 
 def resolve_target(location: StoreLocation, graph: ProjectGraph | None, given: str) -> Target:

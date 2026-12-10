@@ -81,6 +81,7 @@ from sldb.api.model_drafts.model_draft import ModelDraft
 from sldb.api.model_drafts.model_source import ModelSource
 from sldb.api.model_drafts.source_location import locate_model_source
 from sldb.api.model_drafts.template_drafts import edit_model_template
+from sldb.api.model_registry.template_anchors import template_anchors
 from sldb.api.model_drafts.metadata_drafts import edit_model_metadata
 from sldb.api.model_create.create_model import create_model
 from sldb.api.model_create.field_decl import FieldDecl
@@ -175,7 +176,7 @@ __all__ = [
     "store_fingerprint", "create_document", "deep_delete", "deep_get", "deep_set",
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
     "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from",
-    "edges_to", "edit_model_metadata", "edit_model_template", "ensure_list", "extract_document_payload",
+    "edges_to", "edit_model_metadata", "edit_model_template", "template_anchors", "ensure_list", "extract_document_payload",
     "field_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "migrate_store_hash_names",
     "load_registered_model", "locate_model_source", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_is_prepared", "extract_payload",

@@ -48,6 +48,13 @@ are found through its node. A node id that is no document (a `source_file:src/ap
 that is not tracked) has only mentions. A store that declares no `project_graph` has only
 fields.
 
+With `store=None` and a `graph`, the store is the one at the graph's root (`<root>/.sldb`),
+never one found by walking up from the working directory. A project whose root has no store
+yet (a desk installed before `init`) has no tracked documents and no fields: a target is a node
+id or a node's path, `referrers` gives the graph's mentions and `rewrite_references` rewrites
+them in the plain files (no transaction: there is no store to journal them; `dry_run` writes
+nothing).
+
 ## Rewriting
 
 ```python
@@ -140,7 +147,8 @@ with nothing written (q11).
 - `src/sldb/api/edges/rewrite_values.py`: the field hits read from the index and the payload
   rewritten in the value's form; `rewrite_mentions.py`: the mention hits read from the graph
   and the line rewritten as whole tokens; `rewrite_references.py`: the plan, the in-memory
-  validation, the dry run and the transaction; `rewrite_report.py` the `RewriteReport`.
+  validation, the dry run and the transaction; `rewrite_report.py` the `RewriteReport`;
+  `storeless_references.py`: the mentions-only rewrite of a project without a store (`referrers.py` has `graph_store`).
 - `src/sldb/cli/commands/edges_rewrite.py`, `src/sldb/cli/parsers/edges.py`,
   `src/sldb/cli/serve/edges_rewrite_routes.py`.
 - Tests: `tests/api/test_referrers.py`, `tests/api/test_rewrite_references.py`,

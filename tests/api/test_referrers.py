@@ -282,3 +282,41 @@ def test_a_declared_field_is_one_schema_referrer_not_also_a_frontmatter_mention(
     assert any(e.provenance_path == "desk/tasks/task-b.md" for e in graph.edges_to("atom:atom-a"))  # the mention is in the graph
     found = [r.to_dict() for r in api.referrers(desk.store, "atom-a", graph=graph)]
     assert found == [{"source": "Task:task-b", "field": "depends_on", "index": 0, "location": None, "origin": "schema"}, TASK_REF_MENTION]
+
+
+def storeless_desk(parent: Path) -> tuple[Path, ProjectGraph]:
+    """A desk with no `.sldb/` yet, inside a project that has one (`parent`): an atom and a task mentioning it."""
+    root = parent / "nested-desk"
+    (root / "desk" / "atoms").mkdir(parents=True)
+    (root / "desk" / "tasks").mkdir(parents=True)
+    for name in ("atom-a", "atom-c"):
+        (root / "desk" / "atoms" / f"{name}.md").write_text(f"---\nid: {name}\n---\n\n# {name}\n", encoding="utf-8")
+    (root / "desk" / "tasks" / "task-ref.md").write_text(TASK_REF, encoding="utf-8")
+    return root, ProjectGraph(root, DESK_CONFIG)
+
+
+def test_a_graph_without_a_store_has_its_mentions_and_never_reads_a_parent_store(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A desk installed before its store: `store=None` with its graph reads the mentions; the parent's store is not opened."""
+    root, graph = storeless_desk(desk.root)
+    monkeypatch.chdir(root)
+    assert [r.to_dict() for r in api.referrers(None, "atom:atom-a", graph=graph)] == [TASK_REF_MENTION]
+    assert [r.to_dict() for r in api.referrers(None, "desk/atoms/atom-a.md", graph=graph)] == [TASK_REF_MENTION]
+    with pytest.raises(SLDBDocumentTargetError):
+        api.referrers(None, "atom-a", graph=graph)  # no tracked document: a bare name is not a node
+
+
+def test_a_graph_without_a_store_rewrites_its_mentions_in_the_plain_files(desk: Desk) -> None:
+    root, graph = storeless_desk(desk.root)
+    dry = api.rewrite_references(None, "desk/atoms/atom-a.md", "desk/atoms/atom-c.md", dry_run=True, graph=graph)
+    assert [c["location"] for c in dry.changed] == ["desk/tasks/task-ref.md:3"] and "atom:atom-a" in (root / "desk/tasks/task-ref.md").read_text(encoding="utf-8")
+    api.rewrite_references(None, "atom:atom-a", "atom:atom-c", graph=graph)
+    assert (root / "desk/tasks/task-ref.md").read_text(encoding="utf-8") == TASK_REF.replace("atom-a", "atom-c")
+    skipped = api.rewrite_references(None, "atom:atom-c", None, graph=ProjectGraph(root, DESK_CONFIG))
+    assert skipped.changed == [] and len(skipped.skipped) == 1  # prose is never deleted
+
+
+def test_a_graph_with_a_store_at_its_root_reads_that_store_without_naming_it(desk: Desk, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    desk.task("task-b", ["Atom:atom-a"])
+    monkeypatch.chdir(tmp_path)  # nothing to discover from here: the store comes from the graph's root
+    found = [r.to_dict() for r in api.referrers(None, "atom-a", graph=desk.graph())]
+    assert found[0]["source"] == "Task:task-b" and TASK_REF_MENTION in found

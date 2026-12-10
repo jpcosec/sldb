@@ -19,9 +19,10 @@ from pathlib import Path
 from sldb.api.documents.replace_text import replace_text
 from sldb.api.documents.transaction import Transaction, transaction as open_transaction
 from sldb.api.edges.project_graph.project_graph import ProjectGraph
-from sldb.api.edges.referrers import Hit, Target, document_paths, find_hits, optional_graph, resolve_target
+from sldb.api.edges.referrers import Hit, Target, document_paths, find_hits, graph_store, is_storeless, optional_graph, resolve_target
 from sldb.api.edges.rewrite_plan import Plan, planned_payload, planned_text
 from sldb.api.edges.rewrite_report import RewriteReport
+from sldb.api.edges.storeless_references import rewrite_mentions_only
 from sldb.api.stores.open_store import open_store
 from sldb.api.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBDocumentTargetError
@@ -39,7 +40,9 @@ def rewrite_references(store: str | Path | None, target: str, replacement: str |
     excluded source that names no tracked document) and `SLDBValidationError` (a rewritten
     payload or text the model refuses); nothing is written then.
     """
-    location = open_store(store, mode="readonly" if dry_run else "default")
+    if is_storeless(store, graph):
+        return rewrite_mentions_only(graph, target, replacement, dry_run=dry_run, excluded_sources=tuple(excluded_sources))
+    location = open_store(graph_store(store, graph), mode="readonly" if dry_run else "default")
     graph = graph if graph is not None else optional_graph(location.store_path)
     found = resolve_target(location, graph, target)
     new = None if replacement is None else replacement_target(location, graph, replacement)

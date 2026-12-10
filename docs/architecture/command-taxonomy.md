@@ -124,6 +124,7 @@ Markdown; queda abierto con qué modelo.
 | models_fields_remove | 0b | externo | `remove_model_field` | `models fields remove` | `POST /models/fields-remove` | — | escribe el borrador del modelo |
 | models_template_read | 0b | lee | `render_model_template` | `models template show` | — | — | |
 | models_template_edit | 0b | externo | `edit_model_template` | `models template edit` | `POST /models/template-edit` | — | escribe el borrador del modelo |
+| models_template_anchors | 0b | lee | `template_anchors` | — | — | — | hueco: cli; los textos fijos de la plantilla de un modelo (deskops los quita al leer un documento) |
 | models_metadata_edit | 0b | externo | `edit_model_metadata` | `models metadata edit` | `POST /models/metadata-edit` | — | escribe el borrador del modelo |
 | models_validate | 1 | lee | `validate_model_draft` | `models validate` | `POST /models/validate` | — | |
 | models_promote | 1 | externo | `promote_model_draft` | — | `POST /models/promote` | — | hueco: cli |
@@ -227,7 +228,7 @@ sección quedaría como `relation_types_*`.
 | stores_build | 2 | escribe | `build_store` | `stores build` | — | — | |
 | stores_scaffold | 2 | externo | `scaffold_store` | `stores scaffold` | — | — | |
 | stores_reconcile | 2 | externo | — | `stores reconcile` | — | — | hueco: api; escribe el catálogo global |
-| stores_merge_driver | 2 | externo | — | `stores merge-driver` | — | — | hueco: api; lo llama git |
+| stores_merge_driver | 2 | externo | `install_merge_driver` | `stores merge-driver` | — | — | lo llama git; la API solo lo instala |
 | stores_migrate_hashes | 2 | escribe | `migrate_store_hash_names` | `stores migrate-hashes` | — | — | retirar si ningún store lo necesita ya |
 | stores_migrate_layout | 2 | escribe | `store_is_prepared` | `stores migrate-layout` | — | — | retirar si ningún store lo necesita ya |
 
@@ -268,9 +269,9 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 | `field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
 | `parse_data_value`, `deep_get`, `deep_set`, `deep_delete`, `ensure_list`, `leaf_paths` | api | leer un valor escrito como texto y recorrer rutas de un payload en memoria |
 | `serialize_document`, `serialize_edge_node_records`, `serialize_edge_records` | api | serializar para una cara |
-| `get_store_context`, `registered_model`, `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder` | api | resolución interna que usan las operaciones |
+| `get_store_context`, `registered_model`, `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder`, `federated_stores`, `has_rules`, `indexed_entries`, `indexed_payload`, `indexed_payloads`, `stale_checked_once` | api | resolución interna que usan las operaciones |
 | `Segment` | api | alias de tipo |
-| `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `LinkedStore`, `ModelCheck`, `ModelDeclaration`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace` | api | tipos de dato, reportes y excepciones de las operaciones |
+| `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `LinkedStore`, `ModelCheck`, `ModelDeclaration`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace`, `DeclaredStore` | api | tipos de dato, reportes y excepciones de las operaciones |
 
 ## Lo que la tabla deja ver
 
