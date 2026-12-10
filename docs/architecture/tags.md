@@ -16,6 +16,9 @@ tag_namespaces:
     field: tag
 - name: kind
   hierarchical: false        # the value is one piece: no prefixes
+  definition: What the document is.          # optional SKOS notes for who tags (skos:definition)
+  scope_note: One kind per document; not for topics.   # skos:scopeNote
+  examples: [kind:guide, kind:reference]     # skos:example, tags of the namespace
 - name: domain
   anchored_by:
     model: CrossroadDoc
@@ -26,7 +29,10 @@ tag_models: [AtomDoc]        # optional: the family checks only these models and
 
 `sldb.api.TagNamespace` (`src/sldb/api/stores/tag_namespace.py`) is one entry; its invariants
 are its validators: a name without colon or blanks, `anchored_by` exactly `{model, field}`
-plus an optional `value` (`tag` or `bare`), no other key; `StoreDeclaration.tag_namespaces` refuses a repeated name. A declaration without
+plus an optional `value` (`tag` or `bare`), no other key, `examples` tags of the namespace;
+`StoreDeclaration.tag_namespaces` refuses a repeated name. `definition`, `scope_note` and
+`examples` are SKOS's documentation of a concept scheme: read by people and tools, never
+checked against documents. A declaration without
 the key reads and writes as before it existed. `sldb tags namespaces` lists what is declared.
 
 ### `anchored_by.value` (GD27 for deskops, CC35d H1)

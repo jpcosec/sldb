@@ -5,6 +5,10 @@ namespace says whether the value's dots form a hierarchy (`hierarchical`), wheth
 places the document in a folder (`folder_axis`, read by `tag_folder`) and which documents
 anchor its values (`anchored_by: {model, field}`: a local document of `model` whose `field`
 is the tag). The checks run as the rule family `builtin:tag_namespace:<name>`.
+
+What the namespace means for the people who tag is SKOS's documentation of a concept scheme:
+`definition` (skos:definition), `scope_note` (skos:scopeNote: when to use it and when not) and
+`examples` (skos:example, tags of the namespace). They are read, never checked against documents.
 """
 
 from __future__ import annotations
@@ -28,6 +32,9 @@ class TagNamespace(BaseModel):
     hierarchical: bool = Field(default=True, description="Whether `a.b.c` is a path whose prefixes `a` and `a.b` are tags too; false means the value is one piece, without prefixes.")
     folder_axis: bool = Field(default=False, description="Declarative: the value of a tag of this namespace is the document's folder (`tag_folder`).")
     anchored_by: dict[str, str] | None = Field(default=None, description="`{model, field, value?}`: every tag the namespace requires must be the `field` of a local document of `model` (`value: tag`, the default) or its value without the namespace (`value: bare`).")
+    definition: str | None = Field(default=None, description="What a tag of the namespace says (skos:definition).")
+    scope_note: str | None = Field(default=None, description="When to use the namespace and when not (skos:scopeNote).")
+    examples: list[str] = Field(default_factory=list, description="Tags of the namespace that show its use (skos:example).")
 
     @field_validator("name")
     @classmethod
@@ -43,10 +50,20 @@ class TagNamespace(BaseModel):
             raise ValueError(f"anchored_by must be {{model, field}} with non-blank values and an optional value tag|bare, not {value!r}")
         return value
 
+    @field_validator("examples")
+    @classmethod
+    def _examples_of_the_namespace(cls, value: list[str], info: Any) -> list[str]:
+        name = info.data.get("name")
+        wrong = [tag for tag in value if name is not None and split_namespace(tag)[0] != name]
+        if wrong:
+            raise ValueError(f"examples of tag namespace {name!r} must be tags of it, not {wrong!r}")
+        return value
+
     @model_serializer(mode="wrap")
     def _without_absent_anchor(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        """A namespace without `anchored_by` dumps without the key (as `store.yaml` is written)."""
-        return {key: value for key, value in handler(self).items() if value is not None}
+        """A namespace dumps without the keys it leaves absent (`anchored_by`, the SKOS notes, no
+        examples), as `store.yaml` is written."""
+        return {key: value for key, value in handler(self).items() if value is not None and value != []}
 
     def required(self, tag: str) -> list[str]:
         """The tags an anchor must exist for so `tag` is placed: its value's prefixes (the

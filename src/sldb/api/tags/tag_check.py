@@ -12,8 +12,9 @@ from sldb.core.finding import Finding
 
 
 def tag_namespaces(store: str | Path | None) -> list[dict[str, Any]]:
-    """The declared namespaces as data (`{name, hierarchical, folder_axis, anchored_by}`),
-    in declaration order; empty without `tag_namespaces`."""
+    """The declared namespaces as data (`{name, hierarchical, folder_axis}` and, when declared,
+    `anchored_by`, `definition`, `scope_note`, `examples`), in declaration order; empty without
+    `tag_namespaces`."""
     store_path = open_store(store, mode="readonly").store_path
     return [namespace.model_dump() for namespace in tag_rules(store_path).values()]
 

@@ -119,9 +119,15 @@ def test_the_declaration_reads_and_writes_tag_namespaces_and_drops_them_when_emp
     assert api.TagNamespace(**FLAT).required("flat:a.b") == ["flat:a.b"]
 
 
+def test_a_namespace_carries_its_skos_notes_and_omits_them_when_absent() -> None:
+    noted = {"name": "kind", "hierarchical": False, "definition": "What the document is.", "scope_note": "One per document.", "examples": ["kind:guide"]}
+    declaration = StoreDeclaration.model_validate({"tag_namespaces": [noted, {"name": "plain"}]})
+    assert declaration.model_dump()["tag_namespaces"] == [{**noted, "folder_axis": False}, {"name": "plain", "hierarchical": True, "folder_axis": False}]
+
+
 @pytest.mark.parametrize("bad", [
     [{"name": "a:b"}], [{"name": " "}], [{"name": "a", "anchored_by": {"model": "X"}}], [{"name": "a", "anchored_by": {"model": "", "field": "f"}}],
-    [{"name": "a", "unknown": 1}], [{"name": "a"}, {"name": "a"}],
+    [{"name": "a", "unknown": 1}], [{"name": "a"}, {"name": "a"}], [{"name": "a", "examples": ["b:x"]}],
 ])
 def test_a_malformed_namespace_is_refused(bad: list[dict]) -> None:
     with pytest.raises(ValidationError):
