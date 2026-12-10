@@ -122,7 +122,8 @@ directory created in a run that then rolls back stays, empty.
 ## `include`: one row per path
 
 Each `include` rule names files under a model. A `glob` rule names every match under its file
-stem, and a `paths` rule names each path under its stem or its given `name`
+stem, after its optional `name_prefix` (`{model: TaskDoc, glob: desk/drawer/tasks/*.md, name_prefix: drawer-}`:
+two folders whose files share stems are tracked under one model without clashing), and a `paths` rule names each path under its stem or its given `name`
 (`src/sldb/api/stores/declared_files.py`). A path that several rules name resolves to a single
 `(model, path, name)` row (`src/sldb/api/stores/include_resolution.py`, task.debug dbltrack,
 2026-11-11):

@@ -29,10 +29,12 @@ def merged_includes(store_path: Path, root: Path, current: list[dict]) -> list[d
 
 
 def _globbed(rules: list[dict], model: str, path: str, name: str) -> bool:
-    """A glob rule of the model names this file under its stem, whether or not it is on disk."""
-    if Path(path).stem != name:
-        return False
-    return any(r.get("model") == model and "glob" in r and _matches(path, r["glob"]) for r in rules)
+    """A glob rule of the model names this file under its stem (after its `name_prefix`),
+    whether or not it is on disk."""
+    return any(
+        r.get("model") == model and "glob" in r and _matches(path, r["glob"]) and (r.get("name_prefix") or "") + Path(path).stem == name
+        for r in rules
+    )
 
 
 def _matches(path: str, pattern: str) -> bool:

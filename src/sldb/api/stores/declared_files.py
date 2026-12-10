@@ -13,7 +13,8 @@ from sldb.api.stores.store_declaration import StoreDeclaration
 
 
 def declared_files(root: Path, declaration: StoreDeclaration, bases: dict[str, list[str]] | None = None) -> list[tuple[str, str, str]]:
-    """Each glob match under its file stem, each listed path under its given or stem name.
+    """Each glob match under its file stem (after the rule's `name_prefix`, if any), each listed
+    path under its given or stem name.
 
     `bases` holds each model's bases (`indexed_model_bases`). Without it no model inherits,
     so two models naming one path are a conflict."""
@@ -32,7 +33,8 @@ def rule_rows(root: Path, declaration: StoreDeclaration) -> list[tuple[bool, str
 
 def _entries(root: Path, rule: dict) -> list[tuple[str, str]]:
     if "glob" in rule:
-        return [(p.relative_to(root).as_posix(), p.stem) for p in sorted(root.glob(rule["glob"])) if p.is_file()]
+        prefix = rule.get("name_prefix") or ""
+        return [(p.relative_to(root).as_posix(), prefix + p.stem) for p in sorted(root.glob(rule["glob"])) if p.is_file()]
     return [_listed(item) for item in rule.get("paths", [])]
 
 

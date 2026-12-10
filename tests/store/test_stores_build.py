@@ -187,6 +187,22 @@ def test_a_model_outside_the_project_is_declared_by_reference_only(tmp_path, cap
     assert models["TaskDoc"]["path"] == "tmpdocs/models.py"
 
 
+def test_a_glob_with_a_name_prefix_tracks_each_match_under_the_prefixed_stem(tmp_path, capsys):
+    """Two folders whose files share stems (a drawer item and the task authored from it) are
+    tracked under one model without clashing: the glob of one of them names with a prefix."""
+    store, root = _declared(tmp_path, capsys)
+    (root / "drawer").mkdir()
+    (root / "drawer" / "task.md").write_text("# Later\n\n## Overview\n\nBody\n", encoding="utf-8")
+    declaration = load_declaration(store)
+    save_declaration(store, declaration.model_copy(update={"include": [*declaration.include, {"model": "TaskDoc", "glob": "drawer/*.md", "name_prefix": "drawer-"}]}))
+
+    report = build_store(store, root)
+    assert report["tracked"] == ["drawer/task.md"] and report["include_conflicts"] == []
+    assert {(row[0], row[2]) for row in tracked_rows(store, root)} >= {("TaskDoc", "task"), ("TaskDoc", "drawer-task")}
+    assert build_store(store, root)["tracked"] == []
+    assert not [rule for rule in declare_store(store, root).include if "drawer/task.md" in str(rule.get("paths", []))]
+
+
 def test_a_folder_with_one_tracked_file_is_listed_not_globbed(tmp_path, capsys):
     store, root = _build_tracked_store(tmp_path, capsys)
     (root / "boards").mkdir()
