@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.store_check_summary import _classified, _summarize
+from sldb.api.stores.store_check_summary import _classified, _summarize, model_payloads
 
 
 def derived_prefixes(store_path: Path) -> list[str]:
@@ -73,7 +73,8 @@ def _rewrite_loss(store_path: Path, project_root: Path, pythonpath: str | None) 
 
 
 def check_report(diagnosis: Any, noise: list[dict[str, Any]], findings: list) -> dict[str, Any]:
-    """The compact `{ok, valid, errors, alerts, damaged, ..., checked, mismatched, structural_noise}` view of one diagnosis.
+    """The compact `{ok, valid, errors, alerts, damaged, ..., checked, mismatched, structural_noise, models}` view of one diagnosis
+    (`models`: each model with its documents and their notes, as `stores check --format json`).
 
     Args:
         diagnosis: The store diagnosis to project.
@@ -84,7 +85,7 @@ def check_report(diagnosis: Any, noise: list[dict[str, Any]], findings: list) ->
 
     errors, alerts = split(findings)
     listed = {"valid": not errors, "errors": [f.as_dict() for f in errors], "alerts": [f.as_dict() for f in alerts]}
-    return {"ok": not errors, **_classified(diagnosis), **listed, **_summarize(diagnosis), "structural_noise": noise}
+    return {"ok": not errors, **_classified(diagnosis), **listed, **_summarize(diagnosis), "structural_noise": noise, "models": model_payloads(diagnosis)}
 
 
 def structural_noise(store_path: Path, project_root: Path, pythonpath: str | None) -> list[dict[str, Any]]:

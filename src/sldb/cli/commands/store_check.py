@@ -13,6 +13,7 @@ from sldb.api.stores.store_context import get_store_context
 from sldb.cli.commands.store_check_apply import exit_after_apply
 from sldb.cli.commands.store_check_report import print_report
 from sldb.core.finding import split
+from sldb.api.stores.store_check_summary import model_payloads
 
 
 def check_store(args: Any) -> int:
@@ -70,7 +71,7 @@ def diag_payload(res: Any, findings: list | None = None) -> dict[str, Any]:
     ok = not errors if findings is not None else res.is_valid
     verdict = {"valid": ok, "summary": res.summary(ok, alert_sink.tally(errors + alerts)), "hash_a_ok": res.root_ok, "root_ok": res.root_ok}
     listed = {"errors": [f.as_dict() for f in errors], "alerts": [f.as_dict() for f in alerts]}
-    return {**verdict, **_build_finding_counts(res), **listed, "models": [_build_model_payload(m) for m in res.models]}
+    return {**verdict, **_build_finding_counts(res), **listed, "models": model_payloads(res)}
 
 
 def _build_finding_counts(res: Any) -> dict[str, Any]:
@@ -81,20 +82,3 @@ def _build_finding_counts(res: Any) -> dict[str, Any]:
         "roster_only": [m.name for m in res.roster_only_models],
         "moved_contracts": [m.name for m in res.moved_contracts],
     }
-
-
-def _build_model_payload(model: Any) -> dict[str, Any]:
-    flags = {"hash_b_ok": model.roster_ok, "roster_ok": model.roster_ok, "contract_ok": model.contract_ok}
-    state = {"legacy_contract": model.legacy_contract, "resolved": model.resolved, "roster_only_failure": model.roster_only_failure}
-    return {"name": model.name, **flags, **state, "documents": [_build_doc_payload(d) for d in model.documents]}
-
-
-def _build_doc_payload(doc: Any) -> dict[str, Any]:
-    identity = {"name": doc.name, "path": doc.path, "path_exists": doc.path_exists}
-    verdict = {"note": doc.note.value, "explain": doc.explain()}
-    return {**identity, **_doc_hash_flags(doc), **verdict, **({"history": doc.history} if doc.history else {})}
-
-
-def _doc_hash_flags(doc: Any) -> dict[str, Any]:
-    """Both namings of the same two booleans: letters for existing readers, semantic names for new ones."""
-    return {"hash_c_ok": doc.content_ok, "hash_d_ok": doc.fields_ok, "content_ok": doc.content_ok, "fields_ok": doc.fields_ok}

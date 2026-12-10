@@ -1,4 +1,5 @@
-"""The per-document projection of a store diagnosis for `check_store`: verdict by category and hash mismatches."""
+"""The per-document projection of a store diagnosis for `check_store`: verdict by category,
+hash mismatches, and each model with its documents (the `models` of `stores check --format json`)."""
 
 from __future__ import annotations
 
@@ -40,3 +41,25 @@ def _collect_mismatches(doc: Any, mismatched: list[dict[str, Any]]) -> None:
     for kind, ok, expected, actual in _KINDS:
         if not getattr(doc, ok):
             mismatched.append({"doc": doc.name, "expected": getattr(doc, expected), "actual": getattr(doc, actual), "kind": kind})
+
+
+def model_payloads(diagnosis: Any) -> list[dict[str, Any]]:
+    """Each model with its documents, as `stores check --format json` prints them under `models`."""
+    return [_model_payload(model) for model in diagnosis.models]
+
+
+def _model_payload(model: Any) -> dict[str, Any]:
+    flags = {"hash_b_ok": model.roster_ok, "roster_ok": model.roster_ok, "contract_ok": model.contract_ok}
+    state = {"legacy_contract": model.legacy_contract, "resolved": model.resolved, "roster_only_failure": model.roster_only_failure}
+    return {"name": model.name, **flags, **state, "documents": [_doc_payload(d) for d in model.documents]}
+
+
+def _doc_payload(doc: Any) -> dict[str, Any]:
+    identity = {"name": doc.name, "path": doc.path, "path_exists": doc.path_exists}
+    verdict = {"note": doc.note.value, "explain": doc.explain()}
+    return {**identity, **_doc_hash_flags(doc), **verdict, **({"history": doc.history} if doc.history else {})}
+
+
+def _doc_hash_flags(doc: Any) -> dict[str, Any]:
+    """Both namings of the same two booleans: letters for existing readers, semantic names for new ones."""
+    return {"hash_c_ok": doc.content_ok, "hash_d_ok": doc.fields_ok, "content_ok": doc.content_ok, "fields_ok": doc.fields_ok}

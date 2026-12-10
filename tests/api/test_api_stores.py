@@ -318,3 +318,19 @@ def test_recording_a_declared_link_again_keeps_its_place_in_store_yaml(api_store
     declare_link(api_store.store, "third", "../c/.sldb")
     declare_link(api_store.store, "first", None)
     assert [link["name"] for link in load_declaration(api_store.store).links] == ["second", "third"]
+
+
+def test_check_store_lists_each_model_with_its_documents_as_the_cli_json(api_store, capsys):
+    """`check_store` carries `models` (each document's note), the same as `stores check
+    --format json`, so a caller reads it in process instead of running the CLI."""
+    import json
+
+    from sldb.api import check_store
+
+    (api_store.root / "login.md").write_text((api_store.root / "login.md").read_text(encoding="utf-8") + "\nEdited.\n", encoding="utf-8")
+    capsys.readouterr()
+    cli_main(["stores", "check", "--store", str(api_store.store), "--pythonpath", api_store.pythonpath, "--format", "json"])
+    printed = json.loads(capsys.readouterr().out)
+    report = check_store(api_store.store, api_store.root, api_store.pythonpath)
+    assert report["models"] == printed["models"]
+    assert [(d["name"], d["note"]) for d in report["models"][0]["documents"]] == [("login", printed["models"][0]["documents"][0]["note"])]
