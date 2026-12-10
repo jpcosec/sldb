@@ -8,11 +8,17 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-12-09T17:42:35'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-10T16:59:22'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Es intencional y funciona: un ancla pinneada sí deja arista references
+  (sin el @sha256) cuando su sujeto existe. En el desk de deskops las 58 aristas son
+  exactamente los recibos cuya tarea sigue viva; los otros 947 apuntan a tareas que
+  el cierre borró. Para las tarjetas del board la arista existe, así que la vista
+  puede traer los recibos con un edge in por el campo subject.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

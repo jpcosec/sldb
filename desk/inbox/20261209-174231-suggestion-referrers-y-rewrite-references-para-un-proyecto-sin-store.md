@@ -8,11 +8,16 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-12-09T17:42:31'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-10T16:59:02'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Hecho en 2f29f79c8: con store=None y un graph, sldb abre el store de
+  la raíz del grafo y nunca uno de un directorio padre; sin store, referrers da las
+  menciones y rewrite_references las reescribe en los archivos. deskops borra su camino
+  propio.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
