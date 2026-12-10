@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-10T20:08:31Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion
 kind: suggestion
 # e.g., other_repo
@@ -8,11 +13,15 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-12-09T20:18:15'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-10T17:08:27'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Hecho: e38968b19 (__inherits__ genérico en sldb, decisión de JP 2026-12-10:
+  campos <campo>__effective en el índice) y 5e15afbb4 (transitions con from_model,
+  varias relaciones y waiting). deskops adopta en su tarea del board.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
