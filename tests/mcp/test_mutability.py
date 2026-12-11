@@ -46,6 +46,21 @@ def test_level_1_refuses_to_apply_a_rules_proposal(writer, content_writer, write
     assert "LevelError" in error and "write level 2" in error, error
 
 
+def test_level_1_refuses_to_undo_a_batch_that_wrote_a_rule(writer, content_writer, write_copy: Path) -> None:
+    """The journal is the store's, so a level-1 server sees a level-2 batch as the last one; undoing
+    it would rewrite a rule, which needs level 2 (the bug: it was undone at level 1)."""
+    item = an_item(writer, write_copy)
+    rule = {"title": "x", "subject": f"model <= {item['model']}", "condition": "true", "severity": "alert", "moment": "on_write", "message": ""}
+    proposal = writer.call("propose_changes", changes=[{"action": "create", "model": "RuleDoc", "name": "rule-undo-level", "payload": {**rule, "condition": "nonempty(title)"}, "path": "ruledoc/rule-undo-level.md"}])["proposal"]
+    applied = writer.call("apply_changes", proposal=proposal)
+    assert applied["applied"] is True, applied
+    before = tree_digest(write_copy)
+    error = content_writer.error_of("undo_changes", steps=1)
+    assert "LevelError" in error and "write level 2" in error and "rules" in error, error
+    assert tree_digest(write_copy) == before
+    assert writer.call("undo_changes", steps=1)["undone"] == 1
+
+
 def test_level_1_writes_content(content_writer, write_copy: Path) -> None:
     item = an_item(content_writer, write_copy)
     answer = content_writer.call("propose_changes", changes=[{"action": "update", "model": item["model"], "name": item["name"], "fields": {"title": item["payload"]["title"]}}])

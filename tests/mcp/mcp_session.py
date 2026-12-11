@@ -24,9 +24,21 @@ WRITER = "agent:sldb-mcp-tests"
 
 
 def tree_digest(root: Path) -> dict[str, str]:
-    """sha256 of every file under `root`; caches are left out: they are regenerable and not the store's state."""
+    """sha256 of every file under `root`; caches are left out: they are regenerable and not the store's state.
+    A SQLite database is hashed by its content (`file_digest`): its bytes move when a checkpoint folds
+    the write-ahead log in, and its `-wal`/`-shm` files belong to whoever has it open."""
     skipped = {CACHE, "__pycache__"}
-    return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*")) if p.is_file() and not skipped & set(p.relative_to(root).parts)}
+    return {str(p): file_digest(p) for p in sorted(root.rglob("*")) if p.is_file() and not skipped & set(p.relative_to(root).parts) and not p.name.endswith(("-wal", "-shm"))}
+
+
+def file_digest(path: Path) -> str:
+    """sha256 of a file, or of the SQL dump of a SQLite database (`.sqlite`)."""
+    if path.suffix != ".sqlite":
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    import sqlite3
+
+    with sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True) as connection:
+        return hashlib.sha256("\n".join(connection.iterdump()).encode()).hexdigest()
 
 
 class McpSession:

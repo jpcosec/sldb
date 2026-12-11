@@ -30,7 +30,7 @@ _GUARDED = ("create", "track", "update", "move")
 
 def before(location: StoreLocation, plan: list[dict[str, Any]], pythonpath: str | None) -> list[dict[str, Any]]:
     """Per change, the document it will replace: model, path, payload (updates and deletes only)."""
-    return [{"id": change["id"], "action": change["action"], **_prior(location, change, pythonpath)} for change in plan]
+    return [{"id": change["id"], "action": change["action"], "created_model": change.get("model"), **_prior(location, change, pythonpath)} for change in plan]
 
 
 def inverse(location: StoreLocation, prior: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -39,9 +39,9 @@ def inverse(location: StoreLocation, prior: list[dict[str, Any]]) -> list[dict[s
 
 
 def documents(prior: list[dict[str, Any]], undo: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The journal's per-document record: the before-image and the content hash the batch left."""
+    """The journal's per-document record: its model, the before-image and the content hash the batch left."""
     left = {u["id"]: u.get("expected_content_hash") for u in undo}
-    return [{"id": n["id"], "action": n["action"], "before": _before_image(n), "after_hash": left.get(n["id"])} for n in prior]
+    return [{"id": n["id"], "action": n["action"], "model": n.get("model") or n.get("created_model"), "before": _before_image(n), "after_hash": left.get(n["id"])} for n in prior]
 
 
 def _before_image(noted: dict[str, Any]) -> dict[str, Any] | None:

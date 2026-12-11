@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
+import sldb.api as api
 
 from mcp_helpers import files, one_document, page_items
 from mcp_world import ITEM_COUNT, front_matter
@@ -36,9 +36,9 @@ def test_tools_are_the_read_surface_and_read_only(mcp) -> None:
 
 
 def test_list_models_is_the_store_registry(mcp, store_copy: Path) -> None:
-    index = yaml.safe_load((store_copy / ".sldb" / "core" / "store_index.yaml").read_text(encoding="utf-8"))
+    registered = api.registered_models(store_copy / ".sldb")
     models = page_items(mcp, "list_models", limit=2)
-    assert {m["name"] for m in index["models"]} == {m["name"] for m in models}
+    assert {m.name for m in registered} == {m["name"] for m in models}
     assert all(m["address"] == f"sldb://model/{m['name']}" for m in models)
     described = mcp.call("describe_model", model="Item")
     assert described["found"] and described["address"] == "sldb://model/Item"
