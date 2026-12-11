@@ -320,6 +320,7 @@ paths = [
   "store/edge_index/cache_keys.py",
   "store/edge_index/compose.py",
   "store/edge_index/inherited_fields.py",
+  "store/edge_index/state_machine.py",
   "store/edge_index/compose_lock.py",
   "store/edge_index/composed_disk.py",
   "store/edge_index/composed_reading.py",
@@ -865,6 +866,10 @@ libs = ["admin_del_store", "analisis_de_grafo", "documentos", "modelos", "modelo
 paths = [
   "api/documents/on_write_gate.py",
   "api/edges/apply_effects.py",
+  "api/edges/state_history_check.py",
+  "api/edges/take_transition.py",
+  "api/edges/transition_edges.py",
+  "api/edges/state_machine.py",
   "api/edges/edges_blocked.py",
   "api/edges/edges_holding.py",
   "api/rules/__init__.py",
@@ -1428,9 +1433,9 @@ does = "el proceso residente por store y el cliente delgado de la CLI: un comand
 id = "puertos"
 axes = ["puertos"]
 needs = 1
-needed_by = 9
+needed_by = 10
 extractable_today = false
-why = "lo llaman nueve módulos; lo que importa de grafo es deuda de anillos"
+why = "lo llaman diez módulos; lo que importa de grafo es deuda de anillos"
 
 [[unit]]
 id = "errores"
@@ -1555,10 +1560,10 @@ why = "etiquetas; la usan 9 módulos"
 [[unit]]
 id = "reglas"
 axes = ["reglas"]
-needs = 13
+needs = 14
 needed_by = 7
 extractable_today = false
-why = "reglas y política sobre consulta y documentos"
+why = "reglas y política sobre consulta y documentos; la máquina de estados lee la historia de git por el puerto (states-check)"
 
 [[unit]]
 id = "analisis_de_grafo"

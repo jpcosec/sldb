@@ -10,12 +10,13 @@ pinneado → reglas (GO08), el retiro de `sets_status`/`terminal` del YAML de de
 
 ## 1. La convención de `RelationDoc.attributes`
 
-`attributes` es libre (multiplicidad, rol...), salvo dos claves con significado fijo:
+`attributes` es libre (multiplicidad, rol...), salvo tres claves con significado fijo:
 
 | Clave | Valor | Significado |
 |---|---|---|
 | `sets` | mapa campo → valor | Lo que la transición escribe en el sujeto, p. ej. `{status: closed}`. Cada valor es un escalar YAML (`null` incluido) o una lista de escalares. |
-| `terminal` | booleano | Marca de transición terminal; sldb solo la transporta. |
+| `terminal` | booleano | Marca de transición terminal; `take_transition` lleva el estado a `final` (§6). |
+| `manual` | booleano | `take_transition` toma la arista solo si se nombra su tipo de relación (§6). |
 
 Defaults: `attributes`, `sets` o `terminal` ausentes o `null` equivalen a `sets = {}` y
 `terminal = false`. Las demás claves de `attributes` se conservan en el documento (y en
@@ -29,7 +30,7 @@ con el motivo. Se rechaza:
 
 - `attributes` que no es un mapa;
 - `sets` presente que no es un mapa;
-- `terminal` presente que no es booleano;
+- `terminal` o `manual` presente que no es booleano;
 - un valor de `sets` que es un mapa;
 - un valor de `sets` que es una lista con una lista dentro.
 
@@ -99,3 +100,59 @@ api.apply_effects(subject, edge.effects, Item)  # {..., "status": "review", "clo
 ```
 
 Pruebas: `tests/api/test_edge_effects.py`.
+
+## 6. La máquina de estados de un modelo y `take_transition`
+
+Pedidos C2 y "máquina de estados" de deskops (plan `deskops-plugin-de-sldb`). El vocabulario es
+el de SCXML (W3C State Chart XML): un documento está en un estado, sale de él solo tomando una
+transición, empieza en `initial` y una arista `terminal` lleva a `final`. El modelo lo declara:
+
+```python
+class Ticket(StructuredNLDoc):
+    __state_machine__ = {"state": "state", "states": "State", "history": "history",
+                         "initial": "open", "final": "closed", "relations": ["submits", "finishes"]}
+```
+
+- `state` (obligatorio): el campo con el estado, el nombre desnudo de un documento de `states`
+  (`review` es `State:review`). El estado se resuelve local primero; si no, el único documento
+  con ese nombre en un store enlazado directo (el paquete dueño del grafo).
+- `states` (obligatorio): el modelo de los estados.
+- `history` (opcional): un campo lista; cada transición agrega su tipo de relación, o
+  `<relación>: <nota>`.
+- `initial`, `final` (opcionales); `relations` (opcional): los tipos de relación que son
+  transiciones (por defecto, cualquiera).
+
+Registrar un modelo con una declaración mal formada falla (`SLDBModelError`,
+`state_machine.machine_of`).
+
+**`take_transition(store, document, relation=None, note=None, pythonpath=None, actor=None,
+dry_run=False) -> TakenTransition`** (CLI `sldb edges take DOC [--relation R] [--note N]
+[--dry-run]`, exit 0 si tomó una, 1 si no). Una transición es una arista autorada (un
+`RelationDoc`) hacia un documento de `states`. La llamada lee el documento, toma las aristas
+que salen de su estado cuya condición se cumple con sus reglas `on_transition`
+(`edges_holding`; un error las bloquea todas), descarta las `manual` salvo que `relation` las
+nombre, toma la primera, aplica sus `sets`, mueve `state` al destino (a `final` si es
+`terminal`), agrega la entrada a `history` y lo escribe con un solo `save_document_payload`
+(corre `on_write`, una transacción lo cubre). Devuelve el estado de origen y destino, la
+relación, los `attributes` de la arista (el consumidor corre sus hooks después), los findings,
+las aristas que esperan (`waiting`: relación, destino y condición) y los alerts de la escritura.
+Un documento en `final`, o con un estado que no nombra ningún documento, es
+`SLDBDocumentTargetError`.
+
+**El estado solo cambia tomando una arista.** Cualquier otra escritura
+(`save_document_payload`, `create_document`, `sldb docs update`, `fields set`) que cambie
+`state` o `history` de un modelo con `__state_machine__` se rechaza con `SLDBValidationError`;
+un documento nuevo solo puede nacer con `state` vacío o en `initial`, sin historia.
+
+## 7. `sldb edges states-check --since REV [--until REV]`
+
+Lo que la escritura no ve (un archivo editado a mano y commiteado) lo ve el CI sobre la
+historia de git (`sldb.api.state_history_check`). Para cada documento de un modelo con
+`__state_machine__` que el rango cambió, lee el payload en ambos extremos (`git show`) y exige
+que la historia solo haya crecido, que cada entrada agregada sea una arista autorada que sale
+del estado en que estaba y que tomarlas en orden lleve al estado actual (`terminal` lleva a
+`final`). Sin campo `history`, que una arista autorada una el estado viejo y el nuevo. Un
+documento nuevo en el rango parte de `initial`. Cada quiebre es un error
+`states/untaken-change` y el comando sale 1. Las aristas son las del grafo actual.
+
+Pruebas: `tests/api/test_take_transition.py`.

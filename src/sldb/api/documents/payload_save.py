@@ -49,6 +49,7 @@ def save_document_payload(store: str | Path | None, model_name: str, document_na
 
 def _save(location, idx, m_idx, m_entry, doc_entry, model_type, payload, pythonpath, actor, state=None) -> list[dict[str, Any]]:
     payload = pin_payload(location.store_path, model_type, payload)
+    _refuse_state_change(location.project_root, doc_entry, model_type, f"{m_entry.name}:{doc_entry.name}", payload)
     deferred = state is not None and state.defer_reindex
     if deferred:
         state.pending_writes.append((model_type, f"{m_entry.name}:{doc_entry.name}", payload))
@@ -62,3 +63,16 @@ def _save(location, idx, m_idx, m_entry, doc_entry, model_type, payload, pythonp
     write_rendered_document(location.project_root, doc_entry, model_type, rendered, actor=actor, store_path=location.store_path)
     save_document_indexes(location.store_path, location.project_root, idx, m_idx, m_entry, doc_entry, pythonpath, model_type, defer_derived=deferred)
     return alerts
+
+
+def _refuse_state_change(root: Path, doc_entry: Any, model_type: type, node: str, payload: dict[str, Any]) -> None:
+    """A model with `__state_machine__` moves its state only by `take_transition`: the payload on
+    disk is read only for such a model (`state_machine.refuse_untaken_change`)."""
+    from sldb.api.documents.extract_payload import extract_payload
+    from sldb.api.edges.state_machine import machine_of, refuse_untaken_change
+
+    if machine_of(model_type) is None:
+        return
+    path = root / doc_entry.path
+    before = extract_payload(model_type, path.read_text(encoding="utf-8")) if path.is_file() else None
+    refuse_untaken_change(model_type, node, before, payload)

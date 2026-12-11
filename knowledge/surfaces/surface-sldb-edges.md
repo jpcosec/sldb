@@ -1,14 +1,14 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-16T20:46:59Z'
+  at: '2026-12-11T01:32:23Z'
   authority: generated
   via: save_document_payload
 id: surface-sldb-edges
 system: sldb
 surface: edges
 tags: []
-provenance: parser:sldb.cli.parser:build_parser#edges; contract-sha256:ccff926ee28e2bf1a9c5a74afdc5a671bbc6534aca5ffc7930ff1461fdaeb0de
+provenance: parser:sldb.cli.parser:build_parser#edges; contract-sha256:89f9fa5212c190c0c15c0cde48ed9ecf60f623760383f6a2ddf2bb5e4189b39e
 ---
 
 # edges
@@ -29,4 +29,6 @@ Not documented.
 - sldb edges referrers
 - sldb edges rewrite
 - sldb edges show
+- sldb edges states-check
+- sldb edges take
 - sldb edges unresolved

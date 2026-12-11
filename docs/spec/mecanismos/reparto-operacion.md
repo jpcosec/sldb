@@ -262,6 +262,10 @@ Los módulos del kernel primero, luego las librerías, luego los candidatos nuev
 - `api/documents/provenance_stamp.py` (op_documentos): Sign a document's text on write: the `sldb` block with who, when, through what, with which authority.
 - `api/documents/refuse_structural_noise.py` (op_documentos): The refusal every path that writes a new document goes through.
 - `api/edges/apply_effects.py` (op_aristas): Apply an edge's effects to a subject, purely: the new payload, validated, never persisted.
+- `api/edges/state_history_check.py` (op_aristas): The state machine over git history: every state a commit range moved was a transition taken.
+- `api/edges/state_machine.py` (op_aristas): The state of a model with `__state_machine__` moves only by `take_transition`.
+- `api/edges/take_transition.py` (op_aristas): Take one transition of a document's state machine (`__state_machine__`).
+- `api/edges/transition_edges.py` (op_aristas): Which edges of the store's graph are a document's transitions.
 - `api/edges/edge_effects.py` (op_aristas): An edge's effects on a subject: its `sets` with `{field}` filled from the subject, and `terminal`.
 - `api/edges/edges_blocked.py` (reglas): Edges a subject's `on_transition` rules block (GO08, rules.md §9): the other half of
 - `api/edges/edges_holding.py` (reglas): Edges whose condition holds for a subject: the graph read as a state machine.
@@ -572,6 +576,7 @@ Con usuarios solo en `tests/`, 8 archivos (vivos solo para su prueba):
 
 - `api/documents/payload_diff.py`: lo importa una prueba (`test_model_lifecycle`); `field_label` no lo usa nadie.
 - `api/edges/apply_effects.py`: `tests/api/test_edge_effects.py`.
+- `api/edges/take_transition.py`, `api/edges/transition_edges.py`, `api/edges/state_machine.py`, `api/edges/state_history_check.py`: `tests/api/test_take_transition.py`.
 - `api/model_registry/template_anchors.py`: `tests/test_literal_paragraph_anchor.py`.
 - `api/schema/describe_field.py`: `describe_model_fields` solo en una prueba; `schema_snapshot` no lo usa nadie.
 - `api/stores/read_store.py`: `tests/api/test_api_stores.py`.

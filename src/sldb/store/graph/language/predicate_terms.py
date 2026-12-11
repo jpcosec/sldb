@@ -40,13 +40,8 @@ def term(cur: list) -> tuple:
     token = take(cur)
     if token.kind in ("literal", "number"):
         return ("literal", token.value)
-    if token.kind == "ident" and token.value == "last" and is_op(cur, "("):
-        take(cur)
-        field = expect_ident(cur).value
-        expect_op(cur, ")")
-        return ("last", field)
     if token.kind == "ident":
-        return ("field", token.value)
+        return ("last", _called_field(cur)) if token.value == "last" and is_op(cur, "(") else ("field", token.value)
     if token.kind == "op" and token.value == "[":
         return ("literal", _list(cur))
     if token.kind == "op" and token.value == "{":
@@ -58,11 +53,17 @@ def _substitution(cur: list) -> tuple:
     """`{field}` or `{last(field)}`, the `{` already consumed; the name is the text inside."""
     name = expect_ident(cur).value
     if name == "last" and is_op(cur, "("):
-        take(cur)
-        name = f"last({expect_ident(cur).value})"
-        expect_op(cur, ")")
+        name = f"last({_called_field(cur)})"
     expect_op(cur, "}")
     return ("subst", name)
+
+
+def _called_field(cur: list) -> str:
+    """The field of `last(field)`, the name already consumed and `(` next."""
+    take(cur)
+    field = expect_ident(cur).value
+    expect_op(cur, ")")
+    return field
 
 
 def _list(cur: list) -> list:

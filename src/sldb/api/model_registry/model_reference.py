@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.store.edge_index.inherited_fields import inherits_of
+from sldb.store.edge_index.state_machine import machine_of
 from sldb.core.exceptions import SLDBModelError
 from sldb.models.structured_doc import StructuredNLDoc
 from sldb.store.model_contract import doc_anchor_fields, indexed_fields
@@ -80,7 +81,8 @@ def resolve_model_ref(model_ref: str, pythonpath: str | None = None) -> type[Str
             name a StructuredNLDoc subclass, or its `__indexed__` names a field that does not
             exist or is not a scalar or a list of scalars, or its `__doc_anchors__` (or a field
             with the reserved `__anchor_state` suffix) is declared wrongly (GO07), or its
-            `__inherits__` names a field it does not have or a mode that is not `union`/`first`.
+            `__inherits__` names a field it does not have or a mode that is not `union`/`first`, or
+            its `__state_machine__` is declared wrongly (`state_machine.machine_of`).
     """
     if ":" not in model_ref:
         raise SLDBModelError("Model reference must use the form 'module:ClassName'.")
@@ -93,6 +95,7 @@ def resolve_model_ref(model_ref: str, pythonpath: str | None = None) -> type[Str
     doc_anchor_fields(obj)
     try:
         inherits_of(obj)
+        machine_of(obj)
     except ValueError as exc:
         raise SLDBModelError(str(exc)) from exc
     return obj

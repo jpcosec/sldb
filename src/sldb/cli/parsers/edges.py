@@ -28,6 +28,24 @@ def _reference_commands(sub: argparse._SubParsersAction) -> None:
     _store_args(referrers)
     add_format(referrers)
     _rewrite_args(sub.add_parser("rewrite", help="Rewrite (--to) or remove (--remove) every reference to a document or project node, all or nothing."))
+    _take_args(sub.add_parser("take", help="Take the first transition out of a document's state whose condition holds (its model declares __state_machine__)."))
+    _states_check_args(sub.add_parser("states-check", help="Every state a git range moved was a transition taken (models with __state_machine__); exit 1 on a break."))
+
+
+def _states_check_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--since", required=True, help="Git revision the range starts at (exclusive), e.g. origin/main or HEAD~10")
+    p.add_argument("--until", default="HEAD", help="Git revision the range ends at (default HEAD)")
+    _store_args(p)
+    add_format(p)
+
+
+def _take_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("document", help="Doc name, Model/name, Model:name or tracked path")
+    p.add_argument("--relation", help="Take only an edge of this relation type (a manual edge needs it)")
+    p.add_argument("--note", help="Appended to the history entry: '<relation>: <note>'")
+    p.add_argument("--dry-run", dest="dry_run", action="store_true", help="Report the transition that would be taken; write nothing")
+    _store_args(p)
+    add_format(p)
 
 
 def _rewrite_args(p: argparse.ArgumentParser) -> None:

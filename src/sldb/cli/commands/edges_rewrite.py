@@ -1,5 +1,6 @@
-"""`sldb edges referrers TARGET` and `sldb edges rewrite TARGET --to NEW | --remove [--dry-run]`:
-CLI adapters over `sldb.api.referrers` and `sldb.api.rewrite_references` (GD22).
+"""`sldb edges referrers TARGET`, `sldb edges rewrite TARGET --to NEW | --remove [--dry-run]` `sldb edges take DOC` and
+`sldb edges states-check --since REV`: CLI adapters over `sldb.api.referrers`, `sldb.api.rewrite_references` (GD22)
+`sldb.api.take_transition` and `sldb.api.state_history_check`.
 
 With `--format json` the first prints the list of `Referrer` and the second the `RewriteReport`,
 exactly the bodies `GET /edges/referrers` and `POST /edges/rewrite` answer; `--envelope` wraps
@@ -41,3 +42,32 @@ def _referrer_line(item: dict[str, Any]) -> str:
 def _change_line(item: dict[str, Any]) -> str:
     where = item["location"] if item["location"] else f"{item['source']} .{item['field']}" + ("" if item["index"] is None else f"[{item['index']}]")
     return f"{where}: {item['before']!r} -> {item['after']!r}"
+
+
+def edges_take(args: Any) -> int:
+    """Take a transition of `args.document` (`sldb.api.take_transition`); 0 when one was taken, 1 when none holds."""
+    from sldb.api.edges.take_transition import take_transition
+
+    report = take_transition(args.store, args.document, args.relation, args.note, args.pythonpath, dry_run=args.dry_run).model_dump()
+    emit(report, args.format, _taken_text(report))
+    return 0 if report["taken"] else 1
+
+
+def _taken_text(report: dict[str, Any]) -> str:
+    if report["taken"]:
+        verb = "would take" if report["dry_run"] else "took"
+        lines = [f"{report['document']}: {verb} {report['relation']} {report['source']} -> {report['target']}"]
+    else:
+        lines = [f"{report['document']}: no transition taken from {report['source']}"]
+    lines += [f"  {f['level']}: [{f['code']}] {f['what']}" for f in report["findings"]]
+    lines += [f"  waiting {w['relation']} -> {w['target']}: {w['condition'] or '(no condition)'}" for w in ([] if report["taken"] else report["waiting"])]
+    return "\n".join(lines)
+
+
+def edges_states_check(args: Any) -> int:
+    """Check the state moves of `args.since..args.until` (`state_history_check`); 1 when one broke the machine."""
+    from sldb.api.edges.state_history_check import state_history_check
+
+    found = state_history_check(args.store, args.since, args.until, args.pythonpath)
+    emit([f.as_dict() for f in found], args.format, "\n".join(f.line() for f in found) or f"PASS: every state moved in {args.since}..{args.until} by a transition")
+    return 1 if found else 0

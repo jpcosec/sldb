@@ -1,4 +1,4 @@
-"""The transition convention of `RelationDoc.attributes`: `sets` and `terminal`.
+"""The transition convention of `RelationDoc.attributes`: `sets`, `terminal` and `manual`.
 
 `sets` maps a field of the subject to the value the transition writes there: a YAML scalar
 (null included) or a list of them. `terminal` is a boolean sldb only carries. Both may be
@@ -17,12 +17,13 @@ def check_transition_attributes(attributes: dict[str, Any]) -> dict[str, Any]:
     """`attributes` unchanged when `sets` and `terminal` follow the convention.
 
     Raises:
-        ValueError: `terminal` is not a boolean, `sets` is not a map, or a value of `sets`
+        ValueError: `terminal` or `manual` is not a boolean, `sets` is not a map, or a value of `sets`
             is not a scalar or a list of scalars; the message names the key.
     """
-    terminal = attributes.get("terminal")
-    if terminal is not None and not isinstance(terminal, bool):
-        raise ValueError(f"attributes.terminal must be a boolean, got {type(terminal).__name__} {terminal!r}")
+    for key in ("terminal", "manual"):
+        flag = attributes.get(key)
+        if flag is not None and not isinstance(flag, bool):
+            raise ValueError(f"attributes.{key} must be a boolean, got {type(flag).__name__} {flag!r}")
     check_sets(attributes.get("sets"))
     return attributes
 

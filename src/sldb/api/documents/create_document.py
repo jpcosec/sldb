@@ -4,6 +4,8 @@ from __future__ import annotations
 from sldb.api.stores.declaration_sync import declare_tracked, project_relative
 
 from pathlib import Path
+
+from sldb.api.edges.state_machine import refuse_untaken_change
 from typing import Any
 
 from sldb.api.documents.doc_anchor_pinning import pin_payload, pin_provenance
@@ -57,6 +59,7 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
     rendered = _rendered(location, registered.model_type, payload, pythonpath)
     doc_path = _resolve_path(path, location.project_root)
     doc_name = name or doc_path.stem
+    refuse_untaken_change(registered.model_type, f"{registered.entry.name}:{doc_name}", None, payload)
     deferred = state is not None and state.defer_reindex
     _admit(location.store_path, registered, rendered, doc_name, payload, state if deferred else None)
     _write(location.store_path, registered.model_type, rendered, doc_path, actor)

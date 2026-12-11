@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-16T20:56:46Z'
+  at: '2026-12-11T01:32:24Z'
   authority: generated
   via: save_document_payload
 id: cmd-sldb-models-create
@@ -14,7 +14,7 @@ tags:
 - kind:software
 - impl:external
 - entity:cli_command
-provenance: parser:sldb.cli.parser:build_parser#models create; contract-sha256:a9848282d20ad1123a70c3c49c5f7383b1169e6f564f1ecc1d0e4477f03b7993
+provenance: parser:sldb.cli.parser:build_parser#models create; contract-sha256:d6ccce6db3538c7e1b8b2032bbf5ddab8843b6e3b616747a86e3564de101378b
 ---
 
 # models create
@@ -113,6 +113,32 @@ Implemented under src/sldb/cli/parsers/ as the argparse subcommand 'create'. It 
       "action": "argparse._StoreTrueAction",
       "const": "true",
       "help": "Print generated code"
+    },
+    {
+      "names": [
+        "--store"
+      ],
+      "required": false,
+      "default": "null",
+      "choices": null,
+      "nargs": null,
+      "value_type": null,
+      "action": "argparse._StoreAction",
+      "const": "null",
+      "help": "Store where the fields spec's `base` model is registered (only then needed)"
+    },
+    {
+      "names": [
+        "--pythonpath"
+      ],
+      "required": false,
+      "default": "null",
+      "choices": null,
+      "nargs": null,
+      "value_type": null,
+      "action": "argparse._StoreAction",
+      "const": "null",
+      "help": "Project path the base model imports from"
     },
     {
       "names": [

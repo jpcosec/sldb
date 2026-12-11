@@ -162,6 +162,8 @@ sección quedaría como `relation_types_*`.
 | nodes_read | 0b | lee | `edge_node` | `graph get` | `GET /edges/node` | — | renombre (graph, edges) |
 | nodes_list | 0b | lee | `edge_nodes_of_type` | `graph list` | `GET /edges/nodes` | — | renombre (graph, edges) |
 | transitions_evaluate | 1 | lee | `edges_holding`, `edges_blocked`, `apply_effects`, `transition_findings` | — | — | — | hueco: cli |
+| transitions_take | 1 | escribe | `take_transition`, `TakenTransition` | `edges take` | — | — | hueco: serve, mcp |
+| transitions_history_check | 1 | lee | `state_history_check` | `edges states-check` | — | — | hueco: serve, mcp |
 
 ### Análisis del grafo
 

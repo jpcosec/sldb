@@ -38,6 +38,8 @@ from sldb.api.edges.check_edges import check_edges
 from sldb.api.edges.edge_check_report import EdgeCheckReport
 from sldb.api.edges.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to, load_edge_index
 from sldb.api.edges.apply_effects import apply_effects
+from sldb.api.edges.take_transition import TakenTransition, take_transition
+from sldb.api.edges.state_history_check import state_history_check
 from sldb.api.edges.edges_blocked import edges_blocked
 from sldb.api.edges.edges_holding import edges_holding
 from sldb.api.edges.project_graph import ProjectGraph, ProjectGraphConfig, project_graph
@@ -187,7 +189,7 @@ __all__ = [
     "serialize_edge_records", "tag_node_id", "track_document_file", "untrack_document",
     "update_store_indexes", "validate_model_draft", "AmbiguousSelectionError", "Selector", "select_documents",
     "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_entries", "indexed_model_bases", "indexed_payload", "indexed_payloads", "resolve_indexed_document", "store_links",
-    "WherePredicateError", "apply_effects", "edges_blocked", "edges_holding", "refuse_unknown_family", "rules_check", "rules_explain", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
+    "WherePredicateError", "apply_effects", "take_transition", "TakenTransition", "state_history_check", "edges_blocked", "edges_holding", "refuse_unknown_family", "rules_check", "rules_explain", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
     "StructuredNLDoc", "UnresolvedReference", "unresolved_references",
     "BatchReport", "ConflictError", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",
     "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store",
