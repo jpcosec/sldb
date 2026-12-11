@@ -210,3 +210,4 @@
 {"task_id": "task-plan-del-refactor-del-repo-por-anillos-y-ejes-a-que-anillo-va-cada-modulo-y-que-imports-lo-impiden", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-evaluar-llevar-kimun-como-core-de-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-respaldar-562847e2-surface-asistente-tour-y-workbench-demo-con-la-suite-completa-y-sldb-stores-build", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
+{"task_id": "task-decisi\u00f3n-de-jp-arreglar-en-sldb-las-referencias-por-ruta-que-no-resuelven-a-trav\u00e9s-de-un-store-enlaz", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
