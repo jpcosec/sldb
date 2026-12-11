@@ -40,12 +40,17 @@ def untrack_document(store: str | Path | None, document: str, pythonpath: str | 
 
     Raises:
         SLDBError: When no model tracks such a document.
+        SLDBRuleViolationError: When an `on_delete` rule that applies to it fails with an error
+            (rules.md §9.7): nothing is untracked.
     """
+    from sldb.api.rules.rules_on_delete import check_on_delete
+
     location = open_store(store)
     idx = load_store_index(location.store_path)
     m_entry, m_idx, doc = find_doc(location.store_path, location.project_root, idx, document)
+    alerts = check_on_delete(location.store_path, f"{m_entry.name}:{doc.name}")
     _forget(location.store_path, location.project_root, idx, m_entry, m_idx, doc, pythonpath)
-    return DocumentReference(model=m_entry.name, name=doc.name, path=location.project_root / doc.path)
+    return DocumentReference(model=m_entry.name, name=doc.name, path=location.project_root / doc.path, alerts=alerts)
 
 
 def _forget(sp: Path, root: Path, idx: StoreIndex, m_entry: ModelEntry, m_idx: ModelsIndex, doc: DocumentEntry, pythonpath: str | None) -> None:

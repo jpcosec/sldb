@@ -882,6 +882,7 @@ paths = [
   "api/rules/rules_check.py",
   "api/rules/rules_explain.py",
   "api/rules/rules_on_check.py",
+  "api/rules/rules_on_delete.py",
   "api/rules/rules_on_transition.py",
   "api/rules/rules_on_write.py",
   "api/stores/judge_findings.py",

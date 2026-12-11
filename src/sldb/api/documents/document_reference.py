@@ -14,4 +14,4 @@ class DocumentReference(BaseModel):
     model: str = Field(description="Registered model name the document belongs to.")
     name: str = Field(description="Document name, unique within its model.")
     path: Path = Field(description="Absolute path of the document's Markdown file.")
-    alerts: list[dict[str, Any]] = Field(default_factory=list, description="The on_write alerts of the write that saved it (Finding.as_dict()); empty otherwise.")
+    alerts: list[dict[str, Any]] = Field(default_factory=list, description="The on_write alerts of the write that saved it, or the on_delete alerts of the untrack that removed it (Finding.as_dict()); empty otherwise.")

@@ -40,7 +40,7 @@ message: ⸢rev•message⸥
     where: str = Field(default="", description="Optional predicate evaluated on each member of the family first; false means the rule does not apply to that document.")
     condition: str = Field(description="The predicate every document the rule applies to must satisfy (docs/architecture/rules-language.md).")
     severity: Literal["error", "alert"] = Field(description="Level of the finding a false condition produces; an error fails `sldb rules check`.")
-    moment: Literal["on_write", "on_transition", "on_check"] = Field(description="When the rule is evaluated; `sldb rules check` without --subject runs only the on_check rules.")
+    moment: Literal["on_write", "on_transition", "on_check", "on_delete"] = Field(description="When the rule is evaluated; `sldb rules check` without --subject runs only the on_check rules, and an on_delete rule runs before a document stops being tracked.")
     message: str = Field(default="", description="Optional text the finding starts with, before the explanation of the clause that decided it.")
 
     @field_validator("condition", "where")

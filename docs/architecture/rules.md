@@ -21,7 +21,7 @@ cualquier documento (`sldb docs create RuleDoc ...` o `sldb.api.create_document`
 | `where` | texto, opcional | Predicado que se evalúa sobre cada miembro de la familia antes de la condición. `false` = la regla no aplica a ese documento. |
 | `condition` | texto | El predicado que debe cumplir cada documento al que la regla aplica. |
 | `severity` | `error` \| `alert` | El nivel del finding cuando la condición da `false`. |
-| `moment` | `on_write` \| `on_transition` \| `on_check` | Cuándo se evalúa (§9). `rules check` sin `--subject` corre solo `on_check`. |
+| `moment` | `on_write` \| `on_transition` \| `on_check` \| `on_delete` | Cuándo se evalúa (§9). `rules check` sin `--subject` corre solo `on_check`; `on_delete` corre antes de destrackear o borrar (§9.7). |
 | `message` | texto, opcional | Texto con el que empieza `Finding.what`. |
 
 La familia de `model <= X` sale de la herencia de modelos que sldb ya conoce: `base_models`
@@ -269,6 +269,17 @@ el `any` interno de un `none` o, en un `any` falso, el primero alcanzado (todos 
 
 Además de lo existente, falla (exit 1) si la condición de una arista (la suya o la heredada de su
 tipo) no parsea: `edge <origen> -[<tipo>]-> <destino>: condition does not parse: <motivo>`.
+
+### 9.7 `on_delete`
+
+Un paso de `untrack_document` (y por eso de `delete_document`), antes de tocar nada
+(`sldb.api.rules.rules_on_delete`, pedido C4 de deskops). Cada regla `on_delete` que aplica al
+documento se evalúa sobre él tal como lo tiene el índice, con todas sus aristas todavía en su
+lugar, así que puede preguntar quién depende de él (`count(^inherits_from: has(title)) = 0`).
+Un hallazgo `error` rechaza el destrackeo (`SLDBRuleViolationError`): no se quita nada del
+índice y `delete_document` deja el archivo. Los alerts se enrutan y vuelven en
+`DocumentReference.alerts`. `rules check` sin `--subject` no corre las `on_delete`. Test:
+`tests/api/test_rules_on_delete.py`.
 
 ## 10. Ejemplo end-to-end
 

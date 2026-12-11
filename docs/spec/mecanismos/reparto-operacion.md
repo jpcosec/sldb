@@ -278,6 +278,7 @@ Los módulos del kernel primero, luego las librerías, luego los candidatos nuev
 - `api/rules/rules_check.py` (reglas): `sldb rules check`: the local rules evaluated, each failure a core `Finding` (GO06).
 - `api/rules/rules_explain.py` (reglas): `sldb rules explain RULE SUBJECT`: the eval finding of one rule on one document (GO06).
 - `api/rules/rules_on_check.py` (reglas): `on_check` (GO08, rules.md §9): every `on_check` rule of the store, recomputed only where
+- `api/rules/rules_on_delete.py` (reglas): `on_delete` (rules.md §9.7): the rules a document must pass before it stops being tracked.
 - `api/rules/rules_on_transition.py` (reglas): `on_transition` (GO08, rules.md §9): the rules a transition of a document must pass.
 - `api/rules/rules_on_write.py` (reglas): `on_write` (GO08, rules.md §9): the rules a write must pass before anything is persisted.
 - `api/stores/apply_findings.py` (op_almacen): `sldb stores check --apply`: run what the policy answers to each finding.
