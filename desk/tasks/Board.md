@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T19:56:58Z'
+  at: '2026-12-11T19:57:01Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -25,7 +25,6 @@ tasks:
 - desk/tasks/task-decisión-de-jp-qué-de-las-vistas-de-deskops-h1-h8-de-cc34-expresa-la-viewdoc-de-sldb-y-qué-queda-com.md
 - desk/tasks/task-decisión-de-jp-publicar-sldb-0-1-13-fechar-el-changelog-tag-v0-1-13-y-aviso-a-los-consumidores-cuand.md
 - desk/tasks/task-decisión-de-jp-resolver-la-colisión-de-specdoc-entre-el-modelo-local-docs-models-specdoc-y-el-builti.md
-- desk/tasks/task-decisión-de-jp-cómo-se-resuelve-un-conflicto-de-git-en-los-índices-derivados-de-sldb-store-index-yam.md
 - desk/tasks/task-docs-show-sobre-un-store-enlazado-dice-que-no-pudo-importar-el-modelo-en-vez-de-unknown-document-tar.md
 - desk/tasks/task-una-sola-forma-de-serializar-un-escalar-al-sustituir-llaves-effects-go09-y-where-subject-usan-la-mis.md
 - desk/tasks/task-decisión-de-jp-arreglar-en-sldb-las-referencias-por-ruta-que-no-resuelven-a-través-de-un-store-enlaz.md
@@ -150,7 +149,6 @@ _Generated from the task references above._
 - Decisión de JP: qué de las vistas de deskops (H1-H8 de CC34) expresa la ViewDoc de sldb y qué queda como agregado del consumidor [draft] - JP decide, para cada una de H1-H8, "sldb" (la ViewDoc lo expresa y se crea una tarea de código en sldb) o "consumidor" (deskops lo agrega fuera de run_view y quita la marca "pendiente de sldb Hn"); la decisión queda escrita en docs/architecture/views.md, sección "Decisión H1-H8 (CC34)", con la fecha y una línea por hipótesis.
 - Decisión de JP: publicar sldb 0.1.13 (fechar el CHANGELOG, tag v0.1.13 y aviso a los consumidores) cuando la suite conjunta esté verde [draft] - JP decide si se publica 0.1.13 y cuándo; si dice que sí, el encabezado 0.1.13 de CHANGELOG.md queda fechado, el tag v0.1.13 está en origin y deskops, graph_ui y spec2viz recibieron el aviso; si dice que no o "más adelante", la decisión y su condición quedan escritas en CHANGELOG.md bajo el encabezado 0.1.13 como línea "Release: <decisión de JP, fecha>".
 - Decisión de JP: resolver la colisión de SpecDoc entre el modelo local docs.models:SpecDoc y el builtin de sldb [draft] - JP elige una opción y queda escrita en docs/architecture/notations-and-views.md, sección "SpecDoc local frente al builtin", con la fecha; se crea con deskops add task la tarea de código que la implementa.
-- Decisión de JP: cómo se resuelve un conflicto de git en los índices derivados de .sldb (store_index.yaml y models/*.yaml) [draft] - JP elige una opción y queda escrita en docs/versionado-y-colaboracion.md, sección "Conflictos en los índices derivados", con la fecha; se crea con deskops add task la tarea de código que la implementa.
 - docs show sobre un store enlazado dice que no pudo importar el modelo en vez de Unknown document target [draft] - Cuando el documento pedido existe en el índice pero su modelo no se pudo importar, docs show (y runtime_document) lanza un error que dice "could not import model <Modelo> of store <store>: <excepción original>"; y se sabe, con un test, por qué la raíz enlazada no bastó en el caso de deskops.
 - Una sola forma de serializar un escalar al sustituir llaves: effects (GO09) y where_subject usan la misma función [draft] - Existe una función brace_text(value) -> str en src/sldb/store/query_engine/where_literal.py que usan tanto edge_effects._written como fill_braces, con estas salidas exactas: int y Decimal sin exponente (1e20 -> 100000000000000000000), float con repr más corto sin exponente cuando sea posible (0.5 -> 0.5), bool -> true/false, datetime.date -> ISO 8601 (2026-11-16), str tal cual; cualquier otro tipo lanza TypeError con el tipo.
 - Decisión de JP: arreglar en sldb las referencias por ruta que no resuelven a través de un store enlazado, o cerrarlo como wontfix [draft] - JP decide (a) arreglar: se crea la tarea de código con test en tests/api/test_unresolved_references.py; o (b) wontfix: queda escrito en docs/architecture/references.md, sección "Rutas a través de un store enlazado", que una ruta relativa se resuelve solo en su store local y por qué.
