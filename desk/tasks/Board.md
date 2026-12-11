@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T19:56:41Z'
+  at: '2026-12-11T19:56:44Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -28,7 +28,6 @@ tasks:
 - desk/tasks/task-decisión-de-jp-cómo-se-resuelve-un-conflicto-de-git-en-los-índices-derivados-de-sldb-store-index-yam.md
 - desk/tasks/task-docs-show-sobre-un-store-enlazado-dice-que-no-pudo-importar-el-modelo-en-vez-de-unknown-document-tar.md
 - desk/tasks/task-una-sola-forma-de-serializar-un-escalar-al-sustituir-llaves-effects-go09-y-where-subject-usan-la-mis.md
-- desk/tasks/task-rule-graph-en-frío-y-deskops-show-task-perfilar-de-nuevo-y-bajar-el-costo-de-leer-el-índice-local-me.md
 - desk/tasks/task-decisión-de-jp-arreglar-en-sldb-las-referencias-por-ruta-que-no-resuelven-a-través-de-un-store-enlaz.md
 - desk/tasks/task-sldb-docs-track-canonical-un-markdown-escrito-a-mano-se-lleva-a-su-render-canónico-con-el-diff-a-la.md
 - desk/tasks/task-decisión-de-jp-dónde-vive-un-hook-que-bloquea-write-edit-sobre-rutas-trackeadas-por-un-store-de-sldb.md
@@ -158,7 +157,6 @@ _Generated from the task references above._
 - Decisión de JP: cómo se resuelve un conflicto de git en los índices derivados de .sldb (store_index.yaml y models/*.yaml) [draft] - JP elige una opción y queda escrita en docs/versionado-y-colaboracion.md, sección "Conflictos en los índices derivados", con la fecha; se crea con deskops add task la tarea de código que la implementa.
 - docs show sobre un store enlazado dice que no pudo importar el modelo en vez de Unknown document target [draft] - Cuando el documento pedido existe en el índice pero su modelo no se pudo importar, docs show (y runtime_document) lanza un error que dice "could not import model <Modelo> of store <store>: <excepción original>"; y se sabe, con un test, por qué la raíz enlazada no bastó en el caso de deskops.
 - Una sola forma de serializar un escalar al sustituir llaves: effects (GO09) y where_subject usan la misma función [draft] - Existe una función brace_text(value) -> str en src/sldb/store/query_engine/where_literal.py que usan tanto edge_effects._written como fill_braces, con estas salidas exactas: int y Decimal sin exponente (1e20 -> 100000000000000000000), float con repr más corto sin exponente cuando sea posible (0.5 -> 0.5), bool -> true/false, datetime.date -> ISO 8601 (2026-11-16), str tal cual; cualquier otro tipo lanza TypeError con el tipo.
-- rule_graph en frío y deskops show task: perfilar de nuevo y bajar el costo de leer el índice local (meta rule_graph < 1 s en frío) [draft] - Con un perfil nuevo (cProfile) guardado en el informe, rule_graph en frío sobre una copia en /dev/shm del store del desk de deskops tarda menos de 1 s y deskops show task menos de 2 s, con los mismos findings que antes del cambio.
 - Decisión de JP: arreglar en sldb las referencias por ruta que no resuelven a través de un store enlazado, o cerrarlo como wontfix [draft] - JP decide (a) arreglar: se crea la tarea de código con test en tests/api/test_unresolved_references.py; o (b) wontfix: queda escrito en docs/architecture/references.md, sección "Rutas a través de un store enlazado", que una ruta relativa se resuelve solo en su store local y por qué.
 - sldb docs track --canonical: un Markdown escrito a mano se lleva a su render canónico, con el diff a la vista, antes de trackearlo [draft] - `sldb docs track <ruta> --model <M> --canonical` extrae el payload del archivo, lo renderiza con el modelo, imprime el diff unificado entre el archivo y el render canónico, reescribe el archivo con el render canónico y lo trackea; si el payload no se puede extraer o no valida, no escribe nada y sale con 1 mostrando el error. Sin --canonical, track se comporta como hoy.
 - Decisión de JP: dónde vive un hook que bloquea Write/Edit sobre rutas trackeadas por un store de sldb [draft] - JP decide (a) sldb ofrece `sldb guard-path` y un ejemplo de hook documentado, y se crea su tarea de código; (b) el hook vive solo en ~/setup y sldb no cambia; o (c) no se hace. La decisión queda en docs/user-manual.md, sección "Escritura por agentes", con fecha.
