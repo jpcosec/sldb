@@ -174,3 +174,4 @@
 {"task_id": "task-ligar-a-clases-las-funciones-de-store-path-que-los-consumidores-importan-sin-nombre-publico", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-decision-para-jp-p1-que-motor-datalog-embebido-usa-sldb-cozo-datalevin-u-otro", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-decision-para-jp-p2-hasta-donde-llega-la-propiedad-del-motor-sobre-el-grafo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
+{"task_id": "task-decision-para-jp-p3-forma-del-daemon-de-sldb-y-que-pasa-sin-el", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
