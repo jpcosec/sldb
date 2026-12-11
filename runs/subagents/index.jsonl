@@ -206,3 +206,4 @@
 {"task_id": "task-proceso-residente-la-cli-de-deskops-y-sldb-le-habla-a-un-proceso-vivo-en-vez-de-arrancar-python-en-c", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-indice-de-aristas-incremental-una-escritura-aplica-el-delta-de-sus-aristas-y-las-reglas-consultan-el", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-v0-benchmark-fijo-de-velocidad-sldb-bench-y-punto-de-partida", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-stores-remove-quita-el-enlace-tambi\u00e9n-de-la-declaraci\u00f3n-store-yaml-as\u00ed-otra-sesi\u00f3n-no-lo-reintr", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
