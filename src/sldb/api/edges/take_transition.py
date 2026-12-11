@@ -50,7 +50,7 @@ def take_transition(store: str | Path | None, document: str, relation: str | Non
 
     Args:
         store: The store (path, alias, or None to discover it).
-        document: The local document: name, `Model/name`, `Model:name` or path.
+        document: The local document: name, `Model/name` or path (`A:b` names `b` in the linked store `A`).
         relation: Take only an edge of this relation type (a `manual` edge needs it).
         note: Appended to the history entry as `<relation>: <note>`.
         dry_run: Report what would be taken; write nothing.

@@ -2,7 +2,7 @@
 
 Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12`; it was `0.1.0` while PyPI already had `0.1.1`. Existing entries below are historical development records, not a verified registry release inventory. The product-generation label “v1” is separate from package versioning. No new package version or release is created by this documentation reconciliation.
 
-## Unreleased
+## 0.1.16 - 2026-12-11 — máquina de estados de un modelo (`__state_machine__`, `take_transition`, `edges states-check`), reglas del store dueño de un modelo heredado, momento `on_delete`, `last(campo)` en el lenguaje de reglas
 
 - Un modelo propio del store registrado bajo una subcarpeta (`desk/models/x.py` como `models.x:Foo`) se importa sin `--pythonpath`: abrir o leer el store pone en `sys.path` su raíz de import, como ya hacía con los modelos heredados de otro store. Antes un tipo de tarea declarado por un desk quedaba `model-not-importable` para todo lector que no pasara `--pythonpath desk`, y `take_transition` no encontraba la tarea. Test: `tests/api/test_inherit_model.py::test_an_own_model_under_a_subfolder_imports_without_pythonpath`.
 - `undo_changes` pide el nivel que pidió el lote que deshace: un servidor de nivel 1 ya no deshace un lote que escribió una regla (`RuleDoc`, `RelationTypeDoc`); desde que la bitácora es del store (26-11) cualquier sesión veía ese lote como el último. Cada documento de la bitácora guarda su modelo, también los creados. Los tests MCP comparan un `.sqlite` por su contenido y no por sus bytes, y leen los modelos con `registered_models`; los 5 que fallaban en `main` pasan. Test: `tests/mcp/test_mutability.py::test_level_1_refuses_to_undo_a_batch_that_wrote_a_rule`.
