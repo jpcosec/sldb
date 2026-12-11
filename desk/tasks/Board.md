@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T19:57:38Z'
+  at: '2026-12-11T19:57:41Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -40,7 +40,6 @@ tasks:
 - desk/tasks/task-sw5-el-dueño-de-un-modelo-sale-de-describe-model-model-ref-y-los-modelos-de-deskops-dicen-gestionado.md
 - desk/tasks/task-sw6-el-workbench-vuelve-a-la-ui-de-deskops-y-muestra-gates-y-evidencia-de-la-tarea-desde-deskops-vie.md
 - desk/tasks/task-sw4a-sldb-serve-expone-escribir-un-anclaje-y-leer-su-estado-y-la-cobertura-por-fuente-sobre-la-api-p.md
-- desk/tasks/task-sw4b-surface-ancla-de-verdad-por-las-rutas-de-sldb-serve-borra-el-cálculo-local-de-anclajes-y-muestr.md
 - desk/tasks/task-sw9-aceptación-del-workbench-sobre-el-desk-real-vistas-flujos-atajos-colores-y-enlace-desde-deskops.md
 - desk/tasks/task-sw8-decisión-de-jp-qué-queda-de-la-superficie-anterior-de-surface-vistas-legacy-stores-demo-y-caso-l.md
 - desk/tasks/task-sw10-la-cabecera-del-workbench-muestra-la-ruta-del-documento-en-el-disco-como-carpetas-desplegables.md
@@ -153,7 +152,6 @@ _Generated from the task references above._
 - SW5: quién puede editar cada documento sale de lo que entrega sldb (describe_model), sin listas de modelos en la UI; 'gestionado por deskops' es un caso particular [draft] - La UI decide si un campo es editable solo con lo que entrega sldb (autoridad y model_ref de describe_model), en un solo lugar y sin listas de nombres de modelos; cuando sldb dice que un modelo lo gestiona otro sistema (por ejemplo deskops), el campo se ve de solo lectura con el texto y el verbo que sldb o el modelo declaren; Model Studio usa la misma fuente.
 - SW6 (opcional, al final de la serie): caso de uso con deskops: volver a la UI de deskops y mostrar gates y evidencia de una tarea desde deskops view [draft] - Con lo que ya existe: enlace de regreso a la UI de deskops (a la tarea si el documento abierto es un TaskDoc) y gates y evidencia de la tarea leídos de /desk/api/view/task; las operaciones que faltan quedan pedidas por nota a deskops y a graph_ui y sus controles se muestran deshabilitados con el motivo. Nada se dibuja sin fuente real.
 - SW4a: sldb serve expone escribir un anclaje y leer su estado y la cobertura por fuente, sobre la API pública de anclas [draft] - sldb serve tiene rutas para escribir un anclaje (con offsets o cita), leer el estado de los anclajes de un documento (intact, changed, lost, reconnected) y la cobertura de anclajes por fuente, todas sobre la API pública de sldb.api.anchors, con la misma autenticación y forma de error que el resto de rutas.
-- SW4b: surface ancla de verdad por las rutas de sldb serve, borra el cálculo local de anclajes y muestra changed como alerta [draft] - Crear un átomo desde una selección guarda su anclaje con offsets por sldb serve; el estado y la cobertura se leen de sldb (sin indexOf en surface); el umbral es 75 %, los parecidos enlazan al átomo y el mensaje muestra el porcentaje; changed se muestra como alerta (no error, no bloquea) en la ficha, en la lente Fierros y en el panel de cobertura, también al editar un átomo transcluido.
 - SW9: aceptación del Workbench sobre el desk real (vistas, flujos, atajos, colores y enlace desde deskops) con capturas para el repaso de UI con JP [draft] - En runs/ queda un índice con la matriz vista x flujo (PASA o FALLA con severidad), tiempos y capturas por vista y lente sobre stores SLDB reales (el del repo sirve) y no solo sobre un desk; las fallas nuevas quedan como notas a este desk.
 - SW8, decisión de JP: qué queda de la superficie anterior de surface (vistas legacy, stores demo y caso Levira, T8 identidad de sección) [draft] - JP decide: (A) qué vistas legacy se retiran y cuáles sobreviven dentro del Workbench; (B) si los stores demo y el código del caso Levira quedan como fixture de desarrollo o se retiran con la maqueta; (C) si T8 sigue como tarea de sldb o se descarta. La decisión queda escrita y de ella salen las tareas de retiro.
 - SW10: la cabecera del Workbench muestra la ruta del documento en el disco como carpetas desplegables navegables [draft] - La cabecera muestra la ruta real del documento abierto: la raíz del store y cada carpeta son segmentos que abren un panel con sus subcarpetas (con la cantidad de documentos) y sus documentos; un clic abre el documento; el nombre del archivo al final abre ⌘K; funciona con teclado y mouse y una ruta de 150 caracteres no desborda la cabecera a 1280 px.
