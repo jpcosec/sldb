@@ -223,17 +223,26 @@ def test_an_edit_outside_sldb_is_absorbed_on_the_next_read(repo):
 
 def test_refusing_a_write_leaves_file_and_store_as_they_were(repo):
     text = (repo / DOC).read_text()
-    refused = op(repo, "fields_remove", "docs/guia/benefits", "x", ok=False)
+    refused = op(repo, "fields_remove", "docs/guia/benefits", ok=False)
     assert refused.returncode != 0
     assert (repo / DOC).read_text() == text
     assert store_is_whole(repo)
 
 
-@pytest.mark.xfail(strict=True, reason="fields remove ignores its required `value` and shows pydantic's raw "
+@pytest.mark.xfail(strict=True, reason="removing a required field shows pydantic's raw "
                    "validation error instead of saying the field is required (2026-11-30)")
 def test_refusing_a_required_field_removal_says_why(repo):
-    refused = op(repo, "fields_remove", "docs/guia/benefits", "x", ok=False)
+    refused = op(repo, "fields_remove", "docs/guia/benefits", ok=False)
     assert "validation error" not in refused.stdout + refused.stderr
+
+
+def test_fields_remove_without_value_deletes_the_field(repo):
+    """`fields remove` takes no `value`: it needs none, so its --help does not list one."""
+    assert "value" not in spelled(repo, "fields", "remove", "--help").stdout
+    assert "example" in field(repo, "frontmatter")
+    op(repo, "fields_remove", "docs/guia/frontmatter/example")
+    assert "example" not in field(repo, "frontmatter")
+    assert store_is_whole(repo)
 
 
 def test_move_keeps_the_store_whole_and_follows_the_file(repo):

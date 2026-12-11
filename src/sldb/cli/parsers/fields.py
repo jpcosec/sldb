@@ -26,7 +26,8 @@ def _cruds(s):
     for n, h in cmds:
         cmd = s.add_parser(n, help=h)
         cmd.add_argument("target", help="docs/<Doc>/<field> or docs/<Model>/<Doc>/<field>")
-        cmd.add_argument("value", help="Inline YAML/JSON value")
+        if n != "remove":
+            cmd.add_argument("value", help="Inline YAML/JSON value")
         cmd.add_argument("--store", help="Store path")
         cmd.add_argument("--pythonpath", help="Project path")
         if n in ("update", "append"):
