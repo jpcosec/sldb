@@ -1,7 +1,7 @@
 """Term operations: `a in b`, `f ~ "re"`, `a cmp b`, and the terms they read.
 
-A term is a field, a string or number literal, a list of literals, or `{field}` (a value of
-the subject, rules-language.md §2). An invalid regular expression is rejected here, at parse
+A term is a field, `last(field)` (the last element of a list field), a string or number
+literal, a list of literals, or `{field}` (a value of the subject, rules-language.md §2). An invalid regular expression is rejected here, at parse
 time, as `WherePredicateError`.
 """
 
@@ -36,10 +36,15 @@ def comparison_operator(cur: list) -> str:
 
 
 def term(cur: list) -> tuple:
-    """A field, a literal, a literal list, or `{field}`."""
+    """A field, `last(field)`, a literal, a literal list, or `{field}`."""
     token = take(cur)
     if token.kind in ("literal", "number"):
         return ("literal", token.value)
+    if token.kind == "ident" and token.value == "last" and is_op(cur, "("):
+        take(cur)
+        field = expect_ident(cur).value
+        expect_op(cur, ")")
+        return ("last", field)
     if token.kind == "ident":
         return ("field", token.value)
     if token.kind == "op" and token.value == "[":
@@ -50,8 +55,12 @@ def term(cur: list) -> tuple:
 
 
 def _substitution(cur: list) -> tuple:
-    """`{field}`, the `{` already consumed."""
+    """`{field}` or `{last(field)}`, the `{` already consumed; the name is the text inside."""
     name = expect_ident(cur).value
+    if name == "last" and is_op(cur, "("):
+        take(cur)
+        name = f"last({expect_ident(cur).value})"
+        expect_op(cur, ")")
     expect_op(cur, "}")
     return ("subst", name)
 

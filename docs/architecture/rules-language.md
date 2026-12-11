@@ -157,6 +157,12 @@ sintaxis, no una glosa.
 `count(camino: p)` es un entero que solo puede aparecer como un operando de una comparación,
 por ejemplo `count(depends_on: status = "open") = 0`.
 
+`last(campo)` es un término: el último elemento de un campo lista del elemento evaluado (por
+ejemplo `last(history) = "task_tests"` o `last(history) ~ "^task_"`). Si el campo falta, no es
+lista o está vacío, el término es ausente y ninguna comparación, pertenencia ni regex se cumple
+(tampoco `!=`). Un campo que se llama `last` se sigue leyendo como campo: solo `last(` abre el
+término. `{last(campo)}` es la sustitución del último elemento de la lista del sujeto.
+
 La sustitución `{campo}` toma el valor del payload del sujeto. Se reconoce únicamente fuera
 de literales entre comillas, no admite escapes y usa la sintaxis de `where_subject`. Un
 campo ausente o no escalar hace que el predicado no se cumpla.
@@ -178,6 +184,9 @@ Ejemplos. La notación `A --depends_on--> B` es una arista `references` del camp
 | clausura por tipo de relación | `any(rel:task_activates+: status = "done")` | `A --> B --> C`, `C.status: "done"` | `true` |
 | clausura inversa | `any(^subject+: verdict = "accepted")` | `Task:a <--subject-- Review:r1 <--subject-- Review:r2`, `r2.verdict: "accepted"` | `true` |
 | `count` dentro de comparación | `count(depends_on: status = "open") = 0` | `A --> B`, `B.status: "closed"` | `true` |
+| `last(campo)` | `last(history) = "task_tests"` | `history: ["task_activates", "task_tests"]` | `true` |
+| `last` de una lista vacía | `last(history) != "x"` | `history: []` | `false` (ausente) |
+| sustitución `{last(campo)}` | `any(current: entered_by = {last(history)})` | sujeto `history: ["open", "task_tests"]`, destino `entered_by: "task_tests"` | `true` |
 | sustitución `{campo}` | `capacity >= {party_size}` | sujeto `{capacity: 6, party_size: 4}` | `true` |
 | sustitución con campo ausente | `capacity >= {party_size}` | sujeto `{capacity: 6}` | `false` |
 | sustitución con campo no escalar | `capacity >= {party_size}` | sujeto `{capacity: 6, party_size: [4]}` | `false` |

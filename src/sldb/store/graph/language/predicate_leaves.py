@@ -40,6 +40,10 @@ def resolve(term: tuple, item: dict, ctx: dict) -> tuple[Any, dict[str, Any]]:
         return term[1], {}
     if term[0] == "subst":
         return ctx["subst"][term[1]], {}
+    if term[0] == "last":
+        values = lookup(item["payload"], term[1])
+        value = values[-1] if isinstance(values, (list, tuple)) and values else _ABSENT
+        return value, {f"last({term[1]})": None if value is _ABSENT else value}
     value = lookup(item["payload"], term[1])
     return value, {term[1]: None if value is _ABSENT else value}
 

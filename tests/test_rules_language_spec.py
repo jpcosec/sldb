@@ -262,6 +262,34 @@ def test_substitution_not_applied_inside_quoted_literal():
     assert _holds('label = "{party_size}"', graph, "Task:a") == "true"
 
 
+def test_last_reads_the_last_element_of_a_list_field():
+    graph = _graph({"Task:a": _doc(current_node="ritual-testing", history=["task_activates", "task_tests"])})
+    assert _holds('last(history) = "task_tests"', graph, "Task:a") == "true"
+    assert _holds('last(history) ~ "^task_act"', graph, "Task:a") == "false"
+    assert _holds('last(history) in ["x", "task_tests"]', graph, "Task:a") == "true"
+
+
+def test_last_of_an_empty_absent_or_scalar_field_holds_no_comparison():
+    graph = _graph({"Task:a": _doc(history=[], status="open")})
+    for text in ('last(history) = "x"', 'last(history) != "x"', 'last(missing) = "x"', 'last(status) = "o"'):
+        assert _holds(text, graph, "Task:a") == "false", text
+
+
+def test_a_field_named_last_is_still_a_field():
+    graph = _graph({"Task:a": _doc(last="x")})
+    assert _holds('last = "x"', graph, "Task:a") == "true"
+
+
+def test_last_inside_a_quantifier_reads_the_element_and_substitution_reads_the_subject():
+    graph = _graph(
+        {"Task:a": _doc(history=["open", "task_tests"]), "Ritual:t": _doc("RitualDoc", entered_by="task_tests", log=["x", "open"])},
+        [_edge("Task:a", "references", "Ritual:t", "current")],
+    )
+    assert _holds("any(current: entered_by = {last(history)})", graph, "Task:a") == "true"
+    assert _holds('any(current: last(log) = "open")', graph, "Task:a") == "true"
+    assert _holds("any(current: entered_by = {last(log)})", graph, "Task:a") == "false"
+
+
 def test_field_step_follows_references():
     graph = _graph(
         {"Task:a": _doc(), "Task:b": _doc(status="open")},

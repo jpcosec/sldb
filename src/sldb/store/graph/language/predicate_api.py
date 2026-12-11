@@ -51,5 +51,13 @@ def domain(predicate: Predicate, view: dict) -> list[dict]:
 
 def _substituted(parsed: Predicate, subject: dict) -> dict[str, Any]:
     """`{field}` values; a missing or non-scalar one maps to None (the predicate then fails)."""
-    names = substitutions(parsed.root)
-    return {n: subject.get(n) if scalar_literal(subject.get(n)) is not None else None for n in names}
+    values = {n: _subject_value(subject, n) for n in substitutions(parsed.root)}
+    return {n: v if scalar_literal(v) is not None else None for n, v in values.items()}
+
+
+def _subject_value(subject: dict, name: str) -> Any:
+    """The subject's `name`, or the last element of its list for `last(field)`."""
+    if name.startswith("last(") and name.endswith(")"):
+        values = subject.get(name[5:-1])
+        return values[-1] if isinstance(values, (list, tuple)) and values else None
+    return subject.get(name)

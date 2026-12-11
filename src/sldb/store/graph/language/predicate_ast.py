@@ -8,7 +8,7 @@ parsed from) so an explanation can name what decided a result:
     ("quant", clause, any|all|none, path, body)
     ("count", clause, path, body, op, term)
 
-A term is `("field", name)`, `("literal", value)` or `("subst", name)` (`{name}`, read from
+A term is `("field", name)`, `("last", name)` (the list's last element), `("literal", value)` or `("subst", name)` (`{name}`, read from
 the subject). A path is a tuple of steps `(field|rel, name, inverse, closure)`.
 """
 
@@ -56,7 +56,7 @@ def leaf_fields(root: tuple) -> list[str]:
     """The field names a tree's leaves read (the ones that feed `seen`), in order, without
     repeats; paths and `{field}` substitutions are not fields of the element."""
     names = [n[3][0] for n in walk(root) if n[0] == "leaf" and n[2] in ("has", "nonempty")]
-    names += [term[1] for n in walk(root) for term in _terms(n) if n[0] == "leaf" and term[0] == "field"]
+    names += [term[1] for n in walk(root) for term in _terms(n) if n[0] == "leaf" and term[0] in ("field", "last")]
     return list(dict.fromkeys(names))
 
 
