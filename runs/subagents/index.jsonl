@@ -177,3 +177,4 @@
 {"task_id": "task-decision-para-jp-p3-forma-del-daemon-de-sldb-y-que-pasa-sin-el", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-decision-para-jp-p4-como-se-invalida-el-indice-del-daemon-con-git-y-con-las-escrituras", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-rule-graph-en-fr\u00edo-y-deskops-show-task-perfilar-de-nuevo-y-bajar-el-costo-de-leer-el-\u00edndice-local-me", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
+{"task_id": "task-separar-el-store-en-sldb-store-todo-lo-versionado-store-yaml-y-core-y-sldb-cache-todo-lo-regenerable", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
