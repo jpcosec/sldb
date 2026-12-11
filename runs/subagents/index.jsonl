@@ -204,3 +204,4 @@
 {"task_id": "task-sw11-el-panel-izquierdo-del-workbench-muestra-el-grafo-de-documentos-relacionados-con-el-abierto-al", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-sldb-sobre-sqlite-el-indice-derivado-sale-de-git-y-deja-de-mantenerse-a-mano", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-proceso-residente-la-cli-de-deskops-y-sldb-le-habla-a-un-proceso-vivo-en-vez-de-arrancar-python-en-c", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-indice-de-aristas-incremental-una-escritura-aplica-el-delta-de-sus-aristas-y-las-reglas-consultan-el", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

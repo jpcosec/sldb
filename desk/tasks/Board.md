@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T19:59:16Z'
+  at: '2026-12-11T19:59:20Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -63,7 +63,6 @@ tasks:
 - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
 - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
 - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
-- desk/tasks/task-indice-de-aristas-incremental-una-escritura-aplica-el-delta-de-sus-aristas-y-las-reglas-consultan-el.md
 - desk/tasks/task-el-cli-de-sldb-acepta-verbos-de-un-plugin-pedido-c5-de-deskops.md
 - desk/tasks/task-stores-check-detecta-y-arregla-rutas-absolutas-de-maquina-en-campos-de-referencia-pedido-c6-de-desko.md
 - desk/tasks/task-sldb-docs-create-arma-el-documento-desde-el-esquema-del-modelo-con-flags-por-campo-pedido-c9-de-desk.md
@@ -165,7 +164,6 @@ _Generated from the task references above._
 - La CLI expone solo las operaciones de la taxonomía: se retiran los alias, los grupos legacy y lo que otra operación ya hace [draft] - Cada comando hoja de la CLI corresponde a una fila de docs/architecture/command-taxonomy.md con su nombre canónico; lo marcado para reemplazo ya no existe y cada consumidor del workspace que lo usaba llama a la operación que lo reemplaza.
 - Rediseñar los comandos de sldb aplicando la metodología: primitivas con payload JSON, code mode, y operación y búsqueda aparte [draft] - Un catálogo de operaciones primitivas aprobado por JP, con su ficha de contrato cada una, válido para sldb y para kimun, más las listas de lo que sale de la CLI y las recetas de composición.
 - Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
-- Indice de aristas incremental: una escritura aplica el delta de sus aristas y las reglas consultan el grafo mantenido, sin recomponer [draft] - Las aristas viven en el indice SQLite por documento de origen; escribir un documento extrae solo sus aristas, calcula el delta contra lo guardado y lo aplica en la misma transaccion; la composicion se cachea por store con la generacion de cada uno (los enlazados no se invalidan por escrituras propias) y el residente mantiene el grafo en memoria aplicando el mismo delta; las reglas al escribir consultan ese grafo; add task hace una sola transaccion (tarea + Board) y corre las reglas una vez.
 - El CLI de sldb acepta verbos de un plugin (pedido C5 de deskops) [draft] - Un punto de extensión del CLI de sldb, equivalente a sldb mcp --extension, por el que un paquete registra sus verbos (advance, closeout, dispatch, review).
 - stores check detecta y arregla rutas absolutas de máquina en campos de referencia (pedido C6 de deskops) [draft] - stores check reporta una ruta absoluta de máquina en un campo de referencia y un arreglo la reescribe resolviendo por el nombre del store en el catálogo.
 - sldb docs create arma el documento desde el esquema del modelo, con flags por campo (pedido C9 de deskops) [draft] - sldb docs create --model M acepta un flag por campo del modelo y FieldDescription trae default y pattern.
