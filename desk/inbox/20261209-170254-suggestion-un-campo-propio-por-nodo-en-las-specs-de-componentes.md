@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-09T20:33:59Z'
+  at: '2026-12-11T23:03:47Z'
   authority: generated
   via: save_document_payload
 # unclear | suggestion
@@ -13,11 +13,13 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-12-09T17:02:54'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-11T20:03:47'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: Pasa a la tarea task-los-nodos-de-componentes-aceptan-un-campo-propio-partition-o-x-que-layout-by-puede-leer
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

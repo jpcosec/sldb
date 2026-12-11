@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-11T23:04:00Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion
 kind: unclear
 # e.g., other_repo
@@ -8,11 +13,13 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-11-25T19:43:00'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-11T20:03:59'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: Pasa a la tarea task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

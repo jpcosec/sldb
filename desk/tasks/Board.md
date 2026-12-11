@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T23:00:32Z'
+  at: '2026-12-11T23:03:42Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -56,6 +56,21 @@ tasks:
 - desk/tasks/task-sldb-stores-init-instala-un-hook-que-rechaza-la-edicion-a-mano-de-archivos-que-trackea-el-store.md
 - desk/tasks/task-un-pythonsymboldoc-cuyo-simbolo-desaparecio-queda-marcado-como-perdido-y-no-se-destrackea.md
 - desk/tasks/task-la-specdoc-local-de-docs-models-py-se-borra-o-hereda-de-la-specdoc-integrada-en-sldb.md
+- desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
+- desk/tasks/task-reindexar-los-tags-semanticos-de-un-modelo-cuando-cambia-su-semantics.md
+- desk/tasks/task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si.md
+- desk/tasks/task-una-ruta-de-archivo-versionado-puede-ser-extremo-de-un-relationdoc-file-path.md
+- desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
+- desk/tasks/task-sldb-notations-validate-rechaza-un-yaml-con-una-clave-duplicada-en-vez-de-quedarse-con-la-ultima.md
+- desk/tasks/task-start-y-end-son-opcionales-en-las-specs-de-actividad-diagramas-que-son-un-lazo.md
+- desk/tasks/task-el-error-de-builtin-tag-namespace-nombra-el-comando-para-declarar-el-namespace-y-store-yaml-marca-ta.md
+- desk/tasks/task-los-nodos-de-componentes-aceptan-un-campo-propio-partition-o-x-que-layout-by-puede-leer.md
+- desk/tasks/task-los-facts-de-import-traen-la-linea-y-las-reglas-on-check-pueden-leer-atributos-de-la-arista.md
+- desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
+- desk/tasks/task-el-tipo-state-valida-el-arbol-de-estados-unifica-la-guarda-de-transicion-y-deja-de-sugerir-spec2viz.md
+- desk/tasks/task-sldb-fields-remove-ya-no-exige-un-argumento-value-que-no-usa.md
+- desk/tasks/task-los-padres-y-equivalencias-de-tags-declarados-a-mano-viven-en-un-archivo-versionado-no-solo-en-sldb.md
+- desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -147,3 +162,18 @@ _Generated from the task references above._
 - sldb stores init instala un hook que rechaza la edición a mano de archivos que trackea el store [draft] - sldb stores init instala un hook (git pre-commit) que rechaza un commit cuando un archivo trackeado por el store cambió sin pasar por la API de sldb, con un mensaje que nombra el comando correcto.
 - Un PythonSymbolDoc cuyo símbolo desapareció queda marcado como perdido y no se destrackea [draft] - python sync y stores build marcan como perdido el PythonSymbolDoc cuyo símbolo ya no está en el código, lo muestran en stores check como alerta y lo desmarcan si el símbolo vuelve.
 - La SpecDoc local de docs/models.py se borra o hereda de la SpecDoc integrada en sldb [draft] - docs/models.py deja de declarar su propia SpecDoc: la borra si nada la usa, o la reemplaza por una subclase de la integrada con otro nombre.
+- Un paquete declara sus modelos, semillas y composición de pantalla, y sldb los instala y descubre como plugin [draft] - Un paquete declara modelos, tipos de relación, reglas, notaciones, documentos semilla y (surface) la composición de una pantalla como dato en el store; un comando de sldb lo instala y actualiza diciendo qué cambió, y `sldb mcp` lo descubre por entry points sin --extension a mano. specIR borra install.py y su catálogo se abre desde el documento de composición.
+- Reindexar los tags semánticos de un modelo cuando cambia su __semantics__ [draft] - Una operación en bloque (p. ej. reindex_model con semantics=True o `sldb stores update --semantics`) descarta los shards de un modelo cuyo flatten_model_semantics ya no está contenido en semantic_tags.
+- selfdoc python-scan ve módulos sin símbolos, imports anidados y reexportes, y puede emitir el grafo sin trackear [draft] - python-scan incluye nodos de módulo para todo .py aunque no tenga símbolos, ve imports anidados, resuelve reexportes (incluidos los perezosos por mapa de nombres) y acepta --graph-output sin trackear, con repos hermanos vía su propio store.
+- Una ruta de archivo versionado puede ser extremo de un RelationDoc (file:<path>) [draft] - Existe un tipo de nodo para archivos versionados (p. ej. file:<path>) válido como extremo de RelationDoc, o la forma que sldb prefiera para colgar una arista de un archivo del repo, y edges check deja de marcar esas citas como inválidas.
+- El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
+- sldb notations validate rechaza un YAML con una clave duplicada en vez de quedarse con la última [draft] - notations validate (y la carga de specs y paletas) falla ante una clave duplicada en cualquier mapa del YAML, con la clave nombrada en el error.
+- start y end son opcionales en las specs de actividad (diagramas que son un lazo) [draft] - Una spec de actividad sin start ni end valida; al sincronizar no se marca initial ni final, y el layout toma como raíces los pasos sin entradas.
+- El error de builtin:tag_namespace nombra el comando para declarar el namespace y store.yaml marca tag_namespaces como derivado [draft] - El mensaje de la regla sugiere `deskops atoms add-namespace <ns>` y store.yaml declara tag_namespaces como derivado de desk/atoms/tag-namespaces.yaml.
+- Los nodos de componentes aceptan un campo propio (partition o x-…) que layout.by puede leer [draft] - Un nodo de componentes puede declarar partition (o campos x-… como StepModel) y ese dato llega al SpecNodeDoc para que layout.by lo lea.
+- Los facts de import traen la línea y las reglas on_check pueden leer atributos de la arista [draft] - Los hechos de módulo exponen imports como {module, line} (o span equivalente) en attrs, y una cláusula on_check puede leer los atributos de la arista rel:<tipo> y tener un RelationDoc como sujeto.
+- Proyectar un documento desde átomos: generar el doc desde transclusiones, chequearlo contra docs compose y proyectar una sección [draft] - Un comando proyecta el doc desde la fuente de transclusiones trackeada hacia el destino declarado, un chequeo compara lo commiteado con `sldb docs compose`, y se puede proyectar una sola sección.
+- El tipo state valida el árbol de estados, unifica la guarda de transición y deja de sugerir spec2viz [draft] - El validador de state rechaza contains mal formado, más de una inicial por región y un final inalcanzable; la guarda de transición queda en un solo campo en state y sequence; el mensaje de error dice «specir diagram schema».
+- sldb fields remove ya no exige un argumento value que no usa [draft] - `sldb fields remove docs/<Doc>/<field>` borra el campo sin pedir value; create, update y append lo siguen pidiendo.
+- Los padres y equivalencias de tags declarados a mano viven en un archivo versionado, no solo en .sldb_cache [draft] - Verificado si borrar .sldb_cache pierde padres/equivalencias declarados; si se pierden, esa declaración vive en un archivo versionado y la caché se reconstruye desde él.
+- Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.

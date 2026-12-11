@@ -8,15 +8,17 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-11-25T20:47:11'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-11T20:03:44'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: Pasa a la tarea task-sldb-notations-validate-rechaza-un-yaml-con-una-clave-duplicada-en-vez-de-quedarse-con-la-ultima
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
-# sldb notations validate aceptó sin avisar un YAML con una clave mapeada 
+# sldb notations validate aceptó sin avisar un YAML con una clave mapeada
 
 _Describe the incoming message with enough evidence to triage._
 

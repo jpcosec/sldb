@@ -438,6 +438,7 @@ include:
   - desk/inbox/20261209-170254-suggestion-un-campo-propio-por-nodo-en-las-specs-de-componentes.md
   - desk/inbox/20261209-170300-suggestion-inicio-y-fin-opcionales-en-las-specs-de-actividad.md
   - desk/inbox/20261209-201815-suggestion-el-board-de-deskops-como-viewdoc-pura-necesita-herencia-de-documentos-y-transiciones-de-todas-las-aristas-en-las-vistas.md
+  - desk/inbox/20261125-204711-suggestion-sldb-notations-validate-acept-sin-avisar-un-yaml-con-una-clave-mapeada.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -1844,6 +1845,7 @@ include:
   - desk/tasks/task-tarea-0-del-spec-mapear-a-sldb-la-wiki-del-spec-de-producto-de-sldb.md
   - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
   - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
+  - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
 - model: ReviewDoc
   paths:
   - path: desk/reviews/task-gd23/preflight-1.md
@@ -3694,10 +3696,23 @@ include:
   - desk/tasks/task-sldb-stores-init-instala-un-hook-que-rechaza-la-edicion-a-mano-de-archivos-que-trackea-el-store.md
   - desk/tasks/task-un-pythonsymboldoc-cuyo-simbolo-desaparecio-queda-marcado-como-perdido-y-no-se-destrackea.md
   - desk/tasks/task-la-specdoc-local-de-docs-models-py-se-borra-o-hereda-de-la-specdoc-integrada-en-sldb.md
+  - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
+  - desk/tasks/task-reindexar-los-tags-semanticos-de-un-modelo-cuando-cambia-su-semantics.md
+  - desk/tasks/task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si.md
+  - desk/tasks/task-una-ruta-de-archivo-versionado-puede-ser-extremo-de-un-relationdoc-file-path.md
+  - desk/tasks/task-sldb-notations-validate-rechaza-un-yaml-con-una-clave-duplicada-en-vez-de-quedarse-con-la-ultima.md
+  - desk/tasks/task-start-y-end-son-opcionales-en-las-specs-de-actividad-diagramas-que-son-un-lazo.md
+  - desk/tasks/task-el-error-de-builtin-tag-namespace-nombra-el-comando-para-declarar-el-namespace-y-store-yaml-marca-ta.md
+  - desk/tasks/task-los-nodos-de-componentes-aceptan-un-campo-propio-partition-o-x-que-layout-by-puede-leer.md
+  - desk/tasks/task-los-facts-de-import-traen-la-linea-y-las-reglas-on-check-pueden-leer-atributos-de-la-arista.md
+  - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
+  - desk/tasks/task-el-tipo-state-valida-el-arbol-de-estados-unifica-la-guarda-de-transicion-y-deja-de-sugerir-spec2viz.md
+  - desk/tasks/task-sldb-fields-remove-ya-no-exige-un-argumento-value-que-no-usa.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-run-view-dice-que-el-store-no-está-construido-en-vez-de-unknown-view-h12-y-se-reproduce-si-la-revisi.md
   - desk/tasks/task-docs-show-sobre-un-store-enlazado-dice-que-no-pudo-importar-el-modelo-en-vez-de-unknown-document-tar.md
+  - desk/tasks/task-los-padres-y-equivalencias-de-tags-declarados-a-mano-viven-en-un-archivo-versionado-no-solo-en-sldb.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
@@ -3705,6 +3720,7 @@ include:
   paths:
   - desk/tasks/task-sldb-escucha-suscripciones-y-stream-de-eventos-de-escritura-inbox-20261114-115028.md
   - desk/tasks/task-clasificar-workbench-demo-en-contracts-identity-toml-producto-autoaplicacion-o-ajeno-la-puerta-ident.md
+  - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
 - model: RuleDoc
   paths:
   - desk/lifecycle/rule-activation-task-aggregate.md
