@@ -872,6 +872,7 @@ paths = [
   "api/rules/builtin_tag_rules.py",
   "api/rules/dirty_set.py",
   "api/rules/fixpoint.py",
+  "api/rules/linked_rules.py",
   "api/rules/rule_cache.py",
   "api/rules/rule_graph.py",
   "api/rules/rule_reach.py",

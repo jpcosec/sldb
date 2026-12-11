@@ -53,6 +53,15 @@ Las invariantes de un documento son del modelo; las que dependen del store, de l
 - Las reglas son las `RuleDoc` (o documentos de un submodelo de `RuleDoc`) del **store
   local**, leídas de la proyección del índice de aristas (`graph-backend.md`, GO04): no se
   re-extrae ningún documento.
+- **Reglas del dueño de un modelo** (pedido C1 de deskops, `sldb.api.rules.linked_rules`). Un
+  store también aplica las `RuleDoc` de cada store que enlaza directamente y del que hereda un
+  modelo (`origin` de una entrada de `models`, `model_origin`), leídas del índice propio de ese
+  store (no se compone la federación para esto). Se resuelven como una vista enlazada (H9): una
+  regla local con el mismo nombre gana. Una regla enlazada es `<alias>:RuleDoc:<nombre>`, lleva
+  `store` = el alias y **aplica solo a un documento cuyo modelo, o una de sus bases, el store
+  hereda de ese alias**: las reglas que el dueño tiene sobre documentos de su propio proyecto no
+  llegan a los de otro paquete. Su caché de `on_check` se indexa por el hash del payload (su
+  shard es del dueño). Test: `tests/api/test_linked_rules.py`.
 - Una regla **aplica** a un documento si el `subject` da `true` sobre él (el documento está en
   la familia) y, si hay `where`, el `where` da `true`.
 - El grafo sobre el que se evalúa es el índice compuesto con sus stores enlazados, de modo que

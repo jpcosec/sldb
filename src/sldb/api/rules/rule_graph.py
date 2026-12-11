@@ -69,6 +69,13 @@ class RuleGraph:
         return [bare(n.id) for n in self.index.nodes.values() if kind(n.id) == "document"]
 
     @cached_property
+    def origins(self) -> dict[str, frozenset[str]]:
+        """The models the store inherits, by owner alias (`linked_rules.origins`)."""
+        from sldb.api.rules.linked_rules import origins
+
+        return origins(self.store_path)
+
+    @cached_property
     def _view(self) -> dict[str, Any]:
         return index_view(self.index)
 

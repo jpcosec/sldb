@@ -268,6 +268,7 @@ Los módulos del kernel primero, luego las librerías, luego los candidatos nuev
 - `api/rules/__init__.py` (reglas): Rules (GO06): the RuleDoc documents of a store, evaluated with the predicate language.
 - `api/rules/dirty_set.py` (reglas): The dirty set of the rules cache (GO08, rules.md §9): `<.sldb_cache>/rules/dirty.json`.
 - `api/rules/fixpoint.py` (reglas): Closures and the witness of a rule's finding (GO08 p3, rules.md §9).
+- `api/rules/linked_rules.py` (reglas): The rules a store inherits from the stores that own its models (rules.md §3).
 - `api/rules/rule_cache.py` (reglas): The derived cache of the rules (GO08, rules.md §9): `<.sldb_cache>/rules/` of the store.
 - `api/rules/rule_graph.py` (reglas): The store a rule is evaluated over: its edge index, loaded once into the store's
 - `api/rules/rule_reach.py` (reglas): Whether a store's rules can read a linked store's document (rules.md §9, GO08): when they

@@ -4,6 +4,7 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- Un store aplica las `RuleDoc` del store que es dueño de un modelo que hereda (el `origin` de la entrada): leídas del índice propio del dueño, una regla local con el mismo nombre gana, y una regla enlazada (`<alias>:RuleDoc:<nombre>`, con `store`) aplica solo a documentos cuyo modelo o una de sus bases viene de ese alias. Corren en `rules check`, `on_check`, `on_write`, `on_transition` y las vistas. Así un paquete (deskops) deja de copiar sus reglas a cada desk (pedido C1). Test: `tests/api/test_linked_rules.py`; doc: `docs/architecture/rules.md` §3.
 - El lenguaje de reglas tiene el término `last(campo)`, el último elemento de un campo lista (ausente si el campo falta, no es lista o está vacío), y la sustitución `{last(campo)}` del sujeto. Una regla `on_write` puede así comparar `current_node` con la última entrada de `history` (pedido C3 de deskops). Un campo llamado `last` se sigue leyendo como campo. Tests: `tests/test_rules_language_spec.py`; doc: `docs/architecture/rules-language.md` §2.
 
 ## 0.1.15 - 2026-12-10 — herencia entre documentos (`__inherits__`), transiciones de varias relaciones en las vistas, referencias sin store, notas SKOS en los namespaces de tags

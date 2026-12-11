@@ -61,7 +61,10 @@ def prune(store_path: Path, keep: set[str]) -> None:
 
 
 def rule_hash(store_path: Path, rule: dict[str, Any]) -> str:
-    """The rule document's `content_hash` (GO06), else a hash of the payload it was read with."""
+    """The rule document's `content_hash` (GO06), else (and for a linked rule, whose shard is
+    the owner's) a hash of the payload it was read with."""
+    if rule.get("store"):
+        return hashlib.sha256(json.dumps(rule, sort_keys=True, default=str).encode()).hexdigest()
     model, _, name = rule["id"].partition(":")
     entry = load_document_shard(documents_shard_path(store_path, model, name))
     if entry is not None and entry.content_hash:

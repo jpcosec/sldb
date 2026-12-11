@@ -39,7 +39,10 @@ def payload_findings(graph: RuleGraph, moment: str, node: str, payload: dict[str
 
 
 def has_rules(store_path: Path) -> bool:
-    """Whether the store registers RuleDoc or a model built on it: without one, no rule runs."""
+    """Whether the store registers RuleDoc or a model built on it, or inherits rules from the
+    store that owns one of its models (`linked_rules`): without either, no rule runs."""
+    from sldb.api.rules.linked_rules import linked_rules
+
     root = project_root(store_path)
     indexes = (load_models_index(root / m.models_index) for m in load_store_index(store_path).models)
-    return any(RULE_MODEL == i.name or RULE_MODEL in i.base_models for i in indexes)
+    return any(RULE_MODEL == i.name or RULE_MODEL in i.base_models for i in indexes) or bool(linked_rules(store_path))

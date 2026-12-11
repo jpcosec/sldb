@@ -1,8 +1,10 @@
 """Which rules a store declares, which documents a rule applies to, and how a reference names one.
 
 A rule is a local RuleDoc (or a document of a submodel of it), read from the edge index's
-projection. It applies to a document when the document is in the family of its `subject` and
-its `where` (if any) holds `true` on it; `false` means it does not apply.
+projection, or one of the store that owns a model the store inherits (`linked_rules`; a local
+rule of the same name wins). It applies to a document when the document is in the family of
+its `subject` and its `where` (if any) holds `true` on it; `false` means it does not apply. A
+linked rule applies only to the documents of the models inherited from its store.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.documents.document_payload import runtime_document
+from sldb.api.rules.linked_rules import linked_rules, owned_by
 from sldb.api.rules.rule_graph import RuleGraph, reading, rule_graph
 from sldb.api.rules.rule_reach import qualified
 from sldb.core.exceptions import SLDBDocumentTargetError
@@ -20,15 +23,21 @@ RULE_MODEL = "RuleDoc"
 
 
 def rules_of(graph: RuleGraph) -> list[dict[str, Any]]:
-    """Every local rule: its payload plus `id` (`RuleDoc:name`), `name` and `path`."""
-    return [_rule(graph, node) for node in sorted(graph.domain(f"model <= {RULE_MODEL}"))]
+    """Every rule of the store: its payload plus `id` (`RuleDoc:name`), `name` and `path`; the
+    local ones first, then the linked ones no local rule shadows (with `store`, the alias)."""
+    local = [_rule(graph, node) for node in sorted(graph.domain(f"model <= {RULE_MODEL}"))]
+    names = {rule["name"] for rule in local}
+    return local + [rule for rule in linked_rules(graph.store_path) if rule["name"] not in names]
 
 
 def applies(graph: RuleGraph, rule: dict[str, Any], node: str) -> tuple[str, str] | None:
     """None when `rule` applies to `node`; else `(reason, detail)`: `subject` and the rule's
-    subject, or `where` and the clause of the where that decided it."""
+    subject (for a linked rule, also when the document's model is not inherited from its
+    store), or `where` and the clause of the where that decided it."""
     if graph.holds(rule["subject"], node)["holds"] != "true":
         return "subject", rule["subject"]
+    if rule.get("store") and not owned_by(graph, rule["store"], node):
+        return "subject", f"{rule['subject']} (models inherited from {rule['store']})"
     found = graph.holds(rule["where"], node) if rule.get("where") else None
     return ("where", found["clause"]) if found is not None and found["holds"] != "true" else None
 
