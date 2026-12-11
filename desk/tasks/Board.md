@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T19:55:21Z'
+  at: '2026-12-11T19:56:34Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -71,7 +71,6 @@ tasks:
 - desk/tasks/task-stores-check-filtra-por-modelo-y-docs-update-acepta-un-payload-parcial-que-se-mezcla-con-el-document.md
 - desk/tasks/task-sldb-serve-tolera-documentos-invalidos-ve-altas-de-otros-procesos-y-resuelve-tipo-nombre-en-document.md
 - desk/tasks/task-sldb-serve-manda-composition-de-cada-field-y-expone-por-modelo-la-ruta-y-la-cardinalidad-create-resp.md
-- desk/tasks/task-decision-para-jp-p2-hasta-donde-llega-la-propiedad-del-motor-sobre-el-grafo.md
 - desk/tasks/task-decision-para-jp-p3-forma-del-daemon-de-sldb-y-que-pasa-sin-el.md
 - desk/tasks/task-decision-para-jp-p4-como-se-invalida-el-indice-del-daemon-con-git-y-con-las-escrituras.md
 - desk/tasks/task-sldb-serve-ve-altas-cambios-y-bajas-hechos-por-otro-proceso-sin-reiniciar-cache-invalidado-por-firma.md
@@ -204,7 +203,6 @@ _Generated from the task references above._
 - stores check filtra por modelo y docs update acepta un payload parcial que se mezcla con el documento [draft] - 'sldb stores check --model <Modelo>' (repetible) devuelve solo los hallazgos cuyo subject es un documento de esos modelos, o el modelo mismo. 'sldb docs update <doc> --merge' toma el payload actual del documento, le aplica las claves del payload dado (solo el primer nivel) y guarda el resultado con la validación y las reglas de siempre.
 - sldb serve tolera documentos invalidos, ve altas de otros procesos y resuelve Tipo/nombre en document y save [draft] - sldb serve entrega los documentos sanos y nombra aparte los rechazados (como load_runtime_documents(on_invalid='skip')), y deja abrir un documento rechazado para repararlo.
 - sldb serve manda composition de cada field y expone por modelo la ruta y la cardinalidad; create respeta path [draft] - GET /document/segments distingue fields inline de bloques: composition viene solo en bloques (o un campo explicito lo dice).
-- Decision para JP P2: hasta donde llega la propiedad del motor sobre el grafo [draft] - Fijar el alcance. Opciones: A) el motor es duenio de las aristas y de eval; analyze (path, cycles, order, components, central, similar) migra despues, nodo a nodo, y networkx queda mientras tanto; B) el motor es duenio de todo y networkx se retira (analisis como reglas Datalog; central y similar no son consultas Datalog naturales); C) el motor solo reemplaza el cache de aristas (.sldb_cache) y GraphBackend queda como esta. Recomendacion: A.
 - Decision para JP P3: forma del daemon de sldb y que pasa sin el [draft] - Elegir la forma. Opciones: A) un daemon por proyecto en socket Unix bajo .sldb_cache, opcional; sin daemon (contenedores de ejecutor, tests) el cliente abre la base persistida en proceso y, si no existe, compone como hoy; B) sin daemon: solo base persistida abierta en proceso en cada invocacion (7 ms, sin proceso residente que gestionar); C) un daemon unico por usuario con varios proyectos (comparte memoria; mas riesgo con el tope de 8 GB libres de robocop2: 0,4 a 0,6 GB por indice federado de sldb). Recomendacion: A; B ya cubre la carga en frio si JP prefiere no gestionar procesos.
 - Decision para JP P4: como se invalida el indice del daemon con git y con las escrituras [draft] - Elegir el mecanismo. Opciones: A) dirty set avisado por las escrituras de sldb mas deteccion externa por HEAD y estado del arbol de git y stat de los archivos rastreados, sin reescanear todo por peticion; B) vigilante de archivos (inotify) en el daemon: reaccion inmediata, pero no cubre bien checkouts masivos ni sistemas de archivos de contenedores; C) revalidar por peticion con el escaneo actual (~1 s): simple y seguro, sin ganancia en stale. Recomendacion: A.
 - sldb serve ve altas, cambios y bajas hechos por otro proceso sin reiniciar (cache invalidado por firma del store) [draft] - El cache de sldb serve se invalida cuando cambia la firma del store (mtime o hash de los shards), asi una alta, cambio o baja hecha por la API de Python con serve arriba aparece en la siguiente lectura.
