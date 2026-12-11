@@ -186,3 +186,4 @@
 {"task_id": "task-reproducir-si-sldb-docs-update-reescribe-\u00edndices-de-documentos-ajenos-al-que-actualiza-reviewdoc-de", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-el-emparejamiento-de-\u00e1tomos-de-sldb-api-matching-pasa-a-su-propio-eje-y-recuperacion-vuelve-a-ser-un", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-pron-contra-sldb-deshacer-restaura-el-hash-del-mundo-untrack-track-recupera-el-documento-y-find-con", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
+{"task_id": "task-decisi\u00f3n-de-jp-publicar-sldb-0-1-13-fechar-el-changelog-tag-v0-1-13-y-aviso-a-los-consumidores-cuand", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
