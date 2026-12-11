@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-11T02:29:45Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion
 kind: suggestion
 # e.g., other_repo
@@ -8,11 +13,15 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-11-25T14:37:15'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-10T23:29:44'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Resuelto en https://github.com/jpcosec/sldb/commit/037e45eb1: RuleDoc.moment
+  on_delete; untrack_document y delete_document lo evalúan antes de tocar nada y un
+  error rechaza (rules.md §9.7).'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

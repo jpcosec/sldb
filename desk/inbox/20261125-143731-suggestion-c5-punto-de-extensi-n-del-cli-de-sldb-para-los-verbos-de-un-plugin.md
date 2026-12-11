@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-11T02:30:59Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion
 kind: suggestion
 # e.g., other_repo
@@ -8,11 +13,13 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-11-25T14:37:31'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-10T23:30:58'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: Pasa a la tarea task-el-cli-de-sldb-acepta-verbos-de-un-plugin-pedido-c5-de-deskops.
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-11T02:30:04Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion
 kind: unclear
 # e.g., other_repo
@@ -8,11 +13,15 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-11-25T15:52:02'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-10T23:30:04'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Aplicada: C7 y C8 cerradas como existentes; C1 (reglas), C2, C3 y C4
+  resueltas en 8bb6dcdac, 49d1910d8, 037e45eb1 y 2b5548ad5 (más la máquina de estados);
+  C5, C6 y C9 pasan a tareas del desk de sldb.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-11T02:30:03Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion
 kind: suggestion
 # e.g., other_repo
@@ -8,11 +13,16 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-11-25T14:38:05'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-10T23:30:02'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Ya existe (corrección de deskops 20261125-155202): sldb.store.catalog.catalog_store
+  y store_links; desde 0.1.14 un enlace se resuelve también por nombre en el catálogo
+  de la máquina (link_path.resolve_link). Lo pendiente es de deskops: que identity.py
+  lo use.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

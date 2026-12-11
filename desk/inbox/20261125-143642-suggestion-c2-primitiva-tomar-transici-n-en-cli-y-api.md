@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-11T02:29:43Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion
 kind: suggestion
 # e.g., other_repo
@@ -8,11 +13,16 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-11-25T14:36:42'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-10T23:29:39'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Resuelto en https://github.com/jpcosec/sldb/commit/2b5548ad5: __state_machine__
+  en el modelo y take_transition / sldb edges take: evalúa aristas y on_transition,
+  aplica sets, mueve el estado, agrega a la historia, escribe en un save y devuelve
+  la arista con sus attributes para los hooks del consumidor (edges.md §6).'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

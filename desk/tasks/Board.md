@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-07T16:25:49Z'
+  at: '2026-12-11T02:30:53Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -96,6 +96,9 @@ tasks:
 - desk/tasks/task-sldb-sobre-sqlite-el-indice-derivado-sale-de-git-y-deja-de-mantenerse-a-mano.md
 - desk/tasks/task-proceso-residente-la-cli-de-deskops-y-sldb-le-habla-a-un-proceso-vivo-en-vez-de-arrancar-python-en-c.md
 - desk/tasks/task-indice-de-aristas-incremental-una-escritura-aplica-el-delta-de-sus-aristas-y-las-reglas-consultan-el.md
+- desk/tasks/task-el-cli-de-sldb-acepta-verbos-de-un-plugin-pedido-c5-de-deskops.md
+- desk/tasks/task-stores-check-detecta-y-arregla-rutas-absolutas-de-maquina-en-campos-de-referencia-pedido-c6-de-desko.md
+- desk/tasks/task-sldb-docs-create-arma-el-documento-desde-el-esquema-del-modelo-con-flags-por-campo-pedido-c9-de-desk.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -227,3 +230,6 @@ _Generated from the task references above._
 - sldb sobre SQLite: el indice derivado sale de git y deja de mantenerse a mano [draft] - El indice de sldb vive en un SQLite derivado y no versionado, detras del puerto de almacenamiento de sldb; los .md siguen siendo la verdad. Una operacion sobre un documento es una sola transaccion y rehashea solo el camino de ese documento (documento -> secciones) hasta la raiz. .sldb/core sale de git en sldb y en los desks.
 - Proceso residente: la CLI de deskops y sldb le habla a un proceso vivo en vez de arrancar Python en cada comando [draft] - Un proceso residente por store (partiendo de lo que ya existe en sldb serve) mantiene cargados modelos, registro de comandos, indice SQLite y el indice de aristas compuesto en memoria; la CLI de deskops y sldb es un cliente delgado (sin importar sldb ni pydantic) que le reenvia el comando por un socket local en .sldb_cache y, si no hay residente, lo levanta o corre en proceso. Invalida lo que cambio por el barrido lstat que ya tiene el indice SQLite.
 - Indice de aristas incremental: una escritura aplica el delta de sus aristas y las reglas consultan el grafo mantenido, sin recomponer [draft] - Las aristas viven en el indice SQLite por documento de origen; escribir un documento extrae solo sus aristas, calcula el delta contra lo guardado y lo aplica en la misma transaccion; la composicion se cachea por store con la generacion de cada uno (los enlazados no se invalidan por escrituras propias) y el residente mantiene el grafo en memoria aplicando el mismo delta; las reglas al escribir consultan ese grafo; add task hace una sola transaccion (tarea + Board) y corre las reglas una vez.
+- El CLI de sldb acepta verbos de un plugin (pedido C5 de deskops) [draft] - Un punto de extensión del CLI de sldb, equivalente a sldb mcp --extension, por el que un paquete registra sus verbos (advance, closeout, dispatch, review).
+- stores check detecta y arregla rutas absolutas de máquina en campos de referencia (pedido C6 de deskops) [draft] - stores check reporta una ruta absoluta de máquina en un campo de referencia y un arreglo la reescribe resolviendo por el nombre del store en el catálogo.
+- sldb docs create arma el documento desde el esquema del modelo, con flags por campo (pedido C9 de deskops) [draft] - sldb docs create --model M acepta un flag por campo del modelo y FieldDescription trae default y pattern.
