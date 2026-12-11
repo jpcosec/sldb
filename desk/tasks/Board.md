@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T19:57:18Z'
+  at: '2026-12-11T19:57:21Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -59,7 +59,6 @@ tasks:
 - desk/tasks/task-los-ids-de-seccion-conservan-las-letras-con-tilde-y-sldb-inbox-no-deja-una-nota-sin-trackear-cuando.md
 - desk/tasks/task-stores-check-filtra-por-modelo-y-docs-update-acepta-un-payload-parcial-que-se-mezcla-con-el-document.md
 - desk/tasks/task-sldb-serve-tolera-documentos-invalidos-ve-altas-de-otros-procesos-y-resuelve-tipo-nombre-en-document.md
-- desk/tasks/task-sldb-serve-manda-composition-de-cada-field-y-expone-por-modelo-la-ruta-y-la-cardinalidad-create-resp.md
 - desk/tasks/task-sldb-serve-ve-altas-cambios-y-bajas-hechos-por-otro-proceso-sin-reiniciar-cache-invalidado-por-firma.md
 - desk/tasks/task-sldb-serve-acepta-tipo-nombre-en-document-document-ir-document-segments-y-post-save-dos-homonimos-en.md
 - desk/tasks/task-los-modelos-de-sldb-declaran-patron-de-ruta-y-cardinalidad-serve-los-expone-por-modelo-y-post-save-c.md
@@ -178,7 +177,6 @@ _Generated from the task references above._
 - Los ids de sección conservan las letras con tilde y sldb inbox no deja una nota sin trackear cuando falla el import del modelo [draft] - Los ids de sección conservan las letras Unicode: 'Qué hace y para quién' da 'qué-hace-y-para-quién', o la forma con acentos que ya use src/sldb/links/render.py::_slug; se elige una sola regla para ambos. Y sldb inbox no deja archivo si no puede trackear la nota: o valida y resuelve el modelo antes de escribir, o borra lo escrito y sale con error.
 - stores check filtra por modelo y docs update acepta un payload parcial que se mezcla con el documento [draft] - 'sldb stores check --model <Modelo>' (repetible) devuelve solo los hallazgos cuyo subject es un documento de esos modelos, o el modelo mismo. 'sldb docs update <doc> --merge' toma el payload actual del documento, le aplica las claves del payload dado (solo el primer nivel) y guarda el resultado con la validación y las reglas de siempre.
 - sldb serve tolera documentos invalidos, ve altas de otros procesos y resuelve Tipo/nombre en document y save [draft] - sldb serve entrega los documentos sanos y nombra aparte los rechazados (como load_runtime_documents(on_invalid='skip')), y deja abrir un documento rechazado para repararlo.
-- sldb serve manda composition de cada field y expone por modelo la ruta y la cardinalidad; create respeta path [draft] - GET /document/segments distingue fields inline de bloques: composition viene solo en bloques (o un campo explicito lo dice).
 - sldb serve ve altas, cambios y bajas hechos por otro proceso sin reiniciar (cache invalidado por firma del store) [draft] - El cache de sldb serve se invalida cuando cambia la firma del store (mtime o hash de los shards), asi una alta, cambio o baja hecha por la API de Python con serve arriba aparece en la siguiente lectura.
 - sldb serve acepta Tipo/nombre en /document, /document/ir, /document/segments y POST /save (dos homonimos en modelos distintos) [draft] - Las rutas de documento de sldb serve aceptan un selector Tipo/nombre ademas del nombre, y dos documentos con el mismo nombre en modelos distintos se abren y se guardan cada uno.
 - Los modelos de sldb declaran patron de ruta y cardinalidad, serve los expone por modelo y POST /save create acepta path [draft] - Un atributo de clase documentado declara en el modelo el patron de ruta y la cardinalidad; un endpoint de serve los expone por modelo; POST /save con action create acepta path y respeta el patron.
