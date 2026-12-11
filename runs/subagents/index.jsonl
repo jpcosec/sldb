@@ -183,3 +183,4 @@
 {"task_id": "task-stores-rebuild-index-regenera-desde-su-fuente-los-shards-de-documento-que-git-dejo-con-marcadores-de", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-decisi\u00f3n-de-jp-c\u00f3mo-se-resuelve-un-conflicto-de-git-en-los-\u00edndices-derivados-de-sldb-store-index-yam", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-docs-update-y-models-add-sobre-un-store-con-un-enlace-roto-no-reescriben-los-metadatos-de-los-modelo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
+{"task_id": "task-reproducir-si-sldb-docs-update-reescribe-\u00edndices-de-documentos-ajenos-al-que-actualiza-reviewdoc-de", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
