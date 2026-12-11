@@ -192,3 +192,4 @@
 {"task_id": "task-surface-dev-prosa-generada-con-marca-y-hash-de-sus-\u00e1tomos-de-origen-y-extractor-externo-de-\u00e1tomos-pr", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-sw1-documentaci\u00f3n-y-arranque-de-surface-al-d\u00eda-con-el-workbench-readme-maqueta-hist\u00f3rica-tareas-t7-t", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-sw2-la-edici\u00f3n-en-el-lugar-confirma-con-enter-o-falla-cerrada-sin-autoridad-conocida-y-muestra-la-op", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
+{"task_id": "task-sw3-las-referencias-abren-la-vista-que-corresponde-a-su-modelo-el-\u00e1rbol-enfoca-en-vez-de-navegar-y-l", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}

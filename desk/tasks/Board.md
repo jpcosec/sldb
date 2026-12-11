@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T19:57:35Z'
+  at: '2026-12-11T19:57:38Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -37,7 +37,6 @@ tasks:
 - desk/tasks/task-sldb-api-expone-render-con-roundtrip-renderizar-el-payload-de-un-modelo-a-markdown-y-validar-que-vue.md
 - desk/tasks/task-sw9-primera-pasada-capturas-y-tiempos-de-las-cuatro-vistas-del-workbench-sobre-df3903db-para-que-jp.md
 - desk/tasks/task-sw7-model-studio-edita-campos-existentes-crea-modelos-deja-que-sldb-compruebe-los-slots-de-la-planti.md
-- desk/tasks/task-sw3-las-referencias-abren-la-vista-que-corresponde-a-su-modelo-el-árbol-enfoca-en-vez-de-navegar-y-l.md
 - desk/tasks/task-sw5-el-dueño-de-un-modelo-sale-de-describe-model-model-ref-y-los-modelos-de-deskops-dicen-gestionado.md
 - desk/tasks/task-sw6-el-workbench-vuelve-a-la-ui-de-deskops-y-muestra-gates-y-evidencia-de-la-tarea-desde-deskops-vie.md
 - desk/tasks/task-sw4a-sldb-serve-expone-escribir-un-anclaje-y-leer-su-estado-y-la-cobertura-por-fuente-sobre-la-api-p.md
@@ -151,7 +150,6 @@ _Generated from the task references above._
 - sldb.api expone render con roundtrip: renderizar el payload de un modelo a Markdown y validar que vuelve igual antes de escribir [draft] - Una función pública de sldb.api.documents recibe un modelo (registrado, por nombre, o la clase) y un payload, devuelve el Markdown renderizado y el resultado del roundtrip (ok y diferencias), sin escribir nada; graph_ui puede dejar de importar sldb.runtime.validation.
 - SW9, primera pasada: capturas y tiempos de las cuatro vistas del Workbench sobre df3903db, para que JP vea el punto de partida [draft] - En runs/ queda un índice con capturas y tiempos de las cuatro vistas (#/workbench, #/diagram, #/source, #/studio), con las lentes lectura y fierros, sobre documentos reales de un store SLDB real (el del repo), tomadas en df3903db.
 - SW7: Model Studio edita campos existentes, crea modelos, deja que sldb compruebe los slots de la plantilla y confirma el plan antes de promover [draft] - Model Studio edita tipo y descripción de un campo existente, ofrece los tipos que pide §6, crea modelos por POST /models/create, muestra la comprobación de slots que devuelve sldb (POST /models/validate) sin parsear la plantilla en la UI, pide confirmación con el plan de backfill antes de promover y guarda la plantilla con ⌘↵.
-- SW3: las referencias abren la vista que corresponde a su modelo, el árbol enfoca en vez de navegar y la paleta busca por símbolo y hash [draft] - Un ref a un diagrama abre el Inspector y uno a una fuente abre Extracción y Anclaje (también desde los refs del Inspector); el clic en un nodo que es parte del documento abierto enfoca su bloque; ⌘K encuentra por símbolo y por hash; la tecla 3 sin modelo activo está deshabilitada con el motivo; cambiar el hash a o desde #/legacy cambia la app sin recargar.
 - SW5: quién puede editar cada documento sale de lo que entrega sldb (describe_model), sin listas de modelos en la UI; 'gestionado por deskops' es un caso particular [draft] - La UI decide si un campo es editable solo con lo que entrega sldb (autoridad y model_ref de describe_model), en un solo lugar y sin listas de nombres de modelos; cuando sldb dice que un modelo lo gestiona otro sistema (por ejemplo deskops), el campo se ve de solo lectura con el texto y el verbo que sldb o el modelo declaren; Model Studio usa la misma fuente.
 - SW6 (opcional, al final de la serie): caso de uso con deskops: volver a la UI de deskops y mostrar gates y evidencia de una tarea desde deskops view [draft] - Con lo que ya existe: enlace de regreso a la UI de deskops (a la tarea si el documento abierto es un TaskDoc) y gates y evidencia de la tarea leídos de /desk/api/view/task; las operaciones que faltan quedan pedidas por nota a deskops y a graph_ui y sus controles se muestran deshabilitados con el motivo. Nada se dibuja sin fuente real.
 - SW4a: sldb serve expone escribir un anclaje y leer su estado y la cobertura por fuente, sobre la API pública de anclas [draft] - sldb serve tiene rutas para escribir un anclaje (con offsets o cita), leer el estado de los anclajes de un documento (intact, changed, lost, reconnected) y la cobertura de anclajes por fuente, todas sobre la API pública de sldb.api.anchors, con la misma autenticación y forma de error que el resto de rutas.
