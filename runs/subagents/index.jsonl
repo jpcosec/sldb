@@ -209,3 +209,4 @@
 {"task_id": "task-sldb-stores-remove-quita-el-enlace-tambi\u00e9n-de-la-declaraci\u00f3n-store-yaml-as\u00ed-otra-sesi\u00f3n-no-lo-reintr", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-plan-del-refactor-del-repo-por-anillos-y-ejes-a-que-anillo-va-cada-modulo-y-que-imports-lo-impiden", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-evaluar-llevar-kimun-como-core-de-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-respaldar-562847e2-surface-asistente-tour-y-workbench-demo-con-la-suite-completa-y-sldb-stores-build", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
