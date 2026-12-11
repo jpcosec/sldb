@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-11T22:59:38Z'
+  at: '2026-12-11T22:59:42Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -27,7 +27,6 @@ tasks:
 - desk/tasks/task-decisión-de-jp-dónde-vive-un-hook-que-bloquea-write-edit-sobre-rutas-trackeadas-por-un-store-de-sldb.md
 - desk/tasks/task-decisión-de-jp-python-sync-o-stores-build-destrackean-los-pythonsymboldoc-cuyo-símbolo-desapareció.md
 - desk/tasks/task-r6-el-tokenizer-y-el-parser-del-lenguaje-de-reglas-bajan-a-core-para-cerrar-la-arista-de-capas-model.md
-- desk/tasks/task-decisión-de-jp-decisión-6-separar-el-store-de-sldb-en-un-paquete-propio-o-quedarse-con-el-desacople.md
 - desk/tasks/task-átomos-del-catálogo-sin-rutas-absolutas-atom-payload-y-store-documents-emiten-la-ruta-relativa-al-pr.md
 - desk/tasks/task-sldb-models-validate-importa-los-modelos-de-deskops-models-como-lo-hacen-extract-y-render-no-module.md
 - desk/tasks/task-sldb-api-expone-render-con-roundtrip-renderizar-el-payload-de-un-modelo-a-markdown-y-validar-que-vue.md
@@ -121,7 +120,6 @@ _Generated from the task references above._
 - Decisión de JP: dónde vive un hook que bloquea Write/Edit sobre rutas trackeadas por un store de sldb [draft] - JP decide (a) sldb ofrece `sldb guard-path` y un ejemplo de hook documentado, y se crea su tarea de código; (b) el hook vive solo en ~/setup y sldb no cambia; o (c) no se hace. La decisión queda en docs/user-manual.md, sección "Escritura por agentes", con fecha.
 - Decisión de JP: python-sync o stores build destrackean los PythonSymbolDoc cuyo símbolo desapareció [draft] - JP decide (a) python-sync destrackea los PythonSymbolDoc de su system cuyo símbolo ya no existe y conserva los documentos de comandos y superficies escritos por personas; (b) también destrackea los de comandos y superficies; o (c) se mantiene la retención y solo se reportan. La decisión queda en docs/self-documentation.md, sección "Símbolos que desaparecen", y si es (a) o (b) se crea la tarea de código que cambia report.py y test_sync.py.
 - R6: el tokenizer y el parser del lenguaje de reglas bajan a core para cerrar la arista de capas models -> store [draft] - predicate_tokens, predicate_cursor, predicate_parser y predicate_ast viven en un paquete de core (sldb.core.rules_language), sldb.store.graph.language los reexporta con los mismos nombres, rule_doc._parse importa de core, y contracts/layers.toml ya no tiene la excepción upward [models, store] ni el pending R6; python tools/check_layers.py pasa.
-- Decisión de JP (decisión 6): separar el store de sldb en un paquete propio o quedarse con el desacople interno [draft] - JP toma la decisión 6: (a) separar: se crea la tarea de refactor que inyecta las tres costuras y crea el paquete con su pyproject y su suite; o (b) quedarse con el desacople interno. La decisión queda escrita en docs/architecture/store-extraction-proposal.md, sección "Decisión 6", con fecha, y desk/STANDARDS.md:19 deja de decir que está pendiente (vía la CLI que corresponda o en el commit del doc si STANDARDS.md no es un documento modelado).
 - Átomos del catálogo sin rutas absolutas: atom_payload y store_documents emiten la ruta relativa al proyecto y no la del store [draft] - El payload de átomos y las filas de store_documents traen "path" relativo a la raíz del proyecto del store que tiene el documento (con "/" como separador) y ya no traen la ruta absoluta del store; un catálogo construido con ellos no contiene "/mnt/" ni "/home/".
 - sldb models validate importa los modelos de deskops.models:* como lo hacen extract y render (No module named deskops.base) [draft] - sldb models validate <Modelo> importa el modelo con la misma resolución que extract y render, y valida los modelos de deskops.models:* sin error de import.
 - sldb.api expone render con roundtrip: renderizar el payload de un modelo a Markdown y validar que vuelve igual antes de escribir [draft] - Una función pública de sldb.api.documents recibe un modelo (registrado, por nombre, o la clase) y un payload, devuelve el Markdown renderizado y el resultado del roundtrip (ok y diferencias), sin escribir nada; graph_ui puede dejar de importar sldb.runtime.validation.

@@ -212,3 +212,4 @@
 {"task_id": "task-respaldar-562847e2-surface-asistente-tour-y-workbench-demo-con-la-suite-completa-y-sldb-stores-build", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-decisi\u00f3n-de-jp-arreglar-en-sldb-las-referencias-por-ruta-que-no-resuelven-a-trav\u00e9s-de-un-store-enlaz", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-decisi\u00f3n-de-jp-si-sldb-agrega-un-ast-intermedio-entre-marcador-y-campo-y-clases-anidadas-en-un-docum", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
+{"task_id": "task-decisi\u00f3n-de-jp-decisi\u00f3n-6-separar-el-store-de-sldb-en-un-paquete-propio-o-quedarse-con-el-desacople", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
