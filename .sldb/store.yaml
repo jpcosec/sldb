@@ -3688,7 +3688,6 @@ include:
   - desk/tasks/task-find-global-y-la-lectura-federada-de-registros-saltan-un-documento-invalido-de-un-store-enlazado-lo.md
   - desk/tasks/task-el-merge-driver-une-store-yaml-a-tres-vias-con-la-base-una-entrada-que-un-lado-quito-no-vuelve-y-se.md
   - desk/tasks/task-load-runtime-documents-informa-los-modelos-que-no-pudo-resolver-en-vez-de-omitirlos-en-silencio.md
-  - desk/tasks/task-docs-update-y-models-add-sobre-un-store-con-un-enlace-roto-no-reescriben-los-metadatos-de-los-modelo.md
   - desk/tasks/task-los-ids-de-seccion-conservan-las-letras-con-tilde-y-sldb-inbox-no-deja-una-nota-sin-trackear-cuando.md
   - desk/tasks/task-stores-check-filtra-por-modelo-y-docs-update-acepta-un-payload-parcial-que-se-mezcla-con-el-document.md
   - desk/tasks/task-sldb-serve-tolera-documentos-invalidos-ve-altas-de-otros-procesos-y-resuelve-tipo-nombre-en-document.md
