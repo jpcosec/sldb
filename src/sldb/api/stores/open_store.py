@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Callable
 
 from sldb.api.stores.store_discovery import _find_default_store, _resolve_store_arg
-from sldb.api.stores.store_location import StoreLocation
+from sldb.api.stores.store_location import StoreLocation, building_location
 from sldb.store.documents_hash import new_operation as new_documents_hash_operation
 from sldb.store.layout import project_root, store_exists
 from sldb.store.model_origin import add_owner_import_roots
@@ -32,6 +32,14 @@ def open_store(store: str | Path | None = None, mode: str = "default") -> StoreL
     Raises:
         SLDBStoreError: When no store is given and none can be discovered.
     """
+    if store:  # the store being built in this process: reuse its location, without
+        # resolving it again or probing the index the build is writing (its hooks
+        # would start the build over, and `store_exists` reopens its index)
+        building = building_location(store)
+        if building is not None:  # the per-operation cache resets still run: they touch no index
+            new_operation(building.store_path)
+            new_documents_hash_operation(building.store_path)
+            return building
     store_path = _resolve_store_arg(str(store)) if store else _find_default_store(mode)
     root = project_root(store_path)
     if store_exists(store_path):

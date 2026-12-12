@@ -42,14 +42,14 @@ def copy_path(root: Path, scratch: Path) -> Path:
 
 def check_build(store: Path, root: Path, scratch: Path) -> dict[str, Any]:
     """Build a copy of the sources under `scratch` and compare it with the local store."""
-    from sldb.cli.commands.stores_build import build_store
+    from sldb.cli.commands.stores_build import build_store, model_missing_alert
 
     copy = _prepared_copy(store, root, copy_path(root, scratch))
     built_store = copy / store.relative_to(root)
     built = build_store(built_store, copy)
     integrity, checked = _integrity(built_store)
     differences = _differences(store, root, built_store, copy, tuple(load_declaration(store).derived)) if store_exists(store) else []
-    alerts = [{**a, "subject": f"copy: {a['subject']}"} for a in checked.get("alerts", [])] + [_behind(d) for d in differences if d.startswith("only rebuilt")] + [link_missing_alert(link) for link in built.get("links_missing", [])] + [{**a, "subject": f"copy: {a['subject']}"} for a in unread_declared(copy, load_declaration(built_store))]
+    alerts = [{**a, "subject": f"copy: {a['subject']}"} for a in checked.get("alerts", [])] + [_behind(d) for d in differences if d.startswith("only rebuilt")] + [link_missing_alert(link) for link in built.get("links_missing", [])] + [model_missing_alert(model) for model in built.get("models_missing", [])] + [{**a, "subject": f"copy: {a['subject']}"} for a in unread_declared(copy, load_declaration(built_store))]
     ok = integrity == 0 and not built["undeclared"] and not built["missing"] and not any(d.startswith("only local") for d in differences)
     return {"ok": ok, "integrity_exit": integrity, "undeclared": built["undeclared"], "missing": built["missing"], "differences": differences, "errors": checked.get("errors", []), "alerts": alerts}
 

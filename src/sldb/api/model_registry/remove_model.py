@@ -41,9 +41,32 @@ def remove_model(store: str | Path | None, model_name: str, pythonpath: str | No
     location = open_store(store)
     sp, root = location.store_path, location.project_root
     idx = load_store_index(sp)
+    entry = next((m for m in idx.models if m.name == model_name), None)
+    if entry is None:  # declared but not registered: a rebuild skipped it (`build/model-missing`)
+        declared = _undeclare(sp, model_name)
+        if declared is not None:
+            return declared
     entry = _removable(sp, idx, model_name, untrack_documents)
     _unregister(sp, root, idx, entry, pythonpath, keep_declared)
     return ModelRegistration(name=entry.name, model_ref=entry.model_ref, path=entry.path, version=entry.version)
+
+
+def _undeclare(sp: Path, model_name: str) -> ModelRegistration | None:
+    """Drop a model that only the declaration names (its class no longer imports, so a
+    rebuild left it unregistered) from `.sldb/store.yaml`, with its include rules."""
+    from sldb.api.stores.store_declaration import declaration_path, load_declaration, save_declaration
+
+    if not declaration_path(sp).is_file():
+        return None
+    with store_lock(sp):
+        declaration = load_declaration(sp)
+        declared = next((m for m in declaration.models if m.get("name") == model_name), None)
+        if declared is None:
+            return None
+        declaration.models = [m for m in declaration.models if m.get("name") != model_name]
+        declaration.include = [rule for rule in declaration.include if rule.get("model") != model_name]
+        save_declaration(sp, declaration)
+    return ModelRegistration(name=model_name, model_ref=declared["model_ref"], path=declared.get("path", ""), version=1)
 
 
 def _unregister(sp: Path, root: Path, idx, entry, pythonpath: str | None, keep_declared: bool = False) -> None:

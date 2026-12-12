@@ -60,7 +60,7 @@ def test_a_store_rebuilt_from_its_declaration_tracks_the_same(tmp_path, capsys):
 
 
 EMPTY_SCAFFOLD = {"created": [], "rewritten": [], "present": [], "conflicts": []}
-REPORT_KEYS = ["links", "models", "predicates_changed", "tracked", "generated", "undeclared", "missing", "links_missing", "scaffold", "include_conflicts", "rule_errors"]
+REPORT_KEYS = ["links", "models", "predicates_changed", "tracked", "generated", "undeclared", "missing", "links_missing", "models_missing", "scaffold", "include_conflicts", "rule_errors"]
 
 
 def test_building_a_current_store_changes_nothing(tmp_path, capsys):
@@ -92,7 +92,7 @@ def test_the_build_report_is_the_golden_one_plus_an_empty_scaffold_section(tmp_p
     store, root = _declared(tmp_path, capsys)
     report = build_store(store, root)
     assert list(report) == REPORT_KEYS
-    assert report == {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": [], "undeclared": [], "missing": [], "links_missing": [], "scaffold": EMPTY_SCAFFOLD, "include_conflicts": [], "rule_errors": []}
+    assert report == {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": [], "undeclared": [], "missing": [], "links_missing": [], "models_missing": [], "scaffold": EMPTY_SCAFFOLD, "include_conflicts": [], "rule_errors": []}
     capsys.readouterr()
     assert cli_main(["stores", "build", "--store", str(store), "--format", "json"]) == 0
     printed = json.loads(capsys.readouterr().out)
@@ -134,7 +134,7 @@ def test_build_without_apply_writes_nothing_and_says_what_is_pending(tmp_path, c
     save_declaration(store, declaration)
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*") if p.is_file()}
     report = api_build_store(store, apply=False)
-    assert report == {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": [], "undeclared": [], "missing": ["gone.md"], "links_missing": [], "scaffold": {"created": ["inbox"], "rewritten": [], "present": [], "conflicts": []}, "include_conflicts": [], "rule_errors": []}
+    assert report == {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": [], "undeclared": [], "missing": ["gone.md"], "links_missing": [], "models_missing": [], "scaffold": {"created": ["inbox"], "rewritten": [], "present": [], "conflicts": []}, "include_conflicts": [], "rule_errors": []}
     assert {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*") if p.is_file()} == before
 
 
@@ -363,6 +363,66 @@ def test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_
     capsys.readouterr()
     assert [(s["name"], s["status"]) for s in store_links(store)] == [("owner", "ok")]
     assert "OwnerDoc" in {m.name for m in load_store_index(store).models}  # linking applies what the absent link skipped, no `stores build` needed
+
+
+def _wipe_index(store):
+    from sldb.ports.sqlite import forget
+    from sldb.store.io import index_db
+
+    forget(index_db.db_path_of(store))
+    for derived in (store / "core", store.parent / ".sldb_cache"):
+        shutil.rmtree(derived, ignore_errors=True)
+    invalidate_index_cache()
+
+
+def test_a_declared_model_that_no_longer_imports_opens_the_store_and_is_reported(tmp_path, capsys, caplog):
+    """A declared local model whose class was retired (its `model_ref` no longer imports)
+    is skipped with a `build/model-missing` warning when the index is rebuilt, the store
+    opens with the rest, and `models remove` can then drop it from the declaration."""
+    import logging
+
+    from sldb.api import remove_model
+
+    store, root = _declared(tmp_path, capsys)
+    declaration = load_declaration(store)
+    declaration.models.append({"name": "GhostDoc", "model_ref": "tmpdocs.models:GhostDoc", "path": "tmpdocs/models.py"})
+    save_declaration(store, declaration)
+    _wipe_index(store)
+    capsys.readouterr()
+    with caplog.at_level(logging.WARNING):
+        assert cli_main(["stores", "check", "--store", str(store)]) == 0
+    assert "build/model-missing" in caplog.text and "GhostDoc" in caplog.text
+    assert {m.name for m in load_store_index(store).models} == {"TaskDoc"}
+    caplog.clear()
+
+    report = build_store(store, root)
+    assert report["models_missing"] == [{"name": "GhostDoc", "model_ref": "tmpdocs.models:GhostDoc"}]
+    assert cli_main(["stores", "build", "--store", str(store)]) == 0
+    assert "alert: [build/model-missing] GhostDoc:" in capsys.readouterr().out
+
+    removed = remove_model(store, "GhostDoc")
+    assert removed.name == "GhostDoc" and removed.model_ref == "tmpdocs.models:GhostDoc"
+    assert [m["name"] for m in load_declaration(store).models] == ["TaskDoc"]
+
+
+def test_a_rebuild_applying_a_local_model_does_not_reopen_the_store_being_built(tmp_path, capsys, monkeypatch):
+    """While the index is rebuilt, `add_model` (and every other nested open) must use the
+    store being built, not resolve/open it again: `open_store`'s `store_exists` probe
+    reopens the index the rebuild is writing ('database is locked' in the real case)."""
+    from sldb.api.stores.index_build import build_index
+
+    store, root = _declared(tmp_path, capsys)
+    _wipe_index(store)
+
+    def _boom(_path, _extra=None):
+        raise AssertionError("store_exists probed the index while it was being built")
+
+    with monkeypatch.context() as mp:
+        mp.setattr("sldb.api.stores.open_store.store_exists", lambda _p: _boom(_p))
+        mp.setattr("sldb.api.stores.store_discovery.store_exists", lambda _p: _boom(_p))
+        build_index(store, root)
+    assert {m.name for m in load_store_index(store).models} == {"TaskDoc"}
+    assert tracked_rows(store, root) == [("TaskDoc", "task.md", "task")]
 
 
 def test_a_declared_store_that_was_not_built_is_built_on_its_next_open(tmp_path, capsys):

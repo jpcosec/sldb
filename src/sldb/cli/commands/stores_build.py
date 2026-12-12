@@ -21,6 +21,17 @@ from sldb.cli.commands.stores_build_generators import run_generators
 from sldb.cli.commands.stores_link_alert import link_missing_what
 from sldb.cli.output_format import emit
 from sldb.api.stores.store_context import get_store_context
+from sldb.core.finding import alert
+
+
+def model_missing_what(model: dict[str, str]) -> str:
+    """The `build/model-missing` alert text: it names the declared `model_ref`."""
+    return f"declared model_ref {model['model_ref']} cannot be imported; the build goes on without it"
+
+
+def model_missing_alert(model: dict[str, str]) -> dict:
+    """The `build/model-missing` finding for one declared model that no longer imports."""
+    return alert("build/model-missing", model["name"], model_missing_what(model), "remove it from the declaration (`sldb models remove`) or restore the model class").as_dict()
 
 
 def declare_command(args: Any) -> int:
@@ -62,9 +73,10 @@ def _build_in_place(args: Any) -> int:
 
 
 def _summary(report: dict[str, Any]) -> str:
-    counts = ", ".join(f"{k}: {len(v)}" for k, v in report.items() if isinstance(v, list) and k not in ("links_missing", "include_conflicts", "rule_errors"))
+    counts = ", ".join(f"{k}: {len(v)}" for k, v in report.items() if isinstance(v, list) and k not in ("links_missing", "models_missing", "include_conflicts", "rule_errors"))
     flagged = "".join(f"\n{key}: " + ", ".join(report[key]) for key in ("undeclared", "missing") if report[key])
     absent = "".join(f"\nalert: [build/link-missing] {link['name']}: {link_missing_what(link)}" for link in report.get("links_missing", []))
+    absent += "".join(f"\nalert: [build/model-missing] {model['name']}: {model_missing_what(model)}" for model in report.get("models_missing", []))
     conflicts = "".join(f"\nerror: [{c['code']}] {c['subject']}: {c['what']}" for c in report["include_conflicts"])
     rules = "".join(f"\nerror: [{f['code']}] {f['subject']}: {f['what']}" for f in report.get("rule_errors", []))
     return f"built: {counts}{flagged}{conflicts}{rules}{absent}"

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Iterator
 
 from sldb.api.stores.index_sources import from_declaration, from_legacy_roster
+from sldb.api.stores.store_location import StoreLocation, register_building_location, unregister_building_location
 from sldb.store.io import index_db
 from sldb.store.layout import legacy_store_index_path, store_index_path
 
@@ -46,6 +47,8 @@ def building(store_path: Path) -> Iterator[None]:
     key = str(Path(store_path).resolve())
     nested = key in _BUILDING
     _BUILDING.add(key)
+    if not nested:  # nested opens of this store reuse this location (`open_store`)
+        register_building_location(StoreLocation.at(Path(store_path).resolve()))
     try:
         yield
         if not nested:
@@ -53,6 +56,7 @@ def building(store_path: Path) -> Iterator[None]:
     finally:
         if not nested:
             _BUILDING.discard(key)
+            unregister_building_location(store_path)
 
 
 def build_index(store_path: Path, root: Path) -> None:

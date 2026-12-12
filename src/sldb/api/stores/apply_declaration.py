@@ -12,6 +12,8 @@ from pathlib import Path
 
 from sldb.api.model_registry.add_model import add_model
 from sldb.api.model_registry.inherit_model import inherit_model
+from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.core.exceptions import SLDBModelError
 from sldb.api.stores.declared_files import declared_files, rule_rows
 from sldb.api.stores.declared_includes import tracked_rows
 from sldb.api.stores.include_resolution import include_conflicts, store_bases
@@ -65,7 +67,10 @@ def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration) ->
     absent on this machine, as `apply_links` already tolerates) is skipped with a
     `build/link-missing` warning naming the model and the alias, and the rest are
     applied: opening the store to repair the link (`stores list`/`stores add`) must
-    not die building the index from the declaration. Returns only the models applied.
+    not die building the index from the declaration. A local model whose declared
+    `model_ref` no longer imports (its class was retired) is likewise skipped with a
+    `build/model-missing` warning, so the store still opens with the rest and
+    `models remove` can drop it from the declaration. Returns only the models applied.
     """
     registered = {m.name for m in load_store_index(store_path).models}
     missing = sorted((m for m in declaration.models if m["name"] not in registered), key=lambda m: bool(m.get("origin")))
@@ -78,9 +83,29 @@ def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration) ->
             inherit_model(store_path, f"{model['origin']}:{model['name']}")
         else:
             pythonpath = str(import_root(root, model["model_ref"], model.get("path", "")))
-            add_model(store_path, model["model_ref"], pythonpath, canonical=bool(model.get("canonical")))
+            try:
+                add_model(store_path, model["model_ref"], pythonpath, canonical=bool(model.get("canonical")))
+            except SLDBModelError as exc:
+                logger.warning("build/model-missing: skipping model '%s': declared model_ref '%s' cannot be imported (%s); remove it from the declaration or restore the model class", model["name"], model["model_ref"], exc)
+                continue
         applied.append(model["name"])
     return applied
+
+
+def missing_models(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[dict[str, str]]:
+    """Declared local models not registered whose `model_ref` cannot be imported, as
+    `{name, model_ref}`: an alert, not an error (the `build/model-missing` skip above)."""
+    registered = {m.name for m in load_store_index(store_path).models} if store_exists(store_path) else set()
+    missing = []
+    for model in declaration.models:
+        if model.get("origin") or model["name"] in registered:
+            continue
+        pythonpath = str(import_root(root, model["model_ref"], model.get("path", "")))
+        try:
+            resolve_model_ref(model["model_ref"], pythonpath)
+        except SLDBModelError:
+            missing.append({"name": model["name"], "model_ref": model["model_ref"]})
+    return missing
 
 
 def apply_predicates(store_path: Path, declaration: StoreDeclaration) -> bool:

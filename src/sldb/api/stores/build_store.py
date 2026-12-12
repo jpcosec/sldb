@@ -15,7 +15,7 @@ from sldb.api.stores.index_build import building
 from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 from sldb.store.io import index_db
 from sldb.api.stores.include_resolution import conflict_finding, include_conflicts
-from sldb.api.stores.apply_declaration import apply_includes, apply_links, apply_models, apply_predicates, missing_declared, missing_links, undeclared
+from sldb.api.stores.apply_declaration import apply_includes, apply_links, apply_models, apply_predicates, missing_declared, missing_links, missing_models, undeclared
 from sldb.api.stores.scaffold_store import scaffold_store
 from sldb.api.stores.store_declaration import StoreDeclaration, declared_store, load_declaration
 from sldb.api.stores.store_skeleton import write_empty_store
@@ -39,7 +39,9 @@ def build_store(store: str | Path | None, *, apply: bool = True, generate: Gener
     Returns:
         `links`, `models`, `predicates_changed`, `tracked`, `generated`, `undeclared`,
         `missing`, `links_missing` (declared links whose store is absent, `{name, path}`: an
-        alert, the build goes on), `scaffold` (`created`, `rewritten`, `present`, `conflicts`)
+        alert, the build goes on), `models_missing` (declared local models whose
+        `model_ref` cannot be imported, `{name, model_ref}`: an alert, the build goes
+        on without them), `scaffold` (`created`, `rewritten`, `present`, `conflicts`)
         `include_conflicts`: a path the include rules resolve to no single row, as a
         `store/include-conflict` error finding (`include_resolution`); that path is not tracked;
         and `rule_errors`: the `on_write` error findings of the files it tracked (each is
@@ -130,7 +132,7 @@ def _planned(store_path: Path, root: Path, declaration: StoreDeclaration) -> dic
 
 
 def _pending(store_path: Path, root: Path, declaration: StoreDeclaration, apply: bool) -> dict[str, Any]:
-    missing = {"undeclared": undeclared(store_path, root, declaration) if store_exists(store_path) else [], "missing": missing_declared(root, declaration), "links_missing": missing_links(root, declaration)}
+    missing = {"undeclared": undeclared(store_path, root, declaration) if store_exists(store_path) else [], "missing": missing_declared(root, declaration), "links_missing": missing_links(root, declaration), "models_missing": missing_models(store_path, root, declaration)}
     return {**missing, "scaffold": scaffold_store(store_path, apply=apply).lists(), "include_conflicts": _conflicts(store_path, root)}
 
 

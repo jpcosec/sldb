@@ -17,6 +17,26 @@ from sldb.store import layout
 from sldb.store.io import load_semantic_index
 from sldb.store.models import SemanticIndex
 
+#: Stores whose index this process is building right now, by resolved store path: opening
+#: one of them (a nested `open_store`, as `add_model` does while `apply_models` registers
+#: the declared models) must reuse the location being built instead of resolving and
+#: probing the index again (`store_exists` reopens the very index the build is writing).
+#: Registered by `index_build.building`, the only place that builds an index.
+_BUILDING_LOCATIONS: dict[str, StoreLocation] = {}
+
+
+def building_location(store_path: str | Path) -> StoreLocation | None:
+    """The location of `store_path` while this process builds its index, else None."""
+    return _BUILDING_LOCATIONS.get(str(Path(store_path).resolve()))
+
+
+def register_building_location(location: StoreLocation) -> None:
+    _BUILDING_LOCATIONS[str(Path(location.store_path).resolve())] = location
+
+
+def unregister_building_location(store_path: str | Path) -> None:
+    _BUILDING_LOCATIONS.pop(str(Path(store_path).resolve()), None)
+
 
 class StoreLocation(BaseModel):
     """Where a store lives once a store argument (path, alias or nothing) has been resolved."""
