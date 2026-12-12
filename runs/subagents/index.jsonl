@@ -226,3 +226,4 @@
 {"task_id": "task-los-facts-de-import-traen-la-linea-y-las-reglas-on-check-pueden-leer-atributos-de-la-arista", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-los-nodos-de-componentes-aceptan-un-campo-propio-partition-o-x-que-layout-by-puede-leer", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-tipo-state-valida-el-arbol-de-estados-unifica-la-guarda-de-transicion-y-deja-de-sugerir-spec2viz", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-load-runtime-documents-informa-los-modelos-que-no-pudo-resolver-en-vez-de-omitirlos-en-silencio", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
