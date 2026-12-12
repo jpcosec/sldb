@@ -443,6 +443,7 @@ include:
   - desk/inbox/20261212-064654-suggestion-el-resolver-de-vistas-no-dibuja-aristas-de-campos-de-referencia-solo-relationdocs.md
   - desk/inbox/20261212-071310-suggestion-sldb-api-operaci-n-p-blica-para-saber-si-una-ruta-es-un-store-sin-exigir-el-ndice.md
   - desk/inbox/20261212-081438-suggestion-sldb-api-des-preparar-un-store-dejar-stale-un-documento-y-no-hacer-mkdir-en-cada-lectura.md
+  - desk/inbox/20261212-083440-suggestion-sldb-api-notations-13-nombres-que-specir-todav-a-toma-de-sldb-notations.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
