@@ -2,7 +2,7 @@
 
 This document captures how SLDB works today, not the downstream workflow-domain proposals that now live in the sibling `opsys` repo.
 
-Store layout checked on 2026-09-13. See the [current CLI tree](current-cli-tree.md) and [review findings](../documentation-review.md) for verified surfaces and known limits.
+Store layout: see [derived-store-boundary.md](derived-store-boundary.md) (revised 2026-12-07). See the [current CLI tree](current-cli-tree.md) and [review findings](../documentation-review.md) for verified surfaces and known limits.
 
 ## What Exists Now
 
@@ -20,35 +20,38 @@ Store layout checked on 2026-09-13. See the [current CLI tree](current-cli-tree.
 2. The Markdown engine parses templates and Markdown, extracts typed values, and renders Markdown back.
 3. Validation helpers perform roundtrip/idempotency checks.
 4. The CLI exposes library, store, link, and query workflows.
-5. The store subsystem writes YAML indexes, semantic artifacts, and Merkle-style hashes.
+5. The store subsystem maintains the derived SQLite index, semantic artifacts, and the store hashes.
 
 ## Store Shape Today
 
+The versioned declaration is `.sldb/store.yaml`; everything the index derives from the
+Markdown, the code and that declaration lives in `.sldb/core/index.sqlite` and is not
+versioned (`.sldb/core/` and the sibling `.sldb_cache/` are git-ignored; see
+[derived-store-boundary.md](derived-store-boundary.md) for the decision and its revision):
+
 ```text
 .sldb/
+  store.yaml                 versioned declaration (models, links, predicates, generators, include, policy)
   core/
-    store_index.yaml
-    models/<Model>.yaml
-    documents/<Model>.yaml
-  runtime/
-    semantic_dag.yaml
-    semantic_index.yaml
-    sections/<Model>.yaml
-    cache/
-    locks/
+    index.sqlite             derived index (ignored): documents, models, sections, semantic, edges records
+.sldb_cache/                 ignored: other derived caches (graphs, corpus, locks)
 ```
 
-Hash chain:
+Store hashes (each stated once, with its purpose and consumers, in its atom under
+[`docs/atoms/`](../atoms/store-hash.atom.md); the README table is generated from them):
 
-- `hash_c`: raw markdown content hash
-- `hash_d`: extracted field payload hash
-- `hash_b`: per-model documents index hash
-- `hash_a`: top-level store models layer hash
+- `source_hash`: SHA-256 of the document's raw Markdown text — did the text change?
+- `content_hash`: SHA-256 of the extracted field payload — did the field values change?
+- `field_hashes`: one SHA-256 per field value — which fields moved?
+- `roster_hash`: SHA-256 of the model's sorted document list (`name`, `source_hash`, `content_hash`)
+- `contract_hash`: SHA-256 of the model's contract (field schema, template and derived metadata)
+- `model_hash`: derived from `roster_hash` and `contract_hash` — did anything of this model change?
+- `store_hash`: SHA-256 of `[{name, model_hash}]` over every model — did the store change?
+- per-section hashes and the document `root_hash`: which section changed?
 
-Semantic artifacts:
-
-- `semantic_dag.yaml`: store-local semantic node graph plus explicit equivalence mappings
-- `semantic_index.yaml`: document-to-semantic-tag materialization
+Semantic artifacts are records of the same derived index (`semantic`, `semantic_dag`
+records), not separate files: the store-local semantic node graph (plus explicit
+equivalence mappings) and the document-to-semantic-tag materialization.
 
 ## Current Constraints
 

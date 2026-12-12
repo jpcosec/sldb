@@ -1,4 +1,9 @@
-"""What invalidates the edge index's caches, besides a document's own `source_hash`."""
+"""What invalidates the edge index's caches, besides a document's own `source_hash`.
+
+This module only composes cache keys. What each hash it composes is for — its purpose and
+its consumers — is stated once in its atom under `docs/atoms/` (`roster-hash.atom.md`,
+`model-hash.atom.md`, `contract-hash.atom.md`, `source-hash.atom.md`); keep it there.
+"""
 
 from __future__ import annotations
 

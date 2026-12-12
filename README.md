@@ -367,27 +367,31 @@ The store is a `.sldb/` pointer database that decouples physical file locations 
 
 ### How it works
 
-The store maintains a three-level YAML index cascade:
+The versioned declaration is `.sldb/store.yaml`; the index that carries the hashes below
+is derived — `.sldb/core/index.sqlite`, rebuilt from the Markdown, the code and that
+declaration, and not versioned (see [`docs/architecture/derived-store-boundary.md`](docs/architecture/derived-store-boundary.md)).
+The hashes form a Merkle tree: a write rehashes from the leaf up, and each level answers one
+question. The purpose and consumers of each hash are stated once, in its atom; the table
+below is generated from those atoms (regenerate it by editing the atoms, not this table).
 
-```
-.sldb/core/store_index.yaml                  ← master router; owns store_hash
-  └─ .sldb/core/models/<Name>.yaml           ← per-model node; owns model_hash
-       ├─ roster_hash   ← sha256 of the document list      (the node's first child)
-       ├─ contract_hash ← sha256 of field schema + template (the node's second child)
-       └─ .sldb/core/documents/<Name>/*.yaml ← per-document shards
-            ├─ source_hash  ← sha256 of raw .md text      (deprecated alias: hash_c)
-            └─ content_hash ← sha256 of extracted fields  (deprecated alias: hash_d)
-```
+<!-- BEGIN GENERATED: store hash purposes — source: docs/atoms/source-hash.atom.md, docs/atoms/content-hash.atom.md, docs/atoms/field-hashes.atom.md, docs/atoms/roster-hash.atom.md, docs/atoms/contract-hash.atom.md, docs/atoms/model-hash.atom.md, docs/atoms/store-hash.atom.md, docs/atoms/section-hashes.atom.md -->
+| Hash | Question it answers | Consumers | Atom |
+|------|---------------------|-----------|------|
+| `source_hash` | Did the raw Markdown text of this document change? (SHA-256 of the exact text) | `stores check` (`content_ok`); runtime-cache leaf key; `expected_source_hash` write guard; sections/edges shard stamps; view revisions; roster input | [`docs/atoms/source-hash.atom.md`](docs/atoms/source-hash.atom.md) |
+| `content_hash` | Did the extracted field values change? (SHA-256 of the payload, sorted keys) | `stores check` (`fields_ok`); the `/save` optimistic-concurrency token (`expected`/`expected_content_hash`); anchor pins; roster input | [`docs/atoms/content-hash.atom.md`](docs/atoms/content-hash.atom.md) |
+| `field_hashes` | Which fields moved, not just whether any did? (one SHA-256 per field value) | `stores check` (`changed_fields`); anchor pins; per-field consumers keyed `Model/doc#field` | [`docs/atoms/field-hashes.atom.md`](docs/atoms/field-hashes.atom.md) |
+| `roster_hash` | Did this model's document list change? (sorted `{name, source_hash, content_hash}`) | `stores check` (`roster_ok`); child of `model_hash`; incremental roster cache; edge-index cache keys (`roster_state`) | [`docs/atoms/roster-hash.atom.md`](docs/atoms/roster-hash.atom.md) |
+| `contract_hash` | Did the model's contract change though no Markdown moved? (field schema, `__template__`, family, semantics, bases, references, containment, compositions) | `stores check` (`contract_ok`); child of `model_hash`; runtime-cache document key; edges shard stamp; anchor pins | [`docs/atoms/contract-hash.atom.md`](docs/atoms/contract-hash.atom.md) |
+| `model_hash` | Did anything of this model change? (derived: SHA-256 of `{roster_hash, contract_hash}`, both persisted beside it) | child of `store_hash`; runtime-cache signature; per-model built cache; edge cache key | [`docs/atoms/model-hash.atom.md`](docs/atoms/model-hash.atom.md) |
+| `store_hash` | Did anything in the whole store change? (SHA-256 of `[{name, model_hash}]`) | `stores check` (`root_ok`); runtime-cache signature; `expected_store_hash` write precondition | [`docs/atoms/store-hash.atom.md`](docs/atoms/store-hash.atom.md) |
+| section hashes / `root_hash` | Which section of this document changed, without rehashing its sisters? (per-section SHA-256; root over head + ordered sections) | the sections index (`sections_hash` rows, `documents.root_hash`); the section rebuild | [`docs/atoms/section-hashes.atom.md`](docs/atoms/section-hashes.atom.md) |
+<!-- END GENERATED: store hash purposes -->
 
-`model_hash` is derived: `sha256(roster_hash, contract_hash)`. Both children are persisted
-next to it so a node that disagrees can be attributed to one of them — a bare "the hash moved"
-cannot tell a document that was edited from a model whose contract changed under it.
-
-Earlier stores persisted the same four values as `hash_a`..`hash_d`; the models still read
-them as deprecated aliases and write only the semantic names, so versioned KBs keep
+Older stores persisted these values under single-letter names; the models still read those
+as deprecated aliases and write only the semantic names above, so older stores keep
 loading. Run `sldb stores migrate-hashes` to rewrite a store's `.sldb/core/` once.
 
-The four hashes form a Merkle chain. `sldb stores check` walks the chain and reports fractures without modifying anything:
+`stores check` walks the tree and reports fractures without modifying anything:
 
 | Observation | Meaning |
 |-------------|---------|
@@ -414,7 +418,7 @@ microseconds per file, no reads), so an edit made behind sldb's back is seen bef
 
 | Cache | Where | Key |
 |-------|-------|-----|
-| Index cache | memory (`sldb.store.io`) | each yaml index by its file's mtime and size; loads return copies; saves that change nothing do not touch the file |
+| Index cache | memory (`sldb.store.io`) | each index record by its row revision in `.sldb/core/index.sqlite`; loads return copies; saves that change nothing do not touch the file |
 | Runtime documents | memory (`sldb.store.runtime_cache`) | the store by `store_hash` + every `model_hash` (+ the leaf stats); each extracted document by `(path, source_hash[, mtime, size], model)` |
 | Extracted payloads | `$XDG_CACHE_HOME/sldb/runtime-cache-extracted/<store>.json` | the payloads by the same leaf key, so a new process does not extract what it has already seen |
 | Built per model | `$XDG_CACHE_HOME/sldb/runtime-cache-built/<store>.json` | the semantic contribution and the sections of each model by `model_hash`; a rebuild walks only models whose documents moved |

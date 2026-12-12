@@ -60,6 +60,21 @@ archivo tiene el estado que el índice registró.
 lo lista en `derived`, con `.sldb/core/` y `.sldb_cache/` que siempre lo son para la copia de
 `stores build --check`.
 
+**Revisión de la decisión de versionar `.sldb/core/`.** La frontera del 2026-11-04 versionaba
+el YAML de `core/` para leer de git el pasado del árbol; la decisión del 2026-12-07 la
+reemplaza: el pasado se sigue leyendo de git, pero sobre los Markdown mismos (`docs history`),
+no sobre el índice, y `.sldb/core/index.sqlite` no se versiona. Los hashes que el índice
+persiste no son el registro histórico: son la invalidación del presente —diagnósticos,
+cachés, guardas de concurrencia, anclas y claves del índice de aristas— y por eso viven en
+filas derivadas que se reconstruyen, no en archivos versionados que cada escritura reescriba
+y que las sesiones en paralelo disputen al integrar. El propósito y los consumidores de cada
+hash (`source_hash`, `content_hash`, `field_hashes`, `roster_hash`, `contract_hash`,
+`model_hash`, `store_hash`, los hashes de sección y su `root_hash`) se enuncian una sola vez,
+en su átomo —empieza en `docs/atoms/source-hash.atom.md` y sigue en los demás
+`docs/atoms/*hash*.atom.md`—; la tabla del README se genera desde esos átomos y ningún otro
+documento vigente redefine esos propósitos ni usa los nombres de una letra anteriores, que
+solo quedan como alias de lectura y en el contrato v1 de la exportación semántica.
+
 ## 3. Los comandos
 
 - `sldb stores init` crea `.sldb/` con un `store.yaml` vacío y agrega las líneas `.sldb_cache/` y
