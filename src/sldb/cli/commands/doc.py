@@ -12,6 +12,7 @@ from sldb.api.documents.payload_save import save_document_payload
 from sldb.api.documents.delete_document import delete_document
 from sldb.api.documents.untrack_document import untrack_document
 from sldb.api.documents.document_lookup import find_doc
+from sldb.api.documents.document_payload import runtime_document
 from sldb.cli.commands.docs_batch import track_glob
 from sldb.store.io import load_store_index
 from sldb.core.exceptions import SLDBASTError, SLDBError
@@ -48,7 +49,13 @@ class DocCLI:
     def update(self, args: Any) -> int:
         sp, root = get_store_context(args.store)
         m_entry, _m_idx, doc = find_doc(sp, root, load_store_index(sp), args.doc)
-        save_document_payload(sp, m_entry.name, doc.name, self._parse_payload(args.payload), args.pythonpath)
+        payload = self._parse_payload(args.payload)
+        if getattr(args, "merge", False):
+            # First level only: the given keys replace theirs whole; the rest of the
+            # current payload is kept, then saved with the usual validation and rules.
+            current = runtime_document(sp, args.pythonpath, f"{m_entry.name}/{doc.name}").payload
+            payload = {**current, **payload}
+        save_document_payload(sp, m_entry.name, doc.name, payload, args.pythonpath)
         emit({"updated": doc.name, "model": m_entry.name, "path": doc.path}, getattr(args, "format", "text"), f"Updated '{doc.name}'")
         return 0
 

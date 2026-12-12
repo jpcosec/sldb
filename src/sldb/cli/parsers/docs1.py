@@ -35,6 +35,7 @@ def _update(s):
     u.add_argument("payload", help="Data file or inline YAML/JSON")
     u.add_argument("--store", help="Store path")
     u.add_argument("--pythonpath", help="Project path")
+    u.add_argument("--merge", action="store_true", help="Apply the payload over the document's current payload (first level only) instead of replacing it")
     add_format(u)
 
 def _untrack(s):

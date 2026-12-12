@@ -25,8 +25,31 @@ def check_store(args: Any) -> int:
         return 1
     res = diagnose_store(sp, resolve_model_ref, root, pythonpath=args.pythonpath, derived=derived_prefixes(sp))
     findings = all_findings(res, sp, root, args.pythonpath)
+    models = getattr(args, "model", None) or None
+    if models:
+        # Filter after computing the report, without changing the diagnosis: only findings
+        # whose subject is one of those models or one of its documents are reported (and
+        # judged by the exit code / `--apply`); the diagnosis shown is scoped to them too.
+        findings = _for_models(findings, models)
+        res = _only_models(res, models)
     _print(res, findings, args.format, getattr(args, "quiet", False))
     return exit_after_apply(findings, sp, args)
+
+
+def _for_models(findings: list, models: list[str]) -> list:
+    wanted = set(models)
+    return [f for f in findings if f.subject in wanted or any(f.subject.startswith(f"{m}:") for m in wanted)]
+
+
+def _only_models(res: Any, models: list[str]) -> Any:
+    """The diagnosis scoped to `models` for display: the root hash signs every model, so it is
+    not attributable to the filtered ones and does not appear in a filtered report."""
+    from copy import copy
+
+    scoped = copy(res)
+    scoped.models = [m for m in res.models if m.name in set(models)]
+    scoped.root_ok = True
+    return scoped
 
 
 def _unbuilt(sp: Any, fmt: str) -> bool:

@@ -44,6 +44,22 @@ def test_save_document_payload_refuses_unknown_documents_and_models(api_store):
         api.save_document_payload(api_store.store, "NopeDoc", "login", PAYLOAD, api_store.pythonpath)
 
 
+def test_docs_update_merge_mixes_a_partial_payload_with_the_current_one(api_store):
+    """`docs update --merge` applies the given keys (first level) over the document's current
+    payload and saves it with the usual validation; without `--merge` the partial payload fails."""
+    from sldb.cli import main as cli_main
+
+    args = ["docs", "update", "login", '{"status": "closed", "tags": ["billing"]}', "--store", str(api_store.store), "--pythonpath", api_store.pythonpath]
+    with pytest.raises(SystemExit):
+        cli_main(args)
+    assert cli_main([*args, "--merge"]) == 0
+    docs = load_runtime_documents(api_store.store, api.resolve_model_ref, api_store.pythonpath)
+    payload = next(d.payload for d in docs if d.name == "login")
+    assert payload["title"] == "Broken login"  # kept from the current payload
+    assert payload["status"] == "closed"  # applied from the partial payload
+    assert payload["tags"] == ["billing"]  # a given key replaces its value whole
+
+
 def test_cli_save_payload_still_exits_with_the_message(api_store):
     doc = SimpleNamespace(model_name="TicketDoc", name="ghost")
     with pytest.raises(SystemExit, match="Doc 'ghost' not registered."):

@@ -183,6 +183,48 @@ def test_store_check_json_format(tmp_path, capsys, monkeypatch):
     assert data["valid"] is False and [e["code"] for e in data["errors"]] == ["store/missing"]
 
 
+def test_store_check_model_filters_findings_by_subject(tmp_path, capsys, monkeypatch):
+    """`--model` (repeatable) keeps only findings whose subject is that model or one of its
+    documents: the verdict and exit code follow the filtered findings."""
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")
+    _init(tmp_path)
+    _model_add(tmp_path)
+    cli_main(["models", "add", _SETUP_REF] + _STORE_ARGS(tmp_path) + _PY_ARGS)
+    book = tmp_path / "book.md"
+    book.write_text("# My Book\n", encoding="utf-8")
+    _doc_track(tmp_path, book)
+    setup = tmp_path / "setup.md"
+    setup.write_text("# My Setup\n\n## Setup\n\nsteps\n", encoding="utf-8")
+    cli_main(["docs", "track", str(setup), "--model", "BookWithSetup"] + _STORE_ARGS(tmp_path) + _PY_ARGS)
+    book.write_text("# Changed Book\n", encoding="utf-8")
+    setup.write_text("# Changed Setup\n\n## Setup\n\nsteps\n", encoding="utf-8")
+    capsys.readouterr()
+    # Only SimpleBook: its alert remains, the other model's does not, and the exit is 0.
+    assert cli_main(["stores", "check", "--format", "json", "--model", "SimpleBook"] + _STORE_ARGS(tmp_path) + _PY_ARGS) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["valid"] is True and data["errors"] == []
+    assert [a["subject"] for a in data["alerts"]] == ["SimpleBook:book"]
+    # Repeatable: both models' findings.
+    setup.unlink()
+    assert cli_main(["stores", "check", "--format", "json", "--model", "SimpleBook", "--model", "BookWithSetup"] + _STORE_ARGS(tmp_path) + _PY_ARGS) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["valid"] is False
+    assert {e["subject"] for e in data["errors"]} == {"BookWithSetup:setup"}
+    # Text reports the filtered findings only.
+    assert cli_main(["stores", "check", "--model", "SimpleBook"] + _STORE_ARGS(tmp_path) + _PY_ARGS) == 0
+    out = capsys.readouterr().out
+    assert "SimpleBook:book" in out and "BookWithSetup" not in out
+
+
+def test_store_check_for_models_keeps_the_model_itself_and_its_documents():
+    """The filter keeps a finding whose subject is the model itself as well as one of its documents."""
+    from sldb.cli.commands.store_check import _for_models
+    from sldb.core.finding import alert
+
+    findings = [alert("x/y", subject, "what") for subject in ("SimpleBook", "SimpleBook:book", "Other:doc", "store_hash")]
+    assert [f.subject for f in _for_models(findings, ["SimpleBook"])] == ["SimpleBook", "SimpleBook:book"]
+
+
 # ── store update ──────────────────────────────────────────────────────────────
 
 
