@@ -43,6 +43,11 @@ por operación, así que esta tabla los cita como fuente de la columna CLI y no 
 Si JP aprueba la tabla, lo que sigue es que sea datos del store, revisados por reglas, y no
 Markdown; queda abierto con qué modelo.
 
+Los verbos que un paquete consumidor registra con `sldb --extension` (ver
+[`cli-extension.md`](cli-extension.md)) no son operaciones de sldb y no aparecen en esta
+tabla: `tests/test_command_taxonomy.py` compara la tabla con el parser integrado, construido
+sin extensiones, así que esos verbos ni faltan ni sobran aquí.
+
 ## Operaciones
 
 ### Texto sin store

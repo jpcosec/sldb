@@ -33,6 +33,11 @@ Other commands:
   selfdoc                     Scan, sync, and check code-derived CLI reference
   legacy                      Address surface: ls/get/glob/find over st.{Model}.doc.field
 
+A consumer package registers its own verbs with the global, repeatable
+`--extension MODULE:FUNCTION` (taken before the verb):
+`sldb --extension my_package.cli:register <verb> ...` — see
+`docs/architecture/cli-extension.md`.
+
 Use `sldb help` for the full onboarding help, `sldb find --help` for query examples,
 and `sldb docs --help` for document lifecycle details.
 """
