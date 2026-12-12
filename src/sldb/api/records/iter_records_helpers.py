@@ -2,6 +2,9 @@ import logging
 from pathlib import Path
 from sldb.store.io import load_models_index, load_sections_index
 from sldb.store.layout import project_root
+from sldb.store.query import load_runtime_documents
+from sldb.api.documents.invalid_document import InvalidDocument
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.records.search_record import SearchRecord
 from .flatten import flatten_payload
 from .map_fields import _map_fields_to_sections
@@ -11,6 +14,15 @@ from .extract import extract_sections
 from .iter_records_docs import _process_existing_doc
 
 logger = logging.getLogger(__name__)
+
+def _load_runtime_docs(store_path, pythonpath, include_linked, rejected):
+    """Runtime documents, tolerantly when federated: a document its model rejects is left
+    out and, when `rejected` is given, added to it as an InvalidDocument (store, path,
+    model); a local read loads strictly and still raises on such a document."""
+    skipped: list[tuple[str, str, str, str]] = []
+    docs = load_runtime_documents(store_path, resolve_model_ref, pythonpath, include_linked=include_linked, accepted_only=include_linked, rejected=skipped if include_linked else None)
+    if rejected is not None: rejected.extend(InvalidDocument(*r) for r in skipped)
+    return docs
 
 def _load_model_sections(store_index, root, rebuild):
     model_sections = {}

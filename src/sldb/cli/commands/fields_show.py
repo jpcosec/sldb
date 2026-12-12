@@ -6,6 +6,7 @@ from sldb.api.stores.store_context import get_store_context
 from sldb.api.model_registry.load_registered_model import registered_model
 from sldb.cli.commands.fields_target import parse_model_target, resolve_doc_target
 from sldb.api.records import query_field_records
+from sldb.cli.warning_output import warn_rejected_documents
 
 def show_field(args: Any) -> int:
     target = args.target.strip("/")
@@ -53,6 +54,8 @@ def _print_result(data: dict[str, Any], fmt: str) -> None:
     else: print(json.dumps(data, indent=2))
 
 def query_field(args: Any) -> int:
-    rows = query_field_records(args.store, args.pythonpath, args.field, include_linked=args.global_scope)
+    rejected = [] if args.global_scope else None
+    rows = query_field_records(args.store, args.pythonpath, args.field, include_linked=args.global_scope, rejected=rejected)
+    if rejected: warn_rejected_documents(rejected)
     _print_result({"results": rows}, args.format)
     return 0 if rows else 1

@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import logging
 import sys
+from collections.abc import Iterable
+from typing import Any
 
 _FORMAT = "[%(levelname)s] %(message)s"
 
@@ -35,6 +37,15 @@ class _StderrHandler(logging.StreamHandler):
     def format(self, record: logging.LogRecord) -> str:
         record.levelname = record.levelname.lower()
         return super().format(record)
+
+
+def warn_rejected_documents(rejected: Iterable[Any]) -> None:
+    # Each item is an `InvalidDocument` (path, model, error, store).
+    """One stderr warning per document a federated read left out because its model rejects
+    it, naming its store, path and model: stdout keeps only the valid documents' results."""
+    for document in rejected:
+        print(f"warning: skipping invalid document {document.path} in store '{document.store}' "
+              f"(model {document.model}): {document.error}", file=sys.stderr)
 
 
 def install_warning_handler() -> None:

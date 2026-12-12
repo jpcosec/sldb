@@ -96,7 +96,7 @@ def _raising(store_path: Path, pythonpath: str | None, include_linked: bool) -> 
 def _skipping(store_path: Path, pythonpath: str | None, include_linked: bool) -> RuntimeDocuments:
     """The load with each rejected document left out and named (uncached, as `stores check`), and
     each model that does not resolve named with its original exception."""
-    rejected: list[tuple[str, str, str]] = []
+    rejected: list[tuple[str, str, str, str]] = []
     unresolved: list = []
     documents = _load_runtime_documents(store_path, resolve_model_ref, pythonpath, include_linked=include_linked, accepted_only=True, rejected=rejected, unresolved=unresolved)
     return RuntimeDocuments(documents=documents, invalid=[InvalidDocument(*r) for r in rejected], unresolved_models=[UnresolvedModel(*r) for r in unresolved])

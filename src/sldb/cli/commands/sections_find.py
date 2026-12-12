@@ -4,6 +4,7 @@ from sldb.cli.commands.find_filter import where_matches
 from typing import Any
 import yaml
 from sldb.api.records import iter_search_records, search_records
+from sldb.cli.warning_output import warn_rejected_documents
 
 class FindSectionsCLI:
     def run(self, args: Any) -> int:
@@ -12,14 +13,10 @@ class FindSectionsCLI:
         return self._format_find_payload(payload, args.format)
 
     def _get_find_matches(self, args: Any) -> list:
-        records = iter_search_records(
-            args.store, args.pythonpath,
-            include_linked=getattr(args, "global_scope", False), rebuild=getattr(args, "rebuild", False),
-        )
-        matched = search_records(
-            records, args.term, search_in=args.search_in,
-            regex=args.regex, fuzzy=args.fuzzy, kinds={"section"},
-        )
+        rejected = [] if getattr(args, "global_scope", False) else None
+        records = iter_search_records(args.store, args.pythonpath, include_linked=rejected is not None, rebuild=getattr(args, "rebuild", False), rejected=rejected)
+        warn_rejected_documents(rejected or [])
+        matched = search_records(records, args.term, search_in=args.search_in, regex=args.regex, fuzzy=args.fuzzy, kinds={"section"})
         return self._filter_find_where(matched, args)
 
     def _filter_find_where(self, matched: list, args: Any) -> list:

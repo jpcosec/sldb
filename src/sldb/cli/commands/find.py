@@ -3,6 +3,7 @@ from typing import Any
 from sldb.api.records import iter_search_records, search_records, SearchRecord
 from sldb.api.where import where_records
 from sldb.cli.commands.find_format import FindFormatter
+from sldb.cli.warning_output import warn_rejected_documents
 from sldb.store.graph.language.predicate_parser import parse_predicate
 
 class FindCLI:
@@ -18,6 +19,8 @@ class FindCLI:
 
     def _get_matches(self, args: Any) -> list[SearchRecord]:
         rebuild = getattr(args, "rebuild", False)
-        records = iter_search_records(args.store, args.pythonpath, include_linked=args.global_scope, rebuild=rebuild)
+        rejected = [] if args.global_scope else None
+        records = iter_search_records(args.store, args.pythonpath, include_linked=args.global_scope, rebuild=rebuild, rejected=rejected)
+        if rejected: warn_rejected_documents(rejected)
         kinds = {args.type} if args.type != "all" else None
         return search_records(records, args.term, search_in=args.search_in, regex=args.regex, fuzzy=args.fuzzy, kinds=kinds)

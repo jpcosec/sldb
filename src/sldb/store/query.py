@@ -54,7 +54,7 @@ def _note_unresolved(unresolved, m, s_name: str, s_path: Path, errors: list) -> 
         unresolved.append((m.name, m.model_ref, s_name, str(s_path), errors[-1]))
 
 
-def _load_one(s_path: Path, s_name: str, resolver, p_path, codec: StoreCodec = default_codec, accepted_only: bool = False, rejected: list[tuple[str, str, str]] | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
+def _load_one(s_path: Path, s_name: str, resolver, p_path, codec: StoreCodec = default_codec, accepted_only: bool = False, rejected: list[tuple[str, str, str, str]] | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
     root, docs = project_root(s_path), []
     load = partial(load_accepted, _load_doc, rejected=rejected) if accepted_only else _load_doc
     for m in load_store_index(s_path).models:
@@ -78,11 +78,11 @@ def _load_store_docs(s_path: Path, s_name: str, resolver, p_path, codec, accepte
     return docs
 
 
-def load_runtime_documents(store_path: Path, resolve_model_ref, pythonpath: str | None = None, include_linked: bool = False, codec: StoreCodec = default_codec, store_name: str = "local", accepted_only: bool = False, rejected: list[tuple[str, str, str]] | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
+def load_runtime_documents(store_path: Path, resolve_model_ref, pythonpath: str | None = None, include_linked: bool = False, codec: StoreCodec = default_codec, store_name: str = "local", accepted_only: bool = False, rejected: list[tuple[str, str, str, str]] | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
     """The store's tracked documents, extracted; cached by their files' state under the default
     codec (the list is fresh per call, the documents shared). `store_name` is the alias a linked
     store read alone carries. `accepted_only` (uncached, as `stores check`) leaves out documents
-    their model rejects, adding each to `rejected` as (path, model, message) when given; models
+    their model rejects, adding each to `rejected` as (path, model, message, store) when given; models
     that do not resolve are added to `unresolved` when given as (model, model_ref, store name,
     store path, original exception), and a partial load is not left cached."""
     def one(path: Path, name: str) -> list[RuntimeDocument]:
