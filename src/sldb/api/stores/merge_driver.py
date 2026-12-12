@@ -2,9 +2,10 @@
 
 A derived index (`core/store_index.yaml`, `core/models/*.yaml`) keeps the current branch's
 version (`%A`), with the store index also registering what only the other branch registered;
-its hashes are put right afterwards by `sldb stores rebuild-index`. `store.yaml` joins both
-branches' `include` rules (and links, models and predicates). Any other file is a real
-conflict: exit 1 and git marks it as usual."""
+its hashes are put right afterwards by `sldb stores rebuild-index`. `store.yaml` merges both
+branches three-way against the base (`%O`): an entry one side removed does not come back, and
+what either side added appears (without a readable base, the plain union). Any other file is a
+real conflict: exit 1 and git marks it as usual."""
 
 from __future__ import annotations
 
@@ -35,14 +36,17 @@ def merge_driver(base: str, current: str, other: str, merged_path: str) -> int:
         return 1
     if kind == "model":
         return 0
-    return _merge_into(Path(current), Path(other), kind)
+    return _merge_into(Path(base), Path(current), Path(other), kind)
 
 
-def _merge_into(current: Path, other: Path, kind: str) -> int:
+def _merge_into(base: Path, current: Path, other: Path, kind: str) -> int:
     ours, theirs = _load(current), _load(other)
     if ours is None or theirs is None:
         return 0 if kind == "index" else 1  # an unreadable index: rebuild-index repairs it
-    merged = merge_index_data(ours, theirs) if kind == "index" else merge_declaration_data(ours, theirs)
+    if kind == "index":
+        merged = merge_index_data(ours, theirs)
+    else:
+        merged = merge_declaration_data(ours, theirs, _load(base))  # None (missing/unreadable base): two-way union
     if merged != ours:
         current.write_text(_dump(merged, kind), encoding="utf-8")
     return 0
