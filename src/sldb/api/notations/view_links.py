@@ -48,12 +48,38 @@ def _relation_links(docs: dict, node_refs: list[str], links: tuple, wanted: set[
     return sorted(out, key=lambda l: (l["order"], l["doc"] or ""))
 
 
-def collect_links(docs: dict, node_refs: list[str], links: list[dict], relation_refs, notation_ref: str, palette) -> tuple[list, list]:
-    """`(links, skipped)` of the view: `contains` links first, then relation links."""
+REFERENCES_RELATION = "references"
+
+
+def _reference_links(reference_edges: list[tuple[str, str, str]], by_relation: dict, palette, drawn: set[tuple[str, str, str]]) -> list:
+    """One link per declared-reference edge, when the notation declares a link for `references`.
+
+    `reference_edges` are `(source, target, field)` plain refs from the edge index; an edge a
+    RelationDoc already drew (same endpoints and relation) is not drawn twice."""
+    link = by_relation.get(REFERENCES_RELATION)
+    if link is None:
+        return []
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    for source, target, field in reference_edges:
+        if (source, target) in seen or (source, target, REFERENCES_RELATION) in drawn:
+            continue
+        seen.add((source, target))
+        rp = {"relation_type": REFERENCES_RELATION, "field": field, "attributes": {"field": field}}
+        out.append(link_view(source, target, link, rp, None, palette))
+    return sorted(out, key=lambda l: (l["order"], l["doc"] or ""))
+
+
+def collect_links(docs: dict, node_refs: list[str], links: list[dict], relation_refs, notation_ref: str, palette, reference_edges: list[tuple[str, str, str]] | None = None) -> tuple[list, list]:
+    """`(links, skipped)` of the view: `contains` links first, then relation links, then declared-reference links."""
     by_relation = {l["payload"]["relation"]: l for l in links if l["payload"]["relation"] != ANY_RELATION}
     wildcard = next((l for l in links if l["payload"]["relation"] == ANY_RELATION), None)
     skipped: list[str] = []
     out = _contains_links(docs, node_refs, by_relation.get("contains"), palette, skipped)
     wanted = set(relation_refs) if relation_refs is not None else None
-    out.extend(_relation_links(docs, node_refs, (by_relation, wildcard), wanted, notation_ref, palette, skipped))
+    relation_links = _relation_links(docs, node_refs, (by_relation, wildcard), wanted, notation_ref, palette, skipped)
+    out.extend(relation_links)
+    if wanted is None and reference_edges:
+        drawn = {(l["source"], l["target"], l["relation"]) for l in relation_links}
+        out.extend(_reference_links(reference_edges, by_relation, palette, drawn))
     return out, skipped

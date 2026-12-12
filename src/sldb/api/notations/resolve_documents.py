@@ -6,11 +6,34 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.notations.fragments import fragments_of
+from sldb.api.notations.projection_constants import DOCUMENT_PREFIX
 from sldb.api.notations.legend import legend
 from sldb.api.notations.node_view import node_view, pick_glyph
 from sldb.api.notations.notation_context import notation_context
 from sldb.api.notations.store_docs import load_docs
-from sldb.api.notations.view_links import collect_links
+from sldb.api.notations.view_links import REFERENCES_RELATION, collect_links
+
+def _plain(ref: str) -> str:
+    """The `Model:name` of an edge-index document id; anything else stays as it is."""
+    return ref[len(DOCUMENT_PREFIX) :] if ref.startswith(DOCUMENT_PREFIX) else ref
+
+
+def _reference_edges(store_path: Path, node_refs: list[str], links: list) -> list[tuple[str, str, str]]:
+    """`(source, target, field)` declared-reference edges of the edge index inside the view.
+
+    Only read when the notation declares a link for `references`: those edges are the ones a
+    field the model declared in `__references__` contributes (they carry the field name)."""
+    if not any(link["payload"].get("relation") == REFERENCES_RELATION for link in links):
+        return []
+    import sldb.api as api
+
+    in_view = set(node_refs)
+    return [
+        (_plain(e.source), _plain(e.target), str(e.metadata.get("field") or ""))
+        for e in api.load_edge_index(store_path, include_linked=False).edges
+        if e.relation == REFERENCES_RELATION and e.metadata.get("field")
+        and _plain(e.source) in in_view and _plain(e.target) in in_view
+    ]
 
 
 def _nodes(docs: dict, node_refs: list[str], np_: dict, glyphs: list, spec_style: dict | None, palette: dict | None) -> list:
@@ -75,5 +98,6 @@ def resolve_documents(
     if not strict:
         node_refs, gaps = _split_gaps(docs, node_refs, glyphs)
     nodes = _nodes(docs, node_refs, np_, glyphs, spec_style, palette)
-    out_links, skipped = collect_links(docs, node_refs, links, relation_refs, ref, palette)
+    reference_edges = _reference_edges(Path(store), node_refs, links) if relation_refs is None else []
+    out_links, skipped = collect_links(docs, node_refs, links, relation_refs, ref, palette, reference_edges=reference_edges)
     return _result(ref, np_, nodes, out_links, skipped, glyphs, links, palette, gaps)
