@@ -362,7 +362,7 @@ def test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_
     assert cli_main(["stores", "add", str(owner / ".sldb"), "--name", "owner", "--store", str(store)]) == 0
     capsys.readouterr()
     assert [(s["name"], s["status"]) for s in store_links(store)] == [("owner", "ok")]
-    assert build_store(store, root)["models"] == ["OwnerDoc"]
+    assert "OwnerDoc" in {m.name for m in load_store_index(store).models}  # linking applies what the absent link skipped, no `stores build` needed
 
 
 def test_a_declared_store_that_was_not_built_is_built_on_its_next_open(tmp_path, capsys):

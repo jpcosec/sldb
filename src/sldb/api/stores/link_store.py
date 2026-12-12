@@ -45,7 +45,27 @@ def link_store(store: str | Path | None, other_store: str | Path, name: str | No
     if replace and any(s.name == link_name for s in load_store_index(location.store_path).stores):
         drop_link(location.store_path, link_name)
     path = record_store_link(location.store_path, location.project_root, other, link_name, raw=raw)
+    _apply_declared_from(location.store_path, location.project_root, link_name)
     return LinkedStore(name=link_name, path=path)
+
+
+def _apply_declared_from(store_path: Path, root: Path, link_name: str) -> None:
+    """Inherit the declared models that come from `link_name` and track their declared files.
+
+    A store opened while that link was absent skipped those models (`build/link-missing`);
+    linking it now applies them and the declared includes, so repairing the link is enough
+    and no separate `stores build` is needed.
+    """
+    from sldb.api.stores.apply_declaration import apply_includes, apply_models  # apply_declaration imports this module
+    from sldb.api.stores.store_declaration import declaration_path, load_declaration
+
+    if not declaration_path(store_path).is_file():
+        return
+    declaration = load_declaration(store_path)
+    registered = {m.name for m in load_store_index(store_path).models}
+    if any(m.get("origin") == link_name and m["name"] not in registered for m in declaration.models):
+        apply_models(store_path, root, declaration)
+        apply_includes(store_path, root, declaration)
 
 
 def _check_other_exists(other: Path) -> None:

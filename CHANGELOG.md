@@ -4,6 +4,7 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- `sldb stores add` aplica los modelos declarados que vienen del vínculo recién agregado y sus includes: un store abierto mientras ese vínculo faltaba los había saltado, y repararlo ya no exige un `stores build` aparte. Test: `tests/store/test_stores_build.py::test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_or_add`.
 - `sldb serve` acepta el selector `Tipo/nombre` en `GET /document`, `GET /document/ir`, `GET /document/segments` y `POST /save` (simple y por lote): dos documentos homónimos en modelos distintos se abren y se guardan cada uno, y el lote resuelve cada cambio contra su propio modelo en vez del primer nombre que cargó. Test: `tests/test_serve_tipo_nombre.py`.
 - Un vínculo declarado cuyo destino falta en esta máquina ya no rompe `apply_models` (ni, a través de la construcción del índice al abrir, `stores list`/`stores add`): el modelo heredado de ese origen se omite con un aviso `build/link-missing` que nombra el modelo y el alias, los modelos que sí resuelven se aplican igual, y `store_links`/`stores list` muestran el vínculo declarado no registrado como `missing`, para que `stores add` pueda repararlo. Test: `tests/store/test_stores_build.py::test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_or_add`.
 
