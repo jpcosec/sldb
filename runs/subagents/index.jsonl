@@ -222,3 +222,4 @@
 {"task_id": "task-sldb-notations-validate-rechaza-un-yaml-con-una-clave-duplicada-en-vez-de-quedarse-con-la-ultima", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-error-de-builtin-tag-namespace-nombra-el-comando-para-declarar-el-namespace-y-store-yaml-marca-ta", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-start-y-end-son-opcionales-en-las-specs-de-actividad-diagramas-que-son-un-lazo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-los-padres-y-equivalencias-de-tags-declarados-a-mano-viven-en-un-archivo-versionado-no-solo-en-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

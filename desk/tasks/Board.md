@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T01:47:46Z'
+  at: '2026-12-12T02:08:55Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -65,7 +65,6 @@ tasks:
 - desk/tasks/task-los-facts-de-import-traen-la-linea-y-las-reglas-on-check-pueden-leer-atributos-de-la-arista.md
 - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
 - desk/tasks/task-el-tipo-state-valida-el-arbol-de-estados-unifica-la-guarda-de-transicion-y-deja-de-sugerir-spec2viz.md
-- desk/tasks/task-los-padres-y-equivalencias-de-tags-declarados-a-mano-viven-en-un-archivo-versionado-no-solo-en-sldb.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
 # List of pill-xxx paths
 pills:
@@ -167,5 +166,4 @@ _Generated from the task references above._
 - Los facts de import traen la línea y las reglas on_check pueden leer atributos de la arista [draft] - Los hechos de módulo exponen imports como {module, line} (o span equivalente) en attrs, y una cláusula on_check puede leer los atributos de la arista rel:<tipo> y tener un RelationDoc como sujeto.
 - Proyectar un documento desde átomos: generar el doc desde transclusiones, chequearlo contra docs compose y proyectar una sección [draft] - Un comando proyecta el doc desde la fuente de transclusiones trackeada hacia el destino declarado, un chequeo compara lo commiteado con `sldb docs compose`, y se puede proyectar una sola sección.
 - El tipo state valida el árbol de estados, unifica la guarda de transición y deja de sugerir spec2viz [draft] - El validador de state rechaza contains mal formado, más de una inicial por región y un final inalcanzable; la guarda de transición queda en un solo campo en state y sequence; el mensaje de error dice «specir diagram schema».
-- Los padres y equivalencias de tags declarados a mano viven en un archivo versionado, no solo en .sldb_cache [draft] - Verificado si borrar .sldb_cache pierde padres/equivalencias declarados; si se pierden, esa declaración vive en un archivo versionado y la caché se reconstruye desde él.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
