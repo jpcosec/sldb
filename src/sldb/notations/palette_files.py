@@ -6,11 +6,11 @@ from pathlib import Path
 
 import yaml
 
+from sldb.core.unique_yaml import UniqueKeyLoader
 from sldb.notations.errors.validation_error import ValidationError
 from sldb.notations.palette_checks import check_palette
 from sldb.notations.palette_constants import DEFAULT_PALETTE, PALETTES_DIR
 from sldb.notations.palette_spec import PaletteSpec
-from sldb.selfdoc.unique_yaml import UniqueKeyLoader
 
 
 def builtin_palettes() -> dict[str, Path]:

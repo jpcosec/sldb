@@ -6,8 +6,8 @@ from pathlib import Path
 
 import yaml
 
+from sldb.core.unique_yaml import UniqueKeyLoader
 from sldb.notations.exceptions import ParseError
-from sldb.selfdoc.unique_yaml import UniqueKeyLoader
 
 
 def read_raw(path: Path) -> dict:

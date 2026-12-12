@@ -6,11 +6,11 @@ from pathlib import Path
 
 import yaml
 
+from sldb.core.unique_yaml import UniqueKeyLoader
 from sldb.notations.errors.validation_error import ValidationError
 from sldb.notations.notation_constants import NOTATIONS_DIR
 from sldb.notations.notation_spec import NotationSpec
 from sldb.notations.notation_style_check import check_notation_style
-from sldb.selfdoc.unique_yaml import UniqueKeyLoader
 
 
 def builtin_notations() -> dict[str, Path]:
