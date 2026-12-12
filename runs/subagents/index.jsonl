@@ -274,3 +274,4 @@
 {"task_id": "task-un-modelo-declarado-que-ya-no-se-puede-importar-no-deja-el-store-sin-abrir-y-reconstruir-el-indice-n", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-las-filas-de-una-vista-traen-campos-que-son-listas-de-modelos-anidados", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-docs-track-canonical-un-markdown-escrito-a-mano-se-lleva-a-su-render-can\u00f3nico-con-el-diff-a-la", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-el-listado-de-specs-y-vistas-de-sldb-serve-trae-la-cobertura-de-atomos-de-cada-una", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
