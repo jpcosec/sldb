@@ -46,12 +46,12 @@ class ViewReading:
         """The ViewDoc `name` and its node: the calling store's own, else (H9) a linked one's,
         which widens the index to the linked stores."""
         try:
-            return load_view(name, self.index)
+            return load_view(name, self.index, self.store_path)
         except SLDBDocumentTargetError:
             if self.linked:
                 raise
             self.widen()
-            return load_view(name, self.index)
+            return load_view(name, self.index, self.store_path)
 
     def rules(self) -> SharedRules:
         if self._rules is None:

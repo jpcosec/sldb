@@ -37,11 +37,12 @@ def summary(name: str, view: ViewDoc) -> dict[str, Any]:
     return {"name": name, "title": view.title, "params": [p.model_dump() for p in view.params], "sections": [s.key for s in view.sections]}
 
 
-def load_view(name: str, index: Any) -> tuple[ViewDoc, Any]:
+def load_view(name: str, index: Any, store_path: Path | None = None) -> tuple[ViewDoc, Any]:
     """The composed ViewDoc `name` and its index node (`view_source.view_node`); unknown or
     ambiguous is `SLDBDocumentTargetError`, a projection view (no sections) is
-    `SLDBValidationError`, both naming it."""
-    node = view_node(index, name)
+    `SLDBValidationError`, both naming it. `store_path` says the store is unbuilt instead of
+    unknown when its index answers no view at all."""
+    node = view_node(index, name, store_path)
     view = read_view_node(node)
     if not view.sections:
         raise SLDBValidationError(f"view {name!r} is a projection view (it has no sections); use /views/projection")

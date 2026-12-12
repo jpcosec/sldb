@@ -3,14 +3,17 @@ linked store, and a composed index survives the process in the store's `.sldb_ca
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 from sldb import api
+from sldb.core.exceptions import SLDBStoreError
 from sldb.store.edge_index import compose
 from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
+from sldb.store.io import invalidate_index_cache
 from sldb.store.io.shards import invalidate_shard_cache
 
 MODULE = "sldb_h11_run_view_models"
@@ -110,6 +113,28 @@ def test_a_new_process_reads_the_composed_index_from_disk_and_a_moved_store_reco
     api.run_view(a, "wide")
     forget_process()
     assert api.run_view(a, "wide")["sections"] and len(composed) == 1
+
+
+def test_run_view_on_an_unbuilt_store_says_to_build_it_instead_of_unknown_view(linked) -> None:
+    from sldb.api.stores.store_skeleton import write_empty_store
+
+    a, _ = linked
+    write_empty_store(a)  # declared with models, but its index holds none: `store/unbuilt`
+    invalidate_index_cache()
+    forget_process()
+    with pytest.raises(SLDBStoreError, match=r"store index not built: run `sldb stores build`"):
+        api.run_view(a, "local")
+
+
+def test_the_revision_is_the_same_in_the_writing_process_and_in_a_new_one(linked) -> None:
+    a, _ = linked
+    written = api.run_view(a, "local")["revision"]
+    code = (
+        f"import sys; sys.path.insert(0, {str(a.parent.parent)!r}); "
+        f"from sldb import api; print(api.run_view({str(a)!r}, 'local')['revision'])"
+    )
+    fresh = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, cwd=str(a.parent.parent))
+    assert fresh.stdout.strip() == written
 
 
 def test_a_view_read_inside_a_failed_transaction_leaves_no_composed_file_and_rolls_back(linked) -> None:

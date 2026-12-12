@@ -17,12 +17,15 @@ def revision(store_path: Path, index: Any, row_ids: set[str], view: Any, rule_id
     """sha256 of the rows' documents' `source_hash` (sorted), the ViewDoc's and the used
     RuleDocs' `content_hash`, and the store's shards signature (an edge reaching a row from
     a new document moves the shards, not the row). `view` is the ViewDoc's index node: its
-    hash is read from the store that tracks it, a linked one included (H9)."""
+    hash is read from the store that tracks it, a linked one included (H9). The signature
+    contributes only its on-disk part (the index generation): its in-process rebuild count
+    differs between the process that wrote the store and a new one, and the revision must
+    not (H13)."""
     read = {
         "documents": sorted(source_hash(index, export_id) for export_id in row_ids),
         "view": content_hash(view_store(view), view.semantics["export_id"]),
         "rules": [content_hash(store_path, rule_id) for rule_id in sorted(set(rule_ids))],
-        "shards": shards_signature(store_path),
+        "shards": shards_signature(store_path)[1:],
     }
     return hashlib.sha256(json.dumps(read, sort_keys=True, default=list).encode("utf-8")).hexdigest()
 

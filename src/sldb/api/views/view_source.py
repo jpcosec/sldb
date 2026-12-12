@@ -10,7 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.core.exceptions import SLDBDocumentTargetError
+from sldb.api.stores.store_surroundings import unbuilt
+from sldb.core.exceptions import SLDBDocumentTargetError, SLDBStoreError
 from sldb.models.notation.view_doc import ViewDoc
 from sldb.runtime.validation import extract_model_data
 from sldb.store.layout import project_root
@@ -19,9 +20,11 @@ from sldb.store.source_guard import aggregate_text, target_text
 VIEW_MODEL = "ViewDoc"
 
 
-def view_node(index: Any, name: str) -> Any:
+def view_node(index: Any, name: str, store_path: Path | None = None) -> Any:
     """The ViewDoc node `name` means: the local one first, else the only linked one with that
-    name; `<link>:<name>` names a linked one directly. Several linked = ambiguous, an error."""
+    name; `<link>:<name>` names a linked one directly. Several linked = ambiguous, an error.
+    With `store_path`, a name no node answers on a store that was never built (`store/unbuilt`)
+    is `SLDBStoreError` telling to build it, not an unknown view."""
     local = index.node(f"{VIEW_MODEL}:{name}")
     if local is not None and local.node_type == VIEW_MODEL:
         return local
@@ -30,6 +33,8 @@ def view_node(index: Any, name: str) -> Any:
         stores = ", ".join(sorted(n.semantics["store"] for n in found))
         raise SLDBDocumentTargetError(f"Ambiguous view: {name} (linked in {stores})")
     if not found:
+        if store_path is not None and unbuilt(store_path) is not None:
+            raise SLDBStoreError("store index not built: run `sldb stores build`")
         raise SLDBDocumentTargetError(f"Unknown view: {name}")
     return found[0]
 
