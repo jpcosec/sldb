@@ -14,7 +14,7 @@ from sldb.store.io import (
 from sldb.store.io.shards import has_shards, prune_shards, save_document_shard
 from sldb.store.layout import documents_shard_path, semantic_shards_dir
 from sldb.store.semantic_dag_sync import sync_semantic_dag
-from sldb.store.semantic_doc_contribution import sync_doc_shard
+from sldb.store.semantic_doc_contribution import current_semantics, semantics_drifted, sync_doc_shard
 from sldb.store.source_read import unreadable_reason
 
 
@@ -41,7 +41,7 @@ def _sync_model(store_path, m_entry, root, resolver, py_path, report, new_tags: 
 
     m_idx = load_models_index(root / m_entry.models_index)
     key = built_cache.model_key(m_idx)
-    if built_cache.get(store_path, "semantic_shards", m_entry.name, key) is not None and (not m_idx.documents_count or has_shards(semantic_shards_dir(store_path, m_entry.name))):
+    if built_cache.get(store_path, "semantic_shards", m_entry.name, key) is not None and (not m_idx.documents_count or has_shards(semantic_shards_dir(store_path, m_entry.name))) and not semantics_drifted(m_idx, m_entry, resolver, py_path):
         return  # cached, and the shards it vouches for are still on disk
     _sync_model_docs(store_path, m_entry, m_idx, root, resolver, py_path, report, new_tags)
     built_cache.put(store_path, "semantic_shards", m_entry.name, key, True)
@@ -56,11 +56,18 @@ def _sync_model_docs(store_path, m_entry, m_idx, root, resolver, py_path, report
     shard is never read just to confirm it agrees with a source_hash that has not moved."""
     entries = {e.name: e for e in documents_hash.entries_of(store_path, m_entry.name)}
     dirty = documents_hash.dirty_names(store_path, m_entry.name, "semantic") if has_shards(semantic_shards_dir(store_path, m_entry.name)) else None  # no shards: no baseline
-    to_sync = entries.values() if dirty is None else (entries[n] for n in dirty if n in entries)
+    to_sync = _to_sync(entries, dirty, current_semantics(m_entry, resolver, py_path), m_idx, m_entry, resolver, py_path)
     for doc in to_sync:
         _sync_one(store_path, doc, m_entry, root, resolver, py_path, report, new_tags)
     prune_shards(semantic_shards_dir(store_path, m_entry.name), set(entries))
     documents_hash.clear_dirty(store_path, m_entry.name, "semantic")
+
+
+def _to_sync(entries, dirty, current, m_idx, m_entry, resolver, py_path):
+    """Documents to open: all without a trustworthy baseline or when the class's `__semantics__` drifted from the index; else the dirty ones plus those whose tags do not yet cover them."""
+    if dirty is not None and current is not None and not semantics_drifted(m_idx, m_entry, resolver, py_path, current):
+        return [d for d in entries.values() if d.name in dirty or not current <= set(d.semantic_tags or [])]
+    return list(entries.values())
 
 
 def _sync_one(store_path, doc, m_entry, root, resolver, py_path, report, new_tags: set) -> None:

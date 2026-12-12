@@ -225,3 +225,78 @@ def test_las_declaraciones_previas_en_la_cache_y_en_el_indice_se_migran_al_archi
     dag = load_semantic_dag(store)
     assert _parents_of(dag, "layer.topology") == ["type.knowledge"]  # only the declared parent is left: no rebuild re-derived "layer"
     assert dag.equivalences == {"type.knowledge.spec": ["global.spec"]}
+
+
+SEMANTICS_MODULE = "sldb_semantic_grows_models"
+
+
+def _semantics_source(extra: bool) -> str:
+    semantics = '{"board": ["tareas"]}' if not extra else '{"board": ["tareas"], "domain": ["x"]}'
+    return (
+        "from pydantic import Field\n"
+        "from sldb import StructuredNLDoc\n\n\n"
+        "class Memo(StructuredNLDoc):\n"
+        f"    __semantics__ = {semantics}\n"
+        '    __template__ = "# \u2e22rev\u2022title\u2e25\\n\\nBody.\\n"\n'
+        '    title: str = Field(description="Title.")\n'
+    )
+
+
+def _semantics_world(tmp_path):
+    """A store with one Memo document indexed under `board.tareas`; returns (store, root, module file).
+
+    The module's semantics then grow in the class file (no document text moves): the world the
+    caller finishes by running the bulk operation under test."""
+    from sldb.store.runtime_cache import invalidate_runtime_cache
+
+    module = tmp_path / f"{SEMANTICS_MODULE}.py"
+    module.write_text(_semantics_source(extra=False), encoding="utf-8")
+    sys.path.insert(0, str(tmp_path))
+    root = tmp_path / "world"
+    root.mkdir()
+    store = api.init_store(root).store_path
+    api.add_model(store, f"{SEMANTICS_MODULE}:Memo", str(tmp_path))
+    api.create_document(store, "Memo", root / "m.md", {"title": "m"}, "m", str(tmp_path))
+    module.write_text(_semantics_source(extra=True), encoding="utf-8")
+    sys.modules.pop(SEMANTICS_MODULE, None)
+    invalidate_runtime_cache()
+    invalidate_index_cache()
+    return store, root
+
+
+def _memo_tags(store, root) -> list[str]:
+    from sldb.store.io.shard_compose import compose_documents_entries, compose_semantic_documents
+    from sldb.store.layout import semantic_shard_path
+    from sldb.store.io.shards import load_semantic_shard
+
+    assert "domain.x" in load_named_semantics(store, root)
+    assert "domain.x" in load_semantic_shard(semantic_shard_path(store, "Memo", "m")).tags
+    assert "domain.x" in compose_semantic_documents(store)["m"].tags
+    return next(e.semantic_tags for e in compose_documents_entries(store, "Memo") if e.name == "m")
+
+
+def load_named_semantics(store, root) -> list[str]:
+    from sldb.store.io import load_models_index, load_store_index
+
+    entry = next(m for m in load_store_index(store).models if m.name == "Memo")
+    return load_models_index(root / entry.models_index).semantics
+
+
+@pytest.mark.parametrize("operation", ["reindex_model", "update_store_indexes"])
+def test_una_semantica_nueva_en_el_modelo_reindexa_los_documentos_sin_untrack(tmp_path, operation):
+    """`__semantics__` grew in the class while the documents' text stood still: the bulk
+    operation discards the shards whose tags do not cover the new semantics, so the already
+    tracked document carries the new tag — in the semantic shard, in its document entry and
+    in the model's recorded semantics — without untracking it."""
+    try:
+        store, root = _semantics_world(tmp_path)
+        assert "domain.x" not in load_named_semantics(store, root)
+        if operation == "reindex_model":
+            api.reindex_model(store, "Memo", str(tmp_path))
+        else:
+            api.update_store_indexes(store, str(tmp_path))
+        assert "domain.x" in _memo_tags(store, root)
+        assert api.check_store(store, root, str(tmp_path))["valid"]
+    finally:
+        sys.path.remove(str(tmp_path))
+        sys.modules.pop(SEMANTICS_MODULE, None)

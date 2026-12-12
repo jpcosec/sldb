@@ -19,7 +19,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from sldb.store.codec import StoreCodec, default_codec
-from sldb.store.semantic_tags import collect_document_semantic_tags
+from sldb.store.semantic_tags import collect_document_semantic_tags, flatten_model_semantics
 from sldb.store.source_read import read_source_text
 
 _DOC_TAGS: dict[tuple, list[str]] = {}
@@ -40,7 +40,9 @@ def _extract_tags(doc, doc_path: Path, model_type, m_name: str, codec: StoreCode
 
 
 def tags_of(doc, doc_path: Path, model_type, m_name: str, codec: StoreCodec = default_codec) -> list[str]:
-    key = (str(doc_path), doc.hash_c, model_type)
+    # The flattened semantics are part of the key: a class whose `__semantics__` grew in a
+    # long-running process (same class object, same text) must not serve the tags it made before.
+    key = (str(doc_path), doc.hash_c, model_type, tuple(flatten_model_semantics(model_type)))
     tags = _DOC_TAGS.get(key) if codec is default_codec else None
     if tags is None:
         tags = _extract_tags(doc, doc_path, model_type, m_name, codec)
