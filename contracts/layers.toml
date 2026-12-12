@@ -644,6 +644,7 @@ paths = [
   "api/documents/structural_noise_report.py",
   "api/documents/track_document_file.py",
   "api/documents/transaction_ops.py",
+  "api/documents/unresolved_model.py",
   "api/documents/untrack_document.py",
   "api/notations/store_docs.py",
   "api/records/__init__.py",

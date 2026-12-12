@@ -14,7 +14,7 @@ from sldb.store.io import (
 )
 from sldb.store.query_engine.models import RuntimeDocument
 from sldb.store.source_read import guarded_text
-from sldb.store.runtime_cache import cached_document, cached_store
+from sldb.store.runtime_cache import cached_document, cached_store, invalidate_runtime_cache
 
 
 def _resolve_path(base: Path, maybe_relative: str) -> Path:
@@ -36,45 +36,57 @@ def _load_doc(doc, root, model_type, m_entry, s_name, s_path, codec: StoreCodec 
     return cached_document(doc, root, s_path, s_name, m_entry.name, model_type, lambda: _extract_doc(doc, root, model_type, m_entry, s_name, s_path, codec))
 
 
-def _resolve_model_type(resolver, model_ref: str, p_path, store_root: Path):
-    """Resolve a model, trying the store's own project root before giving up.
-
-    Linked stores register model_refs (e.g. ``docs.models:X``) that resolve
-    relative to that store's repo root, not the caller's pythonpath. We try the
-    caller path first, then the store root, and return None if neither works so a
-    single unresolvable model does not abort a federated query.
-    """
+def _resolve_model_type(resolver, model_ref: str, p_path, store_root: Path, errors: list | None = None):
+    """Resolve a model from the caller path, then the store's project root (linked stores'
+    model_refs resolve relative to their own repo). Append each exception to `errors` when
+    given and return None if neither works, so one bad model neither aborts nor vanishes."""
     for candidate in (p_path, str(store_root)):
         try:
             return resolver(model_ref, candidate)
-        except Exception:  # noqa: BLE001 - graceful degradation across repos
+        except Exception as exc:  # noqa: BLE001 - graceful degradation across repos
+            if errors is not None: errors.append(exc)
             continue
     return None
 
 
-def _load_one(s_path: Path, s_name: str, resolver, p_path, codec: StoreCodec = default_codec, accepted_only: bool = False, rejected: list[tuple[str, str, str]] | None = None) -> list[RuntimeDocument]:
+def _note_unresolved(unresolved, m, s_name: str, s_path: Path, errors: list) -> None:
+    if unresolved is not None:
+        unresolved.append((m.name, m.model_ref, s_name, str(s_path), errors[-1]))
+
+
+def _load_one(s_path: Path, s_name: str, resolver, p_path, codec: StoreCodec = default_codec, accepted_only: bool = False, rejected: list[tuple[str, str, str]] | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
     root, docs = project_root(s_path), []
     load = partial(load_accepted, _load_doc, rejected=rejected) if accepted_only else _load_doc
     for m in load_store_index(s_path).models:
-        m_type = _resolve_model_type(resolver, m.model_ref, p_path, root)
+        m_type = _resolve_model_type(resolver, m.model_ref, p_path, root, errors := [])
         if m_type is None:
+            _note_unresolved(unresolved, m, s_name, s_path, errors)
             continue
         d_idx = load_documents_index(root / load_models_index(root / m.models_index).documents_index)
         docs.extend([d for doc in d_idx.documents if (d := load(doc, root, m_type, m, s_name, s_path, codec))])
     return docs
 
 
-def load_runtime_documents(store_path: Path, resolve_model_ref, pythonpath: str | None = None, include_linked: bool = False, codec: StoreCodec = default_codec, store_name: str = "local", accepted_only: bool = False, rejected: list[tuple[str, str, str]] | None = None) -> list[RuntimeDocument]:
-    """The tracked documents of a store, extracted. With the default codec the load is cached
-    by the state of the files it comes from (sldb.store.runtime_cache), so repeated queries
-    do not read the store again. The list is fresh per call; the documents are shared.
-    `store_name` is the name the documents carry: the alias when a linked store is read alone.
-    `accepted_only` leaves out each document its model rejects instead of raising (uncached:
-    `stores check` scans, inbox 3895e9f7 H1); with `rejected` it also adds each one left out
-    as (path relative to its project root, model, message)."""
+def _load_store_docs(s_path: Path, s_name: str, resolver, p_path, codec, accepted_only, rejected, unresolved) -> list[RuntimeDocument]:
+    mine: list = []
+    loader = lambda: _load_one(s_path, s_name, resolver, p_path, codec, accepted_only, rejected, mine)  # noqa: E731
+    try:
+        docs = cached_store(s_path, s_name, p_path, loader) if codec is default_codec and not accepted_only else loader()
+    finally:
+        if unresolved is not None: unresolved.extend(mine)
+    if mine and codec is default_codec and not accepted_only: invalidate_runtime_cache(s_path)
+    return docs
+
+
+def load_runtime_documents(store_path: Path, resolve_model_ref, pythonpath: str | None = None, include_linked: bool = False, codec: StoreCodec = default_codec, store_name: str = "local", accepted_only: bool = False, rejected: list[tuple[str, str, str]] | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
+    """The store's tracked documents, extracted; cached by their files' state under the default
+    codec (the list is fresh per call, the documents shared). `store_name` is the alias a linked
+    store read alone carries. `accepted_only` (uncached, as `stores check`) leaves out documents
+    their model rejects, adding each to `rejected` as (path, model, message) when given; models
+    that do not resolve are added to `unresolved` when given as (model, model_ref, store name,
+    store path, original exception), and a partial load is not left cached."""
     def one(path: Path, name: str) -> list[RuntimeDocument]:
-        loader = lambda: _load_one(path, name, resolve_model_ref, pythonpath, codec, accepted_only, rejected)  # noqa: E731
-        return cached_store(path, name, pythonpath, loader) if codec is default_codec and not accepted_only else loader()
+        return _load_store_docs(path, name, resolve_model_ref, pythonpath, codec, accepted_only, rejected, unresolved)
 
     return _load_federated_documents(store_path, one) if include_linked else list(one(store_path, store_name))
 

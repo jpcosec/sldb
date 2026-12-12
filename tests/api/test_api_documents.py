@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import sys
+import warnings
+
 import pytest
 from pydantic import ValidationError
 
@@ -14,6 +17,7 @@ from sldb.cli.commands.fields_save import save_payload
 from sldb.core.exceptions import SLDBError, SLDBPayloadSaveError, SLDBStoreError, SLDBValidationError
 from sldb.store.query import load_runtime_documents
 
+from sldb.store.runtime_cache import invalidate_runtime_cache
 from tests.store.invalid_memo_store import store_with_invalid  # noqa: F401 - the fixture
 
 from .conftest import PAYLOAD
@@ -115,6 +119,71 @@ def test_load_runtime_documents_raise_names_the_path_of_the_invalid_document(sto
     with pytest.raises(SLDBValidationError, match=r"(?s)^a\.md:.*status bad is not a status") as raised:
         api.load_runtime_documents(sp, py)
     assert isinstance(raised.value.__cause__, ValidationError)
+
+
+UNRESOLVED_MODULE = "sldb_doc_unresolved_check_models"
+_UNRESOLVED_MODELS = '''from pydantic import Field
+from sldb import StructuredNLDoc
+
+
+class NoteDoc(StructuredNLDoc):
+    __template__ = """---
+status: ⸢rev•status⸥
+---
+
+# ⸢rev•title⸥
+"""
+    title: str = Field(description="Title.")
+    status: str = Field(description="Status.")
+'''
+
+
+def _store_with_unresolvable_model(tmp_path):
+    """A store whose only model imported when tracked and no longer does: the module file is
+    deleted and dropped from `sys.modules`, so no candidate root can import it."""
+    module_path = tmp_path / f"{UNRESOLVED_MODULE}.py"
+    module_path.write_text(_UNRESOLVED_MODELS, encoding="utf-8")
+    sys.modules.pop(UNRESOLVED_MODULE, None)
+    invalidate_runtime_cache()
+    root = tmp_path / "world"
+    root.mkdir()
+    sp = api.init_store(root).store_path
+    py = str(tmp_path)
+    api.add_model(sp, f"{UNRESOLVED_MODULE}:NoteDoc", py)
+    api.create_document(sp, "NoteDoc", root / "note.md", {"title": "n", "status": "open"}, "note", py)
+    module_path.unlink()
+    sys.modules.pop(UNRESOLVED_MODULE, None)
+    invalidate_runtime_cache()
+    return sp, py, module_path
+
+
+def test_load_runtime_documents_skip_names_the_unresolved_model(tmp_path):
+    sp, py, _ = _store_with_unresolvable_model(tmp_path)
+    loaded = api.load_runtime_documents(sp, py, on_invalid="skip")
+    assert [d.name for d in loaded.documents] == [] and loaded.invalid == []
+    assert len(loaded.unresolved_models) == 1
+    unresolved = loaded.unresolved_models[0]
+    assert unresolved.model == "NoteDoc"
+    assert unresolved.model_ref == f"{UNRESOLVED_MODULE}:NoteDoc"
+    assert unresolved.store == "local" and unresolved.store_path == str(sp)
+    assert isinstance(unresolved.error, Exception) and UNRESOLVED_MODULE in str(unresolved.error)
+
+
+def test_load_runtime_documents_raise_warns_per_unresolved_model_and_does_not_cache_the_gap(tmp_path):
+    sp, py, module_path = _store_with_unresolvable_model(tmp_path)
+    for _ in range(2):  # twice: a partial load must not be cached as a complete one
+        with pytest.warns(UserWarning, match=UNRESOLVED_MODULE) as warned:
+            docs = api.load_runtime_documents(sp, py)
+        assert docs == []
+        message = str(warned[0].message)
+        assert f"{UNRESOLVED_MODULE}:NoteDoc" in message and "local" in message and str(sp) in message
+    module_path.write_text(_UNRESOLVED_MODELS, encoding="utf-8")  # importable again, same process
+    sys.modules.pop(UNRESOLVED_MODULE, None)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        docs = api.load_runtime_documents(sp, py)
+    assert [d.name for d in docs] == ["note"]
+    sys.modules.pop(UNRESOLVED_MODULE, None)
 
 
 def test_load_runtime_documents_default_still_returns_a_list(api_store):
