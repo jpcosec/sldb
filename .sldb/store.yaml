@@ -439,6 +439,7 @@ include:
   - desk/inbox/20261209-170300-suggestion-inicio-y-fin-opcionales-en-las-specs-de-actividad.md
   - desk/inbox/20261209-201815-suggestion-el-board-de-deskops-como-viewdoc-pura-necesita-herencia-de-documentos-y-transiciones-de-todas-las-aristas-en-las-vistas.md
   - desk/inbox/20261125-204711-suggestion-sldb-notations-validate-acept-sin-avisar-un-yaml-con-una-clave-mapeada.md
+  - desk/inbox/20261212-003204-unclear-un-worktree-de-un-repo-con-sldb-fuera-de-git-nace-sin-store.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
