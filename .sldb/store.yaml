@@ -14,9 +14,6 @@ models:
 - name: PlanDoc
   model_ref: docs.models:PlanDoc
   path: docs/models.py
-- name: SpecDoc
-  model_ref: docs.models:SpecDoc
-  path: docs/models.py
 - name: RequestDoc
   model_ref: docs.models:RequestDoc
   path: docs/models.py

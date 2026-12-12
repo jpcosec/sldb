@@ -234,24 +234,6 @@ class PlanDoc(StructuredNLDoc):
     )
 
 
-class SpecDoc(StructuredNLDoc):
-    __authority__ = "authored"
-    __semantics__ = {
-        "type": ["documentation", "spec"],
-        "workspace": ["docs", "superpowers"],
-    }
-    __template__ = """
-# ⸢rev•title⸥
-
-⸢rev•body⸥
-""".strip()
-
-    title: str = Field(description="Primary H1 heading for the spec document.")
-    body: str = Field(
-        description="Full spec body after the H1, including sections, tables, and explanatory prose."
-    )
-
-
 class RequestDoc(StructuredNLDoc):
     __authority__ = "authored"
     __semantics__ = {

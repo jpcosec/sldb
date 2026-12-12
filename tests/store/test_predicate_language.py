@@ -320,13 +320,13 @@ def test_where_over_every_document_of_a_repo_model_extracts_nothing(tmp_path, mo
     root = tmp_path / "world"
     root.mkdir()
     sp = api.init_store(root).store_path
-    api.add_model(sp, "docs.models:SpecDoc", repo)
+    api.add_model(sp, "docs.models:ArchitectureNarrativeDoc", repo)
     for name in ("alpha", "beta", "gamma"):
-        api.create_document(sp, "SpecDoc", root / f"{name}.md", {"title": name, "body": f"About {name}."}, name, repo)
+        api.create_document(sp, "ArchitectureNarrativeDoc", root / f"{name}.md", {"title": name, "body": f"About {name}."}, name, repo)
     calls = []
     original = Validator.extract
     monkeypatch.setattr(Validator, "extract", lambda self, md: calls.append(1) or original(self, md))
     invalidate_composed_edge_indexes(), invalidate_shard_cache(), invalidate_runtime_cache()
-    findings = where_findings(sp, 'model <= SpecDoc and title ~ "a"')
-    assert [(f["node"], f["holds"]) for f in findings] == [("SpecDoc:alpha", "true"), ("SpecDoc:beta", "true"), ("SpecDoc:gamma", "true")]
+    findings = where_findings(sp, 'model <= ArchitectureNarrativeDoc and title ~ "a"')
+    assert [(f["node"], f["holds"]) for f in findings] == [("ArchitectureNarrativeDoc:alpha", "true"), ("ArchitectureNarrativeDoc:beta", "true"), ("ArchitectureNarrativeDoc:gamma", "true")]
     assert calls == []
