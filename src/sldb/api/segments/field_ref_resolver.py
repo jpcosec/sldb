@@ -21,7 +21,8 @@ class FieldRefResolver:
 
     def _get_docs(self) -> list[Any]:
         if self._docs_cache is None:
-            self._docs_cache = load_runtime_documents(self.store_path, resolve_model_ref, self.pythonpath)
+            # accepted_only: a rejected neighbour does not abort resolving a field of a sound doc.
+            self._docs_cache = load_runtime_documents(self.store_path, resolve_model_ref, self.pythonpath, accepted_only=True)
         return self._docs_cache
 
     def resolve(self, ref_str: str) -> dict[str, Any]:

@@ -24,12 +24,16 @@ def runtime_document(store_path: Path, pythonpath: str | None, doc_ref: str) -> 
     """The RuntimeDocument of one doc; unknown or ambiguous refs raise SLDBDocumentTargetError.
 
     `alias:ref` reads only the store directly linked under `alias` (see `sldb.api.stores.doc_ref`);
-    a bare ref reads only the local store.
+    a bare ref reads only the local store. The load is tolerant (`accepted_only`): a document
+    its model rejects does not abort resolving a sound neighbour, and when the ref names the
+    rejected document itself the error names its path and the model's rejection, because no
+    runtime document exists for it to resolve to.
     """
     alias, ref = split_doc_ref(store_path, doc_ref)
-    docs = _scoped_documents(store_path, alias, pythonpath)
+    docs, invalid, scoped = _scoped_documents(store_path, alias, pythonpath)
     candidates = [doc for doc in docs if matches_doc_ref(ref, doc.name, doc.path, doc.model_name)]
     if not candidates:
+        _refuse_invalid(ref, invalid, scoped)
         _refuse_unread(store_path, alias, ref)
         raise SLDBDocumentTargetError(_unknown_target(doc_ref, alias))
     if len(candidates) > 1:
@@ -49,13 +53,33 @@ def _refuse_unread(store_path: Path, alias: str | None, ref: str) -> None:
             raise SLDBDocumentTargetError(line)
 
 
-def _scoped_documents(store_path: Path, alias: str | None, pythonpath: str | None) -> list[Any]:
+def _refuse_invalid(ref: str, invalid: list[tuple[str, str, str, str]], scoped: Path) -> None:
+    """A tracked document the tolerant load left out because its model rejects it: when `ref`
+    names one, fail naming its path and the rejection, not as unknown (the name comes from
+    the tracked rows, since a rejected document carries only its path and model)."""
+    if not invalid:
+        return
+    from sldb.api.stores.declared_includes import tracked_rows
+
+    names = {path: name for _model, path, name in tracked_rows(scoped, project_root(scoped))}
+    for path, model, message, _store in invalid:
+        if matches_doc_ref(ref, names.get(path, Path(path).stem), path, model):
+            raise SLDBDocumentTargetError(f"{path}: {message}")
+
+
+def _scoped_documents(store_path: Path, alias: str | None, pythonpath: str | None) -> tuple[list[Any], list[tuple[str, str, str, str]], Path]:
+    """The sound documents of the scoped store, each rejected one as (path, model, message,
+    store), and the scoped store path itself."""
     if alias is None:
-        return load_runtime_documents(store_path, resolve_model_ref, pythonpath)
-    link = find_link(store_path, alias)
-    if link["status"] != "ok":
-        raise SLDBDocumentTargetError(f"Linked store '{alias}' is {link['status']}: {link['resolved']}")
-    return load_runtime_documents(Path(link["resolved"]), resolve_model_ref, pythonpath, store_name=alias)
+        scoped, store_name = store_path, "local"
+    else:
+        link = find_link(store_path, alias)
+        if link["status"] != "ok":
+            raise SLDBDocumentTargetError(f"Linked store '{alias}' is {link['status']}: {link['resolved']}")
+        scoped, store_name = Path(link["resolved"]), alias
+    rejected: list[tuple[str, str, str, str]] = []
+    docs = load_runtime_documents(scoped, resolve_model_ref, pythonpath, accepted_only=True, rejected=rejected, store_name=store_name)
+    return docs, rejected, scoped
 
 
 def _unknown_target(doc_ref: str, alias: str | None) -> str:
