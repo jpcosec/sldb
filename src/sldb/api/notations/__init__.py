@@ -45,6 +45,27 @@ from sldb.api.notations.projection_view import (
     node_id,
     save_projection_view,
 )
+from sldb.api.notations.catalog_paths import resolve_catalog_path, split_fragment
+from sldb.models.notation.diagram_specs import (
+    ActivityDiagram,
+    ClassDiagram,
+    ComponentDiagram,
+    DeploymentDiagram,
+    MatrixDiagram,
+    ReflectionDiagram,
+    SequenceDiagram,
+    StateDiagram,
+)
+from sldb.models.notation.diagram_specs.base.base_diagram import BaseDiagram, DiagramType
+from sldb.models.notation.diagram_specs.reflection.enforcement_artifact import EnforcementArtifact
+from sldb.models.notation.diagram_specs.reflection.enforcement_fact import EnforcementFact
+from sldb.models.notation.diagram_specs.loader.any_diagram import AnyDiagram
+from sldb.models.notation.diagram_specs.catalog.diagram_store_envelope import DiagramStoreEnvelope
+from sldb.notations import AmbiguousPathError, NotationError, UnknownNotationError, UnknownReferenceError
+from sldb.notations.notation_constants import DEFAULT_NOTATIONS
+from sldb.notations.notation_files import builtin_notations
+from sldb.notations.palette_files import load_palette
+from sldb.notations.styling import resolve_style
 
 __all__ = [
     "resolve_view",
@@ -88,6 +109,30 @@ __all__ = [
     "fragment_kind",
     "FRAGMENT_KINDS",
     "node_id",
+    "ActivityDiagram",
+    "AmbiguousPathError",
+    "AnyDiagram",
+    "BaseDiagram",
+    "ClassDiagram",
+    "ComponentDiagram",
+    "DEFAULT_NOTATIONS",
+    "DeploymentDiagram",
+    "DiagramStoreEnvelope",
+    "DiagramType",
+    "EnforcementArtifact",
+    "EnforcementFact",
+    "MatrixDiagram",
+    "NotationError",
+    "ReflectionDiagram",
+    "SequenceDiagram",
+    "StateDiagram",
+    "UnknownNotationError",
+    "UnknownReferenceError",
+    "builtin_notations",
+    "load_palette",
+    "resolve_catalog_path",
+    "resolve_style",
+    "split_fragment",
 ]
 
 # `sldb.notations` es vocabulario (capa 0) y no puede importar `sldb.api`: le conectamos el parser.

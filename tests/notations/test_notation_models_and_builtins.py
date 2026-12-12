@@ -402,3 +402,87 @@ def test_refs_helper_functions():
     assert notation_ref("uml-class") == "NotationDoc:uml-class"
     assert glyph_ref("uml-class", "class") == "GlyphDoc:uml-class.class"
     assert link_ref("uml-class", "inheritance") == "LinkDoc:uml-class.inheritance"
+
+
+def test_api_notations_exports():
+    import sldb.api.notations as api_notations
+    from sldb.api.notations import (
+        ActivityDiagram,
+        AmbiguousPathError,
+        AnyDiagram,
+        BaseDiagram,
+        ClassDiagram,
+        ComponentDiagram,
+        DEFAULT_NOTATIONS,
+        DeploymentDiagram,
+        DiagramStoreEnvelope,
+        DiagramType,
+        EnforcementArtifact,
+        EnforcementFact,
+        MatrixDiagram,
+        NotationError,
+        ReflectionDiagram,
+        SequenceDiagram,
+        StateDiagram,
+        UnknownNotationError,
+        UnknownReferenceError,
+        builtin_notations,
+        load_palette,
+        resolve_catalog_path,
+        resolve_style,
+        split_fragment,
+    )
+    from sldb.api.notations.catalog_paths import resolve_catalog_path as _resolve_catalog_path
+    from sldb.api.notations.catalog_paths import split_fragment as _split_fragment
+    from sldb.models.notation.diagram_specs import ActivityDiagram as _ActivityDiagram
+    from sldb.models.notation.diagram_specs import ClassDiagram as _ClassDiagram
+    from sldb.models.notation.diagram_specs import ComponentDiagram as _ComponentDiagram
+    from sldb.models.notation.diagram_specs import DeploymentDiagram as _DeploymentDiagram
+    from sldb.models.notation.diagram_specs import MatrixDiagram as _MatrixDiagram
+    from sldb.models.notation.diagram_specs import ReflectionDiagram as _ReflectionDiagram
+    from sldb.models.notation.diagram_specs import SequenceDiagram as _SequenceDiagram
+    from sldb.models.notation.diagram_specs import StateDiagram as _StateDiagram
+    from sldb.models.notation.diagram_specs.base.base_diagram import BaseDiagram as _BaseDiagram
+    from sldb.models.notation.diagram_specs.base.base_diagram import DiagramType as _DiagramType
+    from sldb.models.notation.diagram_specs.catalog.diagram_store_envelope import DiagramStoreEnvelope as _DiagramStoreEnvelope
+    from sldb.models.notation.diagram_specs.loader.any_diagram import AnyDiagram as _AnyDiagram
+    from sldb.models.notation.diagram_specs.reflection.enforcement_artifact import EnforcementArtifact as _EnforcementArtifact
+    from sldb.models.notation.diagram_specs.reflection.enforcement_fact import EnforcementFact as _EnforcementFact
+    from sldb.notations import AmbiguousPathError as _AmbiguousPathError
+    from sldb.notations import NotationError as _NotationError
+    from sldb.notations import UnknownNotationError as _UnknownNotationError
+    from sldb.notations import UnknownReferenceError as _UnknownReferenceError
+    from sldb.notations.notation_constants import DEFAULT_NOTATIONS as _DEFAULT_NOTATIONS
+    from sldb.notations.notation_files import builtin_notations as _builtin_notations
+    from sldb.notations.palette_files import load_palette as _load_palette
+    from sldb.notations.styling import resolve_style as _resolve_style
+
+    exported = {
+        "ActivityDiagram": (ActivityDiagram, _ActivityDiagram),
+        "AmbiguousPathError": (AmbiguousPathError, _AmbiguousPathError),
+        "AnyDiagram": (AnyDiagram, _AnyDiagram),
+        "BaseDiagram": (BaseDiagram, _BaseDiagram),
+        "ClassDiagram": (ClassDiagram, _ClassDiagram),
+        "ComponentDiagram": (ComponentDiagram, _ComponentDiagram),
+        "DEFAULT_NOTATIONS": (DEFAULT_NOTATIONS, _DEFAULT_NOTATIONS),
+        "DeploymentDiagram": (DeploymentDiagram, _DeploymentDiagram),
+        "DiagramStoreEnvelope": (DiagramStoreEnvelope, _DiagramStoreEnvelope),
+        "DiagramType": (DiagramType, _DiagramType),
+        "EnforcementArtifact": (EnforcementArtifact, _EnforcementArtifact),
+        "EnforcementFact": (EnforcementFact, _EnforcementFact),
+        "MatrixDiagram": (MatrixDiagram, _MatrixDiagram),
+        "NotationError": (NotationError, _NotationError),
+        "ReflectionDiagram": (ReflectionDiagram, _ReflectionDiagram),
+        "SequenceDiagram": (SequenceDiagram, _SequenceDiagram),
+        "StateDiagram": (StateDiagram, _StateDiagram),
+        "UnknownNotationError": (UnknownNotationError, _UnknownNotationError),
+        "UnknownReferenceError": (UnknownReferenceError, _UnknownReferenceError),
+        "builtin_notations": (builtin_notations, _builtin_notations),
+        "load_palette": (load_palette, _load_palette),
+        "resolve_catalog_path": (resolve_catalog_path, _resolve_catalog_path),
+        "resolve_style": (resolve_style, _resolve_style),
+        "split_fragment": (split_fragment, _split_fragment),
+    }
+    for name, (exported_obj, original_obj) in exported.items():
+        assert name in api_notations.__all__, name
+        assert exported_obj is original_obj, name
