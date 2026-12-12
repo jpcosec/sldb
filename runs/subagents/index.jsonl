@@ -252,3 +252,4 @@
 {"task_id": "task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-notations-reexporta-los-13-nombres-de-sldb-notations-que-specir-aun-importa-por-dentro", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-mcp-es-la-puerta-publica-para-extender-el-servidor-mcp-serve-con-extensiones-niveles-de-mut", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-api-des-prepara-un-store-y-deja-stale-un-documento-y-una-lectura-no-hace-mkdir-del-directorio-d", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
