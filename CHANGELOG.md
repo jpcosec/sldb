@@ -4,6 +4,8 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- `sldb.api.store_exists(path)` responde si una ruta es un store declarado (desde `sldb.store.layout.store_exists`), sin construir ni exigir el índice derivado; acepta `str` o `Path`. Tests: `tests/api/test_api_stores.py::test_store_exists_is_true_for_a_declared_store_without_its_index_and_false_for_a_plain_folder`, `tests/test_command_taxonomy.py::test_api_matches_the_document`.
+
 - `sldb docs create --model M` acepta un flag por campo del modelo (`--<campo> <valor>`, repetible en los campos lista, con el valor convertido según el tipo del campo: entero, número, booleano —también como flag pelado—, lista u objeto YAML), solo o mezclado con un payload al que los flags completan o pisan; `docs create --model M --help` lista los campos de M con su default y su pattern, y un flag que no es un campo del modelo es error. `FieldDescription` trae además `default` (el declarado, o el de `default_factory()`; `None` si el campo es requerido o su default es `None`) y `pattern` (el regex declarado, o `None`). Tests: `tests/test_docs_create_flags.py`.
 
 - El resolver de vistas dibuja las aristas de campos de referencia: cuando la notación declara un link para la relación `references`, `resolve_documents` (y con él `resolve_view` y el bloque `notation` de `evaluate_projection_view`) incluye la arista del `EdgeIndex` que un campo declarado en `__references__` aporta entre dos nodos de la vista, con ese link y sin `RelationDoc` detrás (`doc: None`, `data.field` con el campo); si un RelationDoc ya dibujó la misma arista no se duplica, y con `relation_refs` explícito no se agregan aristas de referencia. Tests: `tests/notations/test_view_reference_edges.py`.

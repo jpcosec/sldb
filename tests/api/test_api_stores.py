@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb.api import extract_payload, link_store, open_store, read_store, store_is_prepared, track_document_file, update_store_indexes
+from sldb.api import extract_payload, link_store, open_store, read_store, store_exists, store_is_prepared, track_document_file, update_store_indexes
 from sldb.api.stores.indexed_documents import indexed_documents
 from sldb.runtime.validation import extract_model_data
 from sldb.store.io import load_documents_index, load_models_index, load_semantic_index
@@ -132,6 +132,19 @@ def test_read_store_refuses_an_unprepared_store_and_leaves_it_unmigrated(tmp_pat
 
 def test_store_is_prepared_is_false_without_a_store(tmp_path):
     assert not store_is_prepared(tmp_path / ".sldb")
+
+
+def test_store_exists_is_true_for_a_declared_store_without_its_index_and_false_for_a_plain_folder(tmp_path):
+    store = tmp_path / ".sldb"
+    store.mkdir()
+    (store / "store.yaml").write_text("stores: []\n", encoding="utf-8")
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    assert store_exists(store)
+    assert store_exists(str(store))
+    assert not store_is_prepared(store)  # declared, but its index is not built yet
+    assert not store_exists(plain)
+    assert not store_exists(tmp_path / "missing" / ".sldb")
 
 
 def test_read_store_says_not_found_when_the_store_directory_does_not_exist(tmp_path):

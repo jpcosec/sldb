@@ -233,6 +233,7 @@ sección quedaría como `relation_types_*`.
 | stores_merge_driver | 2 | externo | `install_merge_driver` | `stores merge-driver` | — | — | lo llama git; la API solo lo instala |
 | stores_migrate_hashes | 2 | escribe | `migrate_store_hash_names` | `stores migrate-hashes` | — | — | retirar si ningún store lo necesita ya |
 | stores_migrate_layout | 2 | escribe | `store_is_prepared` | `stores migrate-layout` | — | — | retirar si ningún store lo necesita ya |
+| stores_exists | 2 | lee | `store_exists` | — | — | — | si la ruta es un store declarado, sin exigir el índice construido |
 
 ### Notaciones y vistas
 
