@@ -4,6 +4,8 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- Los padres y equivalencias de tags declarados a mano (`semantic parent add`, `equivalent add`) viven en `<store>/semantic_dag.yaml`, versionado junto a `store.yaml`, y no solo en el índice derivado: borrar `.sldb_cache/` y `.sldb/core/` (un clon fresco) y reconstruir ya no los pierde. El archivo guarda solo la parte declarada a mano; la caché se reconstruye desde él. Un store previo conserva lo que tenía, leído una vez desde su YAML viejo en `.sldb_cache/` o desde la fila del índice. Tests: `tests/store/test_semantic_rebuild.py::test_un_padre_declarado_a_mano_y_una_equivalencia_sobreviven_a_borrar_la_cache_y_el_indice`, `tests/store/test_semantic_rebuild.py::test_las_declaraciones_previas_en_la_cache_y_en_el_indice_se_migran_al_archivo_versionado`.
+
 - `start` y `end` son opcionales en las specs de actividad: un lazo (o un flujo sin entrada/salida única) valida sin inventar un primer o último paso, y al sincronizar no se crean pseudonodos `initial`/`final` ni se marcan los pasos con esas banderas; si `start`/`end` están, se validan como antes. Tests: `tests/notations/test_spec_models_activity.py::test_activity_loop_without_start_or_end_loads`, `tests/notations/test_spec_validator.py::test_activity_loop_without_start_or_end_passes`, `tests/notations/test_spec_sync.py::test_activity_loop_without_start_or_end_has_no_initial_or_final`.
 
 ## 0.1.16 - 2026-12-11 — máquina de estados de un modelo (`__state_machine__`, `take_transition`, `edges states-check`), reglas del store dueño de un modelo heredado, momento `on_delete`, `last(campo)` en el lenguaje de reglas

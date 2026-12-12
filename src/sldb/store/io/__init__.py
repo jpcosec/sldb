@@ -124,10 +124,13 @@ def save_sections_index(path: Path, index: SectionsIndex) -> None:
     SectionsIndexIO.save(path, index)
 
 def load_semantic_dag(store_path: Path) -> SemanticDAG:
-    return _load_record(_semantic_dag_path(store_path), SemanticDAG, lambda: SemanticDAGIO.load(store_path))
+    # over the derived DAG, the hand-written declarations of the versioned `semantic_dag.yaml`
+    return SemanticDAGIO.with_declared(store_path, _load_record(_semantic_dag_path(store_path), SemanticDAG, lambda: SemanticDAGIO.load(store_path)))
 
 def save_semantic_dag(store_path: Path, dag: SemanticDAG) -> None:
     _save_record(_semantic_dag_path(store_path), dag)
+    if dag.nodes or dag.equivalences:  # an empty DAG is a new store's skeleton: it must not
+        SemanticDAGIO.sync_declared(store_path, dag)  # erase declarations a rebuild keeps
 
 def load_semantic_index(store_path: Path) -> SemanticIndex:
     # PLAN 15 capa 5: composed from per-document shards, not the one (now legacy) file this

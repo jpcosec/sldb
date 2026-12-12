@@ -20,12 +20,10 @@ from sldb.store.io import save_store_index
 from sldb.store.io.utils import StoreIOUtils, yaml_dump, yaml_load
 from sldb.store.layout import (
     documents_index_relpath,
-    legacy_semantic_dag_path,
     legacy_semantic_index_path,
     legacy_store_index_path,
     models_index_relpath,
     sections_index_relpath,
-    semantic_dag_path,
     semantic_index_path,
     store_index_path,
 )
@@ -45,9 +43,11 @@ def relocate_legacy_layout(store_path: Path, project_root: Path) -> bool:
 
 
 def _relocate_root_files(store_path: Path) -> None:
-    """Move the store-wide legacy files next to their canonical paths and drop the old dirs."""
+    """Move the store-wide legacy files next to their canonical paths and drop the old dirs.
+    A root `semantic_dag.yaml` stays where it is: it is the versioned declaration file now
+    (`layout.declared_semantic_dag_path`), read in its old whole-DAG shape until a save
+    rewrites it with only the hand-written part."""
     _move(legacy_semantic_index_path(store_path), semantic_index_path(store_path))
-    _move(legacy_semantic_dag_path(store_path), semantic_dag_path(store_path))
     legacy_store_index_path(store_path).unlink()
     _prune(store_path / "models")
     _prune(store_path / "documents")

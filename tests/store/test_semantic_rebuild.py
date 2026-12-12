@@ -8,11 +8,15 @@ from pathlib import Path
 import pytest
 
 from sldb import api
+from sldb.store.io import index_db, invalidate_index_cache, load_semantic_dag, save_semantic_dag
 from sldb.store.io.shards import delete_shard
-from sldb.store.layout import cache_dir, sections_shard_path
+from sldb.store.io.utils import yaml_dump, yaml_load
+from sldb.store.layout import cache_dir, declared_semantic_dag_path, sections_shard_path, semantic_dag_path
+from sldb.store.models.semantic_d_a_g import SemanticDAG
+from sldb.store.models.semantic_node import SemanticNode
 from sldb.store.section_rebuild import rebuild_sections_indexes
 
-from sldb.store.semantic import RebuildReport
+from sldb.store.semantic import RebuildReport, rebuild_semantic_indexes
 from sldb.store.section_rebuild import _extract_sections
 
 
@@ -124,3 +128,100 @@ def test_missing_documents_log_one_summary_warning(tmp_path, monkeypatch, caplog
     finally:
         sys.path.remove(str(tmp_path))
         sys.modules.pop(MISSING_MODULE, None)
+
+
+HAND_MODULE = "sldb_semantic_hand_declared_models"
+_HAND_MODELS = '''from pydantic import Field
+from sldb import StructuredNLDoc
+
+
+class Spec(StructuredNLDoc):
+    __semantics__ = {"type": ["knowledge", "spec"]}
+    __template__ = "# ⸢rev•title⸥\\n"
+    title: str = Field(description="Title.")
+
+
+class Topology(StructuredNLDoc):
+    __semantics__ = {"layer": ["topology"]}
+    __template__ = "# ⸢rev•title⸥\\n"
+    title: str = Field(description="Title.")
+'''
+
+
+def _hand_world(tmp_path):
+    (tmp_path / f"{HAND_MODULE}.py").write_text(_HAND_MODELS, encoding="utf-8")
+    sys.path.insert(0, str(tmp_path))
+    root = tmp_path / "world"
+    root.mkdir()
+    store = api.init_store(root).store_path
+    for model in ("Spec", "Topology"):
+        api.add_model(store, f"{HAND_MODULE}:{model}", str(tmp_path))
+    api.create_document(store, "Spec", root / "s1.md", {"title": "S1"}, "s1", str(tmp_path))
+    api.create_document(store, "Topology", root / "t1.md", {"title": "T1"}, "t1", str(tmp_path))
+    return store, root
+
+
+def _parents_of(dag, tag):
+    return next(n.parents for n in dag.nodes if n.id == tag)
+
+
+def test_un_padre_declarado_a_mano_y_una_equivalencia_sobreviven_a_borrar_la_cache_y_el_indice(tmp_path):
+    """The declarations live in `<store>/semantic_dag.yaml` (versioned), not only in the derived
+    index: deleting `.sldb_cache/` and `.sldb/core/` — what a fresh clone lacks — and rebuilding
+    keeps the hand-written parent and equivalence, with only the hand-written part in the file."""
+    try:
+        from sldb.api import semantic as sem  # deferred: importing the api here registers the
+        store, root = _hand_world(tmp_path)  # index build, which must not precede other files' tests
+        sem.add_semantic_parent(store, "layer.topology", "type.knowledge")
+        sem.add_semantic_equivalence(store, "type.knowledge.spec", "global.spec")
+        declared = declared_semantic_dag_path(store)
+        assert declared.is_file() and cache_dir(store) not in declared.parents and store in declared.parents
+        written = yaml_load(declared.read_text(encoding="utf-8"))
+        assert written == {"parents": {"layer.topology": ["type.knowledge"]},
+                           "equivalences": {"type.knowledge.spec": ["global.spec"]}}
+        shutil.rmtree(cache_dir(store))
+        shutil.rmtree(store / "core")
+        invalidate_index_cache()
+        from sldb.api.stores.open_store import open_store
+        open_store(str(store))
+        rebuild_semantic_indexes(store, root, api.resolve_model_ref, str(tmp_path))
+        dag = load_semantic_dag(store)
+        assert _parents_of(dag, "layer.topology") == ["layer", "type.knowledge"]
+        assert dag.equivalences == {"type.knowledge.spec": ["global.spec"]}
+    finally:
+        sys.path.remove(str(tmp_path))
+        sys.modules.pop(HAND_MODULE, None)
+
+
+def test_las_declaraciones_previas_en_la_cache_y_en_el_indice_se_migran_al_archivo_versionado(tmp_path):
+    """A store from before the declared file: its hand-written parents are in the old YAML under
+    `.sldb_cache/` and in the SQLite row. The first load reads them once, writes the versioned
+    file (only the hand-written part), and from then on they survive losing both old places."""
+    store = tmp_path / ".sldb"
+    (store / "core").mkdir(parents=True)
+    derived = SemanticDAG(nodes=[SemanticNode(id=t, parents=p) for t, p in [
+        ("type", []), ("type.knowledge", ["type"]), ("layer", []), ("layer.topology", ["layer"])]])
+    save_semantic_dag(store, derived)
+    assert not declared_semantic_dag_path(store).exists()
+    legacy_cache = semantic_dag_path(store)
+    legacy_cache.parent.mkdir(parents=True)
+    legacy_cache.write_text(yaml_dump(SemanticDAG(
+        nodes=[*derived.nodes[:3], SemanticNode(id="layer.topology", parents=["layer", "type.knowledge"])],
+        equivalences={"type.knowledge.spec": ["global.spec"]}).model_dump()), encoding="utf-8")
+    with_hand_in_index = SemanticDAG(
+        nodes=[SemanticNode(id="layer", parents=["type"]), *derived.nodes[1:]],
+        equivalences={})
+    index_db.write(index_db.key_of(legacy_cache), with_hand_in_index.model_dump())
+    invalidate_index_cache()
+    dag = load_semantic_dag(store)
+    assert _parents_of(dag, "layer.topology") == ["layer", "type.knowledge"]
+    assert _parents_of(dag, "layer") == ["type"]
+    assert dag.equivalences == {"type.knowledge.spec": ["global.spec"]}
+    written = yaml_load(declared_semantic_dag_path(store).read_text(encoding="utf-8"))
+    assert written["parents"] == {"layer": ["type"], "layer.topology": ["type.knowledge"]}
+    shutil.rmtree(cache_dir(store))
+    shutil.rmtree(store / "core")
+    invalidate_index_cache()
+    dag = load_semantic_dag(store)
+    assert _parents_of(dag, "layer.topology") == ["type.knowledge"]  # only the declared parent is left: no rebuild re-derived "layer"
+    assert dag.equivalences == {"type.knowledge.spec": ["global.spec"]}

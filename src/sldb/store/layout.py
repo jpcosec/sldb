@@ -1,5 +1,6 @@
-"""`.sldb/` (`store.yaml`, versioned; `core/index.sqlite`, the derived index, ignored) and its sibling
-`.sldb_cache/` (other caches, ignored). Paths under `core/` and the cache name index rows (`index_db.key_of`)."""
+"""`.sldb/` (`store.yaml` and `semantic_dag.yaml`, versioned; `core/index.sqlite`, the derived
+index, ignored) and its sibling `.sldb_cache/` (other caches, ignored). Paths under `core/` and
+the cache name index rows (`index_db.key_of`)."""
 
 from __future__ import annotations
 
@@ -49,8 +50,14 @@ def semantic_dag_path(store_path: Path) -> Path:
     return runtime_dir(store_path) / "semantic_dag.yaml"
 
 
-def legacy_semantic_dag_path(store_path: Path) -> Path:
+def declared_semantic_dag_path(store_path: Path) -> Path:
+    """The hand-written tag declarations (parents no name implies, equivalences), versioned
+    beside `store.yaml` — the one part of the semantic DAG a rebuild cannot re-derive."""
     return store_path / "semantic_dag.yaml"
+
+
+def legacy_semantic_dag_path(store_path: Path) -> Path:
+    return declared_semantic_dag_path(store_path)
 
 
 def lock_path(store_path: Path) -> Path:
