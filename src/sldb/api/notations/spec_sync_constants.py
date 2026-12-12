@@ -58,10 +58,11 @@ _ELEMENT_OWN_FIELDS = frozenset({"id", "label", "name", "kind", "type", "contain
 ACTIVITY_INITIAL = "__initial"
 ACTIVITY_FINAL = "__final"
 
-# campos de una arista que viajan en `RelationDoc.attributes`, por tipo
+# campos de una arista que viajan en `RelationDoc.attributes`, por tipo (la guarda va
+# siempre a `attributes.guard` — ver `spec_edges._edge_guard`)
 _EDGE_ATTRIBUTE_FIELDS: dict[str, tuple[str, ...]] = {
     "class": ("from_multiplicity", "to_multiplicity", "label"),
-    "state": ("on", "guard", "action"),
+    "state": ("on", "action"),
     "sequence": ("kind", "group", "message"),
     "deployment": ("protocol", "label", "kind"),
 }

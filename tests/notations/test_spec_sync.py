@@ -66,6 +66,18 @@ def test_pure_extraction_and_tokens():
     assert spec_edges(FLOW) == [{"from": "a", "to": "b", "relation": "transitions_to", "label": "go", "condition": "", "attributes": {"on": "go"}}]
     assert edge_name("arq", 1, 2, spec_edges(ARQ)[0]) == "arq.01-cli__uses__core" and edge_name("x", 7, 123, {"from": "a", "relation": "r", "to": "b"}) == "x.007-a__r__b"
     assert relation_token(" Depends-On ", "x") == "depends_on" and relation_token("", "uses") == "uses"
+
+
+def test_state_and_sequence_guards_land_in_the_same_guard_field():
+    state = {"type": "state", "data": {"states": [], "transitions": [
+        {"from": "a", "to": "b", "on": "go", "guard": "x > 1"}]}}
+    sequence = {"type": "sequence", "data": {"participants": [], "messages": [
+        {"from": "a", "to": "b", "message": "hi", "condition": "x > 1"}]}}
+    (state_edge,) = spec_edges(state)
+    (sequence_edge,) = spec_edges(sequence)
+    assert state_edge["attributes"]["guard"] == sequence_edge["attributes"]["guard"] == "x > 1"
+    assert state_edge["condition"] == sequence_edge["condition"] == ""
+    assert "condition" not in state_edge["attributes"] and "condition" not in sequence_edge["attributes"]
     assert to_slash_ref("AtomDoc:atom-a") == "AtomDoc/atom-a" and to_slash_ref("desk:TaskDoc:t") == "desk:TaskDoc/t"
 
 
@@ -175,8 +187,8 @@ def test_other_diagram_types_extract_their_own_edges():
 
     sequence = {"type": "sequence", "data": {"participants": [{"id": "u", "kind": "actor"}, {"id": "s"}], "messages": [
         {"from": "u", "to": "s", "message": "hi"}, {"from": "s", "to": "u", "message": "ok", "kind": "return", "condition": "if alive"}, {"from": "u", "to": "s", "message": "bye", "kind": "async"}]}}
-    assert [(e["relation"], e["label"], e["condition"]) for e in spec_edges(sequence)] == [("sends", "hi", ""), ("returns", "ok", "if alive"), ("sends_async", "bye", "")]
-    assert spec_edges(sequence)[1]["attributes"] == {"kind": "return", "message": "ok"}
+    assert [(e["relation"], e["label"], e["condition"], e["attributes"].get("guard")) for e in spec_edges(sequence)] == [("sends", "hi", "", None), ("returns", "ok", "", "if alive"), ("sends_async", "bye", "", None)]
+    assert spec_edges(sequence)[1]["attributes"] == {"kind": "return", "message": "ok", "guard": "if alive"}
 
     matrix = {"type": "component_view_matrix", "data": {
         "views": [{"id": "v", "label": "View", "stages": [{"id": "s1", "label": "One"}, {"id": "s2", "label": "Two"}]}],

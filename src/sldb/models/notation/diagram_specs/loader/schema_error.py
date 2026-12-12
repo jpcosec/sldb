@@ -17,4 +17,4 @@ def schema_error(exc: PydanticValidationError, path: Path, diagram_type: str) ->
     listado = "; ".join(f"unknown key '{k}'" for k in desconocidas)
     return ParseError(f"Invalid diagram schema in {path} (type {diagram_type}): {listado}. "
                       "Every key must be part of the schema of its type "
-                      "(`spec2viz diagram schema` exports them).")
+                      "(`specir diagram schema` exports them).")

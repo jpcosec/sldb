@@ -138,6 +138,67 @@ def test_state_initial_and_target_errors_raise():
         validate(bad_source)
 
 
+def _state(states, transitions, initial="a"):
+    return StateDiagram(
+        id="stx", title="stx", type="state", version="1",
+        data=StateData(entity="E", initial=initial, states=states, transitions=transitions),
+    )
+
+
+def test_state_contains_malformed_raises():
+    # un hijo que no existe, un estado que se contiene, un hijo con dos padres y un ciclo
+    unknown = _state([StateModel(id="a", label="A", contains=["ghost"])], [])
+    with pytest.raises(ValidationError, match="contains unknown state 'ghost'"):
+        validate(unknown)
+
+    itself = _state([StateModel(id="a", label="A", contains=["a"])], [])
+    with pytest.raises(ValidationError, match="contains itself"):
+        validate(itself)
+
+    two_parents = _state([
+        StateModel(id="a", label="A", contains=["c"]),
+        StateModel(id="b", label="B", contains=["c"]),
+        StateModel(id="c", label="C"),
+    ], [])
+    with pytest.raises(ValidationError, match="contained by both 'a' and 'b'"):
+        validate(two_parents)
+
+    cycle = _state([
+        StateModel(id="a", label="A", contains=["b"]),
+        StateModel(id="b", label="B", contains=["a"]),
+    ], [])
+    with pytest.raises(ValidationError, match="containment has a cycle"):
+        validate(cycle)
+
+
+def test_state_nested_initial_raises():
+    # la inicial contenida deja a su región con una y a la de arriba sin la suya: una por región
+    nested = _state(
+        [StateModel(id="a", label="A", contains=["b"]), StateModel(id="b", label="B")],
+        [TransitionModel(**{"from": "b", "to": "a", "on": "out"})],
+        initial="b",
+    )
+    with pytest.raises(ValidationError, match="single initial"):
+        validate(nested)
+
+
+def test_state_unreachable_final_raises():
+    # `c` es hoja sin salida (final) y ninguna transición lo alcanza desde la inicial
+    diagram = _state(
+        [StateModel(id="a", label="A"), StateModel(id="b", label="B"), StateModel(id="c", label="C")],
+        [TransitionModel(**{"from": "a", "to": "b", "on": "go"})],
+    )
+    with pytest.raises(ValidationError, match="Final state 'c' is unreachable"):
+        validate(diagram)
+
+    # un final alcanzado a través de un compuesto (entrar al contenedor alcanza a sus hojas) valida
+    composite = _state(
+        [StateModel(id="a", label="A"), StateModel(id="p", label="P", contains=["c"]), StateModel(id="c", label="C")],
+        [TransitionModel(**{"from": "a", "to": "p", "on": "go"})],
+    )
+    validate(composite)
+
+
 def test_activity_missing_start_raises():
     diagram = ActivityDiagram(
         id="a1",

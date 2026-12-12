@@ -100,6 +100,7 @@ def test_every_unknown_key_is_listed_and_known_keys_still_load(tmp_path):
     with pytest.raises(ParseError) as err:
         load(_with(tmp_path, two))
     assert "unknown key 'data.edges'" in str(err.value) and "unknown key 'extra_top'" in str(err.value)
+    assert "`specir diagram schema`" in str(err.value) and "spec2viz diagram schema" not in str(err.value)
     assert isinstance(load(_with(tmp_path, lambda r: None)), DeploymentDiagram)
 
 

@@ -32,7 +32,22 @@ def _edge_label(raw: dict) -> str:
 
 
 def _edge_attributes(diagram_type: str, raw: dict) -> dict[str, Any]:
-    return {f: plain(raw[f]) for f in _EDGE_ATTRIBUTE_FIELDS.get(diagram_type, ()) if raw.get(f) not in (None, "")}
+    attributes = {f: plain(raw[f]) for f in _EDGE_ATTRIBUTE_FIELDS.get(diagram_type, ()) if raw.get(f) not in (None, "")}
+    guard = _edge_guard(diagram_type, raw)
+    if guard:
+        attributes["guard"] = plain(guard)
+    return attributes
+
+
+def _edge_guard(diagram_type: str, raw: dict) -> str:
+    """La guarda de la arista, siempre en `attributes.guard`: en state se llama `guard` y
+    en sequence `condition`. No va al `condition` del RelationDoc, que se parsea como
+    predicado de sldb y las guardas de un spec son rótulos (p. ej. «spec invalid»)."""
+    if diagram_type == "sequence":
+        return str(raw.get("condition") or "")
+    if diagram_type == "state":
+        return str(raw.get("guard") or "")
+    return ""
 
 
 def _edge_relation(diagram_type: str, raw: dict, relation_field: str | None, default: str) -> str:
@@ -46,7 +61,7 @@ def _edge_relation(diagram_type: str, raw: dict, relation_field: str | None, def
 
 
 def _edge(diagram_type: str, raw: dict, relation_field: str | None, default: str) -> dict:
-    condition = str(raw.get("condition") or "") if diagram_type == "sequence" else ""
+    condition = ""
     relation = _edge_relation(diagram_type, raw, relation_field, default)
     return {"from": str(raw["from"]), "to": str(raw["to"]), "relation": relation, "label": _edge_label(raw), "condition": condition,
             "attributes": _edge_attributes(diagram_type, raw)}
