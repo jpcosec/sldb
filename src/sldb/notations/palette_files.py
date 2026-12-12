@@ -10,6 +10,7 @@ from sldb.notations.errors.validation_error import ValidationError
 from sldb.notations.palette_checks import check_palette
 from sldb.notations.palette_constants import DEFAULT_PALETTE, PALETTES_DIR
 from sldb.notations.palette_spec import PaletteSpec
+from sldb.selfdoc.unique_yaml import UniqueKeyLoader
 
 
 def builtin_palettes() -> dict[str, Path]:
@@ -33,7 +34,7 @@ def resolve_palette(name_or_path: str | Path, base: Path | None = None) -> Path:
 def _read_yaml(path: Path) -> dict:
     """El YAML de una paleta; `ValidationError` si no parsea."""
     try:
-        return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader) or {}
     except yaml.YAMLError as exc:
         raise ValidationError(f"{path}: invalid YAML: {exc}") from exc
 

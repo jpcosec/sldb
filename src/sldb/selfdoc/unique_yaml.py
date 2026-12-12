@@ -11,8 +11,12 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 def _construct_mapping(loader: UniqueKeyLoader, node: yaml.MappingNode, deep: bool = False) -> dict:
     keys = [loader.construct_object(key, deep=deep) for key, _ in node.value]
-    if len(keys) != len(set(keys)):
-        raise yaml.YAMLError(f"duplicate key in metadata: {sorted({k for k in keys if keys.count(k) > 1})}")
+    duplicates = []
+    for key in keys:
+        if keys.count(key) > 1 and key not in duplicates:
+            duplicates.append(key)
+    if duplicates:
+        raise yaml.YAMLError(f"duplicate key: {duplicates}")
     return yaml.SafeLoader.construct_mapping(loader, node, deep=deep)
 
 

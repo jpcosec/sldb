@@ -10,6 +10,7 @@ from sldb.notations.errors.validation_error import ValidationError
 from sldb.notations.notation_constants import NOTATIONS_DIR
 from sldb.notations.notation_spec import NotationSpec
 from sldb.notations.notation_style_check import check_notation_style
+from sldb.selfdoc.unique_yaml import UniqueKeyLoader
 
 
 def builtin_notations() -> dict[str, Path]:
@@ -32,7 +33,7 @@ def resolve_notation(name_or_path: str | Path) -> Path:
 def _read_mapping(path: Path) -> dict:
     """El YAML de una notacion, que tiene que ser un mapa."""
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader) or {}
     except yaml.YAMLError as exc:
         raise ValidationError(f"{path}: invalid YAML: {exc}") from exc
     if not isinstance(raw, dict):

@@ -43,6 +43,18 @@ def test_malformed_yaml_raises():
     with pytest.raises(ParseError, match="YAML parse error"):
         load(FIXTURES / "invalid" / "malformed.yml")
 
+def test_duplicate_key_at_any_level_raises_naming_the_key(tmp_path):
+    f = tmp_path / "dup.yml"
+    f.write_text(
+        "id: x\ntitle: X\ntype: deployment\nversion: '0.1'\n"
+        "data:\n  nodes:\n    a:\n      label: uno\n      label: dos\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ParseError) as err:
+        load(f)
+    assert "duplicate key" in str(err.value) and "'label'" in str(err.value)
+
+
 def test_bad_schema_raises():
     with pytest.raises(ParseError, match="Invalid diagram schema"):
         load(FIXTURES / "invalid" / "bad_schema.yml")

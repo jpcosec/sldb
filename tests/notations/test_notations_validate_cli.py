@@ -65,6 +65,37 @@ def test_invalid_notation_file_is_an_error(tmp_path, capsys):
     assert "[notations/notation-invalid]" in capsys.readouterr().out
 
 
+def test_spec_with_duplicate_data_key_is_an_error_naming_the_key(tmp_path, capsys):
+    spec = tmp_path / "dup.yml"
+    spec.write_text(
+        "id: x\ntitle: X\ntype: deployment\nversion: '0.1'\n"
+        "data:\n  nodes: {}\ndata:\n  nodes: {}\n",
+        encoding="utf-8",
+    )
+    assert main(["notations", "validate", str(spec)]) == 1
+    out = capsys.readouterr().out
+    assert "[notations/spec-invalid]" in out
+    assert "duplicate key" in out and "'data'" in out
+
+
+def test_notation_with_duplicate_key_is_an_error_naming_the_key(tmp_path, capsys):
+    path = tmp_path / "n.yml"
+    path.write_text("name: x\nname: y\n", encoding="utf-8")
+    assert main(["notations", "validate", str(path)]) == 1
+    out = capsys.readouterr().out
+    assert "[notations/notation-invalid]" in out
+    assert "duplicate key" in out and "'name'" in out
+
+
+def test_palette_with_duplicate_key_is_an_error_naming_the_key(tmp_path, capsys):
+    path = tmp_path / "p.yml"
+    path.write_text("name: x\nname: y\ncolors: {}\n", encoding="utf-8")
+    assert main(["notations", "validate", str(path)]) == 1
+    out = capsys.readouterr().out
+    assert "[notations/palette-invalid]" in out
+    assert "duplicate key" in out and "'name'" in out
+
+
 def test_unknown_name_exits_2(capsys):
     assert main(["notations", "validate", "no-such-thing"]) == 2
     assert "unknown notation, palette or spec: no-such-thing" in capsys.readouterr().err

@@ -7,12 +7,13 @@ from pathlib import Path
 import yaml
 
 from sldb.notations.exceptions import ParseError
+from sldb.selfdoc.unique_yaml import UniqueKeyLoader
 
 
 def read_raw(path: Path) -> dict:
     if not path.exists():
         raise ParseError(f"File not found: {path}")
     try:
-        return yaml.safe_load(path.read_text())
+        return yaml.load(path.read_text(), Loader=UniqueKeyLoader)
     except yaml.YAMLError as exc:
         raise ParseError(f"YAML parse error in {path}: {exc}") from exc
