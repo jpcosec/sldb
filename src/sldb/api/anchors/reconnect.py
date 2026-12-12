@@ -12,10 +12,11 @@ from typing import Any
 from sldb.models.code_ref import code_ref
 
 
-def candidates(root: Path, path: str, kind: str, seen: dict[str, Any], same_file: list[dict] | None) -> list[str]:
-    """The refs of the symbols that look like what the anchor saw; the same file's first."""
+def candidates(root: Path | None, path: str, kind: str, seen: dict[str, Any], same_file: list[dict] | None) -> list[str]:
+    """The refs of the symbols that look like what the anchor saw; the same file's first.
+    With `root` None only `same_file` is considered: nothing is read from disk."""
     here = [_ref(f) for f in (same_file or []) if _matches(f, kind, seen)]
-    if here:
+    if here or root is None:
         return here
     return [_ref(f) for f in _project_facts(root) if f["path"] != path and _matches(f, kind, seen)]
 

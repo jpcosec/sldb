@@ -46,16 +46,66 @@ def anchor_coverage(store: str | Path | None, pythonpath: str | None = None) -> 
 
 def check_one(root: Path, name: str, payload: dict[str, Any]) -> AnchorReport:
     """The state of one anchor payload against the code under `root`."""
+    checked = _checked(payload, name)
+    if isinstance(checked, AnchorReport):
+        return checked
+    ref, parsed, seen = checked
+    try:
+        return _compare(root, name, ref, parsed, str(payload.get("kind", "")), seen)
+    except TreeSitterUnavailable as exc:
+        return AnchorReport(name, ref, AnchorState.UNAVAILABLE, detail=str(exc))
+
+
+def anchor_status(payload: dict[str, Any], source_text: str | bytes, name: str = "") -> AnchorReport:
+    """The state of one anchor `payload` against source text the caller already read.
+
+    Nothing is read from disk: the text is scanned in memory and, when the symbol is gone,
+    reconnection candidates come only from that same text. `name` is the anchor document's
+    name, for the report; the payload itself does not carry it.
+    """
+    checked = _checked(payload, name)
+    if isinstance(checked, AnchorReport):
+        return checked
+    ref, parsed, seen = checked
+    try:
+        return _compare_text(name, ref, parsed, str(payload.get("kind", "")), seen, source_text)
+    except TreeSitterUnavailable as exc:
+        return AnchorReport(name, ref, AnchorState.UNAVAILABLE, detail=str(exc))
+
+
+def _checked(payload: dict[str, Any], name: str):
+    """`(ref, parsed, seen)` of a well-formed payload, or the `AnchorReport` saying why not."""
     ref, seen = str(payload.get("ref", "")), payload.get("seen")
     parsed = parse_code_ref(ref)
     if parsed is None or not isinstance(seen, dict) or "body" not in seen:
         return AnchorReport(name, ref, AnchorState.INVALID, detail="ref form or `seen` block")
     if int(payload.get("normalization", 0) or 0) != NORMALIZATION:
         return AnchorReport(name, ref, AnchorState.RENORMALIZE, detail=f"recorded under normalization {payload.get('normalization')}, current is {NORMALIZATION}")
-    try:
-        return _compare(root, name, ref, parsed, str(payload.get("kind", "")), seen)
-    except TreeSitterUnavailable as exc:
-        return AnchorReport(name, ref, AnchorState.UNAVAILABLE, detail=str(exc))
+    return ref, parsed, seen
+
+
+def _compare_text(name: str, ref: str, parsed: tuple[str, str], kind: str, seen: dict, source_text: str | bytes) -> AnchorReport:
+    from sldb.code.scan import scan_file
+
+    path, qualified = parsed
+    src = source_text.encode("utf-8") if isinstance(source_text, str) else bytes(source_text)
+    facts = scan_file(path, Path(), src=src)
+    if facts and facts[0]["attrs"].get("has_error"):
+        return AnchorReport(name, ref, AnchorState.UNPARSEABLE, detail=path)
+    found = _symbol_in(facts, qualified)
+    if found is not None:
+        differs = [node for node in _NODES if found["fingerprints"].get(node) != seen.get(node)]
+        return AnchorReport(name, ref, AnchorState.CHANGED, changed=differs) if differs else AnchorReport(name, ref, AnchorState.INTACT)
+    return _reconnected_or_lost(name, ref, candidates(None, path, kind, seen, facts))
+
+
+def _symbol_in(facts: list[dict], name: str) -> dict | None:
+    """The fact whose qualified name (with its `~n` suffix, if any) is `name`; the module for an empty name."""
+    if not facts:
+        return None
+    wanted = name or facts[0]["qualified_name"]
+    module = facts[0]["id"]
+    return next((f for f in facts if (f["id"] if f["kind"] == "module" else f["id"].removeprefix(module + ".")) == wanted or (f["kind"] == "module" and not name)), None)
 
 
 def _compare(root: Path, name: str, ref: str, parsed: tuple[str, str], kind: str, seen: dict) -> AnchorReport:

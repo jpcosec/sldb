@@ -24,8 +24,8 @@ from sldb.code.ts_jsx import jsx_handlers, jsx_routes_links
 from sldb.code.ts_readers import declarations, jsdoc, kind_of, ts_import_sites, ts_imports, ts_signature
 
 
-def scan_ts_file(rel: str, root: Path, idgen: Ids) -> list[dict[str, Any]]:
-    src = (root / rel).read_bytes()
+def scan_ts_file(rel: str, root: Path, idgen: Ids, src: bytes | None = None) -> list[dict[str, Any]]:
+    src = (root / rel).read_bytes() if src is None else src
     rootn, module = parse(src, rel).root_node, py_module_name(rel)
     ctx = {"rel": rel, "module": module, "src": src, "digest": "sha256:" + hashlib.sha256(src).hexdigest(), "mid": idgen.take(module or "__init__")}
     facts, typed = [_module_fact(rootn, ctx)], rel.endswith((".ts", ".tsx"))

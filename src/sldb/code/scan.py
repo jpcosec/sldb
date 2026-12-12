@@ -36,18 +36,19 @@ def scan_tree(root: Path) -> list[dict[str, Any]]:
     return sorted(idgen.flush(facts), key=lambda f: f["id"])
 
 
-def scan_file(rel: str, root: Path, idgen: Ids | None = None) -> list[dict[str, Any]]:
+def scan_file(rel: str, root: Path, idgen: Ids | None = None, src: bytes | None = None) -> list[dict[str, Any]]:
     """The facts of one file: the module, its definitions in source order, then its statements. With the caller's `idgen` the
-    statements' ids wait for its `flush` (`scan_tree`, `code_facts`); without one, they are given before returning."""
+    statements' ids wait for its `flush` (`scan_tree`, `code_facts`); without one, they are given before returning. `src` is
+    the file's bytes already read by the caller: when given, nothing is read from `root`."""
     if idgen is None:
-        return (ids := Ids()).flush(scan_file(rel, root, ids))
+        return (ids := Ids()).flush(scan_file(rel, root, ids, src))
     if rel.endswith(TS_SUFFIXES + (".sql",)):
-        return (scan_sql_file if rel.endswith(".sql") else scan_ts_file)(rel, root, idgen)
-    return _scan_python(rel, root, idgen)
+        return (scan_sql_file if rel.endswith(".sql") else scan_ts_file)(rel, root, idgen, src)
+    return _scan_python(rel, root, idgen, src)
 
 
-def _scan_python(rel: str, root: Path, idgen: Ids) -> list[dict[str, Any]]:
-    src = (root / rel).read_bytes()
+def _scan_python(rel: str, root: Path, idgen: Ids, src: bytes | None = None) -> list[dict[str, Any]]:
+    src = (root / rel).read_bytes() if src is None else src
     rootn, module = parse(src).root_node, py_module_name(rel)
     digest = "sha256:" + hashlib.sha256(src).hexdigest()
     mid = idgen.take(module or "__init__")

@@ -40,8 +40,8 @@ from sldb.code.sql_pg_keys import alter_parts, create_parts
 from sldb.code.sql_readers import KINDS, columns, creations, sql_doc, sql_name
 
 
-def scan_sql_file(rel: str, root: Path, idgen: Ids) -> list[dict[str, Any]]:
-    src = (root / rel).read_bytes()
+def scan_sql_file(rel: str, root: Path, idgen: Ids, src: bytes | None = None) -> list[dict[str, Any]]:
+    src = (root / rel).read_bytes() if src is None else src
     rootn, module, pg = parse(src, rel).root_node, py_module_name(rel), pg_statements(src)
     ctx = {"rel": rel, "module": module, "src": src, "digest": "sha256:" + hashlib.sha256(src).hexdigest(), "mid": idgen.take(module or "__init__"),
            "ids": idgen, "local": Ids(), "tables": {}, "pg": pg, "name": sql_name if pg is None else exact_name}

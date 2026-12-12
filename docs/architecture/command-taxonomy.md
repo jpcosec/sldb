@@ -282,6 +282,7 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 | `list_signals` | mcp | los avisos de cambio que recibió el servidor MCP: son de la cara |
 | `field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `file_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
 | `parse_data_value`, `deep_get`, `deep_set`, `deep_delete`, `ensure_list`, `leaf_paths` | api | leer un valor escrito como texto y recorrer rutas de un payload en memoria |
+| `anchors_covering`, `anchor_status`, `payload_tags`, `tag_reach`, `parse_code_ref` | api | anclajes para quien ya leyó los archivos: cobertura desde el índice, estado desde el payload y el texto ya leído, tags y su alcance, y la forma de una referencia de código |
 | `serialize_document`, `serialize_edge_node_records`, `serialize_edge_records` | api | serializar para una cara |
 | `get_store_context`, `registered_model`, `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder`, `federated_stores`, `has_rules`, `indexed_entries`, `indexed_payload`, `indexed_payloads`, `stale_checked_once` | api | resolución interna que usan las operaciones |
 | `Segment` | api | alias de tipo |

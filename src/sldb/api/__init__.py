@@ -9,8 +9,10 @@ CLI command does (`open_store`), returns a pydantic model instead of printing, a
 
 from __future__ import annotations
 
+from sldb.api.anchors.check_anchors import anchor_status
 from sldb.api.anchors.check_doc_anchors import check_doc_anchors
-from sldb.api.anchors.resolve_pointers import anchors_resolve
+from sldb.api.anchors.resolve_pointers import anchors_covering, anchors_resolve, payload_tags, tag_reach
+from sldb.models.code_ref import parse_code_ref
 from sldb.api.documents.apply_batch import apply_batch, plan_batch
 from sldb.api.documents.undo_batches import undo_batches
 from sldb.api.documents.nothing_to_undo import NothingToUndo
@@ -178,7 +180,7 @@ __all__ = [
     "ModelDocumentSummary", "ModelDraft", "ModelFieldSummary", "ModelRegistration",
     "ModelSource", "RegisteredModel", "RelationsInitReport", "StoreFingerprint",
     "StoreLocation", "DeclaredStore", "has_rules", "install_merge_driver", "federated_stores", "StoreUpdateReport", "add_model", "add_model_field",
-    "create_model", "render_model_module", "add_predicate", "check_predicates", "export_predicates", "list_predicates", "predicate", "remove_predicate", "sync_predicates", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "bare", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store",
+    "create_model", "render_model_module", "add_predicate", "check_predicates", "export_predicates", "list_predicates", "predicate", "remove_predicate", "sync_predicates", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "bare", "anchors_covering", "anchor_status", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store", "parse_code_ref", "payload_tags", "tag_reach",
     "store_fingerprint", "require_store_hash", "recent_writes", "create_document", "deep_delete", "deep_get", "deep_set",
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
     "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from",
