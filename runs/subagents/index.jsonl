@@ -248,3 +248,4 @@
 {"task_id": "task-el-resolver-de-vistas-dibuja-las-aristas-de-campos-de-referencia-cuando-la-notacion-declara-un-link", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-docs-create-arma-el-documento-desde-el-esquema-del-modelo-con-flags-por-campo-pedido-c9-de-desk", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-expone-store-exists-path-si-una-ruta-es-un-store-sin-exigir-el-indice-construido", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-api-notations-reexporta-lo-que-specir-importa-hoy-de-m\u00f3dulos-internos-estilos-paletas-errores-m", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

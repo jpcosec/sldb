@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T10:46:38Z'
+  at: '2026-12-12T11:07:30Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -15,7 +15,6 @@ tasks:
 - desk/tasks/task-apply-batch-aristas-validadas-antes-de-escribir-alertas-on-write-en-batchreport-rules-check-sobre-re.md
 - desk/tasks/task-api-pública-búsqueda-rankeada-escrituras-recientes-y-store-hash-como-precondición-atómica-brechas-de.md
 - desk/tasks/task-sldb-escucha-suscripciones-y-stream-de-eventos-de-escritura-inbox-20261114-115028.md
-- desk/tasks/task-sldb-api-notations-reexporta-lo-que-specir-importa-hoy-de-módulos-internos-estilos-paletas-errores-m.md
 - desk/tasks/task-run-view-dice-que-el-store-no-está-construido-en-vez-de-unknown-view-h12-y-se-reproduce-si-la-revisi.md
 - desk/tasks/task-docs-show-sobre-un-store-enlazado-dice-que-no-pudo-importar-el-modelo-en-vez-de-unknown-document-tar.md
 - desk/tasks/task-una-sola-forma-de-serializar-un-escalar-al-sustituir-llaves-effects-go09-y-where-subject-usan-la-mis.md
@@ -94,7 +93,6 @@ _Generated from the task references above._
 - apply_batch: aristas validadas antes de escribir, alertas on_write en BatchReport, rules_check sobre RelationDoc y via/authority (inbox 20261115-022655) [draft] - Cerrar los cuatro puntos del pedido.
 - API pública: búsqueda rankeada, escrituras recientes y store_hash como precondición atómica (brechas de IR01, inbox 20261114-074447) [draft] - Resolver o documentar con decisión cada brecha.
 - sldb escucha: suscripciones y stream de eventos de escritura (inbox 20261114-115028) [draft] - Decidir la forma antes de implementar y dejar la implementación como tareas.
-- sldb.api.notations reexporta lo que specIR importa hoy de módulos internos (estilos, paletas, errores, modelos de spec y rutas del catálogo) [draft] - Todos los nombres listados en Scope se importan desde sldb.api.notations y están en su __all__; specIR puede quitar sus excepciones de import sin cambiar comportamiento.
 - run_view dice que el store no está construido en vez de Unknown view (H12) y se reproduce si la revision depende de cachés del proceso (H13) [draft] - (H12) run_view sobre un store cuyo índice compuesto está vacío o sin construir lanza SLDBStoreError con "store index not built: run `sldb stores build`" en lugar de "Unknown view"; (H13) un test dice si la revision cambia entre el proceso que escribió y uno nuevo, y si cambia, la revision deja de depender de cachés en memoria.
 - docs show sobre un store enlazado dice que no pudo importar el modelo en vez de Unknown document target [draft] - Cuando el documento pedido existe en el índice pero su modelo no se pudo importar, docs show (y runtime_document) lanza un error que dice "could not import model <Modelo> of store <store>: <excepción original>"; y se sabe, con un test, por qué la raíz enlazada no bastó en el caso de deskops.
 - Una sola forma de serializar un escalar al sustituir llaves: effects (GO09) y where_subject usan la misma función [draft] - Existe una función brace_text(value) -> str en src/sldb/store/query_engine/where_literal.py que usan tanto edge_effects._written como fill_braces, con estas salidas exactas: int y Decimal sin exponente (1e20 -> 100000000000000000000), float con repr más corto sin exponente cuando sea posible (0.5 -> 0.5), bool -> true/false, datetime.date -> ISO 8601 (2026-11-16), str tal cual; cualquier otro tipo lanza TypeError con el tipo.
