@@ -15,13 +15,40 @@ class StructuredNLDoc(BaseModel):
     __containment__: dict[str, list[str]] = {}
     __references__: list[str] = []
     __doc_anchors__: list[str] = []
+    # Ruta (relativa a la raíz del proyecto) donde se crea un documento de este modelo.
+    # Admite marcadores `{name}` (el id del documento), `{model}` y `{campo}` por cada campo
+    # del payload; vacío significa la ruta por defecto de siempre (junto a un documento
+    # existente del modelo, o `<Modelo>/<id>.md`).
+    __path_pattern__: str = ""
+    # Cuántos documentos admite el modelo: "one" (uno solo en todo el store) o "many".
+    __cardinality__: str = "many"
 
     @classmethod
     def __pydantic_init_subclass__(cls, **kwargs):
         super().__pydantic_init_subclass__(**kwargs)
+        if cls.__cardinality__ not in ("one", "many"):
+            raise TypeError(f"{cls.__name__}.__cardinality__ must be 'one' or 'many', not {cls.__cardinality__!r}")
+        pattern = Path(cls.__path_pattern__ or "")
+        if cls.__path_pattern__ and (pattern.is_absolute() or ".." in pattern.parts):
+            raise TypeError(f"{cls.__name__}.__path_pattern__ must be a relative path inside the project: {cls.__path_pattern__!r}")
         if cls is StructuredNLDoc: return
         missing = sorted(n for n, i in cls.model_fields.items() if not i.description or not i.description.strip())
         if missing: raise TypeError(f"{cls.__name__} fields must define a non-empty description: {', '.join(missing)}")
+
+    @classmethod
+    def expanded_path(cls, name: str, payload: dict[str, Any] | None = None) -> str:
+        """La ruta del patrón para un documento: `{name}`/`{id}` es su id sin el prefijo `Modelo/`,
+        `{model}` el nombre del modelo y cada otro marcador un campo del payload."""
+        values: dict[str, Any] = {**(payload or {}), "name": name.rsplit("/", 1)[-1], "model": cls.__name__}
+        values["id"] = values["name"]
+        try:
+            expanded = cls.__path_pattern__.format_map(values)
+        except KeyError as exc:
+            raise ValueError(f"{cls.__name__}.__path_pattern__ needs payload field {exc.args[0]!r}, which the document does not carry") from exc
+        path = Path(expanded)
+        if not expanded or path.is_absolute() or ".." in path.parts:
+            raise ValueError(f"{cls.__name__}.__path_pattern__ produced a path outside the project: {expanded!r}")
+        return path.as_posix()
 
     @model_validator(mode="after")
     def _doc_anchor_forms(self): return check_anchor_fields(self)

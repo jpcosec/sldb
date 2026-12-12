@@ -54,6 +54,8 @@ def schema_model(entry: Any, pythonpath: str) -> dict[str, Any]:
         "references": dunder(model_type, "__references__", StructuredNLDoc.__references__),
         "semantics": dunder(model_type, "__semantics__", StructuredNLDoc.__semantics__),
         "template": dunder(model_type, "__template__", StructuredNLDoc.__template__),
+        "path_pattern": dunder(model_type, "__path_pattern__", StructuredNLDoc.__path_pattern__),
+        "cardinality": dunder(model_type, "__cardinality__", StructuredNLDoc.__cardinality__),
     }
 
 

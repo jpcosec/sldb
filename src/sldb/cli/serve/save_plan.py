@@ -5,8 +5,12 @@ target path. The model checks (round-trip, guards by source hash, free targets) 
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
+
+from sldb.api.model_registry.load_registered_model import load_registered_model
+from sldb.core.exceptions import SLDBError
 
 ID_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}$")
 _TRACKED_ACTIONS = ("update", "delete", "move", "untrack")
@@ -16,11 +20,11 @@ def bad(message: str, status: int = 400) -> tuple[dict[str, Any], int]:
     return {"ok": False, "error": message}, status
 
 
-def prevalidate(change: dict[str, Any], name: str, current: dict[str, Any], docs: list[Any], store_path: Path, project_root: Path, pythonpath: str) -> tuple[Path | None, tuple[dict[str, Any], int] | None]:
+def prevalidate(change: dict[str, Any], name: str, current: dict[str, Any], docs: list[Any], store_path: Path, project_root: Path, pythonpath: str, batch_creates: Counter[str] | None = None) -> tuple[Path | None, tuple[dict[str, Any], int] | None]:
     action = change.get("action")
     existing = current.get(name)
     if action == "create":
-        return create_target(change, name, existing, docs, project_root)
+        return create_target(change, name, existing, docs, store_path, project_root, pythonpath, batch_creates)
     if action == "track":
         return None, track_error(change, name, existing, project_root)
     if action in _TRACKED_ACTIONS:
@@ -28,7 +32,7 @@ def prevalidate(change: dict[str, Any], name: str, current: dict[str, Any], docs
     return None, bad("Operación inválida.")
 
 
-def create_target(change: dict[str, Any], name: str, existing: Any, docs: list[Any], project_root: Path) -> tuple[Path | None, tuple[dict[str, Any], int] | None]:
+def create_target(change: dict[str, Any], name: str, existing: Any, docs: list[Any], store_path: Path, project_root: Path, pythonpath: str, batch_creates: Counter[str] | None = None) -> tuple[Path | None, tuple[dict[str, Any], int] | None]:
     if existing is not None:
         return None, bad(f"Ya existe el documento {name}.", 409)
     if not ID_PATTERN.fullmatch(name):
@@ -36,7 +40,58 @@ def create_target(change: dict[str, Any], name: str, existing: Any, docs: list[A
     error = payload_error(change, name)
     if error is not None:
         return None, error
-    return pointed(default_document_path(change["model"], name, docs, project_root), name)
+    model_name = change.get("model")
+    if not isinstance(model_name, str):
+        return None, bad(f"Modelo inválido: {name}.")
+    try:
+        registered = load_registered_model(store_path, model_name, pythonpath)
+    except SLDBError as exc:
+        return None, bad(str(exc), 404)
+    canonical = registered.entry.name
+    if getattr(registered.model_type, "__cardinality__", "many") == "one":
+        taken = sum(1 for doc in docs if doc.model_name == canonical) + (batch_creates[canonical] if batch_creates else 0)
+        if taken:
+            return None, bad(f"El modelo {canonical} admite un solo documento (__cardinality__ = 'one').", 409)
+    target, error = create_path(change, name, registered.model_type, canonical, docs, project_root)
+    if error is not None:
+        return None, error
+    result, error = pointed(target, name)
+    if error is None and batch_creates is not None:
+        batch_creates[canonical] += 1
+    return result, error
+
+
+def create_path(change: dict[str, Any], name: str, model_type: Any, model_name: str, docs: list[Any], project_root: Path) -> tuple[Path | None, tuple[dict[str, Any], int] | None]:
+    """Where a create goes: the model's `__path_pattern__` if it declares one (an explicit
+    `path` must be exactly what the pattern produces), else the explicit `path`, else the
+    historical default beside the model's documents."""
+    pattern = str(getattr(model_type, "__path_pattern__", "") or "")
+    supplied = change.get("path")
+    if pattern:
+        try:
+            expected = model_type.expanded_path(name, change.get("payload"))
+        except (ValueError, AttributeError, IndexError, KeyError) as exc:
+            return None, bad(str(exc))
+        if supplied is not None and _relative(supplied, project_root) != expected:
+            return None, bad(f"La ruta de {name} debe ser {expected} según el __path_pattern__ de {model_name}: {supplied!r}.")
+        return project_root / expected, None
+    if supplied is not None:
+        if not isinstance(supplied, str) or not supplied:
+            return None, bad(f"Ruta inválida: {name}.")
+        raw = Path(supplied)
+        return (raw if raw.is_absolute() else project_root / raw), None
+    return default_document_path(model_name, name, docs, project_root), None
+
+
+def _relative(supplied: Any, project_root: Path) -> str | None:
+    if not isinstance(supplied, str) or not supplied:
+        return None
+    raw = Path(supplied)
+    resolved = (raw if raw.is_absolute() else project_root / raw).resolve()
+    try:
+        return resolved.relative_to(project_root.resolve()).as_posix()
+    except ValueError:
+        return None
 
 
 def pointed(path: Path, name: str) -> tuple[Path | None, tuple[dict[str, Any], int] | None]:

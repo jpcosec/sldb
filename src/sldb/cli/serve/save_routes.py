@@ -68,16 +68,16 @@ def batch_shape(request: dict[str, Any]) -> bool:
 
 
 def prepare_batch(changes: list[Any], current: dict[str, Any], docs: list[Any], store_path: Path, project_root: Path, pythonpath: str) -> tuple[list[tuple[dict[str, Any], Any, Path | None]], tuple[dict[str, Any], int] | None]:
-    seen, prepared = set(), []
+    seen, prepared, batch_creates = set(), [], Counter()
     for change in changes:
-        step, error = prepare_step(change, seen, current, docs, store_path, project_root, pythonpath)
+        step, error = prepare_step(change, seen, current, docs, store_path, project_root, pythonpath, batch_creates)
         if error is not None:
             return [], error
         prepared.append(step)
     return prepared, None
 
 
-def prepare_step(change: Any, seen: set[str], current: dict[str, Any], docs: list[Any], store_path: Path, project_root: Path, pythonpath: str) -> tuple[tuple[dict[str, Any], Any, Path | None] | None, tuple[dict[str, Any], int] | None]:
+def prepare_step(change: Any, seen: set[str], current: dict[str, Any], docs: list[Any], store_path: Path, project_root: Path, pythonpath: str, batch_creates: Counter[str] | None = None) -> tuple[tuple[dict[str, Any], Any, Path | None] | None, tuple[dict[str, Any], int] | None]:
     name, error = change_name(change, seen)
     if error is not None:
         return None, error
@@ -86,7 +86,7 @@ def prepare_step(change: Any, seen: set[str], current: dict[str, Any], docs: lis
     if canonical in seen:
         return None, bad("Identificador duplicado o inválido.")
     seen.add(canonical)
-    path, error = prevalidate(change, name, current, docs, store_path, project_root, pythonpath)
+    path, error = prevalidate(change, name, current, docs, store_path, project_root, pythonpath, batch_creates)
     if error is not None:
         return None, error
     return (change, current.get(name), path), None

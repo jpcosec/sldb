@@ -15,6 +15,8 @@ def model_class_attrs(model_type: type) -> dict[str, Any]:
         "semantics_map": dict(getattr(model_type, "__semantics__", {}) or {}),
         "authority": str(getattr(model_type, "__authority__", "generated")),
         "template": str(getattr(model_type, "__template__", "")),
+        "path_pattern": str(getattr(model_type, "__path_pattern__", "") or ""),
+        "cardinality": str(getattr(model_type, "__cardinality__", "many") or "many"),
     }
 
 

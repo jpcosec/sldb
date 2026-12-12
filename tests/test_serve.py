@@ -60,6 +60,8 @@ def test_serve_endpoints_use_real_store(tmp_path: Path) -> None:
                 "references": [],
                 "semantics": {"representation": ["markdown"], "source": ["document", "markdown"]},
                 "template": "# ⸢rev•title⸥",
+                "path_pattern": "",
+                "cardinality": "many",
             }
         ]
 

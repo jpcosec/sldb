@@ -27,5 +27,7 @@ class ModelDescription(BaseModel):
     semantics_map: dict[str, list[str]] = Field(default_factory=dict, description="Declared __semantics__ mapping.")
     authority: str = Field(default="generated", description="The authority a document of this model has.")
     template: str = Field(default="", description="The model Markdown template.")
+    path_pattern: str = Field(default="", description="Declared __path_pattern__: relative path a new document is created at, with {name}/{field} markers; empty means the default placement.")
+    cardinality: str = Field(default="many", description="Declared __cardinality__: 'one' admits a single document of this model in the store, 'many' any number.")
     has_draft: bool = Field(default=False, description="Whether a pending draft exists.")
     draft_path: str | None = Field(default=None, description="Path to the draft file if one exists.")
