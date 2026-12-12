@@ -96,9 +96,12 @@ depende de ellos.
 # ---------------------------------------------------------------------------
 
 [allow]
-upward = [
-  ["models", "store"],     # R6
-]
+upward = []
+
+# La excepción models→store se reparó: el tokenizer y el parser del lenguaje de
+# reglas viven en `core/rules_language/` (con `WherePredicateError` en
+# `core/exceptions/`) y `store/graph/language/` los reexporta. `RuleDoc` importa
+# el parser de ahí, sin diferir el import.
 
 # R2 (core→store) se reparó: `StoreError` bajó a `core/exceptions/store_error.py`
 # y el almacén ahora la reexporta. Importar el núcleo pasó de 103 a 58 módulos.
@@ -170,21 +173,6 @@ repaired = """
 Hecho el 2026-11-30: `selfdoc` importa `resolve_model_ref` de
 `api/model_registry/model_reference.py`; `cli/model_utils.py` quedó como puente para
 deskops y graph_ui.
-"""
-
-[[pending]]
-id = "R6"
-edge = "models → store"
-at = "src/sldb/models/rule_doc.py#L62"
-imports = "store.graph.language.predicate_parser.parse_predicate"
-cycle_weight = "models→store: 1 arista diferida · store→models: las costuras del almacén"
-repair = """
-GO06: `RuleDoc` valida con sus validadores pydantic que `condition`, `where` y `subject`
-parseen en el lenguaje de reglas (principio del dueño: las invariantes de un documento son
-del modelo), y el parser vive en el almacén. Diferido dentro de la función para no cerrar el
-ciclo al importar. Reparación: bajar el tokenizador y el parser del lenguaje (sin el
-evaluador ni la vista de grafo) a la capa 0, junto con `WherePredicateError`, y que el
-almacén los reexporte, como se hizo con `StoreError` en R2.
 """
 
 # ---------------------------------------------------------------------------
@@ -426,6 +414,15 @@ paths = [
   "api/graph/execute.py",
   "api/search.py",
   "api/where.py",
+  "core/rules_language/__init__.py",
+  "core/rules_language/predicate_ast.py",
+  "core/rules_language/predicate_atoms.py",
+  "core/rules_language/predicate_cursor.py",
+  "core/rules_language/predicate_parser.py",
+  "core/rules_language/predicate_paths.py",
+  "core/rules_language/predicate_reach.py",
+  "core/rules_language/predicate_terms.py",
+  "core/rules_language/predicate_tokens.py",
   "store/graph/backend/index_view.py",
   "store/graph/edge_filter.py",
   "store/graph/executor.py",

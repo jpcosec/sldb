@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from sldb.core.rules_language.predicate_parser import parse_predicate
+
 RESERVED_NAMES = ("projection",)
 SELECTOR_KEYS = ("ref", "prefix", "path_glob", "model", "where", "include_linked")
 PLACEHOLDER = re.compile(r"\{([A-Za-z_]\w*)\}")
@@ -58,8 +60,6 @@ def placeholders(select: dict[str, Any]) -> set[str]:
 
 
 def _parse(key: str, text: str) -> None:
-    from sldb.store.graph.language.predicate_parser import parse_predicate
-
     try:
         parse_predicate(text)
     except ValueError as exc:

@@ -13,6 +13,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
+from sldb.core.rules_language.predicate_parser import parse_predicate
 from sldb.models.structured_doc import StructuredNLDoc
 
 
@@ -59,8 +60,6 @@ message: ⸢rev•message⸥
 
 
 def _parse(text: str):
-    from sldb.store.graph.language.predicate_parser import parse_predicate
-
     return parse_predicate(text)
 
 

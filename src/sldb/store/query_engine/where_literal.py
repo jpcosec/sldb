@@ -11,23 +11,12 @@ import re
 from decimal import Decimal
 from typing import Any
 
+from sldb.core.rules_language.predicate_tokens import unquote  # noqa: F401
+
 # '"', then non-quote/non-backslash chars or a backslash escaping any char, then '"'.
 # The value unquotes \" -> " and \\ -> \.
 LITERAL = r'"(?:[^"\\]|\\.)*"'
 LITERAL_NONEMPTY = r'("(?:[^"\\]|\\.)+")'
-
-
-def unquote(raw: str) -> str:
-    """The literal's value: the quotes off, the two escapes resolved; any other backslash survives verbatim."""
-    body, out, i = raw[1:-1], [], 0
-    while i < len(body):
-        if body[i] == "\\" and i + 1 < len(body) and body[i + 1] in ('"', "\\"):
-            out.append(body[i + 1])
-            i += 2
-        else:
-            out.append(body[i])
-            i += 1
-    return "".join(out)
 
 
 def quote(value: str) -> str:
