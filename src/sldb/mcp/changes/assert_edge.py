@@ -14,8 +14,8 @@ class AssertEdge(_Change):
 
     action: Literal["assert_edge"]
     name: str = Field(description="The RelationDoc's name, unique in the store.")
-    source: str = Field(description="Export id of the source document (`Model:name`, `alias:Model:name` for a linked store).")
-    target: str = Field(description="Export id of the target document.")
+    source: str = Field(description="Export id of the source document (`Model:name`, `alias:Model:name` for a linked store), or `file:<path>` for a versioned file.")
+    target: str = Field(description="Export id of the target document, or `file:<path>` for a versioned file.")
     relation_type: str = Field(description="The name of a tracked RelationTypeDoc.")
     title: str | None = Field(default=None, description="The RelationDoc's title; omitted, `<source> <relation_type> <target>`.")
     condition: str = Field(default="", description="A predicate for this edge only; empty inherits the type's condition.")

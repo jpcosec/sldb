@@ -100,8 +100,8 @@ def _status_is(value: str) -> StructuredQuery:
     return StructuredQuery(filters=[FacetFilter(facet="payload", where=f'status = "{value}"')])
 
 
-def test_the_index_version_is_5():
-    assert EDGE_INDEX_VERSION == "5"
+def test_the_index_version_is_6():
+    assert EDGE_INDEX_VERSION == "6"
 
 
 def test_a_written_document_node_exposes_its_projection_and_omits_nested_fields(world):
@@ -224,7 +224,7 @@ def test_a_version_4_shard_is_stale_on_open_and_rebuilt_on_the_next_write(world)
     _, root, sp, py = world
     path = edges_shard_path(sp, "Ticket", "a")
     shard = load_edges_shard(path, DocEdges).model_dump()
-    shard["edges_version"] = shard["edges_version"].replace("5|", "4|", 1)
+    shard["edges_version"] = shard["edges_version"].replace(f"{EDGE_INDEX_VERSION}|", "4|", 1)
     for node in shard["nodes"]:
         for key in ("payload", "field_hashes", "source_hash", "contract_signature"):
             node.pop(key, None)
@@ -234,7 +234,7 @@ def test_a_version_4_shard_is_stale_on_open_and_rebuilt_on_the_next_write(world)
     assert api.load_edge_index(sp).stale == ["Ticket:a"]
     api.create_document(sp, "Ticket", root / "c.md", _payload("c", "open"), "c", py)
     _fresh_read()
-    assert _stored_shard(sp, "Ticket", "a")["edges_version"].startswith("5|")
+    assert _stored_shard(sp, "Ticket", "a")["edges_version"].startswith(f"{EDGE_INDEX_VERSION}|")
     assert api.edge_node(sp, "Ticket:a").payload["status"] == "open"
     assert api.load_edge_index(sp).stale == []
 

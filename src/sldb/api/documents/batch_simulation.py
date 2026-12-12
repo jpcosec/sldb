@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.store.edge_index.doc_kinds import relation_edge, relation_type_contribution
+from sldb.store.edge_index.doc_kinds import relation_edge, relation_file_nodes, relation_type_contribution
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.node_ids import RELATION_MODEL, RELATION_TYPE_MODEL, doc_node_id
 from sldb.store.edge_index.resolve import resolve_authored
@@ -27,6 +27,8 @@ def _compose(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord], relation
     """`edges` plus the edges the batch's relations compose, and the problems composing them found."""
     problems: list[str] = []
     for name, payload in relations.items():
+        for node in relation_file_nodes(payload):
+            nodes.setdefault(node.id, node)
         composed, bad = resolve_authored(relation_edge(name, payload), nodes)
         edges += composed
         problems += bad

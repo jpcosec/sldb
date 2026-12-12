@@ -153,6 +153,23 @@ def test_problem_details_structure_each_problem(world: EdgeWorld):
     assert reread.problem_details == index.problem_details
 
 
+def test_a_relation_doc_may_cite_from_a_versioned_file_path(world: EdgeWorld):
+    """`file:<path>` is an endpoint kind of its own (`sldb://file/<path>`), not a document:
+    the edge is not reported as naming an untracked document, whatever document class the
+    type names for its source, and it reads back from both ends."""
+    (world.root / "src").mkdir()
+    (world.root / "src" / "code.py").write_text("x = 1\n", encoding="utf-8")
+    world.relation_type("cited_by", ["sldb_document"], ["Table"])
+    world.relation("code-t12", "file:src/code.py", "Table:t12", "cited_by")
+    [edge] = api.edges_to(world.store, "Table:t12", "cited_by")
+    assert (edge.source, edge.target) == ("sldb://file/src/code.py", "sldb://document/Table:t12")
+    assert api.edges_from(world.store, "file:src/code.py", "cited_by") == [edge]
+    node = api.edge_node(world.store, "file:src/code.py")
+    assert node is not None and node.node_type == "file" and node.semantics == {"path": "src/code.py"}
+    index = api.load_edge_index(world.store)
+    assert index.problems == [] and api.check_edges(world.store).ok
+
+
 def test_undirected_types_read_both_ways_and_bad_classes_are_reported(world: EdgeWorld):
     world.relation_type("near", ["Table"], ["Table"], direction="undirected")
     world.relation("t12-t14", "Table:t12", "Table:t14", "near")

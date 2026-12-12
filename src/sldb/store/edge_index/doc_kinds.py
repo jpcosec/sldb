@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from sldb.store.edge_index.anchor_targets import anchor_targets
-from sldb.store.edge_index.node_ids import ANCHOR_TAG, RELATION_MODEL, RELATION_TYPE_MODEL, anchor_node_id, doc_node_id, model_node_id, relation_type_node_id
+from sldb.store.edge_index.node_ids import ANCHOR_TAG, FILE_NODE_TYPE, RELATION_MODEL, RELATION_TYPE_MODEL, anchor_node_id, endpoint_node_id, file_node_id, file_path, model_node_id, relation_type_node_id
 from sldb.store.edge_index.records import edge
 from sldb.store.models import DocumentEntry, EdgeContribution, EdgeNodeRecord, EdgeRecord
 
@@ -45,8 +45,16 @@ def relation_type_contribution(doc_name: str, p: Payload) -> EdgeContribution:
 
 def _relation(doc: DocumentEntry, p: Payload) -> EdgeContribution:
     """The authored edge, with its own condition; the type's condition, axis and direction are
-    another document's and are applied when the index is composed."""
-    return EdgeContribution(edges=[relation_edge(doc.name, p)])
+    another document's and are applied when the index is composed. A `file:<path>` end is not a
+    document: the relation's shard contributes its `file` node, so the end exists wherever the
+    edge does (the same reason tag nodes are contributed by whoever tags)."""
+    return EdgeContribution(nodes=relation_file_nodes(p), edges=[relation_edge(doc.name, p)])
+
+
+def relation_file_nodes(p: Payload) -> list[EdgeNodeRecord]:
+    """The `file` nodes a RelationDoc payload's `file:<path>` ends name, one per distinct path."""
+    paths = {path for end in ("source_id", "target_id") if (path := file_path(str(p.get(end) or ""))) is not None}
+    return [EdgeNodeRecord(id=file_node_id(path), node_type=FILE_NODE_TYPE, semantics={"path": path}) for path in sorted(paths)]
 
 
 def relation_edge(doc_name: str, p: Payload) -> EdgeRecord:
@@ -54,7 +62,7 @@ def relation_edge(doc_name: str, p: Payload) -> EdgeRecord:
     metadata = {"relation_doc": doc_name, "condition": p.get("condition") or "", "axis": ""}
     if p.get("attributes"):
         metadata["attributes"] = dict(p["attributes"])  # an edge without them keeps its old shard
-    return edge(doc_node_id(p["source_id"]), doc_node_id(p["target_id"]), p["relation_type"], "relation_doc", **metadata)
+    return edge(endpoint_node_id(str(p["source_id"])), endpoint_node_id(str(p["target_id"])), p["relation_type"], "relation_doc", **metadata)
 
 
 def _anchor(doc: DocumentEntry, p: Payload) -> EdgeContribution | None:

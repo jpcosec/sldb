@@ -148,7 +148,7 @@ from sldb.api.stores.store_update_report import StoreUpdateReport
 from sldb.api.stores.update_store_indexes import update_store_indexes
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.edge_rebuild_report import EdgeRebuildReport
-from sldb.store.edge_index.node_ids import anchor_node_id, bare, doc_node_id, field_node_id, kind, model_node_id, relation_type_node_id, section_node_id, tag_node_id
+from sldb.store.edge_index.node_ids import anchor_node_id, bare, doc_node_id, field_node_id, file_node_id, kind, model_node_id, relation_type_node_id, section_node_id, tag_node_id
 from sldb.store.models.edge_node_record import EdgeNodeRecord
 from sldb.store.models.edge_record import EdgeRecord
 from sldb.store.models.document_hashes import DocumentHashes
@@ -179,7 +179,7 @@ __all__ = [
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
     "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from",
     "edges_to", "edit_model_metadata", "edit_model_template", "template_anchors", "ensure_list", "extract_document_payload",
-    "field_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
+    "field_node_id", "file_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel", "migrate_store_hash_names",
     "load_registered_model", "locate_model_source", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_is_prepared", "extract_payload",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",

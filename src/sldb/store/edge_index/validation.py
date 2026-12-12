@@ -16,6 +16,7 @@ from collections import Counter
 from typing import Any
 
 from sldb.store.edge_index.edge_index import EdgeIndex
+from sldb.store.edge_index.node_ids import FILE_NODE_TYPE, is_file_node_id
 from sldb.store.edge_index.resolve import relation_types_of
 from sldb.store.graph.language.predicate_parser import parse_predicate
 from sldb.store.model_contract import BUILTIN_RELATION_TYPES, builtin_payload
@@ -73,10 +74,16 @@ def _edge_errors(nodes: dict[str, EdgeNodeRecord], e: EdgeRecord, rt: dict[str, 
     if rt is None:
         hint = " (run `sldb edges init` to track the builtin relation types)" if e.metadata.get("origin") in _BUILTIN_ORIGINS else ""
         return [f"{where}: unknown relation type '{e.relation}'{hint}"]
-    if e.target not in nodes or e.source not in nodes:
+    if not _exists(nodes, e.target) or not _exists(nodes, e.source):
         return [f"{where}: target does not exist"]
-    ends = (("source", nodes[e.source], rt.get("source_types") or []), ("target", nodes[e.target], rt.get("target_types") or []))
-    return [f"{where}: {end} class '{node.node_type}' not in {end}_types {allowed}" for end, node, allowed in ends if not _class_ok(nodes, node, allowed)]
+    ends = (("source", nodes.get(e.source), rt.get("source_types") or []), ("target", nodes.get(e.target), rt.get("target_types") or []))
+    return [f"{where}: {end} class '{node.node_type}' not in {end}_types {allowed}" for end, node, allowed in ends if node is not None and not _class_ok(nodes, node, allowed)]
+
+
+def _exists(nodes: dict[str, EdgeNodeRecord], node_id: str) -> bool:
+    """Whether an edge end names a node: a `file` end holds by being named, even where no shard
+    contributed its node (a simulated batch, an older shard)."""
+    return node_id in nodes or is_file_node_id(node_id)
 
 
 def _condition_errors(e: EdgeRecord) -> list[str]:
@@ -89,6 +96,8 @@ def _condition_errors(e: EdgeRecord) -> list[str]:
 
 
 def _class_ok(nodes: dict[str, EdgeNodeRecord], node: EdgeNodeRecord, allowed: list[str]) -> bool:
+    if node.node_type == FILE_NODE_TYPE:  # a versioned file is not a document class: the type's model lists do not govern it
+        return True
     model = nodes.get(f"sldb://model/{node.node_type}")
     if not allowed or ("sldb_document" in allowed and model is not None):
         return True

@@ -162,7 +162,7 @@ def test_the_subject_anchor_is_an_edge_and_the_derived_state_never_reaches_the_s
     edges = api.edges_from(world.store, "Review:a", "references")
     assert [(e.target, e.metadata["field"]) for e in edges] == [("sldb://document/TaskDoc:b", "subject")]
     _, shard = index_db.read(index_db.key_of(edges_shard_path(world.store, "Review", "a")))
-    assert "__anchor_state" not in json.dumps(shard) and EDGE_INDEX_VERSION == "5"
+    assert "__anchor_state" not in json.dumps(shard) and EDGE_INDEX_VERSION == "6"
 
 
 def test_the_rule_reads_anchor_state_through_the_inverse_subject(world: World) -> None:

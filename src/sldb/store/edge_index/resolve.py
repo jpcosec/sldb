@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from sldb.store.edge_index.declared_resolution import declared_with
+from sldb.store.edge_index.node_ids import bare, is_file_node_id
 from sldb.store.edge_index.resolve_context import ResolveContext, relation_types_of
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
@@ -61,8 +62,10 @@ def resolve_authored(e: EdgeRecord, nodes: dict[str, EdgeNodeRecord]) -> tuple[l
 
 def _authored(e: EdgeRecord, nodes: Any, rt: dict[str, Any], problems: list[str]) -> list[EdgeRecord]:
     for end, node_id in (("source", e.source), ("target", e.target)):
-        if node_id not in nodes:
-            export_id = node_id[len("sldb://document/"):]
+        # A `file` end holds by being named (its node rides in the relation's shard); it is not
+        # a tracked document, so it is never the missing end this reports.
+        if node_id not in nodes and not is_file_node_id(node_id):
+            export_id = node_id[len("sldb://document/"):] if node_id.startswith("sldb://document/") else bare(node_id)
             problems.append(f"relation '{e.metadata.get('relation_doc')}': {end} '{export_id}' is not a tracked document")
             return []
     meta = {**e.metadata, "condition": e.metadata.get("condition") or rt.get("condition", ""), "axis": rt.get("axis", "")}
