@@ -234,3 +234,34 @@ def test_an_owner_with_a_src_layout_imports_from_its_package_root(tmp_path):
     assert import_root(owner, "srcowner_pkg:NoteDoc", "src/srcowner_pkg/__init__.py") == owner / "src"
     assert import_root(owner, "deskops.models:PillDoc", "deskops/models/pill.py") == owner
     assert import_root(owner, "x.y:Z", "") == owner
+
+
+def test_an_own_model_under_a_subfolder_imports_without_pythonpath(tmp_path):
+    """`desk/models/own.py` registered as `models.own:OwnDoc` imports from `desk/` on a fresh read.
+
+    sldb put the import roots of inherited models on sys.path but not those of the store's own
+    models, so a desk's own task type was unresolvable to any reader that did not pass
+    `--pythonpath desk` (deskops `advance` through `take_transition`).
+    """
+    from sldb.store.model_origin import add_owner_import_roots, owner_import_roots
+
+    repo = tmp_path / "repo"
+    models = repo / "desk" / "models"
+    models.mkdir(parents=True)
+    (models / "__init__.py").write_text("", encoding="utf-8")
+    (models / "sldb_own_sub_models.py").write_text(_OWNER, encoding="utf-8")
+    sp = init_store(repo).store_path
+    add_model(sp, "models.sldb_own_sub_models:NoteDoc", str(repo / "desk"))
+    for name in [m for m in sys.modules if m == "models" or m.startswith("models.")]:
+        sys.modules.pop(name)
+    while str((repo / "desk").resolve()) in sys.path:
+        sys.path.remove(str((repo / "desk").resolve()))
+
+    assert owner_import_roots(sp) == [(repo / "desk").resolve()]
+    add_owner_import_roots(sp)
+    import importlib
+
+    assert importlib.import_module("models.sldb_own_sub_models").NoteDoc.__name__ == "NoteDoc"
+    sys.path.remove(str((repo / "desk").resolve()))
+    for name in [m for m in sys.modules if m == "models" or m.startswith("models.")]:
+        sys.modules.pop(name)
