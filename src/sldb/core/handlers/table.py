@@ -47,7 +47,11 @@ class TableNodeHandler(BaseNodeHandler):
         data_rows = rows[1:] if len(rows) > 1 else []
         cm = recipe["col_markers"]
         results = self._extract_row_records(data_rows, cm, self._build_col_patterns(cm))
-        return {recipe["name"]: results} if results else None
+        # Una tabla presente sin filas de datos (p. ej. solo encabezado y
+        # separador, la que rinde una lista vacía) extrae la lista vacía,
+        # igual que la rama de marcador `rev,table`; devolver None la borraba
+        # del payload como si la tabla no existiera.
+        return {recipe["name"]: results}
 
     def _build_col_patterns(self, col_markers: dict[int, Any]) -> dict[int, str]:
         from sldb.core.handlers.text import build_text_pattern

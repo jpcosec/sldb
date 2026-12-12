@@ -15,9 +15,19 @@ def _field_template_line_map(markdown: str, known_fields: set[str] | None = None
 def _process_marker(match, line_no, known_fields, field_lines):
     marker = parse_marker(match.group(1))
     if marker.kind not in ("rev", "optrev") or not marker.name: return
-    if known_fields is not None and marker.name not in known_fields:
+    if known_fields is not None and not _is_known_field(marker.name, known_fields):
         logger.warning("Template marker '%s' references unknown field '%s'", match.group(0), marker.name)
     field_lines[marker.name] = line_no
+
+def _is_known_field(name: str, known_fields: set[str]) -> bool:
+    """El campo está si su ruta aplanada aparece o cuelga de él.
+
+    Quien llama pasa las hojas del payload aplanado (`flatten_payload`): para
+    un campo `rev,dict` cuyo valor es un mapping (o un `BaseModel` ya volcado
+    a dict) esas hojas son `campo.subcampo`, nunca el campo mismo, y exigir
+    igualdad emitía el warning falso de campo desconocido sobre un campo que
+    existe. La relación se corta en `.`: `campos` no cubre a `campo`."""
+    return name in known_fields or any(k.startswith(f"{name}.") or name.startswith(f"{k}.") for k in known_fields)
 
 def _map_fields_to_sections(template: str, sections: list, known_fields: set[str] | None = None) -> dict[str, str]:
     field_lines = _field_template_line_map(template, known_fields=known_fields)

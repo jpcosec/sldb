@@ -20,6 +20,12 @@ class TableRenderer(BaseRenderer):
         inner = match.group(1)
         root_prop = inner.split("•", 1)[-1].strip() if "•" in inner else inner.strip()
         items = self._get_items_to_render(data.get(root_prop, {}))
+        if isinstance(data.get(root_prop), (list, dict)) and not items:
+            # Una colección de filas vacía es una tabla vacía: encabezado y
+            # separador, sin la fila template (que volcaría `[]` o el marcador
+            # crudo como si fuera un dato). El fallback sin colección de
+            # _render_rows sigue cubriendo la tabla escalar de una sola fila.
+            return "\n".join([header, sep])
         return self._render_rows(header, sep, row_tpl, items, block_text, data)
 
     def _get_items_to_render(self, rows_data: Any) -> list:
