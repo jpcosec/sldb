@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T19:08:43Z'
+  at: '2026-12-12T19:26:31Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -20,7 +20,6 @@ tasks:
 - desk/tasks/task-sldb-docs-track-canonical-un-markdown-escrito-a-mano-se-lleva-a-su-render-canónico-con-el-diff-a-la.md
 - desk/tasks/task-r6-el-tokenizer-y-el-parser-del-lenguaje-de-reglas-bajan-a-core-para-cerrar-la-arista-de-capas-model.md
 - desk/tasks/task-sw4a-sldb-serve-expone-escribir-un-anclaje-y-leer-su-estado-y-la-cobertura-por-fuente-sobre-la-api-p.md
-- desk/tasks/task-el-merge-driver-une-store-yaml-a-tres-vias-con-la-base-una-entrada-que-un-lado-quito-no-vuelve-y-se.md
 - desk/tasks/task-los-modelos-de-sldb-declaran-patron-de-ruta-y-cardinalidad-serve-los-expone-por-modelo-y-post-save-c.md
 - desk/tasks/task-el-listado-de-specs-y-vistas-de-sldb-serve-trae-la-cobertura-de-atomos-de-cada-una.md
 - desk/tasks/task-el-rechazo-de-aristas-invalidas-vive-en-apply-batch-real-bajo-el-mismo-lock-con-las-violaciones-como.md
@@ -88,7 +87,6 @@ _Generated from the task references above._
 - sldb docs track --canonical: un Markdown escrito a mano se lleva a su render canónico, con el diff a la vista, antes de trackearlo [draft] - `sldb docs track <ruta> --model <M> --canonical` extrae el payload del archivo, lo renderiza con el modelo, imprime el diff unificado entre el archivo y el render canónico, reescribe el archivo con el render canónico y lo trackea; si el payload no se puede extraer o no valida, no escribe nada y sale con 1 mostrando el error. Sin --canonical, track se comporta como hoy.
 - R6: el tokenizer y el parser del lenguaje de reglas bajan a core para cerrar la arista de capas models -> store [draft] - predicate_tokens, predicate_cursor, predicate_parser y predicate_ast viven en un paquete de core (sldb.core.rules_language), sldb.store.graph.language los reexporta con los mismos nombres, rule_doc._parse importa de core, y contracts/layers.toml ya no tiene la excepción upward [models, store] ni el pending R6; python tools/check_layers.py pasa.
 - SW4a: sldb serve expone escribir un anclaje y leer su estado y la cobertura por fuente, sobre la API pública de anclas [draft] - sldb serve tiene rutas para escribir un anclaje (con offsets o cita), leer el estado de los anclajes de un documento (intact, changed, lost, reconnected) y la cobertura de anclajes por fuente, todas sobre la API pública de sldb.api.anchors, con la misma autenticación y forma de error que el resto de rutas.
-- El merge driver une store.yaml a tres vías con la base: una entrada que un lado quitó no vuelve, y se quita del store.yaml la ruta resucitada que rompe el job store de CI [draft] - merge_driver une store.yaml a tres vías. Una ruta, un link, un modelo o un predicado que está en la base y que un lado quitó no aparece en el resultado. Lo que agregó cualquiera de los dos lados sí aparece. Además, .sldb/store.yaml ya no declara el .md retirado de notations validate, y 'sldb stores build --check' no reporta 'declared, no file'.
 - Los modelos de sldb declaran patron de ruta y cardinalidad, serve los expone por modelo y POST /save create acepta path [draft] - Un atributo de clase documentado declara en el modelo el patron de ruta y la cardinalidad; un endpoint de serve los expone por modelo; POST /save con action create acepta path y respeta el patron.
 - El listado de specs y vistas de sldb serve trae la cobertura de atomos de cada una [draft] - Que cada entrada de /notations (specs) y /views traiga covered y total de atomos, calculados por sldb.
 - El rechazo de aristas inválidas vive en apply_batch real, bajo el mismo lock, con las violaciones como datos y no como texto [draft] - Una escritura real por sldb.api.apply_batch que viola tipos, cardinalidad o condición de un RelationTypeDoc se rechaza entera antes de escribir, dentro de la misma transacción y lock que la escritura, y cada violación sale como dato estructurado.
