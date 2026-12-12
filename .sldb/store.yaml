@@ -447,6 +447,7 @@ include:
   - desk/inbox/20261212-123447-suggestion-facts-de-c-digo-rutas-de-router-jsx-route-path-element-link-to.md
   - desk/inbox/20261212-131822-suggestion-lo-que-falta-en-la-vista-resuelta-para-que-los-exportes-de-texto-de-specir-dejen-su-ir.md
   - desk/inbox/20261212-152600-suggestion-facts-de-django-destino-de-foreignkey-onetoone-manytomany-cuando-es-simb-lico-settings-auth-user-model-app-model.md
+  - desk/inbox/20261212-182537-suggestion-api-p-blica-para-leer-los-anclajes-de-un-documento-sin-cargar-el-runtime-ni-abrir-documentos-protegidos.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
