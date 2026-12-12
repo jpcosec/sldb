@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T21:48:05Z'
+  at: '2026-12-12T22:07:47Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -14,7 +14,6 @@ tasks:
 - desk/tasks/task-diseño-jerarquía-de-modelos-de-evidencia-family-o-herencia.md
 - desk/tasks/task-apply-batch-aristas-validadas-antes-de-escribir-alertas-on-write-en-batchreport-rules-check-sobre-re.md
 - desk/tasks/task-sldb-escucha-suscripciones-y-stream-de-eventos-de-escritura-inbox-20261114-115028.md
-- desk/tasks/task-r6-el-tokenizer-y-el-parser-del-lenguaje-de-reglas-bajan-a-core-para-cerrar-la-arista-de-capas-model.md
 - desk/tasks/task-el-rechazo-de-aristas-invalidas-vive-en-apply-batch-real-bajo-el-mismo-lock-con-las-violaciones-como.md
 - desk/tasks/task-tarea-0-del-spec-mapear-a-sldb-la-wiki-del-spec-de-producto-de-sldb.md
 - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
@@ -71,7 +70,6 @@ _Generated from the task references above._
 - Diseño: jerarquía de modelos de evidencia (__family__ o herencia) [draft] - Un documento de decisión en docs/ que compare __family__ vs herencia de clases para los modelos de evidencia, con la recomendación y sus consecuencias para deskops (RunDoc, materializaciones, closeout_evidence).
 - apply_batch: aristas validadas antes de escribir, alertas on_write en BatchReport, rules_check sobre RelationDoc y via/authority (inbox 20261115-022655) [draft] - Cerrar los cuatro puntos del pedido.
 - sldb escucha: suscripciones y stream de eventos de escritura (inbox 20261114-115028) [draft] - Decidir la forma antes de implementar y dejar la implementación como tareas.
-- R6: el tokenizer y el parser del lenguaje de reglas bajan a core para cerrar la arista de capas models -> store [draft] - predicate_tokens, predicate_cursor, predicate_parser y predicate_ast viven en un paquete de core (sldb.core.rules_language), sldb.store.graph.language los reexporta con los mismos nombres, rule_doc._parse importa de core, y contracts/layers.toml ya no tiene la excepción upward [models, store] ni el pending R6; python tools/check_layers.py pasa.
 - El rechazo de aristas inválidas vive en apply_batch real, bajo el mismo lock, con las violaciones como datos y no como texto [draft] - Una escritura real por sldb.api.apply_batch que viola tipos, cardinalidad o condición de un RelationTypeDoc se rechaza entera antes de escribir, dentro de la misma transacción y lock que la escritura, y cada violación sale como dato estructurado.
 - Tarea 0 del spec: mapear a SLDB la wiki del spec de producto de sldb [draft] - Cada página de la wiki del spec (objeto, operación, mecanismo, plugin, decisión, abierto) tiene dicho con qué modelo, qué aristas y qué procedencia queda como documento del store de sldb, para que la wiki pase a generarse desde el store.
 - La CLI expone solo las operaciones de la taxonomía: se retiran los alias, los grupos legacy y lo que otra operación ya hace [draft] - Cada comando hoja de la CLI corresponde a una fila de docs/architecture/command-taxonomy.md con su nombre canónico; lo marcado para reemplazo ya no existe y cada consumidor del workspace que lo usaba llama a la operación que lo reemplaza.
