@@ -15,7 +15,10 @@ from sldb.api.views.list_views import load_view
 from sldb.api.views.view_edges import tracked_ids
 from sldb.api.views.view_rules import SharedRules
 from sldb.core.exceptions import SLDBDocumentTargetError
-from sldb.store.query import load_runtime_documents
+from sldb.store.query_engine.wanted_documents import load_runtime_documents_for
+
+
+_UNSET = object()
 
 
 class ViewReading:
@@ -29,16 +32,15 @@ class ViewReading:
         self.rule_ids: list[str] = []
         self._rules: SharedRules | None = None
         self._transitions: tuple | None = None
-        self._project: Any = None
+        self._project: Any = _UNSET
         self._tracked: tuple[Any, dict[str, str]] | None = None
-        self._project_read = False
-        self._full_payloads: dict[str, dict[str, Any]] | None = None
+        self._payloads: dict[str, dict[str, Any]] = {}
 
     def widen(self) -> None:
         """Read the linked stores too, from here on (H11: a view that names none never does)."""
         if not self.linked:
             self.index, self.linked = load_edge_index(self.store_path, include_linked=True), True
-            self._full_payloads = None
+            self._payloads = {}
 
     def view(self, name: str) -> tuple[Any, Any]:
         """The ViewDoc `name` and its node: the calling store's own, else (H9) a linked one's,
@@ -69,24 +71,35 @@ class ViewReading:
             self._tracked = (self.index, tracked_ids(self.index))
         return self._tracked[1]
 
-    def full_payload(self, export_id: str) -> dict[str, Any]:
-        """A document's complete extracted payload, by export id; {} when it does not load.
-
-        Loaded once per evaluation, on first need (a section naming a field the index
-        projection lacks: nested values are never projected), tolerant like
-        `runtime_document` (`accepted_only`): a document its model rejects is left out,
-        and the row reads the field as absent. Reach follows the index as widened."""
-        if self._full_payloads is None:
-            docs = load_runtime_documents(self.store_path, model_type_of, None, include_linked=self.linked, accepted_only=True)
-            self._full_payloads = {_full_export_id(doc): dict(doc.payload) for doc in docs}
-        return self._full_payloads.get(export_id, {})
+    def payloads_for(self, rows: list[dict[str, str]]) -> dict[str, dict[str, Any]]:
+        """The complete extracted payloads of exactly `rows` (selected documents with a field
+        the index projection lacks), by export id; a row that does not load is absent, so its
+        field reads as absent. Only those documents are loaded — by model and name/path, per
+        store — never the whole store; cached per evaluation, so a row shown by two sections
+        loads once. Reach follows the index as widened."""
+        missing = [row for row in rows if row["export_id"] not in self._payloads]
+        if missing:
+            wanted = [(_store_name_of(row), row["model"], row["name"], row["path"]) for row in missing]
+            docs = load_runtime_documents_for(self.store_path, model_type_of, wanted, include_linked=self.linked)
+            for doc in docs:
+                self._payloads[_full_export_id(doc)] = dict(doc.payload)
+            for row in missing:  # a document that did not load stays absent, and is not retried per row
+                self._payloads.setdefault(row["export_id"], {})
+        return {row["export_id"]: self._payloads[row["export_id"]] for row in rows}
 
     def project(self) -> Any:
         """The declared project graph (GD21), or None when `store.yaml` is absent or declares none."""
-        if not self._project_read:
-            self._project_read = True
+        if self._project is _UNSET:
             self._project = project_graph(self.store_path) if declares_project_graph(self.store_path) else None
         return self._project
+
+
+def _store_name_of(row: dict[str, str]) -> str:
+    """The store a selected row belongs to: `local`, or the link alias prefixing its export id."""
+    local_id = f"{row['model']}:{row['name']}"
+    if row["export_id"] == local_id:
+        return "local"
+    return row["export_id"][: -(len(local_id) + 1)] if row["export_id"].endswith(f":{local_id}") else "local"
 
 
 def _full_export_id(doc: Any) -> str:

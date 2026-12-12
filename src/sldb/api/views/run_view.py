@@ -45,7 +45,7 @@ def run_view(store: str | Path | None, name: str, params: dict[str, str] | None 
 
 
 def run_section(reading: "ViewReading", view: Any, section: Any, values: dict[str, str]) -> dict[str, Any]:
-    rows = section_rows(reading.store_path, reading.index, section, values, reading.full_payload)
+    rows = section_rows(reading.store_path, reading.index, section, values, reading.payloads_for)
     rules = named_rules(reading.rules(), view.name, section.key, section.rules) if section.rules else []
     reading.rule_ids += [rule["id"] for rule in rules]
     for row in rows:

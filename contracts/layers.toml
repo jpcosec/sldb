@@ -687,6 +687,7 @@ paths = [
   "models/provenance_block.py",
   "store/field_set_drift.py",
   "store/query.py",
+  "store/query_engine/wanted_documents.py",
   "store/query_engine/accepted_load.py",
   "store/query_engine/document_rows_disk.py",
   "store/query_engine/document_selection.py",

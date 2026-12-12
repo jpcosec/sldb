@@ -14,13 +14,24 @@ from sldb import api
 from sldb.core.exceptions import SLDBDocumentTargetError
 
 MODULE = "sldb_h9_linked_view_models"
-MODELS = '''from pydantic import Field
+MODELS = '''from pydantic import BaseModel, Field
 from sldb import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):
     __template__ = "# ⸢rev•title⸥"
     title: str = Field(description="Title.")
+
+
+class Phase(BaseModel):
+    name: str = Field(description="Phase name.")
+    state: str = Field(description="Phase state.")
+
+
+class Board(StructuredNLDoc):
+    __template__ = "# ⸢rev•title⸥\\n\\n⸢rev,table[name,state]•phases⸥"
+    title: str = Field(description="Title.")
+    phases: list[Phase] = Field(default_factory=list, description="Phases, nested models.")
 '''
 
 
@@ -33,7 +44,7 @@ class Store:
         self.root, self.py = base / name, py
         self.root.mkdir()
         self.store = api.init_store(self.root).store_path
-        for ref in (f"{MODULE}:Note", "sldb.models.notation_models:ViewDoc"):
+        for ref in (f"{MODULE}:Note", f"{MODULE}:Board", "sldb.models.notation_models:ViewDoc"):
             api.add_model(self.store, ref, py)
 
     def doc(self, model: str, name: str, payload: dict) -> Path:
@@ -124,3 +135,53 @@ def test_list_views_never_composes_the_federated_index(stores, monkeypatch) -> N
     monkeypatch.setattr("sldb.api.edges.edge_reading.compose_edge_index", refuse)
     monkeypatch.setattr("sldb.store.edge_index.compose.compose_edge_index", refuse)
     assert [(v["name"], v["title"]) for v in api.list_views(a.store)] == [("board", "Board"), ("mine", "Mine")]
+
+
+def test_a_linked_row_brings_a_declared_list_of_nested_models(stores) -> None:
+    """A view over linked stores: the linked row's nested field is read from its own store's
+    document (loaded by model and name for that row alone), not left absent."""
+    a, b = stores
+    phases = [{"name": "design", "state": "done"}]
+    a.doc("Board", "a1", {"title": "from A", "phases": []})
+    b.doc("Board", "b1", {"title": "from B", "phases": phases})
+    section = {"key": "boards", "select": {"model": "Board", "include_linked": True}, "fields": ["title", "phases"]}
+    a.doc("ViewDoc", "boards", {"id": "boards", "name": "boards", "title": "Boards", "sections": [section]})
+    rows = {row["export_id"]: row for row in api.run_view(a.store, "boards")["sections"]["boards"]["rows"]}
+    assert rows["Board:a1"]["fields"] == {"title": "from A", "phases": []}
+    assert rows["B:Board:b1"]["fields"] == {"title": "from B", "phases": phases}
+
+
+def test_load_runtime_documents_with_linked_stores_names_a_model_whose_resolver_returns_none(stores, tmp_path: Path) -> None:
+    """`load_runtime_documents(include_linked=True)` with a resolver that declines by returning
+    None (`model_type_of`, no exception appended): the unresolved model is named with that
+    reason instead of crashing on `errors[-1]` of an empty list."""
+    from sldb.api.edges.edge_reading import model_type_of
+    from sldb.store.query import load_runtime_documents
+    from sldb.store.runtime_cache import invalidate_runtime_cache
+
+    a, _b = stores
+    gone_module = "sldb_t85_linked_gone_models"
+    (tmp_path / f"{gone_module}.py").write_text(
+        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\n'
+        'class GoneDoc(StructuredNLDoc):\n    __template__ = "# ⸢rev•title⸥"\n    title: str = Field(description="Title.")\n',
+        encoding="utf-8")
+    gone_root = tmp_path / "gone"
+    gone_root.mkdir()
+    gone_store = api.init_store(gone_root).store_path
+    api.add_model(gone_store, f"{gone_module}:GoneDoc", str(tmp_path))
+    api.create_document(gone_store, "GoneDoc", gone_root / "gonedoc" / "g1.md", {"title": "gone"}, "g1", str(tmp_path))
+    api.link_store(a.store, gone_store, name="GONE")
+    (tmp_path / f"{gone_module}.py").unlink()
+    sys.modules.pop(gone_module, None)
+    invalidate_runtime_cache()
+    try:
+        unresolved: list = []
+        docs = load_runtime_documents(a.store, model_type_of, None, include_linked=True, accepted_only=True, unresolved=unresolved)
+        named = [entry for entry in unresolved if entry[0] == "GoneDoc"]
+        assert [(entry[2], entry[3]) for entry in named] == [("GONE", str(gone_store))]
+        error = named[0][4]
+        assert "returned None without raising" in str(error) and gone_module in str(error)
+        assert [d.name for d in docs if d.store_name == "local"]  # the rest of the federation still loads
+    finally:
+        sys.modules.pop(gone_module, None)
+        invalidate_runtime_cache()

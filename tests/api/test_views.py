@@ -329,3 +329,26 @@ def test_a_view_row_brings_a_declared_list_of_nested_models(world: World) -> Non
     world.save("Board", "b1", {"title": "B1", "phases": [{"name": "design", "state": "open"}]})
     rows = {row["name"]: row for row in api.run_view(world.store, "board-phases")["sections"]["boards"]["rows"]}
     assert rows["b1"]["fields"]["phases"] == [{"name": "design", "state": "open"}]
+
+
+def test_a_view_with_a_nested_field_loads_only_its_rows_documents(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The complete payloads are read for the section's rows alone (by model and name/path):
+    a store with other documents never loads them for a nested field."""
+    from sldb.api.views import view_reading
+
+    phases = [{"name": "design", "state": "done"}]
+    world.doc("Board", "b1", {"title": "B1", "phases": phases})
+    world.doc("Board", "b2", {"title": "B2", "phases": []})
+    section = {"key": "boards", "select": {"model": "Board", "ref": "b1"}, "fields": ["title", "phases"]}
+    world.doc("ViewDoc", "one-board", {"id": "one-board", "name": "one-board", "title": "One", "sections": [section]})
+    wanted_seen: list = []
+    original = view_reading.load_runtime_documents_for
+
+    def spy(store_path, resolver, wanted, include_linked=False):
+        wanted_seen.extend(wanted)
+        return original(store_path, resolver, wanted, include_linked=include_linked)
+
+    monkeypatch.setattr(view_reading, "load_runtime_documents_for", spy)
+    [row] = api.run_view(world.store, "one-board")["sections"]["boards"]["rows"]
+    assert row["fields"] == {"title": "B1", "phases": phases}
+    assert wanted_seen == [("local", "Board", "b1", "board/b1.md")]

@@ -4,6 +4,7 @@ import os
 from functools import partial
 from pathlib import Path
 
+from sldb.core.exceptions import SLDBModelError
 from sldb.store.query_engine.accepted_load import load_accepted
 from sldb.store.codec import StoreCodec, default_codec
 from sldb.store.layout import project_root, store_exists
@@ -42,16 +43,20 @@ def _resolve_model_type(resolver, model_ref: str, p_path, store_root: Path, erro
     given and return None if neither works, so one bad model neither aborts nor vanishes."""
     for candidate in (p_path, str(store_root)):
         try:
-            return resolver(model_ref, candidate)
+            resolved = resolver(model_ref, candidate)
         except Exception as exc:  # noqa: BLE001 - graceful degradation across repos
             if errors is not None: errors.append(exc)
             continue
+        if resolved is not None:  # a resolver may decline by returning None (model_type_of does)
+            return resolved
     return None
 
 
 def _note_unresolved(unresolved, m, s_name: str, s_path: Path, errors: list) -> None:
     if unresolved is not None:
-        unresolved.append((m.name, m.model_ref, s_name, str(s_path), errors[-1]))
+        # A resolver declining with None (model_type_of) appends no exception: name that reason.
+        reason = errors[-1] if errors else SLDBModelError(f"model {m.model_ref!r} did not resolve: the resolver returned None without raising an exception")
+        unresolved.append((m.name, m.model_ref, s_name, str(s_path), reason))
 
 
 def _load_one(s_path: Path, s_name: str, resolver, p_path, codec: StoreCodec = default_codec, accepted_only: bool = False, rejected: list[tuple[str, str, str, str]] | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
