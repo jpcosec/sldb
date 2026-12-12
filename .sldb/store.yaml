@@ -449,6 +449,7 @@ include:
   - desk/inbox/20261212-152600-suggestion-facts-de-django-destino-de-foreignkey-onetoone-manytomany-cuando-es-simb-lico-settings-auth-user-model-app-model.md
   - desk/inbox/20261212-182537-suggestion-api-p-blica-para-leer-los-anclajes-de-un-documento-sin-cargar-el-runtime-ni-abrir-documentos-protegidos.md
   - desk/inbox/20261212-184518-suggestion-el-modelo-state-de-sldb-para-statecharts-regiones-paralelas-final-con-resultado-historia-entry-exit-transiciones-internas-y-sin-evento.md
+  - desk/inbox/20261212-202705-suggestion-style-kinds-acepta-label-y-la-leyenda-resuelta-lo-propaga.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
