@@ -6,7 +6,10 @@ A scalar field takes the new value (None removes it: the model decides whether i
 list field has the element replaced in place, or dropped, never duplicated; a mention has the
 captured text replaced on its line (`rewrite_mentions`) through `replace_text`. Every new payload
 and text is validated in memory first; with `dry_run` that is all: nothing is opened for writing
-and the `on_write` rules do not run. `graph` is a project graph built in process, used instead of
+and the `on_write` rules do not run. A real rewrite is judged only on what it changes: the
+`on_write` errors an affected document already had before the rewrite are tolerated in its
+transaction (see `rewrite_plan.preexisting_findings`), while an error the rewrite itself
+introduces still refuses the whole rewrite. `graph` is a project graph built in process, used instead of
 the declared one; the documents named in `excluded_sources` are left untouched, fields and mentions.
 """
 
@@ -18,9 +21,10 @@ from pathlib import Path
 
 from sldb.api.documents.replace_text import replace_text
 from sldb.api.documents.transaction import Transaction, transaction as open_transaction
+from sldb.api.documents.transaction_state import active_state
 from sldb.api.edges.project_graph.project_graph import ProjectGraph
 from sldb.api.edges.referrers import Hit, Target, document_paths, find_hits, graph_store, is_storeless, optional_graph, resolve_target
-from sldb.api.edges.rewrite_plan import Plan, planned_payload, planned_text
+from sldb.api.edges.rewrite_plan import Plan, planned_payload, planned_text, preexisting_findings
 from sldb.api.edges.rewrite_report import RewriteReport
 from sldb.api.edges.storeless_references import rewrite_mentions_only
 from sldb.api.stores.open_store import open_store
@@ -50,7 +54,8 @@ def rewrite_references(store: str | Path | None, target: str, replacement: str |
     plans = [planned_payload(location, pythonpath, export_id, hits, found, new) for export_id, hits in fields.items()]
     texts = [planned_text(location, graph, pythonpath, path, hits, found, new) for path, hits in mentions.items()]
     if not dry_run:
-        _write(location, pythonpath, transaction, plans, [(path, hits) for path, hits in mentions.items() if new is not None], graph, found, new)
+        tolerated = preexisting_findings(location, pythonpath, list(fields), list(mentions) if new is not None else [])
+        _write(location, pythonpath, transaction, plans, [(path, hits) for path, hits in mentions.items() if new is not None], graph, found, new, tolerated)
     return RewriteReport(changed=[c for plan in plans for c in plan[2]] + [c for text in texts for c in text[3]], skipped=[s for text in texts for s in text[4]])
 
 
@@ -93,9 +98,16 @@ def _grouped(hits: list[Hit]) -> tuple[dict[str, list[Hit]], dict[str, list[Hit]
     return fields, mentions
 
 
-def _write(location: StoreLocation, pythonpath: str | None, transaction: Transaction | None, plans: list[Plan], mentions: list[tuple[str, list[Hit]]], graph: ProjectGraph | None, target: Target, replacement: Target | None) -> None:
-    """Payloads first, then each mentioning file re-read (a document may be both) and rewritten through `replace_text`."""
+def _write(location: StoreLocation, pythonpath: str | None, transaction: Transaction | None, plans: list[Plan], mentions: list[tuple[str, list[Hit]]], graph: ProjectGraph | None, target: Target, replacement: Target | None, tolerated: dict[str, list] | None = None) -> None:
+    """Payloads first, then each mentioning file re-read (a document may be both) and rewritten through `replace_text`.
+
+    `tolerated` (per node, the pre-existing `on_write` errors) is registered in the transaction
+    before any write, so every write path of the rewrite — payload save, deferred flush and
+    text replacement alike — refuses only errors the rewrite introduces."""
     with nullcontext(transaction) if transaction is not None else open_transaction(location.store_path, pythonpath) as tx:
+        if tolerated and (state := active_state(location.store_path)) is not None:
+            for node, findings in tolerated.items():
+                state.tolerate_findings(node, findings)
         for path, payload, _ in plans:
             tx.update(path, payload)
         for path, hits in mentions:

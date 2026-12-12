@@ -10,6 +10,7 @@ from sldb.api.documents.transaction_paths import inside, store_signatures, unsna
 from sldb.api.model_registry.model_files import forget_store_caches
 from sldb.api.rules.rule_cache import DIRTY, rules_dir
 from sldb.api.stores.store_location import StoreLocation
+from sldb.core.finding import Finding
 from sldb.store import documents_dirty, documents_dirty_persist
 from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
 from sldb.store.io import invalidate_index_cache
@@ -45,6 +46,7 @@ class TransactionState:
         self.defer_reindex = defer_reindex
         self.pending_writes: list[tuple[type, str, dict[str, Any]]] = []
         self.pending_models: dict[str, tuple[Any, type | None]] = {}
+        self.tolerated_findings: dict[str, list[Finding]] = {}
         self.saved: dict[Path, bytes | None] = {}
         self.models: set[str] = set()
         self.signatures = store_signatures(location.store_path)
@@ -57,6 +59,11 @@ class TransactionState:
     @property
     def root(self) -> Path:
         return self.location.project_root
+
+    def tolerate_findings(self, node: str, findings: Iterable[Finding]) -> None:
+        """Note `findings` (pre-existing `on_write` errors of `node`) as tolerated by this
+        transaction: writes of `node` in it are not refused by an identical error."""
+        self.tolerated_findings.setdefault(node, []).extend(findings)
 
     def remember(self, paths: Iterable[Path], model: str | None = None) -> None:
         """Snapshot `paths` (the first snapshot of a path wins) and note `model` as touched."""

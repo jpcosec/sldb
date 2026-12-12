@@ -1,6 +1,8 @@
 """The planning step of `rewrite_references` (GD22): the new payload of each referring document and
 the new text of each mentioning file, validated in memory under its model before anything is
-written (docs/architecture/references.md).
+written (docs/architecture/references.md). `preexisting_findings` is the baseline the rewrite
+tolerates: the `on_write` errors each affected document already had before being rewritten, so
+the rewrite is judged only on what it changes (a finding the rewrite introduces still refuses).
 """
 
 from __future__ import annotations
@@ -13,8 +15,11 @@ from sldb.api.edges.referrers import Hit, Target, matching_documents
 from sldb.api.edges.rewrite_mentions import rewritten_text
 from sldb.api.edges.rewrite_values import rewritten_payload
 from sldb.api.model_registry.load_registered_model import load_registered_model
+from sldb.api.rules.builtin_tag_rules import tag_rules
+from sldb.api.rules.rules_on_transition import has_rules
+from sldb.api.rules.rules_on_write import on_write_errors
 from sldb.api.stores.store_location import StoreLocation
-from sldb.core.exceptions import SLDBValidationError
+from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 from sldb.runtime.validation import validate_model_data_roundtrip, validate_model_input_roundtrip
 from sldb.store.source_guard import aggregate_text
 
@@ -38,6 +43,38 @@ def planned_text(location: StoreLocation, graph: ProjectGraph | None, pythonpath
     for document in matching_documents(location.store_path, path) if new_text != text else []:
         _check(f"{document['model']}:{document['name']}", _model_type(location, pythonpath, document["model"]), None, new_text)
     return path, text, new_text, changes, skips
+
+
+def preexisting_findings(location: StoreLocation, pythonpath: str | None, export_ids: list[str], mention_paths: list[str]) -> dict[str, list[Any]]:
+    """The `on_write` errors the referring (`export_ids`) and mentioning tracked documents already
+    have, by node, so the write of the rewrite tolerates exactly those; `{}` when no rule can
+    fire (no RuleDoc and no `tag_namespaces`), without reading any document."""
+    if not has_rules(location.store_path) and not tag_rules(location.store_path):
+        return {}
+    nodes: dict[str, Any] = {}
+    for export_id in export_ids:
+        _load(nodes, location, pythonpath, export_id)
+    for path in mention_paths:
+        for document in matching_documents(location.store_path, path):
+            _load(nodes, location, pythonpath, f"{document['model']}:{document['name']}")
+    tolerated: dict[str, list[Any]] = {}
+    for node, doc in nodes.items():
+        errors = on_write_errors(location.store_path, _model_type(location, pythonpath, doc.model_name), node, dict(doc.payload))
+        if errors:
+            tolerated[node] = errors
+    return tolerated
+
+
+def _load(nodes: dict[str, Any], location: StoreLocation, pythonpath: str | None, node: str) -> None:
+    """`nodes[node] =` its runtime document, unless already there or it does not load: a document
+    the rewrite does not write as a document (a mention whose token is gone, a prose-only file)
+    needs no baseline, and loading it must not invent a refusal the rewrite did not have."""
+    if node in nodes:
+        return
+    try:
+        nodes[node] = runtime_document(location.store_path, pythonpath, node.replace(":", "/", 1))
+    except SLDBDocumentTargetError:
+        pass
 
 
 def _model_type(location: StoreLocation, pythonpath: str | None, model: str) -> type:

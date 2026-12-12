@@ -5,20 +5,26 @@ order and its other values), the anchor of R unpinned so the save pins it again,
 mentions of C and D rewritten as whole tokens; removing empties B, drops the element of C and
 keeps the prose (skipped); a failure injected while C is written reverts B; a dry run changes
 no byte and runs no `on_write` rule; nothing walks the project once the index and the graph
-are warm; the same transaction can be joined.
+are warm; the same transaction can be joined. A rewrite also tolerates the `on_write` errors an
+affected document already had (an undeclared tag namespace, say): it is judged only on what it
+changes, and an error the writing itself introduces still refuses it (the tagged world below).
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 from sldb import api
 from sldb.api.documents import payload_save, transaction_ops
+from sldb.api.edges.project_graph import DocumentSurface, LineMentions, MentionPattern, ProjectGraphConfig
+from sldb.api.stores.declare_store import declare_store
+from sldb.api.stores.store_declaration import save_declaration
 from sldb.cli import main
-from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
+from sldb.core.exceptions import SLDBDocumentTargetError, SLDBRuleViolationError, SLDBValidationError
 from tests.api.test_referrers import EXPECTED, Desk, World, count_walks, desk, reference_world  # noqa: F401 - fixture
 
 A2_CHANGES = [
@@ -216,3 +222,105 @@ def test_an_excluded_source_is_left_byte_for_byte_and_the_rest_is_rewritten(desk
 def test_an_excluded_source_that_names_no_tracked_document_is_refused(desk: Desk) -> None:
     with pytest.raises(SLDBDocumentTargetError, match="Unknown document target: nope"):
         api.rewrite_references(desk.store, "atom-a", "atom-b", pythonpath=desk.py, graph=desk.graph(), excluded_sources=["nope"])
+
+
+# --- a pre-existing `on_write` error does not block the rewrite ---------------------------------
+# B refers by a scalar field, C by a list field and a mention in its body, D only by a mention;
+# all three carry `otro:x`, a tag of a namespace declared afterwards (only `kind` is declared), so
+# every write of theirs breaks `builtin:tag_namespace:otro` for reasons the rewrite never touches.
+
+TAGGED_MODULE = "sldb_gd67_rewrite_tag_models"
+TAGGED_MODELS = '''from pydantic import Field
+from sldb import StructuredNLDoc
+
+
+class Card(StructuredNLDoc):
+    __references__ = ["about", "related"]
+    __reference_models__ = {"about": ["Card"], "related": ["Card"]}
+    __template__ = "---\\nid: ⸢rev•id⸥\\nabout: ⸢optrev•about⸥\\nrelated: ⸢rev,list•related⸥\\ntags: ⸢rev,list•tags⸥\\n---\\n\\n# ⸢rev•title⸥\\n\\n⸢rev•body⸥"
+    id: str = Field(description="Card id.")
+    title: str = Field(description="Title.")
+    about: str | None = Field(default=None, description="The card this one is about.")
+    related: list[str] = Field(default_factory=list, description="Related cards.")
+    tags: list[str] = Field(default_factory=list, description="Tags.")
+    body: str = Field(default="", description="Body.")
+'''
+TAGGED_CONFIG = ProjectGraphConfig(
+    document_extractor="docs_v1", file_extractor="files_v1", edge_extractor="edges_v1",
+    surfaces=(DocumentSurface(kind="card", directory="cards", pattern="*.md", identity="document_id"),),
+    fields_by_model={"Card": ("about", "related")},
+    kind_by_model={"Card": "card"},
+    line_mentions=(LineMentions(kinds=("card",), patterns=(MentionPattern(regex=r"card:[a-z0-9-]+", target="{0}"),), role="mentions", locator="prose"),),
+)
+
+
+class TaggedWorld:
+    """Cards A and A2 clean; B (field), C (field + mention) and D (mention only) with `otro:x`."""
+
+    def __init__(self, base: Path) -> None:
+        self.root, self.py = base / "world", str(base)
+        self.root.mkdir()
+        self.store = api.init_store(self.root).store_path
+        api.add_model(self.store, f"{TAGGED_MODULE}:Card", self.py)
+        self.card("card-a")
+        self.card("card-a2")
+        self.card("card-b", about="card-a", tags=["otro:x"])
+        self.card("card-c", related=["card-a"], tags=["otro:x"], body="Also card:card-a.")
+        self.card("card-d", tags=["otro:x"], body="See card:card-a.")
+        declaration = declare_store(self.store, self.root).model_copy(update={"project_graph": TAGGED_CONFIG.to_mapping()})
+        declaration.tag_namespaces = [api.TagNamespace(name="kind", hierarchical=False)]
+        save_declaration(self.store, declaration)
+
+    def card(self, name: str, **fields) -> None:
+        api.create_document(self.store, "Card", self.root / "cards" / f"{name}.md", {"id": name, "title": name, **fields}, name, self.py)
+
+    def payload(self, export_id: str) -> dict:
+        return api.edge_node(self.store, export_id).payload
+
+
+@pytest.fixture
+def tagged_world(tmp_path: Path):
+    (tmp_path / f"{TAGGED_MODULE}.py").write_text(TAGGED_MODELS, encoding="utf-8")
+    sys.path.insert(0, str(tmp_path))
+    try:
+        yield TaggedWorld(tmp_path)
+    finally:
+        sys.path.remove(str(tmp_path))
+        sys.modules.pop(TAGGED_MODULE, None)
+
+
+def test_rewriting_a_referred_document_keeps_a_preexisting_undeclared_tag(tagged_world: TaggedWorld) -> None:
+    report = api.rewrite_references(tagged_world.store, "card-a", "card-a2", pythonpath=tagged_world.py)
+    assert {(c["source"], c["after"]) for c in report.changed} >= {
+        ("Card:card-b", "card-a2"), ("Card:card-c", "card-a2"), ("cards/card-c.md", "card:card-a2"), ("cards/card-d.md", "card:card-a2"),
+    }
+    assert tagged_world.payload("Card:card-b")["about"] == "card-a2" and tagged_world.payload("Card:card-b")["tags"] == ["otro:x"]
+    assert tagged_world.payload("Card:card-c")["related"] == ["card-a2"] and tagged_world.payload("Card:card-c")["tags"] == ["otro:x"]
+    assert tagged_world.payload("Card:card-c")["body"] == "Also card:card-a2."
+    assert tagged_world.payload("Card:card-d")["body"] == "See card:card-a2." and tagged_world.payload("Card:card-d")["tags"] == ["otro:x"]
+
+
+def test_removing_a_referred_document_keeps_a_preexisting_undeclared_tag(tagged_world: TaggedWorld) -> None:
+    api.rewrite_references(tagged_world.store, "card-a", None, pythonpath=tagged_world.py)
+    assert "about" not in tagged_world.payload("Card:card-b") and tagged_world.payload("Card:card-b")["tags"] == ["otro:x"]
+    assert tagged_world.payload("Card:card-c")["related"] == [] and tagged_world.payload("Card:card-c")["tags"] == ["otro:x"]
+    assert tagged_world.payload("Card:card-c")["body"] == "Also card:card-a."  # prose is never deleted
+
+
+def test_a_tag_introduced_by_the_writing_itself_is_still_refused(tagged_world: TaggedWorld) -> None:
+    payload = {**tagged_world.payload("Card:card-b"), "tags": ["otro:x", "otro:y"]}
+    with pytest.raises(SLDBRuleViolationError) as refused:
+        api.save_document_payload(tagged_world.store, "Card", "card-b", payload, tagged_world.py)
+    assert refused.value.findings[0].code == "rules/builtin:tag_namespace:otro"
+    assert tagged_world.payload("Card:card-b")["tags"] == ["otro:x"]
+
+
+def test_a_new_error_inside_the_rewrite_transaction_is_refused_and_rolls_back(tagged_world: TaggedWorld) -> None:
+    """The tolerance covers only the pre-existing finding: a new undeclared tag written in the same
+    transaction (after the rewrite) differs from it, refuses, and the rewrite rolls back with it."""
+    with pytest.raises(SLDBRuleViolationError):
+        with api.transaction(tagged_world.store, tagged_world.py) as tx:
+            api.rewrite_references(tagged_world.store, "card-a", "card-a2", transaction=tx, pythonpath=tagged_world.py)
+            payload = {**tagged_world.payload("Card:card-b"), "tags": ["otro:x", "otro:y"]}
+            api.save_document_payload(tagged_world.store, "Card", "card-b", payload, tagged_world.py)
+    assert tagged_world.payload("Card:card-b")["about"] == "card-a" and tagged_world.payload("Card:card-b")["tags"] == ["otro:x"]
