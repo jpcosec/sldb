@@ -268,7 +268,7 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 | `serve`, `mcp` | cli | levantan una cara |
 | `GET /health` | serve | estado del servidor |
 | `list_signals` | mcp | los avisos de cambio que recibió el servidor MCP: son de la cara |
-| `field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
+| `field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `file_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
 | `parse_data_value`, `deep_get`, `deep_set`, `deep_delete`, `ensure_list`, `leaf_paths` | api | leer un valor escrito como texto y recorrer rutas de un payload en memoria |
 | `serialize_document`, `serialize_edge_node_records`, `serialize_edge_records` | api | serializar para una cara |
 | `get_store_context`, `registered_model`, `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder`, `federated_stores`, `has_rules`, `indexed_entries`, `indexed_payload`, `indexed_payloads`, `stale_checked_once` | api | resolución interna que usan las operaciones |
