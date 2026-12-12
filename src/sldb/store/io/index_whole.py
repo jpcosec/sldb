@@ -17,6 +17,20 @@ def is_built(store_path: Path) -> bool:
     return row is not None
 
 
+def unprepare(store_path: Path) -> None:
+    """Delete the derived index (database and WAL sidecars): the store exists but is not
+    built. The sources it is rebuilt from (`store.yaml` and the Markdown) stay untouched."""
+    from sldb.ports.sqlite import forget
+
+    path = db_path_of(store_path)
+    forget(path)
+    if (remembered_memo := memo("has_store")) is not None:
+        remembered_memo.pop(str(store_path), None)
+        remembered_memo.pop(str(Path(store_path).resolve()), None)
+    for candidate in (path, path.with_name(path.name + "-wal"), path.with_name(path.name + "-shm")):
+        candidate.unlink(missing_ok=True)
+
+
 def mark_built(store_path: Path) -> None:
     db_of(store_path, create=True).write("INSERT OR REPLACE INTO meta VALUES (?, ?)", (f"built:{Path(store_path).name}", SCHEMA_VERSION))
 

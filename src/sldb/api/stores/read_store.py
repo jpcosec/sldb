@@ -38,6 +38,37 @@ def store_is_prepared(store: Path) -> bool:
     return _layout_store_exists(store_path) and index_db.is_built(store_path)
 
 
+def unprepare_store(store: str | Path | None = None) -> StoreLocation:
+    """Leave a store unprepared: delete its derived index, keeping its sources.
+
+    The inverse of preparing a store (`store_is_prepared`): afterwards the store
+    still exists (`store_exists`) but has no built index, so the next `open_store`
+    rebuilds it from `store.yaml` and the Markdown. Nothing versioned is touched.
+    Idempotent on an already unprepared store.
+
+    Args:
+        store: A `.sldb` directory path, the alias of a linked store, or None/"" to discover
+            the nearest project store (no global fallback: this writes).
+
+    Returns:
+        The resolved store directory and its project root.
+
+    Raises:
+        SLDBStoreError: "store not found: <path>" when no store is there.
+    """
+    from sldb.store.io import index_db
+    from sldb.store.io.shards import invalidate_shard_cache
+
+    store_path = _resolve_store_arg(str(store)) if store else _find_default_store("default")
+    if not _layout_store_exists(store_path) and not index_db.db_path_of(store_path).is_file():
+        raise SLDBStoreError(f"{NOT_FOUND}: {store_path}")
+    index_db.unprepare(store_path)
+    invalidate_shard_cache()
+    new_operation(store_path)
+    new_documents_hash_operation(store_path)
+    return StoreLocation(store_path=store_path, project_root=project_root(store_path))
+
+
 def read_store(store: str | Path | None = None) -> StoreLocation:
     """Resolve a store and start a new read-only operation over it, never writing to disk.
 

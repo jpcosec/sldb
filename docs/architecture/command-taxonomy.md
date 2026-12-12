@@ -158,6 +158,7 @@ sección quedaría como `relation_types_*`.
 | edges_unresolved | 1 | lee | `unresolved_references` | `edges unresolved` | — | — | |
 | edges_rewrite | 0b | escribe | `rewrite_references` | `edges rewrite` | `POST /edges/rewrite` | — | |
 | edges_rebuild | 1 | escribe | `rebuild_edges` | `edges rebuild` | — | — | |
+| edges_mark_stale | 1 | escribe | `mark_document_stale` | — | — | — | deja el documento stale y sin nodo hasta el rebuild |
 | edges_check | 1 | lee | `check_edges` | `edges check` | — | — | |
 | nodes_read | 0b | lee | `edge_node` | `graph get` | `GET /edges/node` | — | renombre (graph, edges) |
 | nodes_list | 0b | lee | `edge_nodes_of_type` | `graph list` | `GET /edges/nodes` | — | renombre (graph, edges) |
@@ -234,6 +235,7 @@ sección quedaría como `relation_types_*`.
 | stores_migrate_hashes | 2 | escribe | `migrate_store_hash_names` | `stores migrate-hashes` | — | — | retirar si ningún store lo necesita ya |
 | stores_migrate_layout | 2 | escribe | `store_is_prepared` | `stores migrate-layout` | — | — | retirar si ningún store lo necesita ya |
 | stores_exists | 2 | lee | `store_exists` | — | — | — | si la ruta es un store declarado, sin exigir el índice construido |
+| stores_unprepare | 2 | escribe | `unprepare_store` | — | — | — | borra el índice derivado; el store sigue existiendo, sin preparar |
 
 ### Notaciones y vistas
 

@@ -84,6 +84,23 @@ def _wipe_index(store: Path) -> None:
     shutil.rmtree(store.parent / ".sldb_cache", ignore_errors=True)
 
 
+def test_opening_a_database_in_an_existing_directory_does_not_mkdir(tmp_path: Path, monkeypatch):
+    from sldb.ports.sqlite_database import Database
+
+    db_path = tmp_path / "core" / index_db.DB_NAME
+    db_path.parent.mkdir(parents=True)
+    calls: list[Path] = []
+    original_mkdir = Path.mkdir
+
+    def spy(self: Path, *args, **kwargs):
+        calls.append(self)
+        return original_mkdir(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", spy)
+    Database(db_path, index_db.SCHEMA).close()
+    assert db_path.parent not in calls
+
+
 def test_the_index_is_one_database_and_no_yaml(store: Path):
     assert index_db.db_path_of(store).is_file()
     assert not list((store / "core").rglob("*.yaml"))

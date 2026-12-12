@@ -134,6 +134,30 @@ def test_store_is_prepared_is_false_without_a_store(tmp_path):
     assert not store_is_prepared(tmp_path / ".sldb")
 
 
+def test_unprepare_store_leaves_the_store_existing_but_not_prepared(api_store):
+    from sldb.api import unprepare_store
+
+    open_store(api_store.store)
+    assert store_is_prepared(api_store.store)
+    unprepare_store(api_store.store)
+    assert not index_db.db_path_of(api_store.store).is_file()
+    assert not store_is_prepared(api_store.store)
+    assert store_exists(api_store.store)
+    unprepare_store(api_store.store)  # idempotent: already unprepared
+    assert not store_is_prepared(api_store.store) and store_exists(api_store.store)
+
+
+def test_mark_document_stale_leaves_the_document_stale_without_a_node(api_store):
+    from sldb.api import load_edge_index, mark_document_stale
+
+    before = load_edge_index(api_store.store, include_linked=False)
+    assert before.node("TicketDoc:login") is not None and "TicketDoc:login" not in before.stale
+    mark_document_stale(api_store.store, "TicketDoc", "login")
+    index = load_edge_index(api_store.store, include_linked=False)
+    assert "TicketDoc:login" in index.stale
+    assert index.node("TicketDoc:login") is None
+
+
 def test_store_exists_is_true_for_a_declared_store_without_its_index_and_false_for_a_plain_folder(tmp_path):
     store = tmp_path / ".sldb"
     store.mkdir()

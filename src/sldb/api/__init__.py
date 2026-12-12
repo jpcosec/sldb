@@ -73,7 +73,7 @@ from sldb.api.edges.unresolved_references import unresolved_references
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 from sldb.api.edges.edge_serialization import serialize_edge_node_record, serialize_edge_node_records, serialize_edge_record, serialize_edge_records
 from sldb.api.edges.init_relations import init_relations
-from sldb.api.edges.rebuild_edges import rebuild_edges
+from sldb.api.edges.rebuild_edges import mark_document_stale, rebuild_edges
 from sldb.api.edges.relations_init_report import RelationsInitReport
 from sldb.api.model_drafts.draft_document_check import DraftDocumentCheck
 from sldb.api.model_drafts.draft_validation import promote_model_draft, validate_model_draft
@@ -135,7 +135,7 @@ from sldb.api.stores.migrate_hash_names import migrate_store_hash_names
 from sldb.api.stores.open_store import open_store
 from sldb.api.stores import stale_refresh as _stale_refresh  # noqa: F401  registers the index build and the stale sweep on open_store
 from sldb.api.stores.stale_refresh import stale_checked_once
-from sldb.api.stores.read_store import read_store, store_exists, store_is_prepared
+from sldb.api.stores.read_store import read_store, store_exists, store_is_prepared, unprepare_store
 from sldb.api.stores.store_check import check_store
 from sldb.api.stores.store_fingerprint import store_fingerprint
 from sldb.api.stores.store_links import store_links
@@ -181,7 +181,7 @@ __all__ = [
     "edges_to", "edit_model_metadata", "edit_model_template", "template_anchors", "ensure_list", "extract_document_payload",
     "field_node_id", "file_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel", "migrate_store_hash_names",
-    "load_registered_model", "locate_model_source", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_exists", "store_is_prepared", "extract_payload",
+    "load_registered_model", "locate_model_source", "mark_document_stale", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_exists", "store_is_prepared", "unprepare_store", "extract_payload",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
     "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip",
     "resolve_model_ref", "runtime_document", "save_document_payload", "search",

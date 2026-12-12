@@ -27,8 +27,8 @@ from sldb.store.io.index_key import Key, key_of
 from sldb.store.io.index_lists import models_of_kind, names, records_in, records_of, revisions
 from sldb.store.io.index_rows import delete, file_state, read, rev_of, write
 from sldb.store.io.index_schema import DB_NAME, SCHEMA, SCHEMA_VERSION, db_of, db_path_of, generation, identity, next_rev
-from sldb.store.io.index_whole import drop_cache_kinds, drop_store, has_store, is_built, mark_built
+from sldb.store.io.index_whole import drop_cache_kinds, drop_store, has_store, is_built, mark_built, unprepare
 
 __all__ = ["DB_NAME", "SCHEMA", "SCHEMA_VERSION", "Key", "db_of", "db_path_of", "delete", "drop_cache_kinds", "drop_store", "file_state",
            "generation", "has_store", "identity", "is_built", "key_of", "mark_built", "models_of_kind", "names", "next_rev", "read",
-           "records_in", "records_of", "rev_of", "revisions", "write"]
+           "records_in", "records_of", "rev_of", "revisions", "unprepare", "write"]
