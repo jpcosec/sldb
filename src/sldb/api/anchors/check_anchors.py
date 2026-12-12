@@ -31,6 +31,19 @@ def check_anchors(store: str | Path | None, pythonpath: str | None = None, recor
     return reports
 
 
+def anchor_coverage(store: str | Path | None, pythonpath: str | None = None) -> list[dict[str, Any]]:
+    """How many anchors each source file carries, by state: `[{source, total, by_state}]`,
+    sorted by source path. The state of every anchor is `check_anchors`'s, read-only."""
+    grouped: dict[str, dict[str, Any]] = {}
+    for report in check_anchors(store, pythonpath):
+        parsed = parse_code_ref(report.ref)
+        source = parsed[0] if parsed is not None else report.ref
+        entry = grouped.setdefault(source, {"source": source, "total": 0, "by_state": {}})
+        entry["total"] += 1
+        entry["by_state"][report.state.value] = entry["by_state"].get(report.state.value, 0) + 1
+    return [grouped[source] for source in sorted(grouped)]
+
+
 def check_one(root: Path, name: str, payload: dict[str, Any]) -> AnchorReport:
     """The state of one anchor payload against the code under `root`."""
     ref, seen = str(payload.get("ref", "")), payload.get("seen")

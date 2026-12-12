@@ -42,9 +42,13 @@ def world(tmp_path):
         del sys.modules[name]
 
 
-def _request_json(url: str, *, expected_error: int | None = None) -> tuple[int, dict]:
+def _request_json(url: str, *, expected_error: int | None = None, method: str = "GET", body: dict | None = None, token: str | None = None) -> tuple[int, dict]:
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"} if data else {}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     try:
-        with urlopen(Request(url, method="GET"), timeout=5) as response:
+        with urlopen(Request(url, method=method, data=data, headers=headers), timeout=5) as response:
             return response.status, json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
         if expected_error != exc.code:
@@ -119,6 +123,66 @@ def test_anchor_route_missing_file_is_lost_with_no_lines(world, served):
     assert body["lines"] == []
     assert body["start_line"] is None
     assert body["end_line"] is None
+
+
+def test_anchor_route_post_writes_an_anchor_and_reads_back_intact(served):
+    status, body = _request_json(f"{served}/anchors", method="POST", body={"ref": "code:src/x.py::other", "claim": "other returns 0", "path": "anchors/other.md", "name": "other"})
+    assert status == 200
+    assert body == {"ok": True, "name": "other", "path": "anchors/other.md", "ref": "code:src/x.py::other", "state": "intact"}
+    status, read = _request_json(f"{served}/anchors/other?context=0")
+    assert status == 200
+    assert read["state"] == "intact"
+    assert read["lines"] == [{"n": 9, "text": "def other():", "in_fragment": True}, {"n": 10, "text": "    return 0", "in_fragment": True}]
+
+
+def test_anchor_route_post_rejects_a_bad_body_and_an_unknown_symbol(served):
+    status, body = _request_json(f"{served}/anchors", method="POST", expected_error=400, body={"ref": REF, "path": "anchors/x.md"})
+    assert status == 400 and body["ok"] is False
+    status, body = _request_json(f"{served}/anchors", method="POST", expected_error=400, body={"ref": "code:src/x.py::nope", "claim": "nope", "path": "anchors/nope.md"})
+    assert status == 400 and body["ok"] is False
+    status, body = _request_json(f"{served}/anchors", method="POST", expected_error=400, body={"ref": REF, "claim": "escapes", "path": "../outside.md"})
+    assert status == 400 and body["ok"] is False
+
+
+def test_anchor_route_list_reports_each_anchors_state(served, world):
+    status, body = _request_json(f"{served}/anchors")
+    assert status == 200
+    assert [(a["document"], a["source"], a["state"]) for a in body["anchors"]] == [("free", "src/x.py", "intact")]
+    root, _store = world
+    (root / "src" / "x.py").write_text(CODE.replace("return a", "return a + 1"), encoding="utf-8")
+    status, body = _request_json(f"{served}/anchors")
+    assert status == 200
+    assert body["anchors"][0]["state"] == "changed"
+    assert body["anchors"][0]["changed"] == ["body"]
+
+
+def test_anchor_route_coverage_groups_anchors_by_source(served, world):
+    status, body = _request_json(f"{served}/anchors/coverage")
+    assert status == 200
+    assert body == {"sources": [{"source": "src/x.py", "total": 1, "by_state": {"intact": 1}}], "total": 1}
+    root, _store = world
+    (root / "src" / "x.py").write_text(CODE.replace("return a", "return a + 1"), encoding="utf-8")
+    status, body = _request_json(f"{served}/anchors/coverage")
+    assert status == 200
+    assert body["sources"] == [{"source": "src/x.py", "total": 1, "by_state": {"changed": 1}}]
+
+
+def test_anchor_routes_require_the_same_auth_as_the_rest(world):
+    _root, store = world
+    handler = build_handler(str(store), None, cors=False, token="sekret")
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        status, body = _request_json(f"{base}/anchors", method="POST", expected_error=401, body={"ref": REF, "claim": "x", "path": "anchors/x.md"})
+        assert status == 401 and body == {"ok": False, "error": "unauthorized"}
+        status, body = _request_json(f"{base}/anchors", token="sekret")
+        assert status == 200 and body["anchors"]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
 
 
 def test_anchor_route_rejects_a_path_outside_the_project_root(world, served, tmp_path):

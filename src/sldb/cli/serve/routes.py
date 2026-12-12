@@ -32,6 +32,7 @@ from sldb.cli.serve.stores_routes import dispatch_stores
 from sldb.cli.serve.notations_routes import dispatch_notations, dispatch_projection_views
 from sldb.cli.serve.views_routes import dispatch_views
 from sldb.cli.serve.anchor_routes import dispatch_anchor
+from sldb.cli.serve.anchors_routes import dispatch_anchor_write, dispatch_anchors
 from sldb.store.documents_hash import new_operation as new_documents_hash_operation
 from sldb.store.export import export_semantic_payload
 from sldb.store.runtime_cache_signature import new_operation as new_runtime_operation
@@ -112,11 +113,16 @@ def _dispatch_reader(route: str, handler: BaseHTTPRequestHandler, store_path: Pa
     if route == "/ast": return dispatch_ast(handler, store_path, project_root, pythonpath)
     if route == "/find": return dispatch_find(handler, store_path, project_root, pythonpath)
     if route == "/extract" or route == "/render": return dispatch_render(handler, route, store_path, project_root, pythonpath)
-    if route.startswith("/anchors/"): return dispatch_anchor(handler, route, store_path, project_root, pythonpath)
+    if route.startswith("/anchors"): return _anchors_get(handler, route, store_path, project_root, pythonpath)
     return {"ok": False, "error": f"Unknown route: {route}"}, 404
 
 
 
+
+
+def _anchors_get(handler: BaseHTTPRequestHandler, route: str, store_path: Path, project_root: Path, pythonpath: str) -> tuple[dict[str, Any], int]:
+    if route == "/anchors" or route == "/anchors/coverage": return dispatch_anchors(route, store_path, pythonpath)
+    return dispatch_anchor(handler, route, store_path, project_root, pythonpath)
 
 
 def dispatch_post(
@@ -132,6 +138,7 @@ def dispatch_post(
     if route == "/extract/segments": return extract_segments_response(read_json_body(handler), store_path, pythonpath)
     if route.startswith("/notations/"): return dispatch_notations(handler, "POST", route, store_path, project_root, pythonpath)
     if route.startswith("/views/projection"): return dispatch_projection_views(handler, "POST", route, store_path, project_root, pythonpath)
+    if route == "/anchors": return dispatch_anchor_write(handler, store_path, project_root, pythonpath)
     if route != "/save": return {"ok": False, "error": f"Unknown route: {route}"}, 404
     return save_request(read_json_body(handler), store_path, project_root, pythonpath)
 

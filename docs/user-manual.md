@@ -712,7 +712,10 @@ tabla con las rutas del código, en las dos direcciones.
 | `GET /fields` | `doc`, `path`, `index` | los campos del documento con `leaf_paths`, o el valor de un path |
 | `GET /sections` | `doc` | `{doc, sections}` desde el IR del documento |
 | `GET /ast` | `doc` | el árbol normalizado, como `sldb ast show` |
+| `GET /anchors` | — | `{anchors}`: cada `CodeAnchorDoc` con su `ref`, su fuente (`source`) y su estado según `check_anchors` (`intact`/`changed`/`lost`/`reconnected`/…) |
+| `GET /anchors/coverage` | — | `{sources: [{source, total, by_state}], total}`: los anclas agrupados por archivo fuente y contados por estado (`anchor_coverage`) |
 | `GET /anchors/<name>` | `context` (3) | `{path, start_line, end_line, lines: [{n, text, in_fragment}], state}` del `CodeAnchorDoc`: las líneas de su fragmento con contexto y su estado (`intact`/`changed`/`lost`, según `check_anchors`); archivo ausente: `lost` sin líneas; 404 si el ancla no existe |
+| `POST /anchors` | body `{ref, claim, path, name?}` | `{ok, name, path, ref, state}`: graba el símbolo `code:<ruta>::<símbolo>` con `record_anchor` y escribe su `CodeAnchorDoc` en `path` (bajo el `project_root`) con `write_anchor`; 400 si falta un campo, el símbolo no existe o la ruta se escapa |
 | `GET /find` | `q`, `in`, `type`, `where`, `select`, `limit`, `regex`, `fuzzy`, `global` | los resultados de `sldb find` |
 | `GET /extract` | `doc`, `format` (`json`\|`yaml`) | `{doc, payload}` |
 | `GET /render` | `doc`, `format` (`md`\|`html`); o `model` | `{doc, format, markdown}`, o `{model, template}` |

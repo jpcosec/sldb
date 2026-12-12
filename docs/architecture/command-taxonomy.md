@@ -204,8 +204,8 @@ sección quedaría como `relation_types_*`.
 | rules_explain | 1 | lee | `rules_explain` | `rules explain` | — | — | |
 | tags_check | 1 | lee | `tag_check` | `tags check` | — | — | reemplazo → rules_check filtrado por la familia `builtin:tag_namespace:*` |
 | links_lint | 1 | lee | — | `lint` | `GET /lint` | — | hueco: api |
-| anchors_record | 1 | escribe | — | `anchors record` | — | — | hueco: api; escribe solo con `--write` |
-| anchors_check | 1 | lee | `check_doc_anchors` | `anchors check` | — | — | escribe con `--record` |
+| anchors_record | 1 | escribe | — | `anchors record` | `POST /anchors` | — | hueco: api; escribe solo con `--write` |
+| anchors_check | 1 | lee | `check_doc_anchors` | `anchors check` | `GET /anchors`, `GET /anchors/coverage` | — | escribe con `--record`; serve lista el estado y la cobertura por fuente |
 | anchors_resolve | 1 | lee | `anchors_resolve` | — | — | `anchors_resolve` | hueco: cli |
 
 ### Tags y DAG semántico
