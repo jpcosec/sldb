@@ -2,9 +2,11 @@
 Python's (`py_calls`): the calls a function, hook or component makes (`fetch`, `axios.get`,
 `api.posts.create`), one `{name, line, first_arg, options}` per call in source order. `name` is the whole
 called expression, unsplit, in the canonical form of `ts_callee` (built from the tree: no whitespace,
-no `await`, no type arguments, `()` for a call in the chain, `(fn)`, `[]`) and `canonical: true`, or,
-for a chain that starts at an array, a binary, a `new`, a literal or the like, its collapsed text
-(`ts_loose`) and `canonical: false`; `first_arg` is a first
+no `await`, no type arguments, `()` for a call in the chain, `(fn)`, `[]`, and for a chain starting
+at an array, an object, a binary/ternary expression, a literal or a `new`, the fixed markers `[...]`,
+`{...}`, `(expr)`, `(lit)` or `Clase()` of `ts_callee`) and `canonical: true`, or, for a chain that
+starts at anything else (a unary expression...), its collapsed text (`ts_loose`) and
+`canonical: false`; `first_arg` is a first
 argument that is a string or a template without `${...}`, without its quotes or backticks (escapes
 as written), else None; `options` is the plain string-literal values of a second argument that is an
 object literal, keyed by its named keys (an identifier or a string literal), {} otherwise. Like a

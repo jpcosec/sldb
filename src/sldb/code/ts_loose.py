@@ -1,7 +1,8 @@
 """The text of a called TypeScript/JavaScript expression that is not canonical (`ts_callee`): its source
 text without the `await` keywords and without the type arguments of a call, `new` or `x<T>`, with each
-run of whitespace collapsed to one space (not removed): `new Set(xs).has`, `(a ?? []).map`,
-`[...x].sort`, `'a b'.split`. Whitespace inside a literal is collapsed too.
+run of whitespace collapsed to one space (not removed): `(!flag).toString`. (Chains starting at an
+array, an object, a binary/ternary expression, a literal or a `new` are canonical in `ts_callee`
+with fixed markers and never reach this text.) Whitespace inside a literal is collapsed too.
 """
 
 from __future__ import annotations

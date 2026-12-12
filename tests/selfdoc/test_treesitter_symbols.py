@@ -220,32 +220,43 @@ def test_ts_call_names_are_canonical_from_the_tree_with_no_whitespace(tmp_path):
     names = [c["name"] for c in facts["E.f"]["attrs"]["calls"]]
     assert names == ["client.documents().then", "client.documents", "a?.b", "a!.c", "a?.[]", "x[].y",
                      "listDocuments().slice", "listDocuments", "fetch().then().then", "fetch().then", "fetch", "r.json",
-                     "(fn)", "g", "results.filter().map", "results.filter", "x.z", "new Foo().bar"]
+                     "(fn)", "g", "results.filter().map", "results.filter", "x.z", "Foo().bar"]
     assert facts["E.f"]["attrs"]["calls"][2] == {"name": "a?.b", "line": 5, "first_arg": "/opt", "options": {}, "canonical": True}
     assert not [t for f in facts.values() for t in [r["target"] for r in f["relations"]] if " " in t or "await" in t or "new" in t]
-    assert [c["canonical"] for c in facts["E.f"]["attrs"]["calls"]] == [True] * 17 + [False], "a chain from new is not canonical"
+    assert [c["canonical"] for c in facts["E.f"]["attrs"]["calls"]] == [True] * 18, "a chain from new is canonical as Clase()"
     assert facts["E.B"]["attrs"]["handlers"] == [{"element": "a", "attribute": "onClick", "handler": "client.save", "calls": ["client.save"], "attributes": {}}]
 
 
 @needs_ts
 @needs_ts
-def test_ts_chains_from_new_binary_literal_or_array_are_not_canonical_and_give_no_relation(tmp_path):
+def test_ts_chains_from_new_binary_literal_or_array_are_canonical_and_give_a_relation(tmp_path):
     from sldb.code.scan import scan_tree
 
     (tmp_path / "N.tsx").write_text("export async function n() {\n  new Set<string>(xs).has(1);\n  (a  ??\n   []).map(f);\n"
-                                    "  'a b'.split(' ');\n  [...x].sort();\n  (await [y]).at(0);\n  ok();\n}\n"
+                                    "  'a b'.split(' ');\n  [...x].sort();\n  (await [y]).at(0);\n  /re/i.test(s);\n"
+                                    "  `t${y}`.trim();\n  ({k: 1}).toString();\n  (a ? b : c).m();\n  new Foo.Bar(x).m();\n  (!flag).toString();\n  import('./x').then(g);\n  (a ??= []).push(1);\n  ok();\n}\n"
                                     "export const H = () => <a onClick={() => [z].forEach(f)} />;\n", encoding="utf-8")
     facts = {f["id"]: f for f in scan_tree(tmp_path)}
     assert facts["N.n"]["attrs"]["calls"] == [
-        {"name": "new Set(xs).has", "line": 2, "first_arg": None, "options": {}, "canonical": False},
-        {"name": "(a ?? []).map", "line": 3, "first_arg": None, "options": {}, "canonical": False},
-        {"name": "'a b'.split", "line": 5, "first_arg": " ", "options": {}, "canonical": False},
-        {"name": "[...x].sort", "line": 6, "first_arg": None, "options": {}, "canonical": False},
-        {"name": "([y]).at", "line": 7, "first_arg": None, "options": {}, "canonical": False},
-        {"name": "ok", "line": 8, "first_arg": None, "options": {}, "canonical": True}], "collapsed text, no await, no type args"
-    assert [r["target"] for r in facts["N.n"]["relations"] if r["type"] == "calls"] == ["ok"]
-    assert facts["N.H"]["attrs"]["handlers"] == [{"element": "a", "attribute": "onClick", "handler": "[z].forEach", "calls": ["[z].forEach"], "attributes": {}}]
-    assert [r["type"] for r in facts["N.H"]["relations"]] == ["contained-in"], "a non-canonical handler gets no relation"
+        {"name": "Set().has", "line": 2, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "(expr).map", "line": 3, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "(lit).split", "line": 5, "first_arg": " ", "options": {}, "canonical": True},
+        {"name": "[...].sort", "line": 6, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "[...].at", "line": 7, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "(lit).test", "line": 8, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "(lit).trim", "line": 9, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "{...}.toString", "line": 10, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "(expr).m", "line": 11, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "Foo.Bar().m", "line": 12, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "(!flag).toString", "line": 13, "first_arg": None, "options": {}, "canonical": False},
+        {"name": "import().then", "line": 14, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "import", "line": 14, "first_arg": "./x", "options": {}, "canonical": True},
+        {"name": "(expr).push", "line": 15, "first_arg": None, "options": {}, "canonical": True},
+        {"name": "ok", "line": 16, "first_arg": None, "options": {}, "canonical": True}], "no await, no type args, no 'new'; a unary root stays loose"
+    assert [r["target"] for r in facts["N.n"]["relations"] if r["type"] == "calls"] == [
+        "(expr).m", "(expr).map", "(expr).push", "(lit).split", "(lit).test", "(lit).trim", "Foo.Bar().m", "Set().has", "[...].at", "[...].sort", "import", "import().then", "ok", "{...}.toString"]
+    assert facts["N.H"]["attrs"]["handlers"] == [{"element": "a", "attribute": "onClick", "handler": "[...].forEach", "calls": ["[...].forEach"], "attributes": {}}]
+    assert [r["target"] for r in facts["N.H"]["relations"] if r["type"] == "calls"] == ["[...].forEach"], "a canonical handler gets a calls relation"
 
 
 def test_ts_types_only_in_ts_and_same_module_names_take_a_suffix(tmp_path):
