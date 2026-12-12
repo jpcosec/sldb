@@ -7,5 +7,7 @@ documents), alive between commands. The client (`client`) imports nothing but th
 library: it hands the resident its argv, cwd, environment and its own stdin/stdout/stderr file
 descriptors over a Unix socket in `.sldb_cache/resident/`, and gets the exit code back. With no
 resident it starts one in the background and runs the command in process; `SLDB_NO_RESIDENT=1`
-always runs in process. Nothing here is imported by the rest of sldb.
+always runs in process. If the store a resident serves is deleted or replaced at its path, the
+resident exits instead of serving the new store from the old one's state. Nothing here is
+imported by the rest of sldb.
 """

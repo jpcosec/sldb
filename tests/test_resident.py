@@ -48,6 +48,13 @@ APP = textwrap.dedent(
         if what == "pid":
             print(os.getpid())
             return 0
+        if what == "store-marker":
+            from pathlib import Path
+            try:
+                print(Path(".sldb/marker").read_text(encoding="utf-8").strip())
+            except OSError:
+                print("none")
+            return 0
         return 9
     """
 )
@@ -110,11 +117,24 @@ def _resident_pids(root):
 
 
 def _stop_residents(root):
+    """Stop every resident of `root` and wait until none is left: a test must not leave a
+    resident behind, not even briefly (it would still answer for a store at this path)."""
     for pid in _resident_pids(root):
         try:
             os.kill(pid, signal.SIGTERM)
         except ProcessLookupError:
             pass
+    end = time.monotonic() + 10
+    while _resident_pids(root) and time.monotonic() < end:
+        time.sleep(0.05)
+    for pid in _resident_pids(root):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    end = time.monotonic() + 10
+    while _resident_pids(root) and time.monotonic() < end:
+        time.sleep(0.05)
 
 
 def _warm(root, runner, env):
@@ -213,6 +233,37 @@ def test_changed_code_is_never_served(app):
         time.sleep(0.05)
     assert _resident_pids(root) and _resident_pids(root) != first
     assert _run(root, runner, env, "print")[1] == "newer [] True\n"
+
+
+def test_a_replaced_store_is_not_served_by_the_old_resident(app):
+    root, runner, env, _ = app
+    (root / ".sldb" / "marker").write_text("old\n", encoding="utf-8")
+    _warm(root, runner, env)
+    assert _run(root, runner, env, "store-marker") == (0, "old\n", "")
+    [first] = _resident_pids(root)
+    # The same path gets a new store (pytest reusing a tmp path): the old resident must
+    # notice on the next request, answer STALE and exit; the command runs in process
+    # against the new store and a fresh resident takes over.
+    shutil.rmtree(root / ".sldb")
+    (root / ".sldb").mkdir()
+    (root / ".sldb" / "marker").write_text("new\n", encoding="utf-8")
+    assert _run(root, runner, env, "store-marker") == (0, "new\n", "")
+    end = time.monotonic() + 30
+    while (not _resident_pids(root) or _resident_pids(root) == [first]) and time.monotonic() < end:
+        time.sleep(0.05)
+    assert _resident_pids(root) and _resident_pids(root) != [first]
+    assert _run(root, runner, env, "store-marker") == (0, "new\n", "")
+
+
+def test_a_resident_exits_when_its_store_is_deleted(app):
+    root, runner, env, _ = app
+    _warm(root, runner, env)
+    assert _resident_pids(root)
+    shutil.rmtree(root / ".sldb")
+    end = time.monotonic() + 20
+    while _resident_pids(root) and time.monotonic() < end:
+        time.sleep(0.05)
+    assert not _resident_pids(root)
 
 
 def test_sigterm_stops_the_resident(app):

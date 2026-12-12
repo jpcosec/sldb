@@ -3,7 +3,8 @@
 
 One per socket (so per store and per code/environment key, `sldb.resident.protocol`), guarded
 by an exclusive `flock` on `<socket>.lock` held for its whole life: a second one exits at once.
-It imports the entry point and the app's hooks once (`server.Resident`), then listens.
+It imports the entry point and the app's hooks once (`server.Resident`), then listens; given
+`--root`, it also exits when the store at that root is deleted or replaced.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     if lock is None:
         return 0
     signal.signal(signal.SIGINT, signal.default_int_handler)
-    resident = Resident(args["entry"], [os.path.realpath(w) for w in args["watch"]], float(args["idle"]), args["hooks"])
+    resident = Resident(args["entry"], [os.path.realpath(w) for w in args["watch"]], float(args["idle"]), args["hooks"], args["root"])
     _serve(resident, args["socket"])
     os.close(lock)
     return 0
