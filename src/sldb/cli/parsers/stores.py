@@ -7,7 +7,14 @@ def add_stores_group(s: argparse._SubParsersAction) -> None:
     sub = p.add_subparsers(dest="stores_command", required=True)
     _init(sub); _add(sub); _remove(sub); _check(sub); _update(sub); _reconcile(sub)
     _semantic_map(sub); _semantic_export(sub); _list(sub); _migrate_hashes(sub)
-    _migrate_layout(sub); _declare(sub); _build(sub); _scaffold(sub); _init_hook_check(sub); add_merge_parsers(sub)
+    _migrate_layout(sub); _declare(sub); _build(sub); _scaffold(sub); _install_package(sub); _init_hook_check(sub); add_merge_parsers(sub)
+
+def _install_package(s):
+    b = s.add_parser("install-package", help="Install a consumer package's declaration (models, predicates, notations, seeds) into the store; without --apply, report what would change.")
+    b.add_argument("package", help="Installed `sldb.plugins` package name, a module:function spec, or a YAML/JSON declaration file")
+    b.add_argument("--store", help="Store path (its project root or .sldb directory); created when absent and --apply")
+    b.add_argument("--apply", action="store_true", help="Write the install (default: report only)")
+    b.add_argument("--format", choices=("text", "json", "yaml"), default="text")
 
 def _init_hook_check(s):
     # Hidden on purpose: only the pre-commit hook installed by `stores init` calls this.

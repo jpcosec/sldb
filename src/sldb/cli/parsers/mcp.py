@@ -12,3 +12,4 @@ def _mcp_flags(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--level", type=int, choices=(0, 1, 2), default=0, help="Write level: 0 read only (default), 1 content, 2 rules as data.")
     parser.add_argument("--actor", default=None, help="Who signs what this server writes (the global --actor, default agent:sldb-mcp).")
     parser.add_argument("--extension", action="append", default=[], metavar="MODULE:FUNCTION", help="Register the tools of a consumer: MODULE:FUNCTION is called as function(server, context). Repeatable.")
+    parser.add_argument("--no-plugin-discovery", action="store_true", help="Do not load the MCP extensions of the installed `sldb.plugins` packages (on by default).")

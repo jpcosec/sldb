@@ -237,6 +237,7 @@ sección quedaría como `relation_types_*`.
 | stores_declare | 2 | lee | — | `stores declare` | — | — | hueco: api |
 | stores_build | 2 | escribe | `build_store` | `stores build` | — | — | |
 | stores_scaffold | 2 | externo | `scaffold_store` | `stores scaffold` | — | — | |
+| stores_install_package | 2 | escribe | `install_package` | `stores install-package` | — | — | instala lo que un paquete declara (`sldb.plugins`); ver packages.md |
 | stores_reconcile | 2 | externo | — | `stores reconcile` | — | — | hueco: api; escribe el catálogo global |
 | stores_merge_driver | 2 | externo | `install_merge_driver` | `stores merge-driver` | — | — | lo llama git; la API solo lo instala |
 | stores_init_hook_check | 2 | lee | — | `stores init-hook-check` | — | — | hueco: api; lo llama el hook pre-commit que instala `stores init` (oculto en la ayuda) |
@@ -284,7 +285,7 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 | `serialize_document`, `serialize_edge_node_records`, `serialize_edge_records` | api | serializar para una cara |
 | `get_store_context`, `registered_model`, `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder`, `federated_stores`, `has_rules`, `indexed_entries`, `indexed_payload`, `indexed_payloads`, `stale_checked_once` | api | resolución interna que usan las operaciones |
 | `Segment` | api | alias de tipo |
-| `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `LinkedStore`, `ModelCheck`, `ModelDeclaration`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `UnresolvedModel`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace`, `DeclaredStore` | api | tipos de dato, reportes y excepciones de las operaciones |
+| `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `LinkedStore`, `ModelCheck`, `ModelDeclaration`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `UnresolvedModel`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `PackageDeclaration`, `PackageModel`, `PackageInstallReport`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace`, `DeclaredStore` | api | tipos de dato, reportes y excepciones de las operaciones |
 
 ## Lo que la tabla deja ver
 
@@ -322,7 +323,7 @@ Extender el servidor MCP es parte de la cara `mcp`, no una operación: quien esc
 extensión (`--extension module:function`, o una pasada a `build_server(..., extensions=)`)
 importa todo desde `sldb.api.mcp` en vez de módulos internos de `sldb.mcp`. El submódulo
 reexporta, sin moverlos de donde viven: `serve` y `build_server` (con `extensions=`), el
-contrato de la extensión (`Extension`, `BatchValidator`, `load_extension`, `ServerContext`,
+contrato de la extensión (`Extension`, `BatchValidator`, `load_extension`, `discover_extensions`, `ServerContext`,
 `SignalServer`), los niveles de mutabilidad (`READ`, `CONTENT`, `RULES`, `LEVELS`,
 `LevelError`, `server_level`, `model_level`, `require`), las anotaciones de herramienta
 (`READ_ONLY`, `PROPOSES`, `WRITES`), el paginado (`DEFAULT_LIMIT`, `MAX_LIMIT`, `page`,

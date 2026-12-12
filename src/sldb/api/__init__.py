@@ -118,6 +118,9 @@ from sldb.api.stores.doc_ref_status import DocRefStatus
 from sldb.api.stores.doc_status import doc_exists, doc_status
 from sldb.api.stores.tracked_documents import tracked_documents
 from sldb.api.stores.ambiguous_document import AmbiguousDocument
+from sldb.api.packages.install_package import install_package
+from sldb.api.packages.package_declaration import PackageDeclaration, PackageModel
+from sldb.api.packages.package_install_report import PackageInstallReport
 from sldb.api.stores.build_store import build_store
 from sldb.api.stores.scaffold_report import ScaffoldReport
 from sldb.api.stores.scaffold_store import scaffold_store
@@ -194,6 +197,7 @@ __all__ = [
     "StructuredNLDoc", "UnresolvedReference", "unresolved_references",
     "BatchReport", "ConflictError", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",
     "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store",
+    "install_package", "PackageDeclaration", "PackageModel", "PackageInstallReport",
     "ProjectGraph", "ProjectGraphConfig", "project_graph",
     "Referrer", "RewriteReport", "referrers", "rewrite_references",
     "GlyphDoc", "LinkDoc", "NotationDoc", "PaletteDoc", "SpecDoc", "SpecNodeDoc", "ViewDoc",

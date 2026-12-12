@@ -1,4 +1,9 @@
-"""The extension point: a consumer registers its own tools on the server of sldb."""
+"""The extension point: a consumer registers its own tools on the server of sldb.
+
+An extension arrives by hand (`--extension module:function`, `load_extension`) or by
+itself: a package that declares the `sldb.plugins` entry point with an `mcp_extension`
+is discovered by `discover_extensions` and `serve` loads it without any flag
+(`docs/architecture/packages.md`)."""
 
 from __future__ import annotations
 
@@ -16,6 +21,13 @@ Extension = Callable[[Any, Any], None]
 #: `{"code", "level", "what", "subject"}` with `level` "error" (the batch is rejected as
 #: `domain`, nothing written) or "alert" (returned as `domain_alerts`, the batch goes on).
 BatchValidator = Callable[[list[Any], Any], list[dict[str, Any]]]
+
+
+def discover_extensions() -> list[Extension]:
+    """The MCP extension of every installed `sldb.plugins` package that carries one."""
+    from sldb.api.packages.discovery import discover_mcp_extensions
+
+    return discover_mcp_extensions()
 
 
 def load_extension(spec: str) -> Extension:

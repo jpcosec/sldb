@@ -25,5 +25,5 @@ class McpCLI:
                 raise
             print(INSTALL, file=sys.stderr)
             return 2
-        serve(args.store, args.level, process_actor(args), args.extension)
+        serve(args.store, args.level, process_actor(args), args.extension, discover=not getattr(args, "no_plugin_discovery", False))
         return 0

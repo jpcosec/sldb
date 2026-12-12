@@ -30,6 +30,7 @@ _EXPORTS = {
     "Extension": "sldb.mcp.extension",
     "BatchValidator": "sldb.mcp.extension",
     "load_extension": "sldb.mcp.extension",
+    "discover_extensions": "sldb.mcp.extension",
     # The write levels the operator fixes when the server starts.
     "READ": "sldb.mcp.mutability",
     "CONTENT": "sldb.mcp.mutability",

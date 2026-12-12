@@ -1,0 +1,86 @@
+# Paquetes sobre sldb: declaración, instalación y descubrimiento
+
+Un paquete consumidor (un plugin) **declara** lo que aporta como dato, sldb lo **instala**
+en un store con un comando, y `sldb mcp` lo **descubre** por entry points — sin que sldb
+importe al paquete: la dirección es paquete → `sldb.api`. Este es el contrato que
+[`cli-extension.md`](cli-extension.md) deja para los verbos y
+[`mcp.md`](mcp.md#extension-point) para las tools: aquí se suma la declaración instalable.
+
+## La declaración
+
+Un `PackageDeclaration` (`sldb.api.packages.package_declaration`), como dict, como
+objeto o como archivo YAML/JSON:
+
+```yaml
+name: mi_paquete
+models: ["mi_paquete.models:ItemDoc"]        # o {ref, canonical}
+predicates:                                  # tipos de relación, como los declara store.yaml
+  owns: {axis: possessive, description: "…"}
+folders: ["items"]
+seeds:                                       # reglas y pantallas viajan como documentos semilla
+  - path: items/welcome.md
+    document: {model: ItemDoc, name: welcome, payload: {title: Welcome}}
+  - path: pantallas/catalogo.md
+    document: {model: MiPantallaDoc, name: catalogo, payload: {…composición…}}
+notations: ["pkg:mi_paquete/catalogo.yml"]   # se sincronizan tras registrar los modelos
+```
+
+Las semillas son las de `store.yaml` (`Seed`): `text`, `file` (incluido `pkg:`) o
+`document` — este último se renderiza con el modelo declarado y se trackea. Una regla
+es un documento `RuleDoc`; la composición de una pantalla de surface, un documento del
+modelo que el paquete registre para ella. Nada de eso es código del instalador: es dato
+en el store, editable como cualquier documento.
+
+## La instalación
+
+```console
+sldb stores install-package mi_paquete --store . --apply            # por entry point
+sldb stores install-package mi_paquete.plugin:PLUGIN --store . --apply
+sldb stores install-package ./mi-paquete.yaml --store . --apply
+```
+
+`sldb.api.install_package(store, declaration, apply=True)` fusiona la declaración en
+`.sldb/store.yaml` — modelos y predicados por nombre, carpetas y semillas por ruta —,
+guarda, y construye el store (`build_store`: registra los modelos, trackea lo declarado
+y siembra carpetas y semillas), y por último sincroniza las notaciones. Un store que no
+existe se crea (`init_store`): un store nuevo queda con los modelos y semillas del
+paquete usando solo el comando.
+
+El informe (`PackageInstallReport`) dice qué cambió: `models_added/present`,
+`predicates_added/present`, `seeds_added/updated/present/conflicts`,
+`notations_synced`, `changed`. Una segunda instalación idéntica no cambia nada y lo
+reporta como presente. Una semilla cuya declaración cambió es una **actualización**
+(la entrada se reemplaza y se reporta; el modo `managed` reescribe el archivo,
+`if_missing` lo conserva). Un modelo que el store ya declara con otro `model_ref`, o
+un predicado definido de otro modo, es un conflicto: no se escribe nada.
+
+Sin `--apply`, nada se escribe — ni siquiera un store nuevo — y el informe dice lo que
+cambiaría. Salida 1 si una ruta semilla está en conflicto; 2 si la declaración choca
+con el store.
+
+## El descubrimiento
+
+La distribución declara el entry point:
+
+```toml
+[project.entry-points."sldb.plugins"]
+mi_paquete = "mi_paquete.plugin:PLUGIN"
+```
+
+`PLUGIN` es un dict o un objeto con estas claves (todas opcionales, al menos una):
+
+- `declaration`: un `PackageDeclaration`, un dict, o un callable que devuelve uno.
+  Es lo que se instala por nombre (`stores install-package mi_paquete`).
+- `mcp_extension`: `register(server, context)`, la misma forma que
+  `sldb mcp --extension module:function`. Un callable pelado cargado del entry point
+  cuenta como extensión MCP (su única contribución son tools).
+
+`sldb mcp` descubre las extensiones de los paquetes instalados y las carga sin flag
+(`sldb.mcp.extension.discover_extensions`, reexportado en `sldb.api.mcp`); `--extension`
+sigue funcionando y una misma extensión pasada por ambas vías corre una vez.
+`--no-plugin-discovery` apaga el descubrimiento. Un entry point roto detiene el arranque
+nombrándolo, como un `--extension` inexistente.
+
+Los verbos de CLI siguen entrando por `sldb --extension` (ver
+[`cli-extension.md`](cli-extension.md)); el descubrimiento de verbos por entry point no
+es parte de este contrato todavía.

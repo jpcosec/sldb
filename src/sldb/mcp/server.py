@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Sequence
 
 from sldb.mcp.context import ServerContext
-from sldb.mcp.extension import Extension, load_extension
+from sldb.mcp.extension import Extension, discover_extensions, load_extension
 from sldb.mcp.mutability import READ
 from sldb.mcp.read import ReadTools
 from sldb.mcp.registry import register_read, register_write
@@ -69,6 +69,12 @@ def extend_tool_description(server: SignalServer, name: str, extra: str) -> bool
     return True
 
 
-def serve(store: str | Path, level: int = READ, actor: str | None = None, extensions: Sequence[str] = ()) -> None:
-    """Serve `store` over stdio until the client goes away; `extensions` are `module:function`."""
-    build_server(store, level, actor, [load_extension(spec) for spec in extensions]).run("stdio")
+def serve(store: str | Path, level: int = READ, actor: str | None = None, extensions: Sequence[str] = (), discover: bool = True) -> None:
+    """Serve `store` over stdio until the client goes away; `extensions` are `module:function`.
+
+    With `discover` (the default), the MCP extension of every installed `sldb.plugins`
+    package is loaded too — the same callable passed by hand and by entry point runs once."""
+    loaded = [load_extension(spec) for spec in extensions]
+    if discover:
+        loaded += [ext for ext in discover_extensions() if ext not in loaded]
+    build_server(store, level, actor, loaded).run("stdio")

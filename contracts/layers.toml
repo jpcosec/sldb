@@ -1419,6 +1419,20 @@ paths = [
 external = []
 does = "el proceso residente por store y el cliente delgado de la CLI: un comando sin arrancar Python ni importar sldb"
 
+[[axis]]
+id = "paquetes"
+ring = "lib"
+libs = ["admin_del_store", "modelos", "notacion"]
+paths = [
+  "api/packages/__init__.py",
+  "api/packages/discovery.py",
+  "api/packages/install_package.py",
+  "api/packages/package_declaration.py",
+  "api/packages/package_install_report.py",
+]
+external = []
+does = "lo que un paquete consumidor declara (modelos, predicados, notaciones, semillas) y cómo se instala en un store y se descubre por entry points"
+
 # ---------------------------------------------------------------------------
 # Unidades
 #
@@ -1457,9 +1471,9 @@ why = "el vocabulario común: lo usan 24 módulos y no importa a ninguno (core/e
 id = "grafo"
 axes = ["grafo"]
 needs = 11
-needed_by = 22
+needed_by = 23
 extractable_today = false
-why = "el centro: 22 módulos lo usan"
+why = "el centro: 23 módulos lo usan"
 
 [[unit]]
 id = "consulta"
@@ -1601,7 +1615,7 @@ why = "punta: enlaces en el texto"
 id = "notacion"
 axes = ["notacion"]
 needs = 12
-needed_by = 4
+needed_by = 5
 extractable_today = false
 why = "la librería más grande; contenido que va a specIR"
 
@@ -1641,17 +1655,25 @@ why = "lo que se hace con git por encima del puerto"
 id = "admin_del_store"
 axes = ["admin_del_store"]
 needs = 15
-needed_by = 14
+needed_by = 15
 extractable_today = false
 why = "punta: compone casi todo lo demás"
 
 [[unit]]
 id = "mcp"
 axes = ["mcp"]
-needs = 2
+needs = 5
 needed_by = 0
 extractable_today = false
 why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"
+
+[[unit]]
+id = "paquetes"
+axes = ["paquetes"]
+needs = 3
+needed_by = 1
+extractable_today = false
+why = "compone admin_del_store, modelos y notacion para instalar lo que un paquete declara; lo usan la API y el descubrimiento MCP"
 
 [[unit]]
 id = "residente"
