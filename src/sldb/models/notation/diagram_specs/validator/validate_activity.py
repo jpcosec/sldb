@@ -18,8 +18,10 @@ def _check_step(d: ActivityDiagram, sid: str, step, valid: set) -> None:
 
 
 def validate_activity(d: ActivityDiagram) -> None:
-    valid = set(d.data.steps) | {d.data.end}
-    if d.data.start not in d.data.steps:
+    # `start`/`end` opcionales (un lazo no tiene entrada ni salida unicas): si faltan, no
+    # son destinos validos ni se exige que `start` sea un paso.
+    valid = set(d.data.steps) | ({d.data.end} if d.data.end else set())
+    if d.data.start and d.data.start not in d.data.steps:
         raise UnknownReferenceError(f"Start step '{d.data.start}' not found in {d.id}")
     for sid, step in d.data.steps.items():
         _check_step(d, sid, step, valid)

@@ -2,6 +2,10 @@
 
 Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12`; it was `0.1.0` while PyPI already had `0.1.1`. Existing entries below are historical development records, not a verified registry release inventory. The product-generation label “v1” is separate from package versioning. No new package version or release is created by this documentation reconciliation.
 
+## Unreleased
+
+- `start` y `end` son opcionales en las specs de actividad: un lazo (o un flujo sin entrada/salida única) valida sin inventar un primer o último paso, y al sincronizar no se crean pseudonodos `initial`/`final` ni se marcan los pasos con esas banderas; si `start`/`end` están, se validan como antes. Tests: `tests/notations/test_spec_models_activity.py::test_activity_loop_without_start_or_end_loads`, `tests/notations/test_spec_validator.py::test_activity_loop_without_start_or_end_passes`, `tests/notations/test_spec_sync.py::test_activity_loop_without_start_or_end_has_no_initial_or_final`.
+
 ## 0.1.16 - 2026-12-11 — máquina de estados de un modelo (`__state_machine__`, `take_transition`, `edges states-check`), reglas del store dueño de un modelo heredado, momento `on_delete`, `last(campo)` en el lenguaje de reglas
 
 - Un modelo propio del store registrado bajo una subcarpeta (`desk/models/x.py` como `models.x:Foo`) se importa sin `--pythonpath`: abrir o leer el store pone en `sys.path` su raíz de import, como ya hacía con los modelos heredados de otro store. Antes un tipo de tarea declarado por un desk quedaba `model-not-importable` para todo lector que no pasara `--pythonpath desk`, y `take_transition` no encontraba la tarea. Test: `tests/api/test_inherit_model.py::test_an_own_model_under_a_subfolder_imports_without_pythonpath`.

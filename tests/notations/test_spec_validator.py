@@ -168,6 +168,24 @@ def test_activity_missing_start_raises():
         validate(bad_branch)
 
 
+def test_activity_loop_without_start_or_end_passes():
+    loop = ActivityDiagram(
+        id="loop", title="Loop", type="activity", version="1",
+        data=ActivityData(steps={
+            "a": StepModel(label="A", next="b"),
+            "b": StepModel(label="B", next="a"),
+        }),
+    )
+    validate(loop)
+    # Sin `end`, un `next` a un destino que no es un paso sigue siendo desconocido.
+    dangling = ActivityDiagram(
+        id="loop2", title="Loop", type="activity", version="1",
+        data=ActivityData(steps={"a": StepModel(label="A", next="end")}),
+    )
+    with pytest.raises(ValidationError, match="next 'end' unknown"):
+        validate(dangling)
+
+
 def test_deployment_unknown_connection_target_raises():
     diagram = DeploymentDiagram(
         id="d1",

@@ -245,6 +245,16 @@ def test_activity_terminal_end_that_is_not_a_step_is_materialized():
     assert {e["to"] for e in spec_edges(spec)} <= set(elements) and {e["from"] for e in spec_edges(spec)} <= set(elements)
 
 
+def test_activity_loop_without_start_or_end_has_no_initial_or_final():
+    """Un lazo sin `start` ni `end`: sin pseudonodos initial/final ni marcas en los pasos."""
+    spec = {"id": "activity.loop", "type": "activity", "data": {"steps": {
+        "a": {"label": "A", "next": "b"}, "b": {"label": "B", "next": "a"}}}}
+    elements = {e["id"]: e for e in spec_elements(spec)}
+    assert set(elements) == {"a", "b"}
+    assert all("initial" not in e["data"] and "final" not in e["data"] for e in elements.values())
+    assert [(e["from"], e["to"]) for e in spec_edges(spec)] == [("a", "b"), ("b", "a")]
+
+
 def test_activity_start_on_a_decision_keeps_its_diamond():
     """El paso de `start` no se vuelve el nodo inicial: el inicial es propio y fluye a el."""
     spec = {"id": "activity.t", "type": "activity", "data": {"start": "d", "end": "end", "steps": {

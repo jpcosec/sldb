@@ -10,12 +10,16 @@ from sldb.models.notation.diagram_specs.activity.step_model import StepModel
 
 class ActivityData(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    start: str = Field(description="Identifier of the first step in the activity flow.")
+    start: str | None = Field(
+        default=None,
+        description="Identifier of the first step in the activity flow. Optional: a loop (or any flow without a single entry) omits it and no initial node is drawn.",
+    )
     steps: dict[str, StepModel] = Field(
         description="All activity steps keyed by identifier."
     )
-    end: str = Field(
-        description="Identifier of the terminal step in the activity flow."
+    end: str | None = Field(
+        default=None,
+        description="Identifier of the terminal step in the activity flow. Optional: a loop (or any flow without a single exit) omits it and no final node is drawn.",
     )
     groups: dict[str, GroupModel] = Field(
         default_factory=dict,

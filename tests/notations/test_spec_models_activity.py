@@ -18,6 +18,18 @@ def test_activity_steps():
     assert d.data.steps["load_basket"].label == "Load basket"
     assert d.data.steps["load_basket"].next == "calculate_price"
 
+def test_activity_loop_without_start_or_end_loads():
+    # Un lazo no tiene primer ni ultimo paso: `start` y `end` son opcionales.
+    d = ActivityDiagram.model_validate({
+        "id": "activity.loop", "title": "Loop", "type": "activity", "version": "1",
+        "data": {"steps": {
+            "a": {"label": "A", "next": "b"},
+            "b": {"label": "B", "next": "a"},
+        }},
+    })
+    assert d.data.start is None and d.data.end is None
+    assert d.data.steps["a"].next == "b" and d.data.steps["b"].next == "a"
+
 def test_activity_decision_step():
     data = yaml.safe_load(FIXTURE.read_text())
     d = ActivityDiagram.model_validate(data)
