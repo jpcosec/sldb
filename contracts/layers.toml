@@ -1302,6 +1302,7 @@ paths = [
   "api/stores/scan_rewrite_loss.py",
   "api/stores/scan_structural_noise.py",
   "api/stores/seed.py",
+  "api/stores/store_changes.py",
   "api/stores/store_check.py",
   "api/stores/store_check_summary.py",
   "api/stores/store_declaration.py",

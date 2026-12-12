@@ -229,6 +229,7 @@ sección quedaría como `relation_types_*`.
 | stores_unlink | 2 | escribe | `unlink_store` | `stores remove` | — | — | renombre (remove, unlink) |
 | stores_links_list | 2 | lee | `store_links` | `stores list` | `GET /stores` | — | |
 | stores_check | 2 | lee | `check_store` | `stores check` | `GET /stores/check` | `check_integrity` | escribe con `--apply` |
+| stores_changes | 2 | lee | `store_changes` | — | — | — | solo lectura: stale y data_mutation sin refrescar ni absorber, y las aristas entrantes de un documento stale; hueco: cli, serve, mcp |
 | stores_update | 2 | escribe | `update_store_indexes` | `stores update` | — | — | |
 | stores_rebuild_index | 2 | escribe | — | `stores rebuild-index` | — | — | hueco: api; solapa con stores_update (todo contra lo que cambió) |
 | stores_fingerprint | 2 | lee | `store_fingerprint` | — | — | — | hueco: cli |

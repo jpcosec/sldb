@@ -142,6 +142,7 @@ from sldb.api.stores import stale_refresh as _stale_refresh  # noqa: F401  regis
 from sldb.api.stores.stale_refresh import stale_checked_once
 from sldb.api.stores.read_store import read_store, store_exists, store_is_prepared, unprepare_store
 from sldb.api.stores.store_check import check_store
+from sldb.api.stores.store_changes import store_changes
 from sldb.api.stores.recent_writes import recent_writes
 from sldb.api.stores.store_fingerprint import require_store_hash, store_fingerprint
 from sldb.api.stores.store_links import store_links
@@ -183,7 +184,7 @@ __all__ = [
     "create_model", "render_model_module", "add_predicate", "check_predicates", "export_predicates", "list_predicates", "predicate", "remove_predicate", "sync_predicates", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "bare", "anchors_covering", "anchor_status", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store", "parse_code_ref", "payload_tags", "tag_reach",
     "store_fingerprint", "require_store_hash", "recent_writes", "create_document", "deep_delete", "deep_get", "deep_set",
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
-    "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from",
+    "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from", "store_changes",
     "edges_to", "edit_model_metadata", "edit_model_template", "template_anchors", "ensure_list", "extract_document_payload",
     "field_node_id", "file_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel", "migrate_store_hash_names",

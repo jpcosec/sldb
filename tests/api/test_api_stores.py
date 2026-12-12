@@ -158,6 +158,23 @@ def test_mark_document_stale_leaves_the_document_stale_without_a_node(api_store)
     assert index.node("TicketDoc:login") is None
 
 
+def test_store_changes_reports_a_hand_edits_data_mutation_without_absorbing_it(api_store):
+    """Read-only: the mutation is reported as it stands, the index hash does not move, and
+    opening the store afterwards (which absorbs the edit) does not rewrite what was reported."""
+    from sldb.api import open_store, store_changes, store_fingerprint
+
+    path = api_store.root / "login.md"
+    path.write_text(path.read_text(encoding="utf-8").replace("Broken login", "Still broken"), encoding="utf-8")
+    before = store_fingerprint(api_store.store).store_hash
+    changes = store_changes(api_store.store, pythonpath=api_store.pythonpath)
+    assert changes["data_mutation"] == [{"model": "TicketDoc", "name": "login", "export_id": "TicketDoc:login", "path": "login.md", "changed_fields": ["title"]}]
+    assert "TicketDoc:login" in changes["stale"]
+    assert store_fingerprint(api_store.store).store_hash == before, "the read must not re-index the edit"
+    open_store(api_store.store)  # absorbs the hand edit, as every open does
+    assert changes["data_mutation"][0]["export_id"] == "TicketDoc:login", "what was reported stands"
+    assert store_changes(api_store.store, pythonpath=api_store.pythonpath)["data_mutation"] == []
+
+
 def test_store_exists_is_true_for_a_declared_store_without_its_index_and_false_for_a_plain_folder(tmp_path):
     store = tmp_path / ".sldb"
     store.mkdir()

@@ -242,6 +242,17 @@ def test_cli_edges_uses_the_api(world: EdgeWorld, capsys):
     assert cli_main(["help", "edges"]) == 0
 
 
+def test_store_changes_keeps_the_incoming_edges_of_a_stale_document(world: EdgeWorld):
+    """A stale document has no node, so the composed index drops its incoming edges as
+    dangling; the read-only changes report still names who points at it."""
+    api.mark_document_stale(world.store, "Table", "t12")
+    assert api.edges_to(world.store, "Table:t12", "assigned_to") == []
+    changes = api.store_changes(world.store, pythonpath=world.py)
+    assert "Table:t12" in changes["stale"]
+    incoming = changes["incoming_edges"]["Table:t12"]
+    assert [(e["source"], e["target"], e["relation"]) for e in incoming] == [("sldb://document/Booking:b1", "sldb://document/Table:t12", "assigned_to")]
+
+
 def test_a_hand_edit_reaches_the_index_through_stores_update(world: EdgeWorld, monkeypatch):
     others = {name: shard_rev(edges_shard_path(world.store, "Table", name)) for name in ("t14",)}
     old_hash = api.edge_node(world.store, "Table:t12").semantics["hash_c"]
