@@ -75,7 +75,12 @@ under `"value": null`.
 
 Each row is `{export_id, model, name, path, fields}`, `fields` being the projected fields the
 section asked for (the edge index's payload projection: top-level scalars and lists of
-scalars, never a re-extraction; `*` = all of them; a field the document lacks is `null`), plus,
+scalars; `*` = all of them; a field the document lacks is `null`). A field the section names
+that the projection lacks — a nested model, a list of them, or a field outside `__indexed__` —
+is read from the document itself, serialized as the extracted payload holds it (so a consumer
+asks for a list of nested models in `fields` instead of reading the document apart); the
+complete payloads are loaded once per evaluation, only when such a field is named, and `*`
+still means every projected field. Plus,
 only when the section declares them:
 
 | Key | Declared by | Value |
@@ -175,6 +180,7 @@ documents (0.3 s under profile) and the view itself.
 
 One evaluation loads the edge index once, builds the rule graph once (only when a section has
 `rules` or `transitions`) and reads it over one view of the index shared by every row, and
-builds the project graph once (only when `store.yaml` declares one and a section has `edges`).
+builds the project graph once (only when `store.yaml` declares one and a section has `edges`),
+and loads the complete payloads once (only when a section names a field the projection lacks).
 The tablero above over 200 items evaluates warm in well under a second (q12, measured in
 `tests/api/test_views.py`).

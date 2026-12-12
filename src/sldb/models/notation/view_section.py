@@ -11,7 +11,8 @@ from sldb.models.notation.view_section_parts import ViewEdge, normalize_names, n
 
 class ViewSection(BaseModel):
     """`select` chooses the rows (a selector of `select_documents`, `{param}` allowed in its
-    values); `fields` says which projected fields each row shows (`*` = all); `edges`, `rules`
+    values); `fields` says which fields each row shows (`*` = every projected field; a named
+    field the projection lacks, nested models included, is read from the document); `edges`, `rules`
     and `transitions` add neighbours, findings and the holding and blocked edges; `group_by`
     groups the rows, in the order of `group_order`."""
 

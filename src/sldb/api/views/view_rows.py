@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from sldb.api.documents.select_documents import select_documents
 from sldb.core.exceptions import SLDBValidationError
@@ -13,10 +14,14 @@ PLACEHOLDER = re.compile(r"\{([A-Za-z_]\w*)\}")
 ROW_KEYS = ("export_id", "model", "name", "path")
 
 
-def section_rows(store_path: Path, index: Any, section: Any, values: dict[str, str]) -> list[dict[str, Any]]:
-    """`{export_id, model, name, path, fields}` per selected document, in selection order."""
+def section_rows(store_path: Path, index: Any, section: Any, values: dict[str, str], full_payload: Callable[[str], dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """`{export_id, model, name, path, fields}` per selected document, in selection order.
+
+    `full_payload` (the reading's complete payloads, loaded on first need) fills only a
+    field the section names that the index projection lacks: a nested model, a list of
+    them, or a field outside `__indexed__`. `*` keeps meaning every projected field."""
     chosen = select_documents(store_path, substituted(section.select, values))
-    return [row_of(index, found, section.fields) for found in chosen]
+    return [row_of(index, found, section.fields, full_payload) for found in chosen]
 
 
 def substituted(select: dict[str, Any], values: dict[str, str]) -> dict[str, Any]:
@@ -58,10 +63,20 @@ def check_params(view: str, declared: dict[str, Any], given: dict[str, Any]) -> 
         raise SLDBValidationError(f"params must be strings: {not_text}")
 
 
-def row_of(index: Any, found: dict[str, str], fields: list[str]) -> dict[str, Any]:
-    """The row of one selected document, its `fields` read from the index's projection."""
+def row_of(index: Any, found: dict[str, str], fields: list[str], full_payload: Callable[[str], dict[str, Any]] | None = None) -> dict[str, Any]:
+    """The row of one selected document, its `fields` read from the index's projection; a named
+    field the projection lacks (nested values are never projected) is read from the document
+    itself through `full_payload`, when one is given."""
     payload = projected(index, found["export_id"])
-    chosen = dict(payload) if "*" in fields else {name: payload.get(name) for name in fields}
+    if "*" in fields:
+        chosen = dict(payload)
+    else:
+        chosen = {name: payload.get(name) for name in fields}
+        missing = [name for name in fields if name not in payload]
+        if missing and full_payload is not None:
+            complete = full_payload(found["export_id"])
+            for name in missing:
+                chosen[name] = deepcopy(complete.get(name))
     return {**{key: found[key] for key in ROW_KEYS}, "fields": chosen}
 
 
