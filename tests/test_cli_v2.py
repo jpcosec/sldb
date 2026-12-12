@@ -767,6 +767,71 @@ def test_models_validate_rejects_draft_with_unknown_field_reference(tmp_path):
         )
 
 
+def test_models_validate_loads_model_with_relative_imports_in_subpackage(tmp_path, capsys):
+    # Registered through the subpackage that re-exports it, while the class is defined
+    # in a submodule of that subpackage and imports a sibling relatively: loading it
+    # from its source file must resolve `.base` inside the subpackage, not its parent.
+    for name in [n for n in sys.modules if n == "cli_v2_validate_pkg" or n.startswith("cli_v2_validate_pkg.")]:
+        sys.modules.pop(name)
+    pythonpath = tmp_path / "src"
+    package = pythonpath / "cli_v2_validate_pkg" / "models"
+    package.mkdir(parents=True)
+    (pythonpath / "cli_v2_validate_pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (package / "__init__.py").write_text("from .atom import AtomDoc\n", encoding="utf-8")
+    (package / "base.py").write_text(
+        "from pydantic import Field\n"
+        "from sldb import StructuredNLDoc\n\n\n"
+        "class BaseDoc(StructuredNLDoc):\n"
+        '    __template__ = "# \u2e20rev\u2022title\u2e21"\n'
+        '    title: str = Field(description="Title.")\n',
+        encoding="utf-8",
+    )
+    (package / "atom.py").write_text(
+        "from pydantic import Field\n"
+        "from .base import BaseDoc\n\n\n"
+        "class AtomDoc(BaseDoc):\n"
+        '    __template__ = "# \u2e20rev\u2022title\u2e21\\n\\nBody: \u2e20rev\u2022body\u2e21\\n"\n'
+        '    body: str = Field(description="Body.", default="")\n',
+        encoding="utf-8",
+    )
+    root = tmp_path / "repo"
+    root.mkdir()
+    store = root / ".sldb"
+    assert cli_main(["stores", "init", "--path", str(root)]) == 0
+    assert (
+        cli_main(
+            [
+                "models",
+                "add",
+                "cli_v2_validate_pkg.models:AtomDoc",
+                "--store",
+                str(store),
+                "--pythonpath",
+                str(pythonpath),
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert (
+        cli_main(
+            [
+                "models",
+                "validate",
+                "AtomDoc",
+                "--store",
+                str(store),
+                "--pythonpath",
+                str(pythonpath),
+                "--format",
+                "json",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["valid"] is True
+
+
 def test_models_fields_add_and_promote_bumps_model_version(tmp_path, capsys):
     store, pythonpath = _setup_store(tmp_path)
     module_path = Path(pythonpath) / "cli_v2_models.py"

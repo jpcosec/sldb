@@ -14,15 +14,55 @@ from sldb.api.model_registry.model_reference import _setup_sys_path as setup_sys
 from sldb.core.exceptions import SLDBModelDraftError
 
 
+def _init_chain(parent: Path) -> list[str]:
+    """Directory names from `parent` up while each holds an `__init__.py`, outermost first."""
+    chain: list[str] = []
+    current = parent
+    while current.name and (current / "__init__.py").exists():
+        chain.append(current.name)
+        current = current.parent
+    return list(reversed(chain))
+
+
+def _suffix_candidate(parent_parts: list[str], module_parts: list[str]) -> list[str]:
+    """Longest prefix of the registered module matching the file's trailing directories."""
+    for length in range(len(module_parts), 0, -1):
+        if parent_parts[-length:] == module_parts[:length]:
+            return module_parts[:length]
+    return []
+
+
+def _package_for_path(path: Path, module_name: str) -> str:
+    """Package a source file belongs to, so its relative imports resolve as if it were
+    imported under its real name instead of under the registered ``<module>__draft__``.
+
+    The registered module may be a package that re-exports a class defined in a
+    submodule file; deriving ``__package__`` from that name alone would resolve
+    ``from .base import ...`` against the package's parent. The file's own location
+    (its ``__init__`` chain, or the registered name as a suffix of its directory)
+    names the package it actually lives in.
+    """
+    is_init = path.name.removesuffix(".temp").removesuffix(".py") == "__init__"
+    resolved = path.resolve()
+    module_parts = module_name.split(".")
+    options = (_init_chain(resolved.parent), _suffix_candidate(list(resolved.parent.parts), module_parts))
+    candidates = [c for c in options if c]
+    if candidates:
+        return ".".join(max(candidates, key=len))
+    return module_name if is_init else ".".join(module_parts[:-1])
+
+
 def load_model_from_path(path: Path, module_name: str, attr_path: str, pythonpath: str | None) -> Any:
-    """Execute a model source file as a `<module>__draft__` module and return the class.
+    """Execute a model source file as a draft submodule of its own package and return the class.
 
     Raises:
         SLDBModelDraftError: When no loader can be built for the file.
     """
     setup_sys_path(pythonpath)
-    loader = SourceFileLoader(f"{module_name}__draft__", str(path))
-    spec = importlib.util.spec_from_loader(f"{module_name}__draft__", loader)
+    package = _package_for_path(path, module_name)
+    draft_name = f"{package}.__draft__" if package else "__draft__"
+    loader = SourceFileLoader(draft_name, str(path))
+    spec = importlib.util.spec_from_loader(draft_name, loader)
     if spec is None or spec.loader is None:
         raise SLDBModelDraftError(f"Could not load model draft from {path}.")
     module = importlib.util.module_from_spec(spec)
