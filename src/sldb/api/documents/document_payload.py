@@ -27,13 +27,16 @@ def runtime_document(store_path: Path, pythonpath: str | None, doc_ref: str) -> 
     a bare ref reads only the local store. The load is tolerant (`accepted_only`): a document
     its model rejects does not abort resolving a sound neighbour, and when the ref names the
     rejected document itself the error names its path and the model's rejection, because no
-    runtime document exists for it to resolve to.
+    runtime document exists for it to resolve to. When the ref names a tracked document whose
+    model could not be imported at all, the error names the model, its store and the original
+    import failure instead of an unknown target.
     """
     alias, ref = split_doc_ref(store_path, doc_ref)
-    docs, invalid, scoped = _scoped_documents(store_path, alias, pythonpath)
+    docs, invalid, unresolved, scoped = _scoped_documents(store_path, alias, pythonpath)
     candidates = [doc for doc in docs if matches_doc_ref(ref, doc.name, doc.path, doc.model_name)]
     if not candidates:
         _refuse_invalid(ref, invalid, scoped)
+        _refuse_unresolved(ref, unresolved, scoped)
         _refuse_unread(store_path, alias, ref)
         raise SLDBDocumentTargetError(_unknown_target(doc_ref, alias))
     if len(candidates) > 1:
@@ -67,9 +70,29 @@ def _refuse_invalid(ref: str, invalid: list[tuple[str, str, str, str]], scoped: 
             raise SLDBDocumentTargetError(f"{path}: {message}")
 
 
-def _scoped_documents(store_path: Path, alias: str | None, pythonpath: str | None) -> tuple[list[Any], list[tuple[str, str, str, str]], Path]:
+def _refuse_unresolved(ref: str, unresolved: list, scoped: Path) -> None:
+    """A tracked document whose model was not imported (`store.query` left it out silently):
+    when `ref` names one, fail naming the model, its store and the original exception (with
+    its chained cause, e.g. the missing dependency) instead of as unknown."""
+    if not unresolved:
+        return
+    from sldb.api.stores.declared_includes import tracked_rows
+
+    rows = tracked_rows(scoped, project_root(scoped))
+    for model, _model_ref, store_name, _store_path, reason in unresolved:
+        if not any(row_model == model and matches_doc_ref(ref, name, path, row_model) for row_model, path, name in rows):
+            continue
+        detail = str(reason)
+        cause = getattr(reason, "__cause__", None)
+        if cause is not None and str(cause) not in detail:
+            detail = f"{detail.rstrip('.')}: {cause}"
+        raise SLDBDocumentTargetError(f"could not import model {model} of store {store_name}: {detail}")
+
+
+def _scoped_documents(store_path: Path, alias: str | None, pythonpath: str | None) -> tuple[list[Any], list[tuple[str, str, str, str]], list, Path]:
     """The sound documents of the scoped store, each rejected one as (path, model, message,
-    store), and the scoped store path itself."""
+    store), each model that did not resolve as `load_runtime_documents` reports it, and the
+    scoped store path itself."""
     if alias is None:
         scoped, store_name = store_path, "local"
     else:
@@ -78,8 +101,9 @@ def _scoped_documents(store_path: Path, alias: str | None, pythonpath: str | Non
             raise SLDBDocumentTargetError(f"Linked store '{alias}' is {link['status']}: {link['resolved']}")
         scoped, store_name = Path(link["resolved"]), alias
     rejected: list[tuple[str, str, str, str]] = []
-    docs = load_runtime_documents(scoped, resolve_model_ref, pythonpath, accepted_only=True, rejected=rejected, store_name=store_name)
-    return docs, rejected, scoped
+    unresolved: list = []
+    docs = load_runtime_documents(scoped, resolve_model_ref, pythonpath, accepted_only=True, rejected=rejected, unresolved=unresolved, store_name=store_name)
+    return docs, rejected, unresolved, scoped
 
 
 def _unknown_target(doc_ref: str, alias: str | None) -> str:

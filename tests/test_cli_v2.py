@@ -1648,7 +1648,7 @@ def test_docs_list_marks_a_document_whose_model_does_not_import(tmp_path, capsys
     listed = json.loads(capsys.readouterr().out)["documents"]
     assert [d["unresolvable"] for d in listed] == ["model-not-importable"]
     sys.modules.pop("cli_v2_models", None)
-    with pytest.raises(SystemExit, match="Unknown document target"):
+    with pytest.raises(SystemExit, match="could not import model RoadmapDoc of store local: Failed to import module 'cli_v2_models': No module named 'cli_v2_models'"):
         cli_main(["docs", "show", listed[0]["name"], *args])
 
 

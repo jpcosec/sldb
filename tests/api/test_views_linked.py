@@ -185,3 +185,93 @@ def test_load_runtime_documents_with_linked_stores_names_a_model_whose_resolver_
     finally:
         sys.modules.pop(gone_module, None)
         invalidate_runtime_cache()
+
+
+def _linked_store_with_doc(tmp_path: Path, root_name: str, module: str, model: str, py: str) -> Path:
+    root = tmp_path / root_name
+    root.mkdir()
+    store = api.init_store(root).store_path
+    api.add_model(store, f"{module}:{model}", py)
+    api.create_document(store, model, root / model.lower() / "b1.md", {"title": "from B"}, "b1", py)
+    return store
+
+
+def test_runtime_document_names_the_model_that_could_not_be_imported_instead_of_unknown(tmp_path: Path) -> None:
+    """`docs show` (via `runtime_document`) sobre un store enlazado cuyo modelo importa un módulo
+    inexistente: el error dice qué modelo no se pudo importar y la excepción original, no
+    el genérico Unknown document target."""
+    from sldb.store.runtime_cache import invalidate_runtime_cache
+
+    module = "sldb_t95_broken_models"
+    (tmp_path / f"{module}.py").write_text(
+        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\n'
+        'class BrokenDoc(StructuredNLDoc):\n    __template__ = "# ⸢rev•title⸥"\n    title: str = Field(description="Title.")\n',
+        encoding="utf-8")
+    b_store = _linked_store_with_doc(tmp_path, "B", module, "BrokenDoc", str(tmp_path))
+    a_root = tmp_path / "A"
+    a_root.mkdir()
+    a_store = api.init_store(a_root).store_path
+    api.link_store(a_store, b_store, name="B")
+    # El modelo pasa a importar un módulo que no existe (el caso de un store enlazado
+    # cuyo entorno no trae la dependencia del modelo, raíz enlazada incluida).
+    (tmp_path / f"{module}.py").write_text(
+        'import modulo_que_no_existe_t95  # noqa: F401\n'
+        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\n'
+        'class BrokenDoc(StructuredNLDoc):\n    __template__ = "# ⸢rev•title⸥"\n    title: str = Field(description="Title.")\n',
+        encoding="utf-8")
+    sys.modules.pop(module, None)
+    invalidate_runtime_cache()
+    try:
+        with pytest.raises(SLDBDocumentTargetError) as caught:
+            api.runtime_document(a_store, str(tmp_path), "B:BrokenDoc/b1")
+    finally:
+        sys.modules.pop(module, None)
+        invalidate_runtime_cache()
+    message = str(caught.value)
+    assert message.startswith("could not import model BrokenDoc of store B: ")
+    assert "modulo_que_no_existe_t95" in message
+    assert "Unknown document target" not in message
+
+
+def test_runtime_document_names_a_sys_modules_clash_instead_of_unknown(tmp_path: Path) -> None:
+    """Choque en `sys.modules`: dos stores con un módulo del mismo nombre; el primero importado
+    gana y el modelo del enlazado no se encuentra en él. El error dice de qué archivo ya
+    estaba importado el módulo, no Unknown document target."""
+    import importlib
+
+    from sldb.store.runtime_cache import invalidate_runtime_cache
+
+    module = "sldb_t95_clash_models"
+    template = (
+        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\n'
+        'class {cls}(StructuredNLDoc):\n    __template__ = "# ⸢rev•title⸥"\n    title: str = Field(description="Title.")\n'
+    )
+    b_root = tmp_path / "B"
+    b_root.mkdir()
+    (b_root / f"{module}.py").write_text(template.format(cls="ClashDocB"), encoding="utf-8")
+    b_store = api.init_store(b_root).store_path
+    api.add_model(b_store, f"{module}:ClashDocB", str(b_root))
+    api.create_document(b_store, "ClashDocB", b_root / "clashdocb" / "b1.md", {"title": "from B"}, "b1", str(b_root))
+    a_root = tmp_path / "A"
+    a_root.mkdir()
+    a_file = a_root / f"{module}.py"
+    a_file.write_text(template.format(cls="ClashDocA"), encoding="utf-8")
+    a_store = api.init_store(a_root).store_path
+    api.link_store(a_store, b_store, name="B")
+    sys.modules.pop(module, None)
+    sys.path.insert(0, str(a_root))
+    invalidate_runtime_cache()
+    try:
+        loaded = importlib.import_module(module)  # el módulo de A queda en sys.modules
+        assert Path(loaded.__file__).resolve() == a_file.resolve()
+        with pytest.raises(SLDBDocumentTargetError) as caught:
+            api.runtime_document(a_store, str(b_root), "B:ClashDocB/b1")
+    finally:
+        if str(a_root) in sys.path:
+            sys.path.remove(str(a_root))
+        sys.modules.pop(module, None)
+        invalidate_runtime_cache()
+    message = str(caught.value)
+    assert message.startswith("could not import model ClashDocB of store B: ")
+    assert f"module {module} already imported from {a_file.resolve()}" in message
+    assert "Unknown document target" not in message
