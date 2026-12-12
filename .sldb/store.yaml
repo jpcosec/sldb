@@ -3681,6 +3681,8 @@ include:
   - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
   - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
   - desk/tasks/task-sldb-retira-sus-8-notaciones-builtin-las-trae-specir-los-tests-de-sldb-usan-notaciones-sinteticas-pr.md
+  - desk/tasks/task-facts-de-codigo-ts-js-rutas-de-router-jsx-route-path-y-element-y-enlaces-link-navlink-con-su-to-lite.md
+  - desk/tasks/task-las-notaciones-pueden-pedir-un-circulo-hueco-y-un-glifo-por-tipo-de-nodo-sin-codigo-por-notacion.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-run-view-dice-que-el-store-no-está-construido-en-vez-de-unknown-view-h12-y-se-reproduce-si-la-revisi.md
