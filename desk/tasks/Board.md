@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T11:35:09Z'
+  at: '2026-12-12T11:36:45Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -44,7 +44,6 @@ tasks:
 - desk/tasks/task-las-reglas-on-check-pueden-tomar-una-arista-autorada-relationdoc-como-sujeto-y-leer-sus-attributes.md
 - desk/tasks/task-sldb-api-mcp-es-la-puerta-publica-para-extender-el-servidor-mcp-serve-con-extensiones-niveles-de-mut.md
 - desk/tasks/task-sldb-api-des-prepara-un-store-y-deja-stale-un-documento-y-una-lectura-no-hace-mkdir-del-directorio-d.md
-- desk/tasks/task-sldb-api-notations-reexporta-los-13-nombres-de-sldb-notations-que-specir-aun-importa-por-dentro.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -124,4 +123,3 @@ _Generated from the task references above._
 - Las reglas on_check pueden tomar una arista autorada (RelationDoc) como sujeto y leer sus attributes [draft] - Una regla on_check con sujeto model <= RelationDoc evalúa cada arista autorada, lee sus attributes y nombra el sitio, sin cambiar el dominio ordinario de las demás reglas.
 - sldb.api.mcp es la puerta pública para extender el servidor MCP: serve con extensiones, niveles de mutabilidad, registry, paging y los cambios [draft] - sldb.api.mcp reexporta lo que una extensión del servidor MCP necesita, con una función pública para ajustar la descripción de una herramienta en vez de tocar _tool_manager, documentado en la taxonomía de la API.
 - sldb.api des-prepara un store y deja stale un documento, y una lectura no hace mkdir del directorio del índice [draft] - sldb.api ofrece una operación nombrada para des-preparar un store y otra para dejar stale un documento sin nodo, y abrir la base para leer no toca el disco si el directorio ya existe.
-- sldb.api.notations reexporta los 13 nombres de sldb.notations que specIR aún importa por dentro [draft] - Todo lo que specIR importa hoy de sldb.notations se importa desde sldb.api.notations.

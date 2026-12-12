@@ -3687,7 +3687,6 @@ include:
   - desk/tasks/task-las-reglas-on-check-pueden-tomar-una-arista-autorada-relationdoc-como-sujeto-y-leer-sus-attributes.md
   - desk/tasks/task-sldb-api-mcp-es-la-puerta-publica-para-extender-el-servidor-mcp-serve-con-extensiones-niveles-de-mut.md
   - desk/tasks/task-sldb-api-des-prepara-un-store-y-deja-stale-un-documento-y-una-lectura-no-hace-mkdir-del-directorio-d.md
-  - desk/tasks/task-sldb-api-notations-reexporta-los-13-nombres-de-sldb-notations-que-specir-aun-importa-por-dentro.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-run-view-dice-que-el-store-no-está-construido-en-vez-de-unknown-view-h12-y-se-reproduce-si-la-revisi.md
