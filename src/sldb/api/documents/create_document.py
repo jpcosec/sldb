@@ -22,7 +22,7 @@ from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 from sldb.api.documents.provenance_stamp import stamped
 from sldb.runtime.validation import render_model_markdown, validate_model_input_roundtrip
 from sldb.store.ops import track_document
-from sldb.store.source_guard import READ_CODES, write_source_text
+from sldb.store.source_guard import READ_CODES, read_source_bytes, write_source_bytes, write_source_text
 from sldb.store.source_read import SYMLINK
 
 
@@ -47,6 +47,8 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
             the store does not register.
         SLDBValidationError: When the rendered Markdown does not round-trip under the model,
             or when it carries headings the model does not declare; nothing is written then.
+        If tracking itself fails after the write, the written file is removed (or the file it
+            overwrote is restored) before the error propagates.
 
     Unpinned `doc:Model:name` anchors in `__doc_anchors__` fields and in the provenance `from:`
     are pinned with the target's contract hash before writing, as `save_document_payload` does
@@ -62,8 +64,16 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
     refuse_untaken_change(registered.model_type, f"{registered.entry.name}:{doc_name}", None, payload)
     deferred = state is not None and state.defer_reindex
     _admit(location.store_path, registered, rendered, doc_name, payload, state if deferred else None)
+    prior = read_source_bytes(doc_path) if doc_path.is_file() else None
     _write(location.store_path, registered.model_type, rendered, doc_path, actor)
-    _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath, defer_derived=deferred)
+    try:
+        _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath, defer_derived=deferred)
+    except Exception:
+        if prior is None:
+            doc_path.unlink(missing_ok=True)
+        else:
+            write_source_bytes(doc_path, prior)
+        raise
     return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path)
 
 

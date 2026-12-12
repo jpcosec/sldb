@@ -50,6 +50,30 @@ def test_cli_save_payload_still_exits_with_the_message(api_store):
         save_payload(doc, PAYLOAD, str(api_store.store), api_store.pythonpath)
 
 
+def test_create_document_leaves_no_file_when_tracking_fails(api_store, monkeypatch):
+    import sldb.api.documents.create_document as create_module
+
+    def boom(*args, **kwargs):
+        raise SLDBStoreError("track failed")
+
+    monkeypatch.setattr(create_module, "track_document", boom)
+    target = api_store.root / "inbox" / "note.md"
+    with pytest.raises(SLDBStoreError, match="track failed"):
+        api.create_document(api_store.store, "TicketDoc", target, PAYLOAD, "note", api_store.pythonpath)
+    assert not target.exists()
+
+
+def test_create_document_restores_the_overwritten_file_when_tracking_fails(api_store, monkeypatch):
+    import sldb.api.documents.create_document as create_module
+
+    monkeypatch.setattr(create_module, "track_document", lambda *a, **k: (_ for _ in ()).throw(SLDBStoreError("track failed")))
+    target = api_store.root / "note.md"
+    target.write_text("prior content\n", encoding="utf-8")
+    with pytest.raises(SLDBStoreError, match="track failed"):
+        api.create_document(api_store.store, "TicketDoc", target, PAYLOAD, "note", api_store.pythonpath)
+    assert target.read_text(encoding="utf-8") == "prior content\n"
+
+
 def test_track_document_file_refuses_a_file_the_model_cannot_read(api_store):
     (api_store.root / "broken.md").write_text("not a ticket\n", encoding="utf-8")
     with pytest.raises((SLDBValidationError, ValidationError)):

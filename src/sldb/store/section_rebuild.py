@@ -10,7 +10,7 @@ from sldb.store.section_paths import section_path, unique_slug
 from sldb.store.source_read import read_source_text
 
 def _slugify(text: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    slug = re.sub(r"[^\w]+", "-", text.lower()).strip("-")
     return slug or "section"
 
 _PARSER = None

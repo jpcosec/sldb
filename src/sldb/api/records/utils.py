@@ -4,7 +4,7 @@ from sldb.core.ir import SourceSpan, SurfaceNode
 from sldb.models.field_schema.kinds import annotation_name as _annotation_name
 
 def _slugify(text: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    slug = re.sub(r"[^\w]+", "-", text.lower()).strip("-")
     return slug or "section"
 
 def _to_surface_node(node: Any) -> SurfaceNode:

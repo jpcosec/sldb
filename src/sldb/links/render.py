@@ -18,7 +18,7 @@ def _title(path: Path, fallback: str) -> str:
     return str(meta["title"]) if isinstance(meta, dict) and meta.get("title") else fallback
 
 def _slug(heading: str) -> str:
-    return re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-")
+    return re.sub(r"[^\w]+", "-", heading.lower()).strip("-")
 
 def _link(target: str, doc: Path, sp: Path | None, base: Path) -> str | None:
     res = resolve_link_target(target.strip(), doc, sp)
