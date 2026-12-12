@@ -24,7 +24,7 @@ def _resolve(value: str, base: Path, field: str, missing: type[Exception] | None
 
 
 def _view_notation(vista: dict, base: Path, errors: list[Exception]) -> str | Path | None:
-    """La notacion de la vista: una ruta resuelta, un nombre o None (la builtin del tipo)."""
+    """La notacion de la vista: una ruta resuelta, un nombre o None (sin notacion)."""
     if not vista.get("notation"):
         return None
     text = str(vista["notation"])
@@ -71,8 +71,8 @@ def catalog_entries(config: Path) -> list[dict[str, Any]]:
     la notacion de la vista y su `src`.
 
     Todas las rutas (`specs`, `notation`, `src`/`mmd`) siguen la regla de `catalog_paths`. Un
-    `notation` que no parece ruta es un nombre (builtin o `NotationDoc` del store); sin campo, la
-    builtin del tipo. Los errores de ruta no se lanzan aqui: quedan en `errors` de la entrada,
+    `notation` que no parece ruta es un nombre de `NotationDoc` del store; sin campo, el spec
+    se sincroniza sin notacion. Los errores de ruta no se lanzan aqui: quedan en `errors` de la entrada,
     para que `check_catalog` los informe todos y `sync_catalog` no escriba nada.
     """
     config = Path(config).resolve()

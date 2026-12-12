@@ -1,25 +1,21 @@
 """A notation may declare the standard it implements (`standard: {name, version}`)."""
 import json
-import shutil
 
 import pytest
 import yaml
 
 from sldb.cli import main
-from sldb.notations import builtin_notations
 from sldb.notations.errors.validation_error import ValidationError
 from sldb.notations.notation_files import load_notation
 
 
 def _write(tmp_path, standard="absent", name="mi-notacion"):
-    src = builtin_notations()[next(iter(builtin_notations()))]
-    raw = yaml.safe_load(src.read_text(encoding="utf-8"))
-    raw["name"] = name
+    raw = {"name": name, "diagram_type": "class",
+           "glyphs": [{"id": "thing", "model": "SpecNodeDoc", "shape": "class-box"}]}
     if standard != "absent":
         raw["standard"] = standard
     path = tmp_path / "n.yml"
     path.write_text(yaml.safe_dump(raw), encoding="utf-8")
-    shutil.copy(src.parent / "default.yml", tmp_path / "default.yml") if (src.parent / "default.yml").exists() else None
     return path
 
 

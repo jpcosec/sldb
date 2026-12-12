@@ -22,7 +22,7 @@ _DERIVED = {"activity": activity_edges, "component_view_matrix": matrix_edges}
 
 
 def _edge_label(raw: dict) -> str:
-    """`notes` del RelationDoc: etiqueta, `[guarda]` y `/ accion` como en un statechart."""
+    """`notes` del RelationDoc: etiqueta, `[guarda]` y `/ accion` como en un diagrama de estados."""
     label = next((str(raw[f]) for f in _EDGE_LABEL_FIELDS if raw.get(f)), "")
     if raw.get("guard"):
         label = f"{label} [{raw['guard']}]".strip()

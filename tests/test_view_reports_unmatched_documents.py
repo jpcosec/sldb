@@ -24,7 +24,7 @@ VIEW = {
     "nodes": [{"model": "SpecNodeDoc"}, {"model": "SpecDoc"}],
     "relations": ["association"],
     "direction": "both",
-    "notation": "NotationDoc:uml-class",
+    "notation": "NotationDoc:demo-class",
 }
 
 
@@ -51,8 +51,8 @@ def test_projection_strict_keeps_today_error(test_store: Path):
 def test_resolve_documents_stays_strict(test_store: Path):
     _create_sample_spec_and_nodes(test_store)
     with pytest.raises(ViewError, match="no glyph of the notation matches"):
-        resolve_documents(test_store, "NotationDoc:uml-class", [*NODES, GAP])
-    res = resolve_documents(test_store, "NotationDoc:uml-class", [*NODES, GAP], strict=False)
+        resolve_documents(test_store, "NotationDoc:demo-class", [*NODES, GAP])
+    res = resolve_documents(test_store, "NotationDoc:demo-class", [*NODES, GAP], strict=False)
     assert res["gaps"] == [{"id": GAP, "model": "SpecDoc"}] and len(res["nodes"]) == 2
 
 

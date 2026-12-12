@@ -7,7 +7,7 @@ Migrado de `spec2viz.sldb_sync.SpecSync`. Lo que escribe:
   `contains:` y el resto del elemento en `data`.
 - Un `RelationDoc` por arista, con la relacion del spec como tipo; el `RelationTypeDoc` que
   falta se crea en `sldb/relation_types/`.
-- La notacion del spec (NotationSync), si el tipo de diagrama tiene una por defecto o se pide una.
+- La notacion del spec (NotationSync), si se pide una: un YAML propio o un `NotationDoc` del store.
 
 Los `SpecNodeDoc` y `RelationDoc` de una sincronizacion anterior que ya no estan en el spec se
 borran. Al final se reconstruye el indice de aristas y se valida. Reutiliza `StoreWriter` y
@@ -40,8 +40,8 @@ class SpecSync(StoreWriter):
         self.validate = validate or check_yaml_and_id
 
     def sync(self, spec_path: Path | str, notation: str | Path | None = None, catalog: dict[str, str] | None = None) -> SyncReport:
-        """Sincroniza el spec. `notation`: nombre builtin o ruta; None = la del tipo de diagrama
-        (si tiene); `"none"` = sin notacion. `catalog`: `category`, `nav`, `summary` del catalogo."""
+        """Sincroniza el spec. `notation`: ruta a un YAML o nombre de un `NotationDoc` del store;
+        None/`"none"` = sin notacion. `catalog`: `category`, `nav`, `summary` del catalogo."""
         spec_path = Path(spec_path).resolve()
         self.validate(spec_path)  # antes de tocar el store
         text = spec_path.read_text(encoding="utf-8")

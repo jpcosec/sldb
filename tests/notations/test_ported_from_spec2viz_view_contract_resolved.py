@@ -16,6 +16,7 @@ import pytest
 
 import sldb.api as sldb_api
 from sldb.api.notations import SpecSync, render_keyword, resolve_view
+from tests.notations.synthetic_notations import write_notation
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "specs"
 REPO_SPECS = Path(__file__).parent / "fixtures" / "docs" / "architecture" / "spec2viz"
@@ -48,7 +49,10 @@ def test_no_placeholder_reaches_the_render_contract(tmp_path, spec):
     sldb_api.init_store(tmp_path)
     (tmp_path / "docs").mkdir()
     copy = shutil.copy(spec, tmp_path / "docs" / spec.name)
-    report = SpecSync(tmp_path / ".sldb").sync(Path(copy))
+    import yaml
+
+    spec_type = yaml.safe_load(Path(spec).read_text(encoding="utf-8"))["type"]
+    report = SpecSync(tmp_path / ".sldb").sync(Path(copy), notation=write_notation(tmp_path / "notations", spec_type))
     view = resolve_view(tmp_path / ".sldb", report.spec_id)
     assert _unresolved(view) == []
 
@@ -57,7 +61,7 @@ def test_deployment_keyword_interpolates_kind_and_drops_when_empty(tmp_path):
     sldb_api.init_store(tmp_path)
     (tmp_path / "docs").mkdir()
     copy = shutil.copy(FIXTURES / "deployment.nested.yml", tmp_path / "docs" / "nested.yml")
-    SpecSync(tmp_path / ".sldb").sync(Path(copy))
+    SpecSync(tmp_path / ".sldb").sync(Path(copy), notation=write_notation(tmp_path / "notations", "demo-deployment"))
     nodes = {n["element"]: n for n in resolve_view(tmp_path / ".sldb", "deployment.nested")["nodes"]}
     assert nodes["db"]["keyword"] == "«database»" and nodes["api_image"]["keyword"] == "«image»"
     assert render_keyword("«{kind}»", {"kind": ""}) == "" and render_keyword("«{kind}»", {}) == ""

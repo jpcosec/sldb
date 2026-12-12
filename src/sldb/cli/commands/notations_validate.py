@@ -12,11 +12,10 @@ from sldb.cli.commands.notations_validate_checks import _CHECKS, _ambiguity, _ki
 from sldb.core.finding import Finding, error
 
 def _kinds_of_name(name: str, store: str | None) -> list[str]:
-    from sldb.notations.notation_files import builtin_notations
     from sldb.notations.palette_files import builtin_palettes
 
     kinds = []
-    if _store_has(store, "notation", name) or name in builtin_notations():
+    if _store_has(store, "notation", name):
         kinds.append("notation")
     if _store_has(store, "palette", name) or name in builtin_palettes():
         kinds.append("palette")
@@ -25,7 +24,7 @@ def _kinds_of_name(name: str, store: str | None) -> list[str]:
 
 def _run_check(kind: str, target: str, store: str | None = None) -> Finding | None:
     try:
-        if kind in _STORE_MODELS and _store_has(store, kind, target) and not _builtin_or_file(kind, target):
+        if kind in _STORE_MODELS and _store_has(store, kind, target) and not _file_or_builtin_palette(kind, target):
             _check_store_document(kind, target, str(store))
         else:
             _CHECKS[kind](target)
@@ -34,13 +33,14 @@ def _run_check(kind: str, target: str, store: str | None = None) -> Finding | No
     return None
 
 
-def _builtin_or_file(kind: str, target: str) -> bool:
-    from sldb.notations.notation_files import builtin_notations
-    from sldb.notations.palette_files import builtin_palettes
-
+def _file_or_builtin_palette(kind: str, target: str) -> bool:
     if Path(target).is_file():
         return True
-    return target in (builtin_notations() if kind == "notation" else builtin_palettes())
+    if kind != "palette":
+        return False
+    from sldb.notations.palette_files import builtin_palettes
+
+    return target in builtin_palettes()
 
 
 def _file_or_name_kinds(target: str, store: str | None) -> list[str]:
@@ -60,7 +60,7 @@ def validate_target(target: str, store: str | None = None) -> tuple[list[Finding
 
 
 def _declared_standard(target: str, store: str | None) -> dict[str, Any] | None:
-    if _builtin_or_file("notation", target):
+    if _file_or_builtin_palette("notation", target):
         from sldb.notations.notation_files import load_notation
 
         std = load_notation(target).standard

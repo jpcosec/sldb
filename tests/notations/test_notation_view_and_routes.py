@@ -41,6 +41,7 @@ from sldb.api.notations.notation_view import (
 )
 from sldb.cli.dispatcher import CLI
 from sldb.cli.serve.http_server import build_handler
+from tests.notations.synthetic_notations import write_notation
 
 
 # --- Helper fixtures & setup --------------------------------------------------
@@ -57,15 +58,16 @@ def _request_json(url: str, method: str = "GET", data: dict | None = None) -> tu
 
 @pytest.fixture
 def test_store(tmp_path: Path) -> Path:
-    """Creates a temporary store initialized with relation types and default palette + uml-class notation."""
+    """Creates a temporary store initialized with relation types and default palette + a synthetic notation."""
     project_root = tmp_path / "project"
     project_root.mkdir()
     store_dir = project_root / ".sldb"
     api.init_store(project_root)
 
-    # Sync default palette and uml-class notation
+    # Sync default palette and a synthetic notation declared by this test module
     sync_palette(store_dir, "default")
-    sync_notation(store_dir, "uml-class")
+    sync_notation(store_dir, write_notation(project_root / "notations", "demo-class"))
+    write_notation(project_root / "notations", "demo-state")
 
     return store_dir
 
@@ -206,7 +208,7 @@ def _create_sample_spec_and_nodes(store_dir: Path):
         "version": "1.0",
         "spec_path": "specs/shop.yml",
         "sha256": "abcdef",
-        "notation": "NotationDoc:uml-class",
+        "notation": "NotationDoc:demo-class",
         "nodes": ["SpecNodeDoc:spec1.User", "SpecNodeDoc:spec1.Order"],
         "category": "diagram",
         "nav": "",
@@ -229,9 +231,9 @@ def test_resolve_documents_and_view(test_store: Path):
     _create_sample_spec_and_nodes(test_store)
 
     doc_refs = ["SpecNodeDoc:spec1.User", "SpecNodeDoc:spec1.Order"]
-    res = resolve_documents(test_store, "NotationDoc:uml-class", doc_refs)
+    res = resolve_documents(test_store, "NotationDoc:demo-class", doc_refs)
 
-    assert res["notation"] == "NotationDoc:uml-class"
+    assert res["notation"] == "NotationDoc:demo-class"
     assert len(res["nodes"]) == 2
     user_node = next(n for n in res["nodes"] if n["doc"] == "SpecNodeDoc:spec1.User")
     assert user_node["title"] == "User"
@@ -271,11 +273,11 @@ def test_resolve_view_errors(test_store: Path):
     spec_payload = {
         "id": "bad_spec",
         "title": "Bad Spec",
-        "diagram_type": "sequence",  # notation uml-class is class
+        "diagram_type": "sequence",  # notation demo-class is class
         "version": "1.0",
         "spec_path": "",
         "sha256": "",
-        "notation": "NotationDoc:uml-class",
+        "notation": "NotationDoc:demo-class",
         "nodes": [],
         "category": "",
         "nav": "",
@@ -306,7 +308,7 @@ def test_projection_views_crud_and_evaluate(test_store: Path):
         "nodes": [{"model": "SpecNodeDoc", "where": 'kind = "entity"'}],
         "relations": ["association"],
         "direction": "both",
-        "notation": "NotationDoc:uml-class",
+        "notation": "NotationDoc:demo-class",
         "layout": {},
         "params": {},
         "sections": [],
@@ -353,7 +355,7 @@ def test_cli_notations(test_store: Path, capsys: pytest.CaptureFixture):
     assert ret == 0
     out = capsys.readouterr().out
     data = json.loads(out)
-    assert "uml-class" in data["builtin_notations"]
+    assert "builtin_notations" not in data and "NotationDoc:demo-class" in data["store_notations"]
     assert "default" in data["builtin_palettes"]
 
     # sldb notations list --views
@@ -364,19 +366,19 @@ def test_cli_notations(test_store: Path, capsys: pytest.CaptureFixture):
     views = json.loads(out)
     assert isinstance(views, list)
 
-    # sldb notations sync --notation statechart
+    # sldb notations sync --notation <synthetic state notation file>
     class ArgsSync:
         notations_command = "sync"
         store = str(test_store)
         pythonpath = None
-        notation = "statechart"
+        notation = str(test_store.parent / "notations" / "demo-state.yml")
         palette = None
 
     ret = cli.handlers["notations"](ArgsSync())
     assert ret == 0
     out = capsys.readouterr().out
     rep = json.loads(out)
-    assert rep["spec_id"] == "statechart"
+    assert rep["spec_id"] == "demo-state"
 
     # sldb notations view spec1
     class ArgsView:
@@ -393,12 +395,12 @@ def test_cli_notations(test_store: Path, capsys: pytest.CaptureFixture):
     assert v["spec"] == "SpecDoc:spec1"
     assert len(v["nodes"]) == 2
 
-    # sldb notations resolve --notation uml-class --docs SpecNodeDoc:spec1.User
+    # sldb notations resolve --notation demo-class --docs SpecNodeDoc:spec1.User
     class ArgsResolve:
         notations_command = "resolve"
         store = str(test_store)
         pythonpath = None
-        notation = "uml-class"
+        notation = "demo-class"
         docs = ["SpecNodeDoc:spec1.User"]
         relations = []
 
@@ -406,7 +408,7 @@ def test_cli_notations(test_store: Path, capsys: pytest.CaptureFixture):
     assert ret == 0
     out = capsys.readouterr().out
     r = json.loads(out)
-    assert r["notation"] == "NotationDoc:uml-class"
+    assert r["notation"] == "NotationDoc:demo-class"
     assert len(r["nodes"]) == 1
 
 
@@ -426,7 +428,7 @@ def test_serve_notations_and_projection_routes(test_store: Path):
         status, data = _request_json(f"{base_url}/notations")
         assert status == 200
         assert data["ok"] is True
-        assert "uml-class" in data["builtin_notations"]
+        assert "builtin_notations" not in data and "NotationDoc:demo-class" in data["store_notations"]
 
         # GET /notations/view?spec=spec1
         status, data = _request_json(f"{base_url}/notations/view?spec=spec1")
@@ -439,7 +441,7 @@ def test_serve_notations_and_projection_routes(test_store: Path):
         status, data = _request_json(
             f"{base_url}/notations/resolve",
             method="POST",
-            data={"notation": "uml-class", "docs": ["SpecNodeDoc:spec1.User", "SpecNodeDoc:spec1.Order"]},
+            data={"notation": "demo-class", "docs": ["SpecNodeDoc:spec1.User", "SpecNodeDoc:spec1.Order"]},
         )
         assert status == 200
         assert data["ok"] is True
@@ -456,7 +458,7 @@ def test_serve_notations_and_projection_routes(test_store: Path):
             "nodes": [{"model": "SpecNodeDoc"}],
             "relations": ["association"],
             "direction": "both",
-            "notation": "NotationDoc:uml-class",
+            "notation": "NotationDoc:demo-class",
         }
         status, data = _request_json(
             f"{base_url}/views/projection/evaluate",

@@ -1,4 +1,4 @@
-"""Tests for notation & visualization models, legacy aliases, and builtin notations/palettes."""
+"""Tests for notation & visualization models, legacy aliases, and synthetic notations/palettes."""
 
 import pytest
 from sldb.api import (
@@ -14,8 +14,6 @@ from sldb.api import (
 from sldb.api.model_registry.model_reference import same_model_class
 from sldb.core.renderer import SLDBRenderer
 from sldb.notations import (
-    DEFAULT_NOTATIONS,
-    builtin_notations,
     builtin_palettes,
     check_notation_style,
     check_palette,
@@ -52,7 +50,7 @@ def test_spec_doc_instantiation_and_roundtrip():
         spec_path="specs/test.yml",
         sha256="abc123sha",
         nodes=["SpecNodeDoc:test-spec.nodeA", "SpecNodeDoc:test-spec.nodeB"],
-        notation="NotationDoc:uml-class",
+        notation="NotationDoc:demo-class",
         category="core",
         nav="test",
         summary="A test specification",
@@ -311,43 +309,27 @@ def test_palette_color_resolution():
         palette.color("nonexistent-color-token")
 
 
-# --- 4. Builtin Notations and Validation --------------------------------------
+# --- 4. Synthetic Notations and Validation ------------------------------------
 
 
-def test_all_8_builtin_notations_load_and_validate():
-    expected_8 = {
-        "activity",
-        "component-view-matrix",
-        "component",
-        "deployment",
-        "reflection",
-        "statechart",
-        "uml-class",
-        "uml-sequence",
-    }
-    notations = builtin_notations()
-    assert set(notations.keys()) == expected_8
+def test_synthetic_notations_load_and_validate(tmp_path):
+    """sldb trae ninguna notacion: las de los tests son YAML sinteticos propios."""
+    from tests.notations.synthetic_notations import write_all
 
-    for name in expected_8:
-        notation = load_notation(name)
+    for name, path in write_all(tmp_path).items():
+        notation = load_notation(path)
         assert notation.name == name
         assert len(notation.glyphs) >= 1
-        # Style check passes against default palette
         check_notation_style(notation)
         assert isinstance(notation.relations, list)
         assert isinstance(notation.models, list)
         assert len(notation.models) >= 1
+        assert notation.styled is False
 
 
-def test_default_notations_map():
-    assert DEFAULT_NOTATIONS["class"] == "uml-class"
-    assert DEFAULT_NOTATIONS["state"] == "statechart"
-    assert DEFAULT_NOTATIONS["sequence"] == "uml-sequence"
-    assert DEFAULT_NOTATIONS["activity"] == "activity"
-    assert DEFAULT_NOTATIONS["component"] == "component"
-    assert DEFAULT_NOTATIONS["deployment"] == "deployment"
-    assert DEFAULT_NOTATIONS["component_view_matrix"] == "component-view-matrix"
-    assert DEFAULT_NOTATIONS["reflection"] == "reflection"
+def test_a_bare_notation_name_is_not_a_file(tmp_path):
+    with pytest.raises(ValidationError, match="unknown notation"):
+        load_notation("demo-class")
 
 
 # --- 5. Styling Resolution and Precedence -------------------------------------
@@ -399,9 +381,9 @@ def test_resolve_line_color():
 
 def test_refs_helper_functions():
     assert palette_ref("default") == "PaletteDoc:default"
-    assert notation_ref("uml-class") == "NotationDoc:uml-class"
-    assert glyph_ref("uml-class", "class") == "GlyphDoc:uml-class.class"
-    assert link_ref("uml-class", "inheritance") == "LinkDoc:uml-class.inheritance"
+    assert notation_ref("demo-class") == "NotationDoc:demo-class"
+    assert glyph_ref("demo-class", "thing") == "GlyphDoc:demo-class.thing"
+    assert link_ref("demo-class", "inheritance") == "LinkDoc:demo-class.inheritance"
 
 
 def test_api_notations_exports():
@@ -413,7 +395,6 @@ def test_api_notations_exports():
         BaseDiagram,
         ClassDiagram,
         ComponentDiagram,
-        DEFAULT_NOTATIONS,
         DeploymentDiagram,
         DiagramStoreEnvelope,
         DiagramType,
@@ -426,7 +407,6 @@ def test_api_notations_exports():
         StateDiagram,
         UnknownNotationError,
         UnknownReferenceError,
-        builtin_notations,
         load_palette,
         resolve_catalog_path,
         resolve_style,
@@ -452,8 +432,6 @@ def test_api_notations_exports():
     from sldb.notations import NotationError as _NotationError
     from sldb.notations import UnknownNotationError as _UnknownNotationError
     from sldb.notations import UnknownReferenceError as _UnknownReferenceError
-    from sldb.notations.notation_constants import DEFAULT_NOTATIONS as _DEFAULT_NOTATIONS
-    from sldb.notations.notation_files import builtin_notations as _builtin_notations
     from sldb.notations.palette_files import load_palette as _load_palette
     from sldb.notations.styling import resolve_style as _resolve_style
 
@@ -464,7 +442,6 @@ def test_api_notations_exports():
         "BaseDiagram": (BaseDiagram, _BaseDiagram),
         "ClassDiagram": (ClassDiagram, _ClassDiagram),
         "ComponentDiagram": (ComponentDiagram, _ComponentDiagram),
-        "DEFAULT_NOTATIONS": (DEFAULT_NOTATIONS, _DEFAULT_NOTATIONS),
         "DeploymentDiagram": (DeploymentDiagram, _DeploymentDiagram),
         "DiagramStoreEnvelope": (DiagramStoreEnvelope, _DiagramStoreEnvelope),
         "DiagramType": (DiagramType, _DiagramType),
@@ -477,7 +454,6 @@ def test_api_notations_exports():
         "StateDiagram": (StateDiagram, _StateDiagram),
         "UnknownNotationError": (UnknownNotationError, _UnknownNotationError),
         "UnknownReferenceError": (UnknownReferenceError, _UnknownReferenceError),
-        "builtin_notations": (builtin_notations, _builtin_notations),
         "load_palette": (load_palette, _load_palette),
         "resolve_catalog_path": (resolve_catalog_path, _resolve_catalog_path),
         "resolve_style": (resolve_style, _resolve_style),
@@ -489,7 +465,7 @@ def test_api_notations_exports():
 
 
 def test_api_notations_exports_the_notation_files_palettes_and_errors():
-    """What specIR's notation styling imports, reachable from the public door."""
+    """What a notation-styling consumer imports, reachable from the public door."""
     import sldb.api.notations as door
     import sldb.notations as inner
 

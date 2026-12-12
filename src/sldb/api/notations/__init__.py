@@ -62,7 +62,7 @@ from sldb.models.notation.diagram_specs.reflection.enforcement_fact import Enfor
 from sldb.models.notation.diagram_specs.loader.any_diagram import AnyDiagram
 from sldb.models.notation.diagram_specs.catalog.diagram_store_envelope import DiagramStoreEnvelope
 from sldb.notations import AmbiguousPathError, NotationError, UnknownNotationError, UnknownReferenceError
-from sldb.notations.notation_constants import DEFAULT_NOTATIONS, SHAPES
+from sldb.notations.notation_constants import SHAPES
 from sldb.notations.notation_spec import NotationSpec
 from sldb.notations.palette_spec import PaletteSpec
 from sldb.notations.notation_files import load_notation
@@ -75,7 +75,6 @@ from sldb.notations.errors.invalid_color_error import InvalidColorError
 from sldb.notations.errors.unknown_icon_error import UnknownIconError
 from sldb.notations.errors.unknown_kind_error import UnknownKindError
 from sldb.notations.errors.unknown_shape_error import UnknownShapeError
-from sldb.notations.notation_files import builtin_notations
 from sldb.notations.palette_files import load_palette
 from sldb.notations.styling import resolve_style
 
@@ -129,7 +128,6 @@ __all__ = [
     "BaseDiagram",
     "ClassDiagram",
     "ComponentDiagram",
-    "DEFAULT_NOTATIONS",
     "DeploymentDiagram",
     "DiagramStoreEnvelope",
     "DiagramType",
@@ -142,7 +140,6 @@ __all__ = [
     "StateDiagram",
     "UnknownNotationError",
     "UnknownReferenceError",
-    "builtin_notations",
     "load_palette",
     "resolve_catalog_path",
     "resolve_style",

@@ -6,7 +6,7 @@ Históricamente, los modelos de especificación visual de diagramas y proyecció
 
 Esta separación causaba una dependencia circular y obligatoria hacia `spec2viz` en el ecosistema (por ejemplo, `graph_ui` o stores que alojan diagramas y vistas portables). Si `spec2viz` no estaba instalado en el entorno donde se ejecutaba `sldb` o un store se servía remotamente vía `sldb serve`, las operaciones sobre diagramas o la carga de modelos registrados degradaban o requerían adaptadores ad-hoc.
 
-La absorción en `sldb` (iniciada en el nodo SV01 del plan `absorber-spec2viz-y-modelos-ui`) centraliza en `sldb` el vocabulario visual, las paletas, las 8 notaciones builtin y la capacidad de resolver referencias legacy sin depender de `spec2viz`.
+La absorción en `sldb` (iniciada en el nodo SV01 del plan `absorber-spec2viz-y-modelos-ui`) centraliza en `sldb` el vocabulario visual, las paletas y la capacidad de resolver referencias legacy sin depender de `spec2viz`.
 
 ---
 
@@ -63,15 +63,8 @@ El submódulo `sldb.notations` expone:
 - **Notaciones (`notation.py`)**:
   - `NotationSpec`, `GlyphSpec`, `LinkSpec`, `MarkerSpec`.
   - Validación de formas primitivas (`SHAPES`), terminales (`TERMINALS`), tipos de diagrama (`DiagramType`) y relaciones esperadas por tipo (`KNOWN_RELATIONS`).
-  - Las 8 notaciones builtin incluidas en `sldb/notations/builtin/`:
-    - `uml-class.yml` (class)
-    - `statechart.yml` (state)
-    - `component.yml` (component)
-    - `deployment.yml` (deployment)
-    - `uml-sequence.yml` (sequence)
-    - `activity.yml` (activity)
-    - `component-view-matrix.yml` (component_view_matrix)
-    - `reflection.yml` (reflection)
+  - Ninguna notacion incluida: sldb solo trae el mecanismo; las notaciones viven en el store
+    (un YAML propio sincronizado con `notations sync --notation <ruta>` o un `NotationDoc` ya sembrado).
 
 - **Resolución de Estilo (`styling.py`)**:
   - `resolve_style(glyph, kind, spec_kinds, palette)`: Resuelve propiedades visuales (`fill`, `stroke`, `icon`) aplicando la precedencia estricta:
@@ -117,13 +110,13 @@ A partir de SV02, `sldb.api` provee los intérpretes canónicos del contrato de 
 
 ### 6.1 CLI (`sldb notations`)
 Disponible con envelope JSON (`sldb --envelope notations ...`):
-- `sldb notations list [--views]`: Lista las notaciones y paletas builtin y registradas en el store (o las vistas proyectivas si se indica `--views`).
-- `sldb notations sync [--notation <name|path>] [--palette <name|path>]`: Sincroniza notaciones o paletas en el store.
+- `sldb notations list [--views]`: Lista las paletas builtin, las notaciones registradas en el store (o las vistas proyectivas si se indica `--views`).
+- `sldb notations sync [--notation <path>] [--palette <name|path>]`: Sincroniza notaciones o paletas en el store.
 - `sldb notations view <spec> [--projection]`: Resuelve la vista de un `SpecDoc` o evalúa una proyección (`--projection`).
 - `sldb notations resolve --notation <notation> --docs <Model:name ...>`: Resuelve un conjunto arbitrario de documentos bajo una notación.
 
 ### 6.2 HTTP Serve (`sldb serve`)
-- `GET /notations`: Lista notaciones y paletas builtin y del store.
+- `GET /notations`: Lista las paletas builtin y las notaciones del store.
 - `GET /notations/view?spec=<spec_ref>`: Resuelve un `SpecDoc`.
 - `POST /notations/resolve`: Resuelve un conjunto de documentos `{notation, docs, [relations], [style]}`.
 - `GET /views/projection`: Lista los `ViewDoc` del store.

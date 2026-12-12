@@ -14,6 +14,7 @@ from sldb.api.segments import (
 )
 from sldb.core.segments.instrumented_render import render_with_spans
 from sldb.runtime.validation import extract_model_data, render_model_markdown
+from tests.notations.synthetic_notations import write_notation
 
 
 class SampleDoc(StructuredNLDoc):
@@ -170,8 +171,8 @@ def test_field_composition_with_resolver_in_segments(tmp_path: Path):
 def test_diagram_and_table_enrichment(tmp_path: Path):
     store_path, py, proj_root = _setup_store(tmp_path)
 
-    # Sync a builtin notation to store so resolve_view / evaluate_projection_view have notation data
-    api.sync_notation(store_path, "statechart")
+    # Sync a synthetic notation to the store so resolve_view / evaluate_projection_view have notation data
+    api.sync_notation(store_path, write_notation(tmp_path, "demo-state"))
 
     # Save a ViewDoc
     view_payload = {
@@ -181,7 +182,7 @@ def test_diagram_and_table_enrichment(tmp_path: Path):
         "nodes": [{"model": "SampleDoc", "where": ""}],
         "relations": ["*"],
         "direction": "both",
-        "notation": "statechart",
+        "notation": "demo-state",
     }
     api.save_projection_view(store_path, "arch-view", view_payload, pythonpath=py)
 

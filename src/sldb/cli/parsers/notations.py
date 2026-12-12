@@ -11,14 +11,14 @@ def _store_args(p: argparse.ArgumentParser) -> None:
 
 
 def _add_list(sub: argparse._SubParsersAction) -> None:
-    p_list = sub.add_parser("list", help="List notations or projection views in the store or builtins.")
+    p_list = sub.add_parser("list", help="List notations or projection views in the store.")
     p_list.add_argument("--views", action="store_true", help="List projection views instead of notations")
     _store_args(p_list)
 
 
 def _add_sync(sub: argparse._SubParsersAction) -> None:
     p_sync = sub.add_parser("sync", help="Synchronize a notation, a palette, diagram specs or a vistas.yml catalog into the store.")
-    p_sync.add_argument("--notation", help="Notation name or YAML file to sync; with --spec, the notation the specs are drawn with (`none` for none)")
+    p_sync.add_argument("--notation", help="Notation YAML file to sync; with --spec, the notation the specs are drawn with (`none` for none)")
     p_sync.add_argument("--palette", help="Palette name or YAML file to sync")
     p_sync.add_argument("--spec", action="append", default=[], help="Diagram spec YAML to reconcile (SpecDoc, SpecNodeDoc, RelationDoc); repeatable")
     p_sync.add_argument("--catalog", help="vistas.yml whose specs are synced with their notation and catalog metadata")
@@ -31,7 +31,7 @@ def _add_sync(sub: argparse._SubParsersAction) -> None:
 
 def _add_validate(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("validate", help="Validate a notation, a palette or a spec by name or path; print findings.")
-    p.add_argument("target", help="Builtin or store name, or a YAML/JSON file (palette, spec or notation)")
+    p.add_argument("target", help="Store name (a palette may also be builtin), or a YAML/JSON file (palette, spec or notation)")
     p.add_argument("--json", action="store_true", help="Print the findings as JSON")
     _store_args(p)
 
@@ -45,7 +45,7 @@ def _add_view(sub: argparse._SubParsersAction) -> None:
 
 def _add_resolve(sub: argparse._SubParsersAction) -> None:
     p_resolve = sub.add_parser("resolve", help="Resolve documents under a notation without a SpecDoc.")
-    p_resolve.add_argument("--notation", required=True, help="NotationDoc reference (e.g. NotationDoc:uml-class or uml-class)")
+    p_resolve.add_argument("--notation", required=True, help="NotationDoc reference (e.g. NotationDoc:example or example)")
     p_resolve.add_argument("--docs", nargs="+", required=True, help="Document references to style (Model:name)")
     p_resolve.add_argument("--relations", nargs="*", help="Optional RelationDoc references to style")
     _store_args(p_resolve)

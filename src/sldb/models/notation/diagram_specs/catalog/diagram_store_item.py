@@ -23,7 +23,7 @@ class DiagramStoreItem(BaseModel):
     specs: list[str] = Field(default_factory=list, description="Spec YAML files of the view (a path with extension; an id without extension keeps the legacy lookup). " + _PATH_RULE)
     notation: str | None = Field(
         default=None,
-        description="Notation the view is synced with: a path to a notation YAML, a builtin name or the name of a NotationDoc in the store; absent = the builtin of the spec's type. " + _PATH_RULE,
+        description="Notation the view is synced with: a path to a notation YAML or the name of a NotationDoc in the store; absent = no notation. " + _PATH_RULE,
     )
     puml: str | None = None
     notes: list[str] = Field(default_factory=list)

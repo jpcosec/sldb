@@ -22,6 +22,7 @@ import yaml
 import sldb.api as sldb_api
 from sldb.api.notations import SpecSync, ViewError, flatten, fragments_of, lookup, render_template, resolve_view, sync_catalog
 from sldb.cli import main
+from tests.notations.synthetic_notations import write_all, write_notation
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -92,13 +93,13 @@ def test_pure_helpers():
 
 def test_class_view_picks_glyphs_by_where_and_links_by_relation(project):
     store = project / ".sldb"
-    SpecSync(store).sync(project / "docs" / "shapes.yml")
+    SpecSync(store).sync(project / "docs" / "shapes.yml", notation=write_notation(project / "docs" / "notations", "demo-class"))
     view = resolve_view(store, "shapes")
-    assert view["notation"] == "NotationDoc:uml-class" and view["layout"] == {"kind": "graph", "direction": "TB"}
+    assert view["notation"] == "NotationDoc:demo-class" and view["layout"] == {"kind": "graph", "direction": "TB"}
     nodes = {n["doc"].split(".")[-1]: n for n in view["nodes"]}
-    assert nodes["Shape"]["glyph"] == "GlyphDoc:uml-class.interface" and nodes["Shape"]["keyword"] == "«interface»"
-    assert nodes["Base"]["glyph"] == "GlyphDoc:uml-class.abstract" and nodes["Base"]["label_style"] == "italic"
-    assert nodes["Circle"]["glyph"] == "GlyphDoc:uml-class.class" and nodes["Circle"]["label"] == "Circle"
+    assert nodes["Shape"]["glyph"] == "GlyphDoc:demo-class.iface" and nodes["Shape"]["keyword"] == "«interface»"
+    assert nodes["Base"]["glyph"] == "GlyphDoc:demo-class.abstract" and nodes["Base"]["label_style"] == "italic"
+    assert nodes["Circle"]["glyph"] == "GlyphDoc:demo-class.thing" and nodes["Circle"]["label"] == "Circle"
     assert [c["path"] for c in nodes["Circle"]["compartments"]] == ["data.attributes", "data.methods"]
     assert nodes["Circle"]["compartments"][0]["items"] == [{"name": "r", "type": "float"}]
     assert [c["path"] for c in nodes["Shape"]["compartments"]] == ["data.methods"]  # sin atributos no hay compartimento
@@ -115,10 +116,10 @@ def test_class_view_picks_glyphs_by_where_and_links_by_relation(project):
 
 def test_state_view_nests_contains_and_marks_initial(project):
     store = project / ".sldb"
-    SpecSync(store).sync(project / "docs" / "door.yml")
+    SpecSync(store).sync(project / "docs" / "door.yml", notation=write_notation(project / "docs" / "notations", "demo-state"))
     view = resolve_view(store, "SpecDoc:door")
     nodes = {n["doc"].split(".")[-1]: n for n in view["nodes"]}
-    assert nodes["open"]["glyph"] == "GlyphDoc:statechart.composite" and nodes["ajar"]["glyph"] == "GlyphDoc:statechart.state"
+    assert nodes["open"]["glyph"] == "GlyphDoc:demo-state.composite" and nodes["ajar"]["glyph"] == "GlyphDoc:demo-state.state"
     assert nodes["closed"]["markers"] == [{"id": "initial", "shape": "filled-circle"}] and nodes["open"]["markers"] == []
     nests = sorted((l["source"].split(".")[-1], l["target"].split(".")[-1]) for l in view["links"] if l["draw"] == "nest")
     assert nests == [("open", "ajar"), ("open", "wide")] and all(l["doc"] is None for l in view["links"] if l["draw"] == "nest")
@@ -129,14 +130,14 @@ def test_state_view_nests_contains_and_marks_initial(project):
 def test_repo_pilot_with_a_composite_state_resolves_nest_and_a_crossing_transition(tmp_path):
     """El piloto que graph_ui usa para dibujar `nest`: un compuesto y una transicion que sale de el."""
     sldb_api.init_store(tmp_path)
-    SpecSync(tmp_path / ".sldb").sync(_in_project(tmp_path, "docs/architecture/spec2viz/state-diagram-sync-lifecycle.yml"))
+    SpecSync(tmp_path / ".sldb").sync(_in_project(tmp_path, "docs/architecture/spec2viz/state-diagram-sync-lifecycle.yml"), notation=write_notation(tmp_path / "notations", "demo-state"))
     view = resolve_view(tmp_path / ".sldb", "state.diagram-sync-lifecycle")
     nests = sorted((l["source"].split(".")[-1], l["target"].split(".")[-1]) for l in view["links"] if l["draw"] == "nest")
     assert nests == [("syncing", "indexing"), ("syncing", "validating"), ("syncing", "writing")]
     crossing = [l for l in view["links"] if l["draw"] == "line" and l["source"].endswith(".validating") and l["target"].endswith(".failed")]
     assert len(crossing) == 1 and crossing[0]["label"] == "load() raises [spec invalid]"
     nodes = {n["doc"].split(".")[-1]: n for n in view["nodes"]}
-    assert nodes["syncing"]["glyph"] == "GlyphDoc:statechart.composite" and nodes["idle"]["markers"][0]["id"] == "initial"
+    assert nodes["syncing"]["glyph"] == "GlyphDoc:demo-state.composite" and nodes["idle"]["markers"][0]["id"] == "initial"
     assert view["skipped"] == []
 
 
@@ -158,7 +159,7 @@ def test_fragments_group_consecutive_messages():
 
 def test_repo_sequence_pilot_has_loop_and_alt_fragments(tmp_path):
     sldb_api.init_store(tmp_path)
-    SpecSync(tmp_path / ".sldb").sync(_in_project(tmp_path, "docs/architecture/spec2viz/sequence-sync-pipeline.yml"))
+    SpecSync(tmp_path / ".sldb").sync(_in_project(tmp_path, "docs/architecture/spec2viz/sequence-sync-pipeline.yml"), notation=write_notation(tmp_path / "notations", "demo-sequence"))
     view = resolve_view(tmp_path / ".sldb", "sequence.sync-pipeline")
     kinds = [(f["kind"], f["label"]) for f in view["fragments"]]
     assert kinds == [("loop", "for each spec"), ("alt", "the diagram type has a notation"), ("loop", "for each spec")]
@@ -179,7 +180,7 @@ def test_view_errors(project):
 
 def test_cli_view(project, capsys):
     store = project / ".sldb"
-    SpecSync(store).sync(project / "docs" / "shapes.yml")
+    SpecSync(store).sync(project / "docs" / "shapes.yml", notation=write_notation(project / "docs" / "notations", "demo-class"))
     assert main(["notations", "view", "shapes", "--store", str(store)]) == 0
     view = json.loads(capsys.readouterr().out)
     assert view["spec"] == "SpecDoc:shapes" and len(view["nodes"]) == 3 and len(view["links"]) == 3
@@ -187,11 +188,21 @@ def test_cli_view(project, capsys):
         main(["notations", "view", "nope", "--store", str(store)])
 
 
-def test_every_catalog_spec_resolves_under_its_builtin_notation(tmp_path):
+def test_every_catalog_spec_resolves_under_its_synthetic_notation(tmp_path):
     """El catalogo entero: cada spec de vistas.yml se sincroniza y resuelve sin skipped."""
     sldb_api.init_store(tmp_path)
     store = tmp_path / ".sldb"
-    reports = sync_catalog(SpecSync(store), _in_project(tmp_path, "docs/architecture/vistas.yml"))
+    config = _in_project(tmp_path, "docs/architecture/vistas.yml")
+    # cada vista declara su sintetica segun el tipo de su spec (sldb no trae ninguna)
+    from tests.notations.synthetic_notations import BY_DIAGRAM_TYPE
+
+    write_all(tmp_path / "notations")
+    raw = yaml.safe_load(config.read_text(encoding="utf-8"))
+    for vista in raw["vistas"]:
+        spec_type = yaml.safe_load((tmp_path / vista["specs"][0]).read_text(encoding="utf-8"))["type"]
+        vista["notation"] = f"notations/{BY_DIAGRAM_TYPE[spec_type]}.yml"
+    config.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    reports = sync_catalog(SpecSync(store), config)
     assert len(reports) >= 9 and all(r.edge_errors == [] for r in reports)
     seen_types = set()
     for report in reports:
@@ -218,15 +229,15 @@ def test_component_wildcard_link_and_sequence_order(tmp_path):
         "data": {"participants": [{"id": "U", "kind": "actor"}, {"id": "S", "kind": "component"}],
                  "messages": [{"from": "U", "to": "S", "message": "first"}, {"from": "S", "to": "U", "message": "second", "kind": "return"}, {"from": "U", "to": "S", "message": "third", "kind": "async"}]}}), encoding="utf-8")
     sync = SpecSync(store)
-    sync.sync(tmp_path / "arq.yml")
-    sync.sync(tmp_path / "seq.yml")
+    sync.sync(tmp_path / "arq.yml", notation=write_notation(tmp_path / "notations", "demo-component"))
+    sync.sync(tmp_path / "seq.yml", notation=write_notation(tmp_path / "notations", "demo-sequence"))
 
     arq = resolve_view(store, "arq")
     nodes = {n["element"]: n for n in arq["nodes"]}
-    assert nodes["cli"]["glyph"] == "GlyphDoc:component.entry" and nodes["db"]["glyph"] == "GlyphDoc:component.boundary" and nodes["core"]["collection"] == "nodes"
+    assert nodes["cli"]["glyph"] == "GlyphDoc:demo-component.entry" and nodes["db"]["glyph"] == "GlyphDoc:demo-component.boundary" and nodes["core"]["collection"] == "nodes"
     links = [(l["source"].split(".")[-1], l["target"].split(".")[-1], l["relation"], l["draw"], l["label"], l["order"]) for l in arq["links"]]
     assert links == [("cli", "core", "contains", "nest", "", 0), ("core", "db", "reads_sql", "line", "reads_sql rows", 1), ("cli", "core", "uses", "line", "uses", 2)]
-    assert all(l["link"] == "LinkDoc:component.relation" for l in arq["links"] if l["draw"] == "line")
+    assert all(l["link"] == "LinkDoc:demo-component.relation" for l in arq["links"] if l["draw"] == "line")
 
     seq = resolve_view(store, "seq")
     assert seq["layout"] == {"kind": "lanes", "direction": "LR"}
@@ -239,11 +250,11 @@ def test_activity_and_matrix_views(tmp_path):
     sldb_api.init_store(tmp_path)
     store = tmp_path / ".sldb"
     sync = SpecSync(store)
-    sync.sync(_in_project(tmp_path, "docs/architecture/spec2viz/activity-render-error-handling.yml"))
+    sync.sync(_in_project(tmp_path, "docs/architecture/spec2viz/activity-render-error-handling.yml"), notation=write_notation(tmp_path / "notations", "demo-activity"))
     matrix = tmp_path / "tests" / "fixtures" / "matrix.quotation-view.yml"
     matrix.parent.mkdir(parents=True)
     shutil.copy2(Path(__file__).parent.parent / "fixtures" / "specs" / "matrix.quotation-view.yml", matrix)
-    sync.sync(matrix)
+    sync.sync(matrix, notation=write_notation(tmp_path / "notations", "demo-matrix"))
 
     act = resolve_view(store, "activity.render-error-handling")
     glyphs = {n["element"]: n["glyph"].split(".")[-1] for n in act["nodes"]}
@@ -257,7 +268,7 @@ def test_activity_and_matrix_views(tmp_path):
     mat = resolve_view(store, "matrix.quotation-view")
     assert mat["layout"] == {"kind": "grid"}
     stages = [n for n in mat["nodes"] if n["collection"] == "stages"]
-    assert [s["data"]["order"] for s in stages] == [1, 2, 3, 4, 5] and stages[0]["glyph"] == "GlyphDoc:component-view-matrix.stage"
+    assert [s["data"]["order"] for s in stages] == [1, 2, 3, 4, 5] and stages[0]["glyph"] == "GlyphDoc:demo-matrix.stage"
     cells = [l for l in mat["links"] if l["draw"] == "cell"]
     nests = [l for l in mat["links"] if l["draw"] == "nest"]
     assert cells and nests and all(c["label"] == "quotation" for c in cells) and mat["skipped"] == []

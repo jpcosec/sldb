@@ -1,4 +1,4 @@
-"""Vocabulario visual, paletas y notaciones builtin en sldb."""
+"""Vocabulario visual, paletas y notaciones en sldb."""
 
 from __future__ import annotations
 
@@ -18,7 +18,6 @@ from sldb.notations.exceptions import (
 )
 from sldb.notations.notation import (
     ANY_RELATION,
-    DEFAULT_NOTATIONS,
     DRAW_KINDS,
     KNOWN_RELATIONS,
     LAYOUT_KINDS,
@@ -32,7 +31,6 @@ from sldb.notations.notation import (
     LinkSpec,
     MarkerSpec,
     NotationSpec,
-    builtin_notations,
     check_notation_style,
     glyph_ref,
     link_ref,
@@ -86,7 +84,6 @@ __all__ = [
     "MarkerSpec",
     "NotationSpec",
     "DiagramType",
-    "DEFAULT_NOTATIONS",
     "KNOWN_RELATIONS",
     "ANY_RELATION",
     "DRAW_KINDS",
@@ -95,7 +92,6 @@ __all__ = [
     "LEVELS",
     "SHAPES",
     "LAYOUT_KINDS",
-    "builtin_notations",
     "resolve_notation",
     "load_notation",
     "check_notation_style",

@@ -12,7 +12,6 @@ from typing import Any
 from sldb.api.notations.spec_catalog import catalog_entries
 from sldb.api.notations.spec_models import load_spec, validate_spec
 from sldb.api.notations.spec_notation import resolve_spec_notation
-from sldb.notations.notation import DEFAULT_NOTATIONS
 
 
 def _check_entry(entry: dict[str, Any], store_path: Path | None, pythonpath: str | None, include_src: bool) -> None:
@@ -24,7 +23,7 @@ def _check_entry(entry: dict[str, Any], store_path: Path | None, pythonpath: str
     diagram = load_spec(entry["spec"])
     validate_spec(diagram)
     kind = diagram.type.value
-    chosen = DEFAULT_NOTATIONS.get(kind) if entry["notation"] is None else entry["notation"]
+    chosen = entry["notation"]
     resolve_spec_notation(chosen, kind, diagram.id, store_path, pythonpath)
 
 

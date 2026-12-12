@@ -1,4 +1,4 @@
-"""Carga de notaciones: builtin por nombre o YAML propio, validadas, y sus ids en el store."""
+"""Carga de notaciones: un YAML propio, validado, y sus ids en el store."""
 
 from __future__ import annotations
 
@@ -8,26 +8,17 @@ import yaml
 
 from sldb.notations.unique_yaml import UniqueKeyLoader
 from sldb.notations.errors.validation_error import ValidationError
-from sldb.notations.notation_constants import NOTATIONS_DIR
 from sldb.notations.notation_spec import NotationSpec
 from sldb.notations.notation_style_check import check_notation_style
 
 
-def builtin_notations() -> dict[str, Path]:
-    """Las notaciones que sldb trae, por nombre."""
-    return {p.stem: p for p in sorted(NOTATIONS_DIR.glob("*.yml"))}
-
-
 def resolve_notation(name_or_path: str | Path) -> Path:
-    """La ruta de una notacion: un nombre builtin o un YAML propio."""
+    """La ruta de una notacion: un YAML propio."""
     text = str(name_or_path)
-    builtin = builtin_notations()
-    if text in builtin:
-        return builtin[text]
     path = Path(text)
     if path.is_file():
         return path.resolve()
-    raise ValidationError(f"unknown notation {text!r}: not a builtin ({', '.join(builtin) or 'none'}) nor a file")
+    raise ValidationError(f"unknown notation {text!r}: not a file")
 
 
 def _read_mapping(path: Path) -> dict:

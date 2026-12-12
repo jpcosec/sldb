@@ -29,7 +29,8 @@ import sldb.api as sldb_api
 import sldb.notations as notations_pkg
 from sldb.api.notations import SpecSync, load_spec, resolve_documents, resolve_view, validate_spec
 from sldb.cli import main
-from sldb.notations import SHAPES, PaletteSpec, builtin_notations, check_palette, contrast, load_notation, load_palette, resolve_color, resolve_style
+from sldb.notations import SHAPES, PaletteSpec, check_palette, contrast, load_notation, load_palette, resolve_color, resolve_style
+from tests.notations.synthetic_notations import write_notation
 from sldb.notations.exceptions import InvalidColorError, UnknownIconError, UnknownKindError, UnknownShapeError, ValidationError
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "specs"
@@ -78,9 +79,8 @@ def test_notation_validate_gives_typed_errors(tmp_path, mutate, error):
         load_notation(path)
 
 
-def test_builtin_notations_still_validate_and_are_unstyled():
-    for name in builtin_notations():
-        assert load_notation(name).styled is False
+def test_synthetic_notation_validates_and_is_unstyled(tmp_path):
+    assert load_notation(write_notation(tmp_path, "demo-deployment")).styled is False
 
 
 # --- paleta ------------------------------------------------------------------------------------
@@ -180,9 +180,9 @@ def test_styled_notation_syncs_its_palette_and_view_carries_resolved_style_and_l
 def test_unstyled_notation_writes_no_palette_and_no_style(tmp_path):
     store = _store(tmp_path)
     spec = shutil.copy(FIXTURES / "deployment.runtime.yml", tmp_path / "docs" / "dep.yml")
-    SpecSync(store).sync(Path(spec))
+    SpecSync(store).sync(Path(spec), notation=write_notation(tmp_path / "notations", "demo-deployment"))
     assert not any(str(d.model_name) == "PaletteDoc" for d in sldb_api.load_runtime_documents(store, None, include_linked=False))
-    text = (tmp_path / "sldb" / "notations" / "deployment" / "notation.md").read_text(encoding="utf-8")
+    text = (tmp_path / "sldb" / "notations" / "demo-deployment" / "notation.md").read_text(encoding="utf-8")
     assert "palette:" not in text
     view = resolve_view(store, "deployment.runtime")
     assert all(n["style"] == {} for n in view["nodes"]) and all(l["color"] is None for l in view["links"])

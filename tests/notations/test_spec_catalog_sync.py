@@ -15,6 +15,7 @@ import yaml
 import sldb.api as sldb_api
 from sldb.cli import main
 from sldb.notations.exceptions import NotationMismatchError, UnknownNotationError
+from tests.notations.synthetic_notations import write_notation
 
 REPO = Path(__file__).parent.parent.parent
 SPEC = REPO / "tests" / "fixtures" / "specs" / "activity.lanes.yml"
@@ -31,6 +32,7 @@ def _project(tmp_path, view_notation=None):
     (docs / "notations").mkdir(parents=True)
     shutil.copy(SPEC, docs / "lanes.yml")
     (docs / "notations" / "flow-own.yml").write_text(yaml.safe_dump(OWN_NOTATION), encoding="utf-8")
+    write_notation(docs / "notations", "demo-class")
     vista = {"id": "lanes", "category": "Flujos", "nav": "Carriles", "desc": "Aprobacion", "specs": ["lanes.yml"]}
     if view_notation is not None:
         vista["notation"] = view_notation
@@ -81,16 +83,16 @@ def test_view_notation_name_resolves_against_the_store(tmp_path, capsys):
     assert _spec_doc(tmp_path)["notation"] == "NotationDoc:flow-own"
 
 
-def test_view_notation_builtin_name_and_absent_field(tmp_path, capsys):
-    config = _project(tmp_path, "activity")
+def test_view_without_notation_field_syncs_without_notation(tmp_path, capsys):
+    config = _project(tmp_path)
     assert _run(capsys, "--catalog", str(config), "--store", str(tmp_path / ".sldb"))[0] == 0
-    assert _spec_doc(tmp_path)["notation"] == "NotationDoc:activity"
+    assert _spec_doc(tmp_path)["notation"] == ""
 
 
 @pytest.mark.parametrize("value, error", [
     ("notations/missing.yml", "UnknownNotationError"),
     ("no-such-notation", "UnknownNotationError"),
-    ("deployment", "NotationMismatchError"),
+    ("notations/demo-class.yml", "NotationMismatchError"),
 ])
 def test_catalog_validate_and_sync_give_typed_errors(tmp_path, capsys, value, error):
     config = _project(tmp_path, value)
@@ -106,6 +108,6 @@ def test_catalog_validate_passes_and_resolver_raises_typed_errors(tmp_path, caps
     rc, output = _run(capsys, "--catalog", str(config), "--check", "--store", str(tmp_path / ".sldb"))
     assert rc == 0 and "Valid: lanes" in output
     with pytest.raises(NotationMismatchError):
-        resolve_spec_notation("statechart", "activity", "activity.x")
+        resolve_spec_notation(write_notation(tmp_path, "demo-class"), "activity", "activity.x")
     with pytest.raises(UnknownNotationError):
         resolve_spec_notation("nope", "activity", "activity.x", tmp_path / ".sldb")

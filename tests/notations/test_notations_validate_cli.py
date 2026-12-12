@@ -5,13 +5,13 @@ import shutil
 import yaml
 
 from sldb.cli import main
-from sldb.notations import builtin_notations
 from sldb.notations.palette_files import builtin_palettes
 from tests.notations.test_spec_sync import ARQ
+from tests.notations.synthetic_notations import write_notation
 
 
-def _first_notation():
-    return next(iter(builtin_notations()))
+def _notation_path(tmp_path):
+    return write_notation(tmp_path, "demo-class")
 
 
 def _bad_palette(tmp_path):
@@ -22,19 +22,17 @@ def _bad_palette(tmp_path):
     return path
 
 
-def test_builtin_notation_by_name_is_valid(capsys):
-    assert main(["notations", "validate", _first_notation()]) == 0
+def test_notation_file_is_valid(tmp_path, capsys):
+    assert main(["notations", "validate", str(_notation_path(tmp_path))]) == 0
     assert "error" not in capsys.readouterr().out
 
 
 def test_builtin_palette_by_name_is_valid():
-    assert "default" not in builtin_notations()
     assert main(["notations", "validate", "default"]) == 0
 
 
 def test_valid_files_of_each_type(tmp_path):
-    notation = tmp_path / "n.yml"
-    shutil.copy(builtin_notations()[_first_notation()], notation)
+    notation = _notation_path(tmp_path)
     palette = tmp_path / "p.yml"
     shutil.copy(builtin_palettes()["default"], palette)
     spec = tmp_path / "s.json"
@@ -101,17 +99,19 @@ def test_unknown_name_exits_2(capsys):
     assert "unknown notation, palette or spec: no-such-thing" in capsys.readouterr().err
 
 
-def test_name_in_two_types_is_validated_as_notation_with_an_alert(monkeypatch, capsys):
+def test_name_in_two_types_is_validated_as_notation_with_an_alert(tmp_path, monkeypatch, capsys):
     import sldb.cli.commands.notations_validate as mod
 
+    store = _store_with(tmp_path, "ambig-notation", "ambig-palette")
+    capsys.readouterr()
     monkeypatch.setattr(mod, "_kinds_of_name", lambda name, store: ["notation", "palette"])
-    assert main(["notations", "validate", _first_notation(), "--json"]) == 0
+    assert main(["notations", "validate", "ambig-notation", "--store", str(store), "--json"]) == 0
     findings = json.loads(capsys.readouterr().out)
     assert [f["level"] for f in findings] == ["alert"] and findings[0]["code"] == "notations/ambiguous-name"
 
 
 def _store_with(tmp_path, notation_name, palette_name):
-    """A store holding a notation and a palette that exist only there (no builtin has these names)."""
+    """A store holding a notation and a palette that exist only there."""
     import sldb.api as api
 
     api.init_store(tmp_path)
@@ -120,7 +120,7 @@ def _store_with(tmp_path, notation_name, palette_name):
     palette["name"] = palette_name
     palette_file = tmp_path / f"{palette_name}.yml"
     palette_file.write_text(yaml.safe_dump(palette), encoding="utf-8")
-    notation = yaml.safe_load(builtin_notations()[_first_notation()].read_text(encoding="utf-8"))
+    notation = yaml.safe_load(_notation_path(tmp_path).read_text(encoding="utf-8"))
     notation["name"] = notation_name
     notation.pop("palette", None)
     notation_file = tmp_path / f"{notation_name}.yml"

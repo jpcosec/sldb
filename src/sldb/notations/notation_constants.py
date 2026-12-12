@@ -3,21 +3,6 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
-
-NOTATIONS_DIR = Path(__file__).parent / "builtin"
-
-# notacion por defecto de cada tipo de diagrama; los tipos ausentes no llevan notacion
-DEFAULT_NOTATIONS: dict[str, str] = {
-    "class": "uml-class",
-    "state": "statechart",
-    "component": "component",
-    "deployment": "deployment",
-    "sequence": "uml-sequence",
-    "activity": "activity",
-    "component_view_matrix": "component-view-matrix",
-    "reflection": "reflection",
-}
 
 # el link comodin: dibuja toda relacion que ningun otro link de la notacion nombre
 ANY_RELATION = "*"
@@ -30,9 +15,9 @@ TERMINALS = (
 )
 LEVELS = ("types", "instances", "both")
 
-# formas primitivas que una superficie sabe dibujar: las de las notaciones builtin, mas cylinder
-# (bases de datos y almacenamiento), queue (cola: cilindro horizontal), cloud (servicio externo),
-# package (la carpeta con pestana de UML) y note (nota UML con esquina doblada)
+# formas primitivas que una superficie sabe dibujar, entre ellas cylinder (bases de datos
+# y almacenamiento), queue (cola: cilindro horizontal), cloud (servicio externo), package
+# (la carpeta con pestana) y note (nota con esquina doblada)
 SHAPES = (
     "artifact", "boundary-box", "boundary-lifeline", "box", "bullseye", "class-box", "column-header",
     "diamond", "filled-circle", "lifeline", "node-box", "rounded-box", "rounded-container", "row-header",

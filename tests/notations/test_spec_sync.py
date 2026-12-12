@@ -15,6 +15,7 @@ import sldb.api as sldb_api
 from sldb.api.notations import SpecSync, catalog_entries, edge_name, find_store, load_spec, relation_token, resolve_view, spec_edges, spec_elements, to_slash_ref
 from sldb.cli import main
 from sldb.notations.exceptions import NotationMismatchError
+from tests.notations.synthetic_notations import write_notation
 
 ARQ = {
     "id": "arq", "title": "Arq", "type": "component", "version": "1.0", "metadata": {"description": "demo"},
@@ -46,7 +47,14 @@ def project(tmp_path):
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "arq.yml").write_text(yaml.safe_dump(ARQ), encoding="utf-8")
     (tmp_path / "docs" / "flow.yml").write_text(yaml.safe_dump(FLOW), encoding="utf-8")
+    write_notation(tmp_path / "docs" / "notations", "demo-component")
+    write_notation(tmp_path / "docs" / "notations", "demo-state")
+    write_notation(tmp_path / "docs" / "notations", "demo-class")
     return tmp_path
+
+
+def _notation(project, name):
+    return project / "docs" / "notations" / f"{name}.yml"
 
 
 def _rels(records, attr):
@@ -85,13 +93,13 @@ def test_state_and_sequence_guards_land_in_the_same_guard_field():
 
 def test_sync_writes_spec_nodes_and_edges(project):
     store = project / ".sldb"
-    report = SpecSync(store).sync(project / "docs" / "arq.yml")
+    report = SpecSync(store).sync(project / "docs" / "arq.yml", notation=_notation(project, "demo-component"))
 
     assert sorted(report.created) == sorted([
         "SpecDoc:arq", "SpecNodeDoc:arq.cli", "SpecNodeDoc:arq.core", "SpecNodeDoc:arq.renderers",
         "RelationDoc:arq.01-cli__uses__core", "RelationDoc:arq.02-core__loads_path__renderers",
-        "NotationDoc:component", "GlyphDoc:component.boundary", "GlyphDoc:component.entry", "GlyphDoc:component.component",
-        "LinkDoc:component.contains", "LinkDoc:component.relation",
+        "NotationDoc:demo-component", "GlyphDoc:demo-component.boundary", "GlyphDoc:demo-component.entry", "GlyphDoc:demo-component.node",
+        "LinkDoc:demo-component.contains", "LinkDoc:demo-component.relation",
     ])
     assert report.relation_types_added == ["loads_path", "uses"]
     assert report.unresolved == ["arq.renderers: 'AtomDoc:atom-nope' no existe en el store"]
@@ -107,7 +115,7 @@ def test_sync_writes_spec_nodes_and_edges(project):
     assert node == {"id": "arq.cli", "spec": "SpecDoc:arq", "element": "cli", "kind": "entry", "collection": "nodes", "refs": [], "atom_refs": [], "contains": ["SpecNodeDoc:arq.core"], "data": {}}
     spec_doc = yaml.safe_load((out / "arq.md").read_text(encoding="utf-8").split("---")[1])
     assert spec_doc["spec_path"] == "docs/arq.yml" and len(spec_doc["sha256"]) == 64
-    assert spec_doc["notation"] == "NotationDoc:component" and spec_doc["category"] == ""
+    assert spec_doc["notation"] == "NotationDoc:demo-component" and spec_doc["category"] == ""
     assert spec_doc["nodes"] == ["SpecNodeDoc:arq.cli", "SpecNodeDoc:arq.core", "SpecNodeDoc:arq.renderers"]
 
     assert _rels(sldb_api.edges_from(store, "SpecNodeDoc:arq.cli"), "target") == [
@@ -117,7 +125,7 @@ def test_sync_writes_spec_nodes_and_edges(project):
 
 
 def test_sync_preserves_non_element_data_in_spec_doc(project):
-    SpecSync(project / ".sldb").sync(project / "docs" / "flow.yml")
+    SpecSync(project / ".sldb").sync(project / "docs" / "flow.yml", notation=_notation(project, "demo-state"))
     flow_doc = yaml.safe_load((project / "docs" / "sldb" / "flow" / "flow.md").read_text(encoding="utf-8").split("---")[1])
     # `entity` (y el resto de claves que no son elementos ni aristas) se conserva; `states` y
     # `transitions` ya viajan como nodos y aristas, asi que no se duplican en `data`.
@@ -130,21 +138,21 @@ def test_resolve_view_carries_the_spec_doc_style(project):
     styled = yaml.safe_load(yaml.safe_dump(FLOW))
     styled["style"] = {"kinds": {"processing": {"fill": "#ffeecc"}}}
     (project / "docs" / "styled.yml").write_text(yaml.safe_dump(styled), encoding="utf-8")
-    SpecSync(project / ".sldb").sync(project / "docs" / "styled.yml")
+    SpecSync(project / ".sldb").sync(project / "docs" / "styled.yml", notation=_notation(project, "demo-state"))
     assert resolve_view(project / ".sldb", "SpecDoc:flow")["style"] == {"processing": {"fill": "#ffeecc"}}
 
 
 def test_refs_across_specs_show_up_as_edges_the_catalog_reads(project):
     store = project / ".sldb"
     sync = SpecSync(store)
-    sync.sync(project / "docs" / "arq.yml")
-    report = sync.sync(project / "docs" / "flow.yml")
+    sync.sync(project / "docs" / "arq.yml", notation=_notation(project, "demo-component"))
+    report = sync.sync(project / "docs" / "flow.yml", notation=_notation(project, "demo-state"))
     assert report.unresolved == [] and report.edge_errors == []
-    assert report.notation == "NotationDoc:statechart" and "NotationDoc:statechart" in report.created
-    assert "GlyphDoc:statechart.state" in report.created and "LinkDoc:statechart.transition" in report.created
+    assert report.notation == "NotationDoc:demo-state" and "NotationDoc:demo-state" in report.created
+    assert "GlyphDoc:demo-state.state" in report.created and "LinkDoc:demo-state.transition" in report.created
     flow_doc = yaml.safe_load((project / "docs" / "sldb" / "flow" / "flow.md").read_text(encoding="utf-8").split("---")[1])
-    assert flow_doc["notation"] == "NotationDoc:statechart"
-    assert ("references", "NotationDoc:statechart") in _rels(sldb_api.edges_from(store, "SpecDoc:flow"), "target")
+    assert flow_doc["notation"] == "NotationDoc:demo-state"
+    assert ("references", "NotationDoc:demo-state") in _rels(sldb_api.edges_from(store, "SpecDoc:flow"), "target")
     state_a = yaml.safe_load((project / "docs" / "sldb" / "flow" / "nodes" / "flow.a.md").read_text(encoding="utf-8").split("---")[1])
     assert state_a["data"] == {"initial": True}
     transition = (project / "docs" / "sldb" / "flow" / "edges" / "flow.01-a__transitions_to__b.md").read_text(encoding="utf-8")
@@ -158,15 +166,15 @@ def test_refs_across_specs_show_up_as_edges_the_catalog_reads(project):
 def test_resync_is_idempotent_and_deletes_what_left_the_spec(project):
     store = project / ".sldb"
     sync = SpecSync(store)
-    sync.sync(project / "docs" / "arq.yml")
-    again = sync.sync(project / "docs" / "arq.yml")
+    sync.sync(project / "docs" / "arq.yml", notation=_notation(project, "demo-component"))
+    again = sync.sync(project / "docs" / "arq.yml", notation=_notation(project, "demo-component"))
     assert again.created == [] and len(again.updated) == 12 and again.deleted == [] and again.relation_types_added == []
 
     smaller = yaml.safe_load(yaml.safe_dump(ARQ))
     smaller["data"]["nodes"].pop("renderers")
     smaller["data"]["edges"].pop()
     (project / "docs" / "arq.yml").write_text(yaml.safe_dump(smaller), encoding="utf-8")
-    report = SpecSync(store).sync(project / "docs" / "arq.yml")
+    report = SpecSync(store).sync(project / "docs" / "arq.yml", notation=_notation(project, "demo-component"))
     assert sorted(report.deleted) == ["RelationDoc:arq.02-core__loads_path__renderers", "SpecNodeDoc:arq.renderers"]
     assert not sldb_api.doc_exists(store, "SpecNodeDoc/arq.renderers")
     assert not (project / "docs" / "sldb" / "arq" / "nodes" / "arq.renderers.md").exists()
@@ -190,7 +198,7 @@ def test_notation_override_and_mismatch(project):
     report = sync.sync(project / "docs" / "flow.yml", notation="none")
     assert report.notation == "" and not any(d.startswith("NotationDoc") for d in report.created)
     with pytest.raises(NotationMismatchError, match="draws `class` specs"):
-        sync.sync(project / "docs" / "flow.yml", notation="uml-class")
+        sync.sync(project / "docs" / "flow.yml", notation=_notation(project, "demo-class"))
 
 
 def test_other_diagram_types_extract_their_own_edges():
@@ -247,15 +255,15 @@ def test_spec_elements_keep_the_rest_of_the_element_in_data():
 # --- CLI ----------------------------------------------------------------------------
 
 def test_cli_sync_discovers_store_and_strict_fails_on_unresolved(project, capsys):
-    rc = main(["notations", "sync", "--spec", str(project / "docs" / "arq.yml")])
+    rc = main(["notations", "sync", "--spec", str(project / "docs" / "arq.yml"), "--notation", str(_notation(project, "demo-component"))])
     output = capsys.readouterr().out
     assert rc == 0, output
     assert "Synced arq: 3 nodes, 2 edges (12 created" in output and "atom-nope" in output
 
-    rc = main(["notations", "sync", "--spec", str(project / "docs" / "arq.yml"), "--strict"])
+    rc = main(["notations", "sync", "--spec", str(project / "docs" / "arq.yml"), "--notation", str(_notation(project, "demo-component")), "--strict"])
     assert rc == 1
 
-    rc = main(["notations", "sync", "--spec", str(project / "docs" / "flow.yml"), "--store", str(project / ".sldb"), "--strict"])
+    rc = main(["notations", "sync", "--spec", str(project / "docs" / "flow.yml"), "--store", str(project / ".sldb"), "--notation", str(_notation(project, "demo-state")), "--strict"])
     assert rc == 0, capsys.readouterr()
 
 
