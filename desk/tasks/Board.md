@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T20:47:42Z'
+  at: '2026-12-12T20:48:05Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -25,7 +25,6 @@ tasks:
 - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
 - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
 - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
-- desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
 # List of pill-xxx paths
 pills:
@@ -87,5 +86,4 @@ _Generated from the task references above._
 - Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
 - Un paquete declara sus modelos, semillas y composición de pantalla, y sldb los instala y descubre como plugin [draft] - Un paquete declara modelos, tipos de relación, reglas, notaciones, documentos semilla y (surface) la composición de una pantalla como dato en el store; un comando de sldb lo instala y actualiza diciendo qué cambió, y `sldb mcp` lo descubre por entry points sin --extension a mano. specIR borra install.py y su catálogo se abre desde el documento de composición.
 - El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
-- Proyectar un documento desde átomos: generar el doc desde transclusiones, chequearlo contra docs compose y proyectar una sección [draft] - Un comando proyecta el doc desde la fuente de transclusiones trackeada hacia el destino declarado, un chequeo compara lo commiteado con `sldb docs compose`, y se puede proyectar una sola sección.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
