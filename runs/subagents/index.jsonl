@@ -218,3 +218,4 @@
 {"task_id": "task-decisi\u00f3n-de-jp-d\u00f3nde-vive-un-hook-que-bloquea-write-edit-sobre-rutas-trackeadas-por-un-store-de-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-decisi\u00f3n-de-jp-python-sync-o-stores-build-destrackean-los-pythonsymboldoc-cuyo-s\u00edmbolo-desapareci\u00f3", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-decisi\u00f3n-de-jp-resolver-la-colisi\u00f3n-de-specdoc-entre-el-modelo-local-docs-models-specdoc-y-el-builti", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
+{"task_id": "task-sldb-fields-remove-ya-no-exige-un-argumento-value-que-no-usa", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
