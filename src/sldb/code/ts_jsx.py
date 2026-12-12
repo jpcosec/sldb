@@ -4,7 +4,10 @@ value is `{identifier}` (`onClick={handleSave}` gives `handleSave`), `{call(...)
 body is a call (`{() => save(x)}`, `{() => { save(x); }}`), which give the called expression (`save`). Anything else (a member
 expression, a string, a spread) is not a handler. `element` is the tag's name as written
 (`button`, `Button`, `Form.Item`). A call's handler is named as `ts_callee` names it; a
-non-canonical one is listed but gets no `calls` relation (`lang_ts`).
+non-canonical one is listed but gets no `calls` relation (`lang_ts`). Each handler also carries
+`attributes`: the string-literal values (`"x"` or `{'x'}`, escapes as written) of the same
+element's `data-testid`, `aria-label`, `role`, `name`, `type`, `id` or `title` attributes;
+a non-literal or valueless attribute is omitted.
 """
 
 from __future__ import annotations
@@ -15,17 +18,40 @@ from sldb.code.readers import field_text, first_statement, text
 from sldb.code.ts_calls import callee
 
 _FUNCTIONS = {"arrow_function", "function_expression", "function"}
+_STATIC = {"data-testid", "aria-label", "role", "name", "type", "id", "title"}
 
 
-def jsx_handlers(nodes: list[Any], src: bytes) -> list[dict[str, str]]:
-    """`{element, attribute, handler}` of each handler attribute among `nodes`, in source order."""
+def jsx_handlers(nodes: list[Any], src: bytes) -> list[dict[str, Any]]:
+    """`{element, attribute, handler, attributes}` of each handler attribute among `nodes`, in source order."""
     out = []
     for n in nodes:
         name = text(n.named_children[0], src) if n.type == "jsx_attribute" else ""
         handler = _handler(n.named_children[-1], src) if _is_event(name) and n.named_child_count == 2 else None
         if handler is not None:
-            out.append({"element": field_text(n.parent, src, "name"), "attribute": name, "handler": handler})
+            out.append({"element": field_text(n.parent, src, "name"), "attribute": name, "handler": handler,
+                        "attributes": _attributes(n.parent, src)})
     return out
+
+
+def _attributes(element: Any, src: bytes) -> dict[str, str]:
+    """The string-literal values of `element`'s static attributes; the rest is omitted."""
+    out = {}
+    for child in element.named_children if element is not None else []:
+        if child.type != "jsx_attribute" or child.named_child_count != 2:
+            continue
+        name = text(child.named_children[0], src)
+        value = _literal(child.named_children[-1], src) if name in _STATIC else None
+        if value is not None:
+            out[name] = value
+    return out
+
+
+def _literal(value: Any, src: bytes) -> str | None:
+    node = first_statement(value) if value.type == "jsx_expression" else value
+    if node is None or node.type != "string":
+        return None
+    raw = text(node, src)
+    return raw[1:-1] if len(raw) >= 2 else None
 
 
 def _is_event(name: str) -> bool:
