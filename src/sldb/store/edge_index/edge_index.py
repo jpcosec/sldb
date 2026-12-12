@@ -20,7 +20,7 @@ class EdgeIndex(BaseModel):
     edges: list[EdgeRecord] = Field(default_factory=list, description="Every edge, cross-document rules applied (inherited conditions, reverse edges, edges to nothing dropped).")
     problems: list[str] = Field(default_factory=list, description="Authored edges left out because an endpoint is not a node; reported, never stored.")
     problem_details: list[EdgeProblem] = Field(default_factory=list, description="`problems`, one EdgeProblem per entry and in its order: {kind, document, detail}.")
-    stale: list[str] = Field(default_factory=list, description="Export ids of tracked documents whose shard is missing, built from another hash_c or EDGE_INDEX_VERSION, from a file since edited outside sldb, or under another contract_signature of the model: run the rebuild.")
+    stale: list[str] = Field(default_factory=list, description="Export ids of tracked documents whose shard is missing, built from another hash_c or EDGE_INDEX_VERSION, from a file since edited outside sldb, or under another contract_signature of the model: `sldb stores update` (update_store_indexes) brings them current; `sldb edges rebuild` only rebuilds shards from the hashes the store already recorded.")
     payload_fields: dict[str, list[str]] = Field(default_factory=dict, description="Per model, the fields a `payload` facet filter may name (`ModelEdges.projected_fields`); a filter naming none of them is rejected.")
     unresolved_references: list[UnresolvedReference] = Field(default_factory=list, description="Declared reference and containment values that name no document; inspected, never stored as edges.")
     _out: dict[str, list[EdgeRecord]] | None = PrivateAttr(default=None)

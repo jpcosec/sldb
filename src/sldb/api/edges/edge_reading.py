@@ -15,7 +15,7 @@ def load_edge_index(store: str | Path | None, include_linked: bool = True, exclu
     """The store's edge index composed from its shards (and its linked stores').
 
     Reading never rebuilds: every sldb write keeps the shards current. `EdgeIndex.stale` names
-    the documents a write from outside sldb left behind; `rebuild_edges` brings them current.
+    the documents a write from outside sldb left behind; `update_store_indexes` (`sldb stores update`) brings them current.
 
     Args:
         store: The store (path, alias, or None to discover it).

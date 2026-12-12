@@ -70,7 +70,7 @@ def _report_findings(report: Any) -> None:
     from sldb.cli import alert_sink
     from sldb.core.finding import alert, error
 
-    stale = [alert("edges/stale", s, "the shard was built from another hash_c of the document", "sldb edges rebuild") for s in report.stale]
+    stale = [alert("edges/stale", s, "shard out of date (missing, built by another version, or the file changed outside sldb)", "sldb stores update") for s in report.stale]
     alert_sink.report([error("edges/invalid", "edges", e) for e in report.errors] + stale)
 
 

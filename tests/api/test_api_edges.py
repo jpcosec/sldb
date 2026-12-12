@@ -225,11 +225,45 @@ def test_cli_edges_uses_the_api(world: EdgeWorld, capsys):
     assert cli_main(["help", "edges"]) == 0
 
 
-def test_a_hand_edit_reaches_the_index_through_stores_update(world: EdgeWorld):
+def test_a_hand_edit_reaches_the_index_through_stores_update(world: EdgeWorld, monkeypatch):
     others = {name: shard_rev(edges_shard_path(world.store, "Table", name)) for name in ("t14",)}
     old_hash = api.edge_node(world.store, "Table:t12").semantics["hash_c"]
     path = world.root / "t12.md"
     path.write_text(path.read_text(encoding="utf-8").replace("By the window.", "By the door."), encoding="utf-8")
+    # A fresh process, as a reader of the store would be: this process memoizes its stale check.
+    # SLDB_TRUST_CHAIN=1 skips the sweep that absorbs a hand edit on open, so the edit stays stale.
+    import json as _json
+    import os as _os
+    import subprocess as _subprocess
+    import sys as _sys
+
+    def _fresh_stale() -> list[str]:
+        src = str(Path(__file__).resolve().parents[2] / "src")
+        env = {**_os.environ, "PYTHONPATH": _os.pathsep.join([src, world.py]), "SLDB_TRUST_CHAIN": "1"}
+        done = _subprocess.run([_sys.executable, "-c", "import json; from sldb.api.edges.edge_reading import load_edge_index; import sys; print(json.dumps(load_edge_index(sys.argv[1], include_linked=False).stale))", str(world.store)], capture_output=True, text=True, env=env, check=True)
+        return _json.loads(done.stdout.strip().splitlines()[-1])
+
+    assert _fresh_stale() == ["Table:t12"]
+    monkeypatch.setenv("SLDB_TRUST_CHAIN", "1")
+    assert api.rebuild_edges(world.store, world.py).docs_written == 0
+    assert _fresh_stale() == ["Table:t12"]
+    monkeypatch.delenv("SLDB_TRUST_CHAIN")
+    # The texts that accompany `stale` name the operation that resolves a hand edit.
+    description = api.EdgeIndex.model_fields["stale"].description
+    assert "`sldb stores update` (update_store_indexes) brings them current" in description
+    assert "only rebuilds shards from the hashes the store already recorded" in description
+    assert "`update_store_indexes` (`sldb stores update`) brings them current" in api.load_edge_index.__doc__
+    from sldb.cli import alert_sink
+    from sldb.cli.commands.edges import _report_findings
+
+    reported = []
+    monkeypatch.setattr(alert_sink, "report", reported.extend)
+    from types import SimpleNamespace
+
+    _report_findings(SimpleNamespace(stale=["Table:t12"], errors=[]))
+    stale_alerts = [f for f in reported if f.code == "edges/stale"]
+    assert stale_alerts and stale_alerts[0].what == "shard out of date (missing, built by another version, or the file changed outside sldb)"
+    assert stale_alerts[0].fix == "sldb stores update"
     assert api.update_store_indexes(world.store, world.py).complete
     assert api.edge_node(world.store, "Table:t12").semantics["hash_c"] != old_hash
     assert shard_rev(edges_shard_path(world.store, "Table", "t14")) == others["t14"]
