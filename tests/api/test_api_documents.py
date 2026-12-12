@@ -20,7 +20,7 @@ from sldb.store.query import load_runtime_documents
 from sldb.store.runtime_cache import invalidate_runtime_cache
 from tests.store.invalid_memo_store import store_with_invalid  # noqa: F401 - the fixture
 
-from .conftest import PAYLOAD
+from .conftest import MODULE, PAYLOAD
 from sldb.api.documents.move_document import move_document
 
 
@@ -303,3 +303,34 @@ def test_track_reindex_on_an_untracked_document_behaves_as_track(api_store):
 def test_track_reindex_with_force_is_refused_clearly(api_store):
     with pytest.raises(SLDBError, match="--reindex and --force cannot be combined"):
         _reindex(api_store, force=True)
+
+
+def test_render_model_with_roundtrip_ok_for_a_valid_payload_by_registered_name(api_store):
+    import sldb.api.documents as documents
+
+    assert "render_model_with_roundtrip" in documents.__all__
+    result = documents.render_model_with_roundtrip("TicketDoc", PAYLOAD, store_path=api_store.store, pythonpath=api_store.pythonpath)
+    assert result["ok"] is True
+    assert result["differences"] == {}
+    assert result["extracted_payload"] == PAYLOAD
+    assert "# Broken login" in result["markdown"]
+
+
+def test_render_model_with_roundtrip_accepts_the_model_class(api_store):
+    model_type = api.resolve_model_ref(f"{MODULE}:TicketDoc", api_store.pythonpath)
+    result = api.render_model_with_roundtrip(model_type, PAYLOAD)
+    assert result["ok"] is True and result["extracted_payload"] == PAYLOAD
+
+
+def test_render_model_with_roundtrip_reports_differences_and_writes_nothing(api_store):
+    before = sorted(p.name for p in api_store.root.glob("*.md"))
+    result = api.render_model_with_roundtrip("TicketDoc", {**PAYLOAD, "title": "Broken\nlogin"}, store_path=api_store.store, pythonpath=api_store.pythonpath)
+    assert result["ok"] is False
+    assert result["differences"] == {"title": {"expected": "Broken\nlogin", "actual": "Broken"}}
+    assert result["markdown"].startswith("# Broken\nlogin")
+    assert sorted(p.name for p in api_store.root.glob("*.md")) == before
+
+
+def test_render_model_with_roundtrip_registered_name_needs_the_store():
+    with pytest.raises(ValueError, match="store_path"):
+        api.render_model_with_roundtrip("TicketDoc", PAYLOAD)

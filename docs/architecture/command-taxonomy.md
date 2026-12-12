@@ -62,7 +62,7 @@ Markdown; queda abierto con qué modelo.
 | documents_update | 0b | escribe | `save_document_payload` | `docs update` | `POST /save` | — | renombre (save, update) |
 | documents_untrack | 0b | escribe | `untrack_document` | `docs untrack` | `POST /docs/untrack` | — | |
 | documents_delete | 0b | escribe | `delete_document` | `docs delete` | — | — | |
-| documents_read | 0b | lee | `runtime_document`, `extract_document_payload`, `render_document_markdown` | `docs show` | `GET /document` | `read_document` | dup (api: tres formatos de la misma lectura) |
+| documents_read | 0b | lee | `runtime_document`, `extract_document_payload`, `render_document_markdown`, `render_model_with_roundtrip` | `docs show` | `GET /document` | `read_document` | dup (api: formatos de la misma lectura/render) |
 | documents_list | 0b | lee | `load_runtime_documents` | `docs list` | — | — | reemplazo → documents_select sin selector |
 | documents_select | 0b | lee | `select_documents` | `docs select` | `GET /docs/select` | `select_documents` | |
 | documents_exists | 0b | lee | `doc_exists`, `doc_status`, `tracked_documents` | `docs exists` | — | — | dup (api) |

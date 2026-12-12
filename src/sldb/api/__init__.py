@@ -21,7 +21,7 @@ from sldb.api.documents.delete_document import delete_document
 from sldb.api.documents.move_path import move_path
 from sldb.api.documents.move_path_report import MovePathReport
 from sldb.api.documents.transaction import RollbackError, Transaction, transaction
-from sldb.api.documents import document_ast, build_document_ir_json, leaf_paths, runtime_document, extract_document_payload, render_document_markdown, render_model_template
+from sldb.api.documents import document_ast, build_document_ir_json, leaf_paths, runtime_document, extract_document_payload, render_document_markdown, render_model_template, render_model_with_roundtrip
 from sldb.api.documents.runtime_documents import InvalidDocument, RuntimeDocuments, UnresolvedModel, load_runtime_documents
 from sldb.api.documents.select_documents import select_documents
 from sldb.api.documents.selector import Selector
@@ -183,7 +183,7 @@ __all__ = [
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel", "migrate_store_hash_names",
     "load_registered_model", "locate_model_source", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_is_prepared", "extract_payload",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
-    "remove_model_field", "render_document_markdown", "render_model_template",
+    "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip",
     "resolve_model_ref", "runtime_document", "save_document_payload", "search",
     "section_node_id", "serialize_document", "serialize_edge_node_records",
     "serialize_edge_records", "tag_node_id", "track_document_file", "untrack_document",
