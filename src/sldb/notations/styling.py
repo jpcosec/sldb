@@ -66,9 +66,15 @@ def _resolve_all(layers: list[tuple[str, dict]], tokens: dict[str, Any]) -> dict
 
 def resolve_style(glyph: dict[str, Any] | None, kind: str, spec_kinds: dict[str, dict] | None,
                   palette: dict[str, Any] | None) -> dict[str, Any]:
-    """`{fill, stroke, icon, source}` de un elemento; `source` dice de que capa salio cada una."""
+    """`{fill, stroke, icon, source}` de un elemento; `source` dice de que capa salio cada una.
+    `label`, cuando una capa lo declara, es el texto de leyenda del kind (no es visual)."""
     tokens = dict((palette or _builtin_default()).get("colors") or {})
-    return _resolve_all(_layers(glyph or {}, kind, spec_kinds, palette), tokens)
+    layers = _layers(glyph or {}, kind, spec_kinds, palette)
+    out = _resolve_all(layers, tokens)
+    label = next((str(values["label"]) for _, values in layers if values.get("label")), "")
+    if label:
+        out["label"] = label
+    return out
 
 
 def resolve_line_color(link: dict[str, Any] | None, palette: dict[str, Any] | None) -> dict[str, str] | None:

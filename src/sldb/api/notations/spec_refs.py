@@ -9,17 +9,19 @@ import re
 from pathlib import Path
 from typing import Any
 
-from sldb.api.notations.spec_sync_constants import STYLE_KEYS
+from sldb.api.notations.spec_sync_constants import LABEL_KEY, STYLE_KEYS
 from sldb.store.resolver import find_local_store
 
 
 def spec_style_kinds(spec: dict) -> dict[str, dict[str, str]]:
-    """`style.kinds` del spec reducido a las claves neutrales: kind -> {fill, stroke, icon}."""
+    """`style.kinds` del spec reducido a las claves neutrales: kind -> {fill, stroke, icon, label}."""
     kinds = ((spec.get("style") or {}).get("kinds") or {}) if isinstance(spec.get("style"), dict) else {}
     out: dict[str, dict[str, str]] = {}
     for kind, entry in kinds.items():
         if isinstance(entry, dict):
             neutral = {k: (dict(entry[k]) if isinstance(entry[k], dict) else str(entry[k])) for k in STYLE_KEYS if entry.get(k)}
+            if entry.get(LABEL_KEY):
+                neutral[LABEL_KEY] = str(entry[LABEL_KEY])
             if neutral:
                 out[str(kind)] = neutral
     return out

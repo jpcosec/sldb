@@ -1,4 +1,4 @@
-"""`KindStyle`: forma, icono, relleno y trazo de un kind."""
+"""`KindStyle`: forma, icono, relleno y trazo de un kind, y su texto de leyenda."""
 
 from __future__ import annotations
 
@@ -12,3 +12,4 @@ class KindStyle(BaseModel):
     icon: str
     fill: str
     stroke: str
+    label: str = ""  # texto de la leyenda, no es una propiedad visual
