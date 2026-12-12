@@ -103,7 +103,7 @@ Implemented under src/sldb/cli/parsers/ as the argparse subcommand 'check'. It p
       "value_type": null,
       "action": "argparse._StoreTrueAction",
       "const": "true",
-      "help": "Run what the store's policy answers to each finding: `reindex` and `hook: <command>`"
+      "help": "Run what the store's policy answers to each finding: `reindex` and `hook: <command>`; absolute paths in reference fields are rewritten to their relative or linked form"
     },
     {
       "names": [

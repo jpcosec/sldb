@@ -1,7 +1,9 @@
 """`sldb stores check --apply`: run what the policy answers to each finding.
 
 `reindex` runs one `stores update` for the store once any finding asks for it; `hook:
-<command>` runs the command with the finding as JSON on stdin, once per finding. Nothing else
+<command>` runs the command with the finding as JSON on stdin, once per finding. An
+absolute-path finding (`store/absolute-path`) has a built-in answer instead of the policy's:
+the reference is rewritten to its relative or linked form, in one transaction. Nothing else
 writes: `stores check` without `--apply` only reads.
 """
 
@@ -20,15 +22,34 @@ from sldb.core.finding import Finding
 
 def apply_findings(findings: list[Finding], store_path: Path, pythonpath: str | None) -> list[dict[str, Any]]:
     """What ran, as `{finding, response, ok}`; a reindex is listed once."""
-    policy, ran, reindex = Policy.of_store(store_path), [], False
+    from sldb.api.stores.scan_absolute_refs import CODE
+
+    policy, ran, reindex, absolute = Policy.of_store(store_path), [], False, set()
     for finding in findings:
+        if finding.code == CODE:
+            absolute.add(finding.subject)
+            continue
         response = policy.response(finding.code, split_subject(finding.subject)[0])
         if response.startswith("hook:"):
             ran.append({"finding": finding.code, "subject": finding.subject, "response": response, "ok": _hook(response[5:].strip(), finding, store_path)})
         reindex = reindex or response == "reindex"
+    if absolute:
+        ran.extend(_rewrite_absolute(absolute, store_path, pythonpath))
     if reindex:
         ran.append({"finding": "*", "subject": str(store_path), "response": "reindex", "ok": _reindex(store_path, pythonpath)})
     return ran
+
+
+def _rewrite_absolute(subjects: set[str], store_path: Path, pythonpath: str | None) -> list[dict[str, Any]]:
+    """The built-in answer to an absolute-path finding: rewrite its reference fields."""
+    from sldb.api.stores.scan_absolute_refs import CODE, rewrite_absolute_refs
+    from sldb.store.layout import project_root
+
+    try:
+        rewritten = rewrite_absolute_refs(store_path, project_root(store_path), pythonpath, subjects=subjects)
+    except Exception:  # noqa: BLE001 - reported as a failed response, not a crash of the check
+        rewritten = []
+    return [{"finding": CODE, "subject": item["subject"], "response": f"rewrite field '{item['field']}': {item['value']} -> {item['replacement']}", "ok": item["ok"]} for item in rewritten]
 
 
 def _hook(command: str, finding: Finding, store_path: Path) -> bool:

@@ -31,7 +31,7 @@ def _check(s):
     c.add_argument("--store", help="Store path")
     c.add_argument("--format", choices=("text", "json", "yaml"), default="text")
     c.add_argument("--quiet", action="store_true", help="Only the PASS/FAIL line, without per-document findings")
-    c.add_argument("--apply", action="store_true", help="Run what the store's policy answers to each finding: `reindex` and `hook: <command>`")
+    c.add_argument("--apply", action="store_true", help="Run what the store's policy answers to each finding: `reindex` and `hook: <command>`; absolute paths in reference fields are rewritten to their relative or linked form")
     c.add_argument("--pythonpath", help="Project path")
     c.add_argument("--model", action="append", default=None, help="Only findings whose subject is this model or one of its documents; repeatable")
 

@@ -1297,6 +1297,7 @@ paths = [
   "api/stores/scaffold_report.py",
   "api/stores/scaffold_sources.py",
   "api/stores/scaffold_store.py",
+  "api/stores/scan_absolute_refs.py",
   "api/stores/scan_cache.py",
   "api/stores/scan_rewrite_loss.py",
   "api/stores/scan_structural_noise.py",

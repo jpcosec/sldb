@@ -31,7 +31,7 @@ def unbuilt(store_path: Path) -> Finding | None:
 def surroundings_findings(store_path: Path, root: Path, pythonpath: str | None) -> list[Finding]:
     if found := unbuilt(store_path):
         return [found]
-    return [*_links(store_path), *_include_conflicts(store_path, root), *_noise(store_path, root, pythonpath), *_rewrite_loss(store_path, root, pythonpath), *_shadowed(store_path, pythonpath), *_gitignore(store_path), *_merge_driver(store_path)]
+    return [*_links(store_path), *_include_conflicts(store_path, root), *_noise(store_path, root, pythonpath), *_rewrite_loss(store_path, root, pythonpath), *_absolute_refs(store_path, root, pythonpath), *_shadowed(store_path, pythonpath), *_gitignore(store_path), *_merge_driver(store_path)]
 
 
 def _links(store_path: Path) -> list[Finding]:
@@ -68,6 +68,19 @@ def _rewrite_loss(store_path: Path, root: Path, pythonpath: str | None) -> list[
 
     what = "{n} block(s) its model does not read would be lost on a rewrite ({path})"
     return [alert("store/rewrite-loss", f"{i['model']}:{i['document']}", what.format(n=len(i["lost"]), path=i["path"]), "move that content into a field the model declares", i["document"]) for i in scan_rewrite_loss(store_path, root, pythonpath)]
+
+
+def _absolute_refs(store_path: Path, root: Path, pythonpath: str | None) -> list[Finding]:
+    from sldb.api.stores.scan_absolute_refs import CODE, scan_absolute_refs
+
+    findings = []
+    for found in scan_absolute_refs(store_path, root, pythonpath):
+        where = f"field '{found['field']}': {found['value']}"
+        if found["replacement"] is not None:
+            findings.append(alert(CODE, f"{found['model']}:{found['document']}", f"{where} is an absolute machine path (becomes {found['replacement']})", "sldb stores check --apply", found["document"]))
+        else:
+            findings.append(alert(CODE, f"{found['model']}:{found['document']}", f"{where} is an absolute machine path (not rewritten: {found['reason']})", "", found["document"]))
+    return findings
 
 
 def _shadowed(store_path: Path, pythonpath: str | None) -> list[Finding]:
