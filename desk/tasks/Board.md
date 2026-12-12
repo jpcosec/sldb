@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T07:27:16Z'
+  at: '2026-12-12T07:47:32Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -27,7 +27,6 @@ tasks:
 - desk/tasks/task-sw4a-sldb-serve-expone-escribir-un-anclaje-y-leer-su-estado-y-la-cobertura-por-fuente-sobre-la-api-p.md
 - desk/tasks/task-baja-prioridad-canonizar-los-nombres-de-llamada-ts-js-cuya-cadena-empieza-en-un-array-binario-new-o.md
 - desk/tasks/task-el-merge-driver-une-store-yaml-a-tres-vias-con-la-base-una-entrada-que-un-lado-quito-no-vuelve-y-se.md
-- desk/tasks/task-stores-check-filtra-por-modelo-y-docs-update-acepta-un-payload-parcial-que-se-mezcla-con-el-document.md
 - desk/tasks/task-sldb-serve-tolera-documentos-invalidos-ve-altas-de-otros-procesos-y-resuelve-tipo-nombre-en-document.md
 - desk/tasks/task-sldb-serve-ve-altas-cambios-y-bajas-hechos-por-otro-proceso-sin-reiniciar-cache-invalidado-por-firma.md
 - desk/tasks/task-sldb-serve-acepta-tipo-nombre-en-document-document-ir-document-segments-y-post-save-dos-homonimos-en.md
@@ -114,7 +113,6 @@ _Generated from the task references above._
 - SW4a: sldb serve expone escribir un anclaje y leer su estado y la cobertura por fuente, sobre la API pública de anclas [draft] - sldb serve tiene rutas para escribir un anclaje (con offsets o cita), leer el estado de los anclajes de un documento (intact, changed, lost, reconnected) y la cobertura de anclajes por fuente, todas sobre la API pública de sldb.api.anchors, con la misma autenticación y forma de error que el resto de rutas.
 - Baja prioridad: canonizar los nombres de llamada TS/JS cuya cadena empieza en un array, binario, new o literal (hoy canonical: false) [draft] - Los nombres de llamada que hoy salen con canonical: false tienen una forma canónica definida y documentada (por ejemplo marcadores fijos [...] para arrays, (expr) para binarios, Clase() para new y (lit) para literales) y salen con canonical: true y en la relación calls si nombran un símbolo.
 - El merge driver une store.yaml a tres vías con la base: una entrada que un lado quitó no vuelve, y se quita del store.yaml la ruta resucitada que rompe el job store de CI [draft] - merge_driver une store.yaml a tres vías. Una ruta, un link, un modelo o un predicado que está en la base y que un lado quitó no aparece en el resultado. Lo que agregó cualquiera de los dos lados sí aparece. Además, .sldb/store.yaml ya no declara el .md retirado de notations validate, y 'sldb stores build --check' no reporta 'declared, no file'.
-- stores check filtra por modelo y docs update acepta un payload parcial que se mezcla con el documento [draft] - 'sldb stores check --model <Modelo>' (repetible) devuelve solo los hallazgos cuyo subject es un documento de esos modelos, o el modelo mismo. 'sldb docs update <doc> --merge' toma el payload actual del documento, le aplica las claves del payload dado (solo el primer nivel) y guarda el resultado con la validación y las reglas de siempre.
 - sldb serve tolera documentos invalidos, ve altas de otros procesos y resuelve Tipo/nombre en document y save [draft] - sldb serve entrega los documentos sanos y nombra aparte los rechazados (como load_runtime_documents(on_invalid='skip')), y deja abrir un documento rechazado para repararlo.
 - sldb serve ve altas, cambios y bajas hechos por otro proceso sin reiniciar (cache invalidado por firma del store) [draft] - El cache de sldb serve se invalida cuando cambia la firma del store (mtime o hash de los shards), asi una alta, cambio o baja hecha por la API de Python con serve arriba aparece en la siguiente lectura.
 - sldb serve acepta Tipo/nombre en /document, /document/ir, /document/segments y POST /save (dos homonimos en modelos distintos) [draft] - Las rutas de documento de sldb serve aceptan un selector Tipo/nombre ademas del nombre, y dos documentos con el mismo nombre en modelos distintos se abren y se guardan cada uno.
