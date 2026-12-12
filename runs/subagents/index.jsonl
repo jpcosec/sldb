@@ -246,3 +246,4 @@
 {"task_id": "task-baja-prioridad-canonizar-los-nombres-de-llamada-ts-js-cuya-cadena-empieza-en-un-array-binario-new-o", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-expone-render-con-roundtrip-renderizar-el-payload-de-un-modelo-a-markdown-y-validar-que-vue", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-resolver-de-vistas-dibuja-las-aristas-de-campos-de-referencia-cuando-la-notacion-declara-un-link", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-docs-create-arma-el-documento-desde-el-esquema-del-modelo-con-flags-por-campo-pedido-c9-de-desk", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
