@@ -1,7 +1,8 @@
 """`models remove`, and writes that survive a model whose class is gone.
 
 Covers: the entry, its indexes and its shards go and the store still passes `stores check`
-and `edges check`; a model that still tracks documents, or is not registered, is refused;
+and `edges check`; its declaration entry in `store.yaml` goes too (only its own lines, unless
+`--keep-declared`); a model that still tracks documents, or is not registered, is refused;
 the class need not be importable (it is usually being deleted); `stores check` names an
 unimportable model with no documents as removable; `--with-documents` drops a model and
 its documents without importing it; untracking works while another model does not import;
@@ -25,6 +26,7 @@ from sldb.store.diagnostics import diagnose_store
 from sldb.store.io import index_db, index_documents, invalidate_index_cache, load_store_index
 from sldb.store.io.shards import shard_exists
 from sldb.store.layout import edges_model_shard_path, models_index_relpath, project_root
+from sldb.api.stores.store_declaration import declaration_path, load_declaration
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_remove_model_test_models"
@@ -110,6 +112,33 @@ def test_a_model_is_removed_with_its_documents_when_asked(store):
     assert "GoneDoc" not in [m.name for m in load_store_index(sp).models]
     assert diagnose_store(sp, api.resolve_model_ref, project_root(sp), py).is_valid
     assert api.check_edges(sp).ok
+
+
+def test_remove_also_undeclares_the_model_leaving_the_rest_of_store_yaml_intact(store):
+    sp, py = store
+    _forget_the_class(py)
+    before = declaration_path(sp).read_text(encoding="utf-8")
+    assert [m["name"] for m in load_declaration(sp).models if m["name"] in ("KeptDoc", "GoneDoc")] == ["KeptDoc", "GoneDoc"]
+    api.remove_model(sp, "GoneDoc", py)
+    after = declaration_path(sp).read_text(encoding="utf-8")
+    assert after == "".join(line for line in before.splitlines(keepends=True) if "GoneDoc" not in line)
+    assert [m["name"] for m in load_declaration(sp).models if m["name"] in ("KeptDoc", "GoneDoc")] == ["KeptDoc"]
+
+
+def test_cli_remove_undeclares_the_model_by_default(store):
+    sp, py = store
+    _forget_the_class(py)
+    assert cli_main(["models", "remove", "GoneDoc", "--store", str(sp), "--pythonpath", py]) == 0
+    assert "GoneDoc" not in declaration_path(sp).read_text(encoding="utf-8")
+
+
+def test_remove_with_keep_declared_leaves_store_yaml_untouched(store):
+    sp, py = store
+    _forget_the_class(py)
+    before = declaration_path(sp).read_text(encoding="utf-8")
+    assert cli_main(["models", "remove", "GoneDoc", "--keep-declared", "--store", str(sp), "--pythonpath", py]) == 0
+    assert declaration_path(sp).read_text(encoding="utf-8") == before
+    assert "GoneDoc" not in [m.name for m in load_store_index(sp).models]
 
 
 def test_a_failed_untrack_leaves_the_store_as_it_was(store, monkeypatch):

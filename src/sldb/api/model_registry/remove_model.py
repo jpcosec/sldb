@@ -8,6 +8,7 @@ from sldb.api.model_registry.model_files import drop_model_files, forget_store_c
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.model_registry.model_registration import ModelRegistration
 from sldb.api.stores.open_store import open_store
+from sldb.api.stores.store_declaration import declaration_path, undeclare_model
 from sldb.core.exceptions import SLDBModelError
 from sldb.store import documents_hash
 from sldb.store.derived_rebuild import rebuild_derived_indexes
@@ -17,7 +18,7 @@ from sldb.store.layout import store_index_path
 from sldb.store.ops import cascade_store_hash
 
 
-def remove_model(store: str | Path | None, model_name: str, pythonpath: str | None = None, actor: str | None = None, untrack_documents: bool = False) -> ModelRegistration:
+def remove_model(store: str | Path | None, model_name: str, pythonpath: str | None = None, actor: str | None = None, untrack_documents: bool = False, keep_declared: bool = False) -> ModelRegistration:
     """Unregister a model: its entry, indexes and shards go; its class is never imported.
 
     Args:
@@ -27,6 +28,8 @@ def remove_model(store: str | Path | None, model_name: str, pythonpath: str | No
         actor: Optional caller label; accepted for compatibility, no longer recorded (the journal was retired on 2026-11-04).
         untrack_documents: Also stop tracking its documents (their Markdown files stay), the
             way to drop a model whose class was deleted while documents were tracked.
+        keep_declared: Leave the model's entry in `.sldb/store.yaml` as it was; by default the
+            entry goes too, so a clean clone does not rebuild the removed model.
 
     Returns:
         The registry record that was removed.
@@ -39,20 +42,25 @@ def remove_model(store: str | Path | None, model_name: str, pythonpath: str | No
     sp, root = location.store_path, location.project_root
     idx = load_store_index(sp)
     entry = _removable(sp, idx, model_name, untrack_documents)
-    _unregister(sp, root, idx, entry, pythonpath)
+    _unregister(sp, root, idx, entry, pythonpath, keep_declared)
     return ModelRegistration(name=entry.name, model_ref=entry.model_ref, path=entry.path, version=entry.version)
 
 
-def _unregister(sp: Path, root: Path, idx, entry, pythonpath: str | None) -> None:
+def _unregister(sp: Path, root: Path, idx, entry, pythonpath: str | None, keep_declared: bool = False) -> None:
     """Registry first, files last: if a rebuild raises, the store index is put back and the
-    model's files were never touched."""
+    model's files were never touched. The declaration entry goes inside the same rollback,
+    after the rebuild, so a failed removal leaves `store.yaml` as it was."""
     with store_lock(sp):
         documents_index = load_models_index(root / entry.models_index).documents_index
-        with rollback_on_error([store_index_path(sp)], lambda: forget_store_caches(sp, entry.name)):
+        declared = declaration_path(sp)
+        paths = [store_index_path(sp)] if keep_declared or not declared.is_file() else [store_index_path(sp), declared]
+        with rollback_on_error(paths, lambda: forget_store_caches(sp, entry.name)):
             idx.models.remove(entry)
             save_store_index(sp, idx)  # the rebuilds below read the registry from disk
             rebuild_derived_indexes(sp, root, resolve_model_ref, pythonpath)
             cascade_store_hash(sp, root, idx)
+            if not keep_declared:
+                undeclare_model(sp, entry.name)
         drop_model_files(sp, root, entry.name, entry.models_index, documents_index)
 
 
