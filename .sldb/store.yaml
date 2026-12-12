@@ -448,6 +448,7 @@ include:
   - desk/inbox/20261212-121122-suggestion-specir-ya-es-due-o-de-las-ocho-notaciones-uml-sldb-puede-retirar-sus-builtin.md
   - desk/inbox/20261212-123440-suggestion-formas-que-faltan-para-bpmn-c-rculo-hueco-y-glifos-por-tipo-de-evento-y-tarea.md
   - desk/inbox/20261212-123447-suggestion-facts-de-c-digo-rutas-de-router-jsx-route-path-element-link-to.md
+  - desk/inbox/20261212-131822-suggestion-lo-que-falta-en-la-vista-resuelta-para-que-los-exportes-de-texto-de-specir-dejen-su-ir.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
