@@ -3677,7 +3677,6 @@ include:
   - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
   - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
   - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
-  - desk/tasks/task-las-filas-de-una-vista-traen-campos-que-son-listas-de-modelos-anidados.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-run-view-dice-que-el-store-no-está-construido-en-vez-de-unknown-view-h12-y-se-reproduce-si-la-revisi.md
