@@ -3682,7 +3682,6 @@ include:
   - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
   - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
   - desk/tasks/task-las-reglas-on-check-pueden-tomar-una-arista-autorada-relationdoc-como-sujeto-y-leer-sus-attributes.md
-  - desk/tasks/task-un-vinculo-declarado-cuyo-destino-falta-no-rompe-apply-models-ni-bloquea-stores-add-y-stores-list-pa.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-run-view-dice-que-el-store-no-está-construido-en-vez-de-unknown-view-h12-y-se-reproduce-si-la-revisi.md
