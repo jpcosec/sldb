@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import re
 from typing import Any
-
-import yaml
+from sldb.store.query_engine.where_literal import brace_text
 
 _FIELD = re.compile(r"\{([A-Za-z_]\w*)\}")
 
@@ -14,9 +13,10 @@ def effects_of(attributes: dict[str, Any] | None, subject: dict[str, Any]) -> di
     """`{"sets": ..., "terminal": ...}` of an edge whose `attributes` follow the transition convention.
 
     Absent or null `attributes`/`sets` are `sets = {}`; absent or null `terminal` is false; other
-    keys stay out. `{field}` (where_subject's syntax) is filled only inside strings, each string
-    of a list too, with the subject's scalar in its YAML form (true/false, numbers, strings as
-    they are). None when a `{field}` is absent, null or not a scalar: the edge does not hold.
+    keys stay out. `{field}` is filled only inside strings, each string
+    of a list too, with the subject's scalar as `brace_text` writes it (true/false, numbers
+    without exponent, strings as they are). None when a `{field}` is absent, null or not a
+    scalar: the edge does not hold.
     """
     attributes = attributes or {}
     try:
@@ -36,9 +36,8 @@ def _resolved(value: Any, subject: dict[str, Any]) -> Any:
 
 
 def _written(value: Any, field: str) -> str:
-    """The subject's scalar as text: a string as is, any other scalar in its YAML form."""
-    if isinstance(value, str):
-        return value
-    if isinstance(value, (bool, int, float)):
-        return yaml.safe_dump(value).split("\n", 1)[0]
-    raise LookupError(field)
+    """The subject's scalar as text (`brace_text`); not a scalar is a LookupError."""
+    try:
+        return brace_text(value)
+    except (TypeError, ValueError):
+        raise LookupError(field) from None

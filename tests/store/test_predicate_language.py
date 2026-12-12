@@ -13,9 +13,14 @@ types raises TypeError) counted as "does not match".
 from __future__ import annotations
 
 import json
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
+
+from sldb.store.graph.language.predicate_documents import payload_holds
+from sldb.store.query_engine.where_literal import brace_text, scalar_literal
 
 GOLDENS = Path(__file__).resolve().parents[1] / "fixtures" / "where_goldens"
 
@@ -330,3 +335,54 @@ def test_where_over_every_document_of_a_repo_model_extracts_nothing(tmp_path, mo
     findings = where_findings(sp, 'model <= ArchitectureNarrativeDoc and title ~ "a"')
     assert [(f["node"], f["holds"]) for f in findings] == [("ArchitectureNarrativeDoc:alpha", "true"), ("ArchitectureNarrativeDoc:beta", "true"), ("ArchitectureNarrativeDoc:gamma", "true")]
     assert calls == []
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (10**20, "100000000000000000000"),
+        (Decimal("1E+20"), "100000000000000000000"),
+        (Decimal("1.50"), "1.50"),
+        (Decimal("-0.5"), "-0.5"),
+        (0.5, "0.5"),
+        (1e20, "100000000000000000000"),
+        (1e-7, "0.0000001"),
+        (True, "true"),
+        (False, "false"),
+        (date(2026, 11, 16), "2026-11-16"),
+        (datetime(2026, 11, 16, 8, 47, 7), "2026-11-16T08:47:07"),
+        ("hola", "hola"),
+    ],
+)
+def test_brace_text_writes_one_scalar_one_way(value, expected):
+    assert brace_text(value) == expected
+
+
+@pytest.mark.parametrize("value", [None, [], {}, object()])
+def test_brace_text_rejects_a_non_scalar_naming_its_type(value):
+    with pytest.raises(TypeError, match=f"cannot write {type(value).__name__} into braces"):
+        brace_text(value)
+
+
+@pytest.mark.parametrize("value", [Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity")])
+def test_brace_text_rejects_a_non_finite_decimal_naming_its_value(value):
+    with pytest.raises(ValueError, match=f"cannot write {value} into braces"):
+        brace_text(value)
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [(True, "true"), (False, "false"), (3, "3"), (0.5, "0.5"), (1e20, "100000000000000000000"), ("hola", '"hola"')],
+)
+def test_scalar_literal_writes_its_scalars_with_brace_text(value, expected):
+    assert scalar_literal(value) == expected
+
+
+@pytest.mark.parametrize("value", [None, [], {}, Decimal("1.5"), date(2026, 11, 16)])
+def test_scalar_literal_still_has_no_literal_for_other_types(value):
+    assert scalar_literal(value) is None
+
+
+def test_a_bool_subject_placeholder_holds_in_the_where_language():
+    assert payload_holds("done = {flag}", {"done": True}, {"flag": True})
+    assert not payload_holds("done = {flag}", {"done": True}, {"flag": False})

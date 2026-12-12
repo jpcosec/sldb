@@ -10,6 +10,8 @@ and rejects an invalid one; `effects` never shows in a dump while unset.
 from __future__ import annotations
 
 import sys
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -17,6 +19,7 @@ from pydantic import ValidationError
 
 from sldb import api
 from sldb.api.edges.edge_effects import effects_of
+from sldb.store.query_engine.where_literal import brace_text
 
 MODULE = "sldb_edge_effects_test_models"
 MODELS = '''from pydantic import Field
@@ -151,12 +154,37 @@ def test_the_convention_accepts_its_defaults_and_free_keys(attributes):
     assert RelationDoc(**_relation(attributes)).attributes == (attributes or {})
 
 
-def test_effects_fill_strings_with_yaml_scalars_and_keep_null():
+def test_effects_fill_strings_with_brace_text_scalars_and_keep_null():
     subject = {"done": False, "n": 3, "x": 1.5, "big": 1e20, "who": 'J "P"'}
     sets = {"a": "{done}", "b": "n={n} x={x}", "c": "{big}", "d": "{who}", "e": None, "f": ["{n}", 2, "{done}"], "g": "{{who}}"}
     effects = effects_of({"sets": sets}, subject)
-    assert effects == {"sets": {"a": "false", "b": "n=3 x=1.5", "c": "1.0e+20", "d": 'J "P"', "e": None, "f": ["3", 2, "false"], "g": '{J "P"}'}, "terminal": False}
+    assert effects == {"sets": {"a": "false", "b": "n=3 x=1.5", "c": "100000000000000000000", "d": 'J "P"', "e": None, "f": ["3", 2, "false"], "g": '{J "P"}'}, "terminal": False}
     assert effects_of({"sets": {"f": ["ok", "{missing}"]}}, subject) is None
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (10**20, "100000000000000000000"),
+        (Decimal("1E+20"), "100000000000000000000"),
+        (Decimal("1.50"), "1.50"),
+        (0.5, "0.5"),
+        (1e20, "100000000000000000000"),
+        (True, "true"),
+        (False, "false"),
+        (date(2026, 11, 16), "2026-11-16"),
+        (datetime(2026, 11, 16, 8, 47, 7), "2026-11-16T08:47:07"),
+        ("hola", "hola"),
+    ],
+)
+def test_effects_write_each_scalar_like_brace_text(value, expected):
+    assert brace_text(value) == expected
+    assert effects_of({"sets": {"v": "{v}"}}, {"v": value}) == {"sets": {"v": expected}, "terminal": False}
+
+
+@pytest.mark.parametrize("value", [None, [], {}, Decimal("NaN"), Decimal("Infinity")])
+def test_an_unfillable_field_still_makes_the_edge_not_hold(value):
+    assert effects_of({"sets": {"v": "{v}"}}, {"v": value}) is None
 
 
 def test_effects_stay_out_of_every_dump_while_unset(machine):
