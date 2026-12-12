@@ -1,8 +1,9 @@
 """TypeScript and JavaScript (`.ts`, `.tsx`, `.js`, `.jsx`) into facts of the same form as Python's: the
 module, then its top-level declarations in source order (components, hooks, types and functions; rules
 in `ts_readers`). One reader for the four; the grammar comes from the extension (`runtime.grammar_of`).
-A function, hook or component also carries its calls (`attrs.calls`, `ts_calls`) and a component its
-JSX event handlers (`attrs.handlers`, `ts_jsx`), with one `calls` relation per distinct called name
+A function, hook or component also carries its calls (`attrs.calls`, `ts_calls`), a component its
+JSX event handlers (`attrs.handlers`, `ts_jsx`) and any of them the router facts found in its JSX
+(`attrs.routes`/`attrs.links`, `ts_jsx`; absent when it has none), with one `calls` relation per distinct called name
 or handler. The module's qualified name is its path without extension, like `py_module_name`; a symbol's id is
 `module.name`, and a repeated id takes the `~2`, `~3` suffix from `Ids`.
 """
@@ -19,7 +20,7 @@ from sldb.code.imports import py_module_name
 from sldb.code.runtime import parse
 from sldb.code.ts_calls import body_calls, body_nodes
 from sldb.code.ts_fingerprints import ts_fingerprints
-from sldb.code.ts_jsx import jsx_handlers
+from sldb.code.ts_jsx import jsx_handlers, jsx_routes_links
 from sldb.code.ts_readers import declarations, jsdoc, kind_of, ts_import_sites, ts_imports, ts_signature
 
 
@@ -53,13 +54,16 @@ def _definition_fact(name: str, node: Any, fn: Any, doc: str | None, idgen: Ids,
 
 
 def _extras(kind: str, fn: Any, src: bytes) -> tuple[list[dict[str, str]], dict[str, Any]]:
-    """The `calls` relations and `attrs.calls` (and a component's `attrs.handlers`); nothing for a type.
+    """The `calls` relations and `attrs.calls` (a component's `attrs.handlers`, and `attrs.routes`/`attrs.links` when found); nothing for a type.
     Only a canonical name is a `calls` target: a handler that is a call is among `calls` too, so one
     named like a non-canonical call is not."""
     if fn is None:
         return [], {}
     nodes = body_nodes(fn)
     calls, handlers = body_calls(nodes, src), jsx_handlers(nodes, src) if kind == "component" else None
+    routes, links = jsx_routes_links(nodes, src)
     loose = {c["name"] for c in calls if not c["canonical"]}
     targets = {c["name"] for c in calls if c["canonical"]} | {h["handler"] for h in handlers or [] if h["handler"] not in loose}
-    return [{"type": "calls", "target": t} for t in sorted(targets)], {"calls": calls, **({"handlers": handlers} if handlers is not None else {})}
+    extra = {**({"handlers": handlers} if handlers is not None else {}), **({"routes": routes} if routes else {}),
+             **({"links": links} if links else {})}
+    return [{"type": "calls", "target": t} for t in sorted(targets)], {"calls": calls, **extra}

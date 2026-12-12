@@ -10,6 +10,13 @@ body, in source order, so each handler names the calls that are its own; for `{i
 `{call(...)}` it is `[handler]`. And `attributes`: the string-literal values (`"x"` or `{'x'}`, escapes as written) of the same
 element's `data-testid`, `aria-label`, `role`, `name`, `type`, `id` or `title` attributes;
 a non-literal or valueless attribute is omitted.
+
+Router facts ride on the containing fact (`jsx_routes_links`): each element named `Route` gives
+`{path, component, line}` — `path` the string-literal value of its `path` attribute (`None` when
+absent, as in an index route, or not a literal) and `component` the name of the element of its
+`element` attribute (`{<Home />}` gives `Home`, `{Home}` gives `Home`; anything else `None`) —
+and each `Link`/`NavLink` gives `{element, to, line}` with `to` likewise the literal value of
+its `to` attribute or `None`. The names are read as written, with no import resolved.
 """
 
 from __future__ import annotations
@@ -21,6 +28,8 @@ from sldb.code.ts_calls import body_nodes, callee
 
 _FUNCTIONS = {"arrow_function", "function_expression", "function"}
 _STATIC = {"data-testid", "aria-label", "role", "name", "type", "id", "title"}
+_LINKS = {"Link", "NavLink"}
+_JSX_ELEMENTS = {"jsx_element", "jsx_self_closing_element"}
 
 
 def jsx_handlers(nodes: list[Any], src: bytes) -> list[dict[str, Any]]:
@@ -34,6 +43,47 @@ def jsx_handlers(nodes: list[Any], src: bytes) -> list[dict[str, Any]]:
             out.append({"element": field_text(n.parent, src, "name"), "attribute": name, "handler": handler, "calls": calls,
                         "attributes": _attributes(n.parent, src)})
     return out
+
+
+def jsx_routes_links(nodes: list[Any], src: bytes) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """`(routes, links)`: `{path, component, line}` of each `Route` element and `{element, to, line}` of each
+    `Link`/`NavLink` among `nodes`, in source order (see the module docstring)."""
+    routes, links = [], []
+    for n in nodes:
+        if n.type not in _JSX_ELEMENTS:
+            continue
+        opening = n.named_children[0] if n.type == "jsx_element" and n.named_children else n
+        name = field_text(opening, src, "name")
+        if name == "Route":
+            routes.append({"path": _literal_of(opening, "path", src),
+                           "component": _component_of(_attribute(opening, "element", src), src), "line": n.start_point[0] + 1})
+        elif name in _LINKS:
+            links.append({"element": name, "to": _literal_of(opening, "to", src), "line": n.start_point[0] + 1})
+    return routes, links
+
+
+def _attribute(opening: Any, name: str, src: bytes) -> Any:
+    """The value node of `opening`'s attribute `name`, or None when absent or valueless."""
+    for child in opening.named_children:
+        if child.type == "jsx_attribute" and child.named_child_count == 2 and text(child.named_children[0], src) == name:
+            return child.named_children[-1]
+    return None
+
+
+def _literal_of(opening: Any, name: str, src: bytes) -> str | None:
+    value = _attribute(opening, name, src)
+    return _literal(value, src) if value is not None else None
+
+
+def _component_of(value: Any, src: bytes) -> str | None:
+    """The component an `element` attribute serves: the tag name of its JSX value, or an identifier/member as written."""
+    expr = first_statement(value) if value is not None and value.type == "jsx_expression" else value
+    if expr is None:
+        return None
+    if expr.type in _JSX_ELEMENTS:
+        opening = expr.named_children[0] if expr.type == "jsx_element" and expr.named_children else expr
+        return field_text(opening, src, "name")
+    return " ".join(text(expr, src).split()) if expr.type in ("identifier", "member_expression") else None
 
 
 def _attributes(element: Any, src: bytes) -> dict[str, str]:
