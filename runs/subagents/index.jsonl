@@ -271,3 +271,4 @@
 {"task_id": "task-sldb-models-remove-tambien-quita-el-modelo-de-la-declaracion-en-store-yaml", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-specdoc-local-de-docs-models-py-se-borra-o-hereda-de-la-specdoc-integrada-en-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-merge-driver-une-store-yaml-a-tres-vias-con-la-base-una-entrada-que-un-lado-quito-no-vuelve-y-se", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-un-modelo-declarado-que-ya-no-se-puede-importar-no-deja-el-store-sin-abrir-y-reconstruir-el-indice-n", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
