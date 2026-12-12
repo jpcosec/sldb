@@ -264,3 +264,4 @@
 {"task_id": "task-el-cli-de-sldb-acepta-verbos-de-un-plugin-pedido-c5-de-deskops", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-residente-de-sldb-se-cierra-si-su-store-fue-borrado-o-reemplazado-y-los-tests-no-dejan-residentes", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-rewrite-references-valida-solo-los-campos-que-reescribe-un-tag-ajeno-ya-presente-en-el-documento-que", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-fields-update-repara-un-documento-hoy-invalido-cuando-la-escritura-lo-deja-valido", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
