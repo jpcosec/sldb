@@ -220,3 +220,4 @@
 {"task_id": "task-decisi\u00f3n-de-jp-resolver-la-colisi\u00f3n-de-specdoc-entre-el-modelo-local-docs-models-specdoc-y-el-builti", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-sldb-fields-remove-ya-no-exige-un-argumento-value-que-no-usa", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-notations-validate-rechaza-un-yaml-con-una-clave-duplicada-en-vez-de-quedarse-con-la-ultima", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-el-error-de-builtin-tag-namespace-nombra-el-comando-para-declarar-el-namespace-y-store-yaml-marca-ta", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
