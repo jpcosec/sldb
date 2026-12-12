@@ -21,8 +21,8 @@ declares the configuration in `.sldb/store.yaml` under the key `project_graph`
 | `document_extractor`, `file_extractor`, `edge_extractor` | str | The `extractor` stamped on document nodes, file nodes, edges and missing targets (name and version of the reading). |
 | `surfaces` | list of `DocumentSurface` | Where one kind of document lives: `kind`, `directory`, `pattern` (glob below the directory), `suffixes`, `excluded_names`, `excluded_parts`, `identity` (`path`, `document_id`, `document_id_or_slug`), `closed` (see below). The node id is `kind:identity`. |
 | `file_rules` | list of `FileRule` | Ordered rules making project files nodes (`kind`, `file_kind`, `path_prefixes`, `suffixes`, `hidden_name`, `stem_keywords`); the first match wins; the node id is `kind:path`. |
-| `exclusions` | `FileExclusions` | What the file walk never reads: `directories` (names, at any depth), `path_prefixes`, `suffixes`, `path_endings`; `unwalked_prefixes` are trees the walk skips whose files a `declared_file_targets` field can still name. |
-| `declared_file_targets` | list of `DeclaredFileTargets` | A frontmatter `field` (in `directory`/`pattern` documents) whose value is a project file that must be a node (`kind`, `file_kind`, `source_kind`). |
+| `exclusions` | `FileExclusions` | What the file walk never reads: `directories` (names, at any depth), `path_prefixes`, `suffixes`, `path_endings`; `unwalked_prefixes` are trees the walk skips whose files a `declared_file_targets` field can still name. No exclusion vetoes an explicitly declared target (below), nor a mention resolved under `resolve_existing_files`. |
+| `declared_file_targets` | list of `DeclaredFileTargets` | A frontmatter `field` (in `directory`/`pattern` documents) whose value is a project file that must be a node (`kind`, `file_kind`, `source_kind`). The field may hold one path or a list of paths; an existing declared path becomes a node even under an exclusion. |
 | `reference_fields` | list of `ReferenceField` | Mapping fields (frontmatter, fenced YAML blocks) holding references: `path` (keys from the top), `target_prefix`, `default_role`, `allowed_roles`, `scalar_only`, `index_owned`. |
 | `read_yaml_blocks` | bool | Also read `reference_fields` in fenced YAML blocks of the body (default true). |
 | `fields_by_kind` | map kind → list of fields | Model-declared reference fields of each node kind, read from frontmatter. |
@@ -30,7 +30,7 @@ declares the configuration in `.sldb/store.yaml` under the key `project_graph`
 | `kind_by_model` | map model → kind | Node kind of each model, naming the targets the index leaves unresolved. |
 | `provenance_fields` | list of fields | Fields recording where a document came from: they link while the source exists and are never missing. |
 | `section_mentions` | list of `SectionMentions` | Patterns read under headings: `headings` (lower-cased), `patterns` (`MentionPattern`: `regex`, `target` template), `role`, `kinds`. |
-| `line_mentions` | list of `LineMentions` | Patterns read on every line of some `kinds`: `patterns`, `role`, `locator`, `excluded_path_prefixes`, `skipped_frontmatter_fields`. |
+| `line_mentions` | list of `LineMentions` | Patterns read on every line of some `kinds`: `patterns`, `role`, `locator`, `excluded_path_prefixes`, `skipped_frontmatter_fields`, `resolve_existing_files` (when true, a mention naming an existing project file becomes a file node — kind from the target's `kind:` prefix, else the first matching file rule, else the missing-target kinds, else `file` — so it is an edge, not a missing target; a mention of a nonexistent file stays missing). |
 | `missing_target_kinds` | list of `MissingTargetKind` | The kind a dangling path target gets: `parts`, `one_of_first`, `ending`, `kind`. |
 
 Loading refuses, with a `ValueError` whose message names the path of the key:

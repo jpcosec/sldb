@@ -13,7 +13,9 @@ class FileExclusions(BaseModel):
     """Directory names, path prefixes, suffixes and endings left out of the file walk.
 
     `unwalked_prefixes` only prune the walk: `excludes` does not name them, so a file below one
-    that a document declares (`declared_file_targets`) is still a node.
+    that a document declares (`declared_file_targets`) is still a node. No exclusion vetoes an
+    explicitly declared target, nor a mention of an existing file under a
+    `LineMentions(resolve_existing_files=True)` rule.
     """
 
     model_config = ConfigDict(frozen=True)

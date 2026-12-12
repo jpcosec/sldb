@@ -273,7 +273,8 @@ def test_an_unwalked_tree_still_holds_the_files_a_document_declares(project: Pat
         return {node.id for node in extract_file_nodes(project, config)}
 
     assert files(unwalked_prefixes=("src", "generated")) == {"test_file:tests/test_app.py", "source_file:generated/out.py"}
-    assert "source_file:generated/out.py" not in files(path_prefixes=("generated",))
+    # An explicit declaration is never vetoed by an exclusion.
+    assert "source_file:generated/out.py" in files(path_prefixes=("generated",))
 
 
 def test_a_declared_directory_with_or_without_a_trailing_slash_is_not_missing(project: Path) -> None:

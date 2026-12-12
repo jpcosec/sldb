@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path, PurePosixPath
 
 from sldb.api.edges.project_graph.declared_file_targets import DeclaredFileTargets
-from sldb.api.edges.project_graph.file_exclusions import FileExclusions
 from sldb.api.edges.project_graph.file_node import FileNode
 from sldb.api.edges.project_graph.frontmatter_mapping import frontmatter_mapping
 from sldb.api.edges.project_graph.node_provenance import NodeProvenance
@@ -15,10 +14,9 @@ from sldb.store.source_guard import aggregate_text
 class DeclaredTargetNodes:
     """File nodes for declared targets no path rule made a node and no surface holds."""
 
-    def __init__(self, root: Path, exclusions: FileExclusions, extractor: str) -> None:
-        """Keep the (resolved) project root, the exclusions and the extractor name."""
+    def __init__(self, root: Path, extractor: str) -> None:
+        """Keep the (resolved) project root and the extractor name."""
         self.root = root
-        self.exclusions = exclusions
         self.extractor = extractor
 
     def __call__(self, declarations: tuple[DeclaredFileTargets, ...], taken: set[str]) -> list[FileNode]:
@@ -34,25 +32,29 @@ class DeclaredTargetNodes:
         nodes: list[FileNode] = []
         for declaration in declarations:
             for path in self._declaring_documents(declaration):
-                target = self._declared_path(path, declaration.field)
-                if target is not None and target not in taken:
-                    taken.add(target)
-                    nodes.append(self._node(target, declaration))
+                for target in self._declared_paths(path, declaration.field):
+                    if target not in taken:
+                        taken.add(target)
+                        nodes.append(self._node(target, declaration))
         return nodes
 
     def _declaring_documents(self, declaration: DeclaredFileTargets) -> list[Path]:
         directory = self.root / declaration.directory
         return sorted(path for path in directory.rglob(declaration.pattern) if path.is_file()) if directory.exists() else []
 
-    def _declared_path(self, document: Path, field: str) -> str | None:
-        """The declared repo-relative file or directory, when it is a plain path to an existing one in the project."""
-        value = _field_value(self.root, document, field)
-        normalized = value.removeprefix("./").rstrip("/") if value else ""
-        if not normalized or normalized.startswith("/") or ".." in PurePosixPath(normalized).parts or ":" in normalized:
-            return None
-        if not (self.root / normalized).resolve().is_relative_to(self.root) or not (self.root / normalized).exists():
-            return None
-        return None if self.exclusions.excludes(PurePosixPath(normalized).as_posix()) else normalized
+    def _declared_paths(self, document: Path, field: str) -> list[str]:
+        """The declared repo-relative files or directories (a scalar or a list field), each an existing plain path in the project.
+
+        An explicitly declared target becomes a node even under a `FileExclusions` tree: the walk's exclusions never veto a declaration.
+        """
+        paths: list[str] = []
+        for value in _field_values(self.root, document, field):
+            normalized = value.removeprefix("./").rstrip("/")
+            if not normalized or normalized.startswith("/") or ".." in PurePosixPath(normalized).parts or ":" in normalized:
+                continue
+            if (self.root / normalized).resolve().is_relative_to(self.root) and (self.root / normalized).exists():
+                paths.append(PurePosixPath(normalized).as_posix())
+        return paths
 
     def _node(self, path: str, declaration: DeclaredFileTargets) -> FileNode:
         provenance = NodeProvenance(path=path, source_kind=declaration.source_kind, extractor=self.extractor)
@@ -60,12 +62,14 @@ class DeclaredTargetNodes:
         return FileNode(id=f"{declaration.kind}:{path}", kind=declaration.kind, identity=path, path=path, file_kind=file_kind, provenance=provenance)
 
 
-def _field_value(root: Path, document: Path, field: str) -> str | None:
+def _field_values(root: Path, document: Path, field: str) -> list[str]:
+    """The field's string values: one for a scalar, each string item for a list, none otherwise."""
     try:
         text = aggregate_text(root, document, document.relative_to(root).as_posix())
     except (OSError, UnicodeDecodeError):
-        return None
+        return []
     if text is None:
-        return None
+        return []
     value = (frontmatter_mapping(text) or {}).get(field)
-    return value.strip() if isinstance(value, str) and value.strip() else None
+    items = value if isinstance(value, list) else [value]
+    return [item.strip() for item in items if isinstance(item, str) and item.strip()]

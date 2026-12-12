@@ -945,6 +945,7 @@ paths = [
   "api/edges/project_graph/line_mentions.py",
   "api/edges/project_graph/mapping_declarations.py",
   "api/edges/project_graph/mention_pattern.py",
+  "api/edges/project_graph/mentioned_file_nodes.py",
   "api/edges/project_graph/missing_project_target.py",
   "api/edges/project_graph/missing_target_kind.py",
   "api/edges/project_graph/node_lookup.py",

@@ -15,7 +15,7 @@ import pytest
 import yaml
 
 from sldb import api
-from sldb.api.edges.project_graph import DocumentSurface, ProjectGraphConfig
+from sldb.api.edges.project_graph import DocumentSurface, ProjectGraph, ProjectGraphConfig, extract_file_nodes
 from sldb.api.stores.store_declaration import load_declaration
 from sldb.cli import main as cli_main
 from sldb.core.exceptions import SLDBStoreError
@@ -122,6 +122,42 @@ def test_cli_edges_needs_exactly_one_end(declared_project: Path, capsys) -> None
     assert cli_main(["--envelope", "graph", "project", "edges", *store]) == 6
     envelope = _json(capsys)
     assert envelope["ok"] is False and envelope["error"]["type"] == "cli/usage"
+
+
+def _write(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_declared_file_targets_read_a_list_field(project: Path) -> None:  # noqa: F811
+    _write(project / "generated" / "listed.py", "")
+    _write(project / "cards" / "card-list.md", "---\nid: card-list\ntarget:\n  - generated/listed.py\n  - nowhere\n---\n\n# List\n")
+    nodes = {node.id: node for node in extract_file_nodes(project, CONFIG)}
+    assert nodes["source_file:generated/listed.py"].provenance.source_kind == "declared_target"
+    assert "source_file:nowhere" not in nodes
+
+
+def test_an_explicitly_declared_target_becomes_a_node_under_an_exclusion(project: Path) -> None:  # noqa: F811
+    _write(project / "cards" / "card-excluded.md", "---\nid: card-excluded\ntarget: build/src/x.py\n---\n\n# Excluded\n")
+    config = CONFIG.model_copy(update={"exclusions": CONFIG.exclusions.model_copy(update={"path_prefixes": ("generated", "src/vendored")})})
+    nodes = {node.id for node in extract_file_nodes(project, config)}
+    assert "source_file:build/src/x.py" in nodes  # under the excluded `build` directory
+    assert "source_file:generated/out.py" in nodes  # under the excluded `generated` prefix
+    assert "source_file:src/vendored/lib.py" not in nodes  # nothing declared it
+
+
+def test_a_line_mention_of_an_existing_file_resolves_when_the_rule_opts_in(project: Path) -> None:  # noqa: F811
+    _write(project / "cards" / "card-mention.md", "---\nid: card-mention\n---\n\n# Mention\n\nTouches src/vendored/lib.py and src/gone.py.\n")
+    config = CONFIG.model_copy(update={"line_mentions": (CONFIG.line_mentions[0].model_copy(update={"resolve_existing_files": True}),)})
+    assert ProjectGraphConfig.from_mapping(config.to_mapping()).line_mentions[0].resolve_existing_files is True
+    graph = ProjectGraph(project, config)
+    nodes = {node.id: node for node in graph.nodes.files}
+    assert nodes["source_file:src/vendored/lib.py"].provenance.source_kind == "line_mention_existing_file"
+    assert ("card:card-mention", "source_file:src/vendored/lib.py", "touches") in {(e.source_id, e.target_id, e.role) for e in graph.extraction().edges}
+    assert {m.target_id for m in graph.missing_from("card:card-mention")} == {"source_file:src/gone.py"}
+    # Without the opt-in the same mention of the existing file stays missing.
+    assert "source_file:src/vendored/lib.py" in {m.target_id for m in ProjectGraph(project, CONFIG).missing_from("card:card-mention")}
 
 
 def test_cli_text_and_envelope(declared_project: Path, capsys) -> None:  # noqa: F811
