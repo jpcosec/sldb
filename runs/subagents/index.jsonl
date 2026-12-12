@@ -281,3 +281,4 @@
 {"task_id": "task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-anchors-expone-los-anclajes-que-cubren-un-documento-desde-el-indice-el-estado-de-un-anclaje", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-docs-show-sobre-un-store-enlazado-dice-que-no-pudo-importar-el-modelo-en-vez-de-unknown-documen", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-run-view-dice-que-el-store-no-est\u00e1-construido-en-vez-de-unknown-view-h12-y-se-reproduce-si-la-r", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
