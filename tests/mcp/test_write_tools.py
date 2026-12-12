@@ -81,7 +81,7 @@ def test_a_change_to_a_store_that_moved_since_the_proposal_is_rejected(writer, w
     second = writer.call("propose_changes", changes=[{"action": "update", "model": item["model"], "name": item["name"], "fields": {"title": "second proposal"}}])
     assert writer.call("apply_changes", proposal=second["proposal"])["applied"] is True
     stale = writer.call("apply_changes", proposal=first["proposal"])
-    assert stale["applied"] is False and stale["rejected"] == "stale" and stale["document"] == item["name"]
+    assert stale["applied"] is False and stale["rejected"] == "stale" and stale["document"] == "store"  # the proposal's store-hash precondition fires before the per-document guard
     assert "changed" in stale["explanation"]
     assert "# second proposal" in (write_copy / item["path"]).read_text(encoding="utf-8")
 

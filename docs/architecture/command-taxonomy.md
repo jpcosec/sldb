@@ -227,6 +227,8 @@ sección quedaría como `relation_types_*`.
 | stores_update | 2 | escribe | `update_store_indexes` | `stores update` | — | — | |
 | stores_rebuild_index | 2 | escribe | — | `stores rebuild-index` | — | — | hueco: api; solapa con stores_update (todo contra lo que cambió) |
 | stores_fingerprint | 2 | lee | `store_fingerprint` | — | — | — | hueco: cli |
+| stores_recent_writes | 2 | lee | `recent_writes` | — | — | — | hueco: cli |
+| stores_require_hash | 2 | lee | `require_store_hash` | — | — | — | hueco: cli |
 | stores_declare | 2 | lee | — | `stores declare` | — | — | hueco: api |
 | stores_build | 2 | escribe | `build_store` | `stores build` | — | — | |
 | stores_scaffold | 2 | externo | `scaffold_store` | `stores scaffold` | — | — | |
