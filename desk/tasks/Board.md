@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T16:14:23Z'
+  at: '2026-12-12T18:26:25Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -33,7 +33,6 @@ tasks:
 - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
 - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
-- desk/tasks/task-sldb-retira-sus-8-notaciones-builtin-las-trae-specir-los-tests-de-sldb-usan-notaciones-sinteticas-pr.md
 - desk/tasks/task-las-notaciones-pueden-pedir-un-circulo-hueco-y-un-glifo-por-tipo-de-nodo-sin-codigo-por-notacion.md
 # List of pill-xxx paths
 pills:
@@ -103,5 +102,4 @@ _Generated from the task references above._
 - El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
 - Proyectar un documento desde átomos: generar el doc desde transclusiones, chequearlo contra docs compose y proyectar una sección [draft] - Un comando proyecta el doc desde la fuente de transclusiones trackeada hacia el destino declarado, un chequeo compara lo commiteado con `sldb docs compose`, y se puede proyectar una sola sección.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
-- sldb retira sus 8 notaciones builtin: las trae specIR; los tests de sldb usan notaciones sintéticas propias [draft] - sldb no trae notaciones de ningún estándar: se borra src/sldb/notations/builtin/ y lo que solo existía para cargarlas; el mecanismo de notaciones queda, y sus tests usan notaciones sintéticas declaradas en el propio test.
 - Las notaciones pueden pedir un círculo hueco y un glifo por tipo de nodo sin código por notación [draft] - SHAPES suma una forma circle (hueco) y una notación puede elegir glifo o icono según un atributo del nodo (su tipo) de forma declarativa, sin un if por notación.
