@@ -17,9 +17,10 @@ LEVELS = ("types", "instances", "both")
 
 # formas primitivas que una superficie sabe dibujar, entre ellas cylinder (bases de datos
 # y almacenamiento), queue (cola: cilindro horizontal), cloud (servicio externo), package
-# (la carpeta con pestana) y note (nota con esquina doblada)
+# (la carpeta con pestana), note (nota con esquina doblada) y circle (circulo hueco, solo
+# el trazo; distinto de filled-circle y de bullseye)
 SHAPES = (
-    "artifact", "boundary-box", "boundary-lifeline", "box", "bullseye", "class-box", "column-header",
+    "artifact", "boundary-box", "boundary-lifeline", "box", "bullseye", "circle", "class-box", "column-header",
     "diamond", "filled-circle", "lifeline", "node-box", "rounded-box", "rounded-container", "row-header",
     "stick-figure", "cylinder", "queue", "cloud", "package", "note",
 )
