@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T02:46:32Z'
+  at: '2026-12-12T03:09:09Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -61,7 +61,6 @@ tasks:
 - desk/tasks/task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si.md
 - desk/tasks/task-una-ruta-de-archivo-versionado-puede-ser-extremo-de-un-relationdoc-file-path.md
 - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
-- desk/tasks/task-los-nodos-de-componentes-aceptan-un-campo-propio-partition-o-x-que-layout-by-puede-leer.md
 - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
 - desk/tasks/task-el-tipo-state-valida-el-arbol-de-estados-unifica-la-guarda-de-transicion-y-deja-de-sugerir-spec2viz.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
@@ -162,7 +161,6 @@ _Generated from the task references above._
 - selfdoc python-scan ve módulos sin símbolos, imports anidados y reexportes, y puede emitir el grafo sin trackear [draft] - python-scan incluye nodos de módulo para todo .py aunque no tenga símbolos, ve imports anidados, resuelve reexportes (incluidos los perezosos por mapa de nombres) y acepta --graph-output sin trackear, con repos hermanos vía su propio store.
 - Una ruta de archivo versionado puede ser extremo de un RelationDoc (file:<path>) [draft] - Existe un tipo de nodo para archivos versionados (p. ej. file:<path>) válido como extremo de RelationDoc, o la forma que sldb prefiera para colgar una arista de un archivo del repo, y edges check deja de marcar esas citas como inválidas.
 - El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
-- Los nodos de componentes aceptan un campo propio (partition o x-…) que layout.by puede leer [draft] - Un nodo de componentes puede declarar partition (o campos x-… como StepModel) y ese dato llega al SpecNodeDoc para que layout.by lo lea.
 - Proyectar un documento desde átomos: generar el doc desde transclusiones, chequearlo contra docs compose y proyectar una sección [draft] - Un comando proyecta el doc desde la fuente de transclusiones trackeada hacia el destino declarado, un chequeo compara lo commiteado con `sldb docs compose`, y se puede proyectar una sola sección.
 - El tipo state valida el árbol de estados, unifica la guarda de transición y deja de sugerir spec2viz [draft] - El validador de state rechaza contains mal formado, más de una inicial por región y un final inalcanzable; la guarda de transición queda en un solo campo en state y sequence; el mensaje de error dice «specir diagram schema».
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.

@@ -224,3 +224,4 @@
 {"task_id": "task-start-y-end-son-opcionales-en-las-specs-de-actividad-diagramas-que-son-un-lazo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-los-padres-y-equivalencias-de-tags-declarados-a-mano-viven-en-un-archivo-versionado-no-solo-en-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-los-facts-de-import-traen-la-linea-y-las-reglas-on-check-pueden-leer-atributos-de-la-arista", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-los-nodos-de-componentes-aceptan-un-campo-propio-partition-o-x-que-layout-by-puede-leer", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
