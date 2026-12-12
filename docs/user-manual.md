@@ -712,6 +712,7 @@ tabla con las rutas del código, en las dos direcciones.
 | `GET /fields` | `doc`, `path`, `index` | los campos del documento con `leaf_paths`, o el valor de un path |
 | `GET /sections` | `doc` | `{doc, sections}` desde el IR del documento |
 | `GET /ast` | `doc` | el árbol normalizado, como `sldb ast show` |
+| `GET /anchors/<name>` | `context` (3) | `{path, start_line, end_line, lines: [{n, text, in_fragment}], state}` del `CodeAnchorDoc`: las líneas de su fragmento con contexto y su estado (`intact`/`changed`/`lost`, según `check_anchors`); archivo ausente: `lost` sin líneas; 404 si el ancla no existe |
 | `GET /find` | `q`, `in`, `type`, `where`, `select`, `limit`, `regex`, `fuzzy`, `global` | los resultados de `sldb find` |
 | `GET /extract` | `doc`, `format` (`json`\|`yaml`) | `{doc, payload}` |
 | `GET /render` | `doc`, `format` (`md`\|`html`); o `model` | `{doc, format, markdown}`, o `{model, template}` |

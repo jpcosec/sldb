@@ -1645,9 +1645,10 @@ def _dispatcher_routes() -> set[str]:
     return found
 
 
-# La única ruta con un tramo variable: `views_routes.dispatch_views` toma el nombre de
-# `route.removeprefix("/views/")`.
-_PATH_PARAM_ROUTES = {"GET /views/<name>"}
+# Las rutas con un tramo variable: `views_routes.dispatch_views` toma el nombre de
+# `route.removeprefix("/views/")` y `anchor_routes.dispatch_anchor` el de
+# `route.removeprefix("/anchors/")`.
+_PATH_PARAM_ROUTES = {"GET /views/<name>", "GET /anchors/<name>"}
 
 
 def _manual_routes() -> set[str]:

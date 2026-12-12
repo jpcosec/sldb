@@ -31,6 +31,7 @@ from sldb.cli.serve.graph_payload import graph_payload
 from sldb.cli.serve.stores_routes import dispatch_stores
 from sldb.cli.serve.notations_routes import dispatch_notations, dispatch_projection_views
 from sldb.cli.serve.views_routes import dispatch_views
+from sldb.cli.serve.anchor_routes import dispatch_anchor
 from sldb.store.documents_hash import new_operation as new_documents_hash_operation
 from sldb.store.export import export_semantic_payload
 from sldb.store.runtime_cache_signature import new_operation as new_runtime_operation
@@ -111,6 +112,7 @@ def _dispatch_reader(route: str, handler: BaseHTTPRequestHandler, store_path: Pa
     if route == "/ast": return dispatch_ast(handler, store_path, project_root, pythonpath)
     if route == "/find": return dispatch_find(handler, store_path, project_root, pythonpath)
     if route == "/extract" or route == "/render": return dispatch_render(handler, route, store_path, project_root, pythonpath)
+    if route.startswith("/anchors/"): return dispatch_anchor(handler, route, store_path, project_root, pythonpath)
     return {"ok": False, "error": f"Unknown route: {route}"}, 404
 
 
