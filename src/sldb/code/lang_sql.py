@@ -58,7 +58,7 @@ def _module_fact(rootn: Any, ctx: dict[str, Any], unreadable: bool) -> dict[str,
     module, nlines = ctx["module"], len(ctx["src"].decode("utf-8", "replace").splitlines())
     return fact(id=ctx["mid"], kind="module", name=module.rsplit(".", 1)[-1] if module else "__init__", qualified_name=module, path=ctx["rel"],
                 span={"start_line": 1, "end_line": max(nlines, 1)}, source_hash=ctx["digest"], doc=None, relations=rels(None, []),
-                attrs={"native_kind": rootn.type, "module": module, "imports": [], "nested_imports": [], "has_error": unreadable, "parse_errors": rootn.has_error},
+                attrs={"native_kind": rootn.type, "module": module, "imports": [], "nested_imports": [], "import_sites": [], "has_error": unreadable, "parse_errors": rootn.has_error},
                 fingerprints=sql_fingerprints(rootn, None, None, ctx["src"]))
 
 

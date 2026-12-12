@@ -84,3 +84,15 @@ def ts_imports(root: Any, src: bytes) -> list[str]:
     """The source of each top-level `import`, sorted: `import R from "react"` is `react`."""
     sources = [s.child_by_field_name("source") for s in root.named_children if s.type == "import_statement"]
     return sorted({text(s, src)[1:-1] for s in sources if s is not None})
+
+
+def ts_import_sites(root: Any, src: bytes) -> list[dict[str, Any]]:
+    """Each top-level `import` as `{module, line}` with its 1-based line, in source order (the TS counterpart of `py_import_sites`)."""
+    sites = []
+    for stmt in root.named_children:
+        if stmt.type != "import_statement":
+            continue
+        source = stmt.child_by_field_name("source")
+        if source is not None:
+            sites.append({"module": text(source, src)[1:-1], "line": stmt.start_point[0] + 1})
+    return sites

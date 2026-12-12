@@ -20,20 +20,39 @@ def py_module_name(rel: str) -> str:
 
 def py_imports(root: Any, src: bytes) -> set[str]:
     """The imports of the top level: one entry per statement that is a direct child of `root`."""
-    return {_entry(stmt, src) for stmt in root.named_children if stmt.type in _IMPORTS}
+    return {_entry(stmt, src) for stmt in _top_stmts(root)}
 
 
 def py_nested_imports(root: Any, src: bytes) -> set[str]:
     """The imports below the top level (inside `def`, `class`, `if`, `try`, `with`...), same format as `py_imports`."""
-    out: set[str] = set()
+    return {_entry(stmt, src) for stmt in _nested_stmts(root)}
+
+
+def py_import_sites(root: Any, src: bytes) -> list[dict[str, Any]]:
+    """Every import statement (top-level and nested) as `{module, line}` with its 1-based line, in source order:
+    one entry per statement, so the same module imported twice appears twice. `py_imports`/`py_nested_imports`
+    keep their string form unchanged; this is the addition that carries where each one was written."""
+    return [{"module": _entry(stmt, src), "line": stmt.start_point[0] + 1} for stmt in _site_stmts(root)]
+
+
+def _top_stmts(root: Any) -> list[Any]:
+    return [stmt for stmt in root.named_children if stmt.type in _IMPORTS]
+
+
+def _nested_stmts(root: Any) -> list[Any]:
+    out: list[Any] = []
     stack = [c for stmt in root.named_children for c in stmt.named_children]
     while stack:
         node = stack.pop()
         if node.type in _IMPORTS:
-            out.add(_entry(node, src))
+            out.append(node)
         else:
             stack.extend(node.named_children)
     return out
+
+
+def _site_stmts(root: Any) -> list[Any]:
+    return sorted([*_top_stmts(root), *_nested_stmts(root)], key=lambda stmt: (stmt.start_point[0], stmt.start_point[1]))
 
 
 def _entry(stmt: Any, src: bytes) -> str:

@@ -20,7 +20,7 @@ from sldb.code.runtime import parse
 from sldb.code.ts_calls import body_calls, body_nodes
 from sldb.code.ts_fingerprints import ts_fingerprints
 from sldb.code.ts_jsx import jsx_handlers
-from sldb.code.ts_readers import declarations, jsdoc, kind_of, ts_imports, ts_signature
+from sldb.code.ts_readers import declarations, jsdoc, kind_of, ts_import_sites, ts_imports, ts_signature
 
 
 def scan_ts_file(rel: str, root: Path, idgen: Ids) -> list[dict[str, Any]]:
@@ -39,7 +39,7 @@ def _module_fact(rootn: Any, ctx: dict[str, Any]) -> dict[str, Any]:
     imports, nlines = ts_imports(rootn, src), len(src.decode("utf-8", "replace").splitlines())
     return fact(id=ctx["mid"], kind="module", name=module.rsplit(".", 1)[-1] if module else "__init__", qualified_name=module, path=ctx["rel"],
                 span={"start_line": 1, "end_line": max(nlines, 1)}, source_hash=ctx["digest"], doc=None, relations=rels(None, imports),
-                attrs={"native_kind": rootn.type, "module": module, "imports": imports, "nested_imports": [], "has_error": rootn.has_error},
+                attrs={"native_kind": rootn.type, "module": module, "imports": imports, "nested_imports": [], "import_sites": ts_import_sites(rootn, src), "has_error": rootn.has_error},
                 fingerprints=ts_fingerprints(None, rootn, None, None, src))
 
 

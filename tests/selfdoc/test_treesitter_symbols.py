@@ -92,6 +92,21 @@ def test_nested_imports_are_a_separate_attr(facts, tmp_path):
     assert lazy["attrs"]["nested_imports"] == [".", "a.b", "json,sys", "os"]
 
 
+def test_import_sites_carry_the_line_top_level_and_nested(facts, tmp_path):
+    from sldb.code.scan import scan_tree
+
+    assert facts["pkg.mod"]["attrs"]["imports"] == [".", "..a", "__future__", "os,sys"] and facts["pkg.mod"]["attrs"]["nested_imports"] == []
+    assert facts["pkg.mod"]["attrs"]["import_sites"] == [{"module": "os,sys", "line": 2}, {"module": ".", "line": 3},
+                                                           {"module": "..a", "line": 4}, {"module": "__future__", "line": 5}]
+    (tmp_path / "lazy.py").write_text("import os\nif TYPE_CHECKING:\n    from a.b import C\ntry:\n    import json, sys as s\nexcept ImportError: pass\n"
+                                      "class K:\n    def m(self):\n        from . import x\n        with ctx():\n            import os\n", encoding="utf-8")
+    lazy = next(f for f in scan_tree(tmp_path) if f["id"] == "lazy")
+    assert lazy["attrs"]["imports"] == ["os"] and lazy["attrs"]["nested_imports"] == [".", "a.b", "json,sys", "os"], "imports/nested_imports sin cambios: strings, ordenadas"
+    assert lazy["attrs"]["import_sites"] == [{"module": "os", "line": 1}, {"module": "a.b", "line": 3}, {"module": "json,sys", "line": 5},
+                                              {"module": ".", "line": 9}, {"module": "os", "line": 11}], "una entrada por sentencia, en orden de fuente"
+
+
+
 def test_docstring_forms_and_duplicate_ids(tmp_path):
     from sldb.code.scan import scan_tree
 
@@ -141,6 +156,7 @@ def test_ts_jsdoc_signature_span_and_imports(ts_facts):
     assert ts_facts["src.App.Button"]["signature"] == "Button({ label }: ButtonProps)" and ts_facts["src.App.helper"]["signature"] == "helper(x)"
     assert ts_facts["src.App.Mode"]["signature"] is None and ts_facts["src.App.Button"]["span"] == {"start_line": 16, "end_line": 21}
     assert ts_facts["src.App"]["attrs"]["imports"] == ["./app.css", "react"] and [r["target"] for r in ts_facts["src.Panel"]["relations"]] == ["./util"]
+    assert ts_facts["src.App"]["attrs"]["import_sites"] == [{"module": "react", "line": 1}, {"module": "./app.css", "line": 2}]
     assert all(set(f["fingerprints"]) == {"signature", "shape", "docstring", "body"} for f in ts_facts.values())
 
 
@@ -299,7 +315,7 @@ def test_sql_tables_columns_views_and_index_of_a_postgres_migration(no_pg, sql_f
     assert sql_facts["orders"]["qualified_name"] == "orders" and sql_facts["migrations.0001_initial"]["qualified_name"] == "migrations.0001_initial"
     assert email["relations"] == [{"type": "contained-in", "target": "migrations.0001_initial.public.users"}]
     assert (sql_facts["order_totals"]["attrs"]["native_kind"], sql_facts["active_users"]["attrs"]["native_kind"]) == ("create_materialized_view", "create_view")
-    assert all(set(f["attrs"]) <= {"native_kind", "module", "imports", "nested_imports", "has_error", "parse_errors"} for f in sql_facts.values()), "no keys_partial: no ERROR"
+    assert all(set(f["attrs"]) <= {"native_kind", "module", "imports", "nested_imports", "import_sites", "has_error", "parse_errors"} for f in sql_facts.values()), "no keys_partial: no ERROR"
 
 
 @needs_pg
