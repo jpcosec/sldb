@@ -242,3 +242,4 @@
 {"task_id": "task-stores-check-detecta-y-arregla-rutas-absolutas-de-maquina-en-campos-de-referencia-pedido-c6-de-desko", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-\u00e1tomos-del-cat\u00e1logo-sin-rutas-absolutas-atom-payload-y-store-documents-emiten-la-ruta-relativa-al-pr", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specdoc-guarda-los-datos-de-un-spec-que-no-son-elementos-data-entity-y-afines-y-el-style-llega-a-la", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-en-un-componente-con-varios-handlers-en-linea-cada-handler-jsx-nombra-las-llamadas-que-son-suyas", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
