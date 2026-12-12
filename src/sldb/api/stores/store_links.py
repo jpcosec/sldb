@@ -11,6 +11,7 @@ from pathlib import Path
 from sldb.store.io import load_store_index
 from sldb.store.layout import project_root, store_exists
 from sldb.store.link_path import resolve_link, resolve_link_path
+from sldb.api.stores.store_declaration import declaration_path, load_declaration
 
 
 def store_links(store_path: Path) -> list[dict[str, str]]:
@@ -27,8 +28,14 @@ def store_links(store_path: Path) -> list[dict[str, str]]:
         or `not-a-store` (a directory that holds no store).
     """
     root = project_root(store_path)
-    entries = sorted(load_store_index(store_path).stores, key=lambda e: e.name)
-    return [_link_state(root, e.name, e.path) for e in entries]
+    entries = [(e.name, e.path) for e in load_store_index(store_path).stores]
+    recorded = {name for name, _ in entries}
+    # A declared link the build left unrecorded because its store is absent on this
+    # machine is still a link of this store: name it (as missing) instead of hiding
+    # it, so `stores list` shows what `stores add` has to repair.
+    if declaration_path(store_path).is_file():
+        entries += [(link["name"], link["path"]) for link in load_declaration(store_path).links if link["name"] not in recorded]
+    return [_link_state(root, name, path) for name, path in sorted(entries)]
 
 
 def find_link(store_path: Path, name: str) -> dict[str, str] | None:

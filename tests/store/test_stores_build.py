@@ -313,6 +313,58 @@ def test_an_absent_linked_store_does_not_fail_the_build_and_is_reported(tmp_path
     assert report["links_missing"] == [{"name": "sibling", "path": "../sibling/.sldb"}]
 
 
+def test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_or_add(tmp_path, capsys, caplog):
+    """A declared inherited model whose origin link is absent is skipped with a named
+    warning; the models that do resolve are applied, `stores list` shows the link as
+    missing, and `stores add` can repair it (task: un vínculo declarado cuyo destino falta)."""
+    import logging
+
+    from sldb.api.stores.apply_declaration import apply_models
+    from sldb.api.stores.store_links import store_links
+    from sldb.ports.sqlite import forget
+    from sldb.store.io import index_db
+
+    project = tmp_path / "project"
+    project.mkdir()
+    store, root = _declared(project, capsys)
+    declaration = load_declaration(store)
+    declaration.links = [{"name": "owner", "path": "../owner/.sldb"}]
+    declaration.models = [*declaration.models, {"name": "OwnerDoc", "model_ref": "broken_link_owner_models:OwnerDoc", "origin": "owner"}]
+    save_declaration(store, declaration)
+    forget(index_db.db_path_of(store))
+    for derived in (store / "core", store.parent / ".sldb_cache"):
+        shutil.rmtree(derived, ignore_errors=True)
+    invalidate_index_cache()
+    from sldb.api.stores.index_build import building
+    from sldb.api.stores.store_skeleton import write_empty_store
+
+    capsys.readouterr()
+    with caplog.at_level(logging.WARNING), building(store):  # as `build_index` applies the declaration
+        write_empty_store(store, built=False)
+        invalidate_index_cache()
+        assert apply_models(store, root, load_declaration(store)) == ["TaskDoc"]
+    assert "build/link-missing" in caplog.text and "OwnerDoc" in caplog.text and "owner" in caplog.text
+    assert "OwnerDoc" not in {m.name for m in load_store_index(store).models}
+
+    assert cli_main(["stores", "list", "--store", str(store), "--format", "json"]) == 0
+    listed = json.loads(capsys.readouterr().out)
+    assert [(s["name"], s["status"]) for s in listed["stores"]] == [("owner", "missing")]
+
+    owner = tmp_path / "owner"
+    owner.mkdir()
+    (owner / "broken_link_owner_models.py").write_text(
+        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\nclass OwnerDoc(StructuredNLDoc):\n    __template__ = """# \u2e22rev\u2022title\u2e23"""\n    title: str = Field(description="Title.")\n',
+        encoding="utf-8",
+    )
+    assert cli_main(["stores", "init", "--path", str(owner)]) == 0
+    assert cli_main(["models", "add", "broken_link_owner_models:OwnerDoc", "--store", str(owner / ".sldb"), "--pythonpath", str(owner)]) == 0
+    capsys.readouterr()
+    assert cli_main(["stores", "add", str(owner / ".sldb"), "--name", "owner", "--store", str(store)]) == 0
+    capsys.readouterr()
+    assert [(s["name"], s["status"]) for s in store_links(store)] == [("owner", "ok")]
+    assert build_store(store, root)["models"] == ["OwnerDoc"]
+
+
 def test_a_declared_store_that_was_not_built_is_built_on_its_next_open(tmp_path, capsys):
     """`stores check` passed on it with 0 documents in 0 models (inbox 20261020-024137). Since
     the SQLite index (2026-12-07) a store with no index is built from its declaration when it is

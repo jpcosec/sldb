@@ -7,6 +7,7 @@ removed: a declaration is not a license to delete authored state.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from sldb.api.model_registry.add_model import add_model
@@ -25,7 +26,10 @@ from sldb.store.model_import_root import import_root
 from sldb.store.layout import store_exists
 from sldb.store.link_path import resolve_link, resolve_link_path
 from sldb.store.models import PredicateEntry
+from sldb.store.model_origin import linked_store
 from sldb.api.stores.unread_documents import warn_unread
+
+logger = logging.getLogger(__name__)
 
 
 def apply_links(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
@@ -55,16 +59,28 @@ def _record_declared(store_path: Path, root: Path, link: dict[str, str], known: 
 
 
 def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
-    """Register the declared models that are missing: local ones first, then the inherited."""
+    """Register the declared models that are missing: local ones first, then the inherited.
+
+    An inherited model whose origin store is not linked here (its declared link is
+    absent on this machine, as `apply_links` already tolerates) is skipped with a
+    `build/link-missing` warning naming the model and the alias, and the rest are
+    applied: opening the store to repair the link (`stores list`/`stores add`) must
+    not die building the index from the declaration. Returns only the models applied.
+    """
     registered = {m.name for m in load_store_index(store_path).models}
     missing = sorted((m for m in declaration.models if m["name"] not in registered), key=lambda m: bool(m.get("origin")))
+    applied: list[str] = []
     for model in missing:
         if model.get("origin"):
+            if linked_store(store_path, model["origin"]) is None:
+                logger.warning("build/link-missing: skipping inherited model '%s': no store is linked as '%s' on this machine (see `sldb stores add`)", model["name"], model["origin"])
+                continue
             inherit_model(store_path, f"{model['origin']}:{model['name']}")
         else:
             pythonpath = str(import_root(root, model["model_ref"], model.get("path", "")))
             add_model(store_path, model["model_ref"], pythonpath, canonical=bool(model.get("canonical")))
-    return [m["name"] for m in missing]
+        applied.append(model["name"])
+    return applied
 
 
 def apply_predicates(store_path: Path, declaration: StoreDeclaration) -> bool:
