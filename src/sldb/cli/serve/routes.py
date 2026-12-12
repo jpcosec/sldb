@@ -31,7 +31,9 @@ from sldb.cli.serve.graph_payload import graph_payload
 from sldb.cli.serve.stores_routes import dispatch_stores
 from sldb.cli.serve.notations_routes import dispatch_notations, dispatch_projection_views
 from sldb.cli.serve.views_routes import dispatch_views
+from sldb.store.documents_hash import new_operation as new_documents_hash_operation
 from sldb.store.export import export_semantic_payload
+from sldb.store.runtime_cache_signature import new_operation as new_runtime_operation
 
 
 def dispatch(
@@ -41,6 +43,13 @@ def dispatch(
     project_root: Path,
     pythonpath: str,
 ) -> tuple[dict[str, Any], int]:
+    # Each HTTP request is one operation over the store, as each CLI command is: starting a
+    # fresh operation forces the runtime signature to re-sweep the document leaves and the
+    # roster cache to re-validate against the index, so a document added, changed or
+    # removed by another process since the last request is seen without restarting. Writes
+    # still open their own operation through the API, as before.
+    new_runtime_operation(store_path)
+    new_documents_hash_operation(store_path)
     route = urlparse(handler.path).path
     if method == "GET":
         return dispatch_get(handler, route, store_path, project_root, pythonpath)
