@@ -35,6 +35,19 @@ project root or absolute inside it. `ConflictError(SLDBStoreError)` carries `ref
 and `actual`. Nothing of the write path was reimplemented: every operation calls the public
 function it names, with its files snapshotted first.
 
+### The store root as a precondition
+
+`transaction(store, expected_store_hash=h)`, `apply_batch(..., expected_store_hash=h)`,
+`save_document_payload(..., expected_store_hash=h)` and `create_document(..., expected_store_hash=h)`
+accept a `StoreFingerprint.store_hash` read earlier as a precondition of the whole write: the
+outermost block (or the single save/create, under the store lock) compares it against the
+current root first and raises `ConflictError` — nothing written — when it has moved. That is
+the atomic counterpart of the per-document guards above: the caller who read the store to
+decide a write can refuse to write over *any* intervening change, not only over a change to
+the documents it is about to touch. `require_store_hash(store_path, h)` is the same check as
+a public helper. The MCP passes the hash its proposal sealed, so a store that moved since
+`propose_changes` answers `stale`.
+
 ## Semantics
 
 - **Writes happen at once.** What one operation writes, the next one (and any reader in the

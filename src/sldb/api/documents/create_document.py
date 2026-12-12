@@ -18,6 +18,8 @@ from sldb.api.documents.transaction_state import active_state
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.rules.rule_writes import refuse_unknown_family
 from sldb.api.stores.open_store import open_store
+from sldb.api.stores.store_fingerprint import require_store_hash
+from sldb.store.io import store_lock
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 from sldb.api.documents.provenance_stamp import stamped
 from sldb.runtime.validation import render_model_markdown, validate_model_input_roundtrip
@@ -26,7 +28,7 @@ from sldb.store.source_guard import READ_CODES, read_source_bytes, write_source_
 from sldb.store.source_read import SYMLINK
 
 
-def create_document(store: str | Path | None, model_name: str, path: str | Path, payload: dict[str, Any], name: str | None = None, pythonpath: str | None = None, actor: str | None = None) -> DocumentReference:
+def create_document(store: str | Path | None, model_name: str, path: str | Path, payload: dict[str, Any], name: str | None = None, pythonpath: str | None = None, actor: str | None = None, expected_store_hash: str | None = None) -> DocumentReference:
     """Write the Markdown a model renders from `payload` and start tracking it.
 
     Args:
@@ -38,6 +40,9 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
         name: Document name; defaults to the file stem.
         pythonpath: Directory to import the model module from.
         actor: Optional caller label, stamped into the document's provenance block.
+        expected_store_hash: Optional `StoreFingerprint.store_hash` precondition: checked
+            under the store lock (or, inside a `transaction`, within it) before the file is
+            written; a mismatch raises `ConflictError` and writes nothing.
 
     Returns:
         The created document.
@@ -56,6 +61,15 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
     """
     state = active_state(store)
     location = state.location if state is not None else open_store(store)
+    if expected_store_hash is not None and state is None:
+        with store_lock(location.store_path, wait=True):
+            require_store_hash(location.store_path, expected_store_hash)
+            return _create(location, model_name, path, payload, name, pythonpath, actor, state)
+    require_store_hash(location.store_path, expected_store_hash)
+    return _create(location, model_name, path, payload, name, pythonpath, actor, state)
+
+
+def _create(location: Any, model_name: str, path: str | Path, payload: dict[str, Any], name: str | None, pythonpath: str | None, actor: str | None, state: Any) -> DocumentReference:
     registered = load_registered_model(location.store_path, model_name, pythonpath)
     payload = pin_payload(location.store_path, registered.model_type, payload)
     rendered = _rendered(location, registered.model_type, payload, pythonpath)

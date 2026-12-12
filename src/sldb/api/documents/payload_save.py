@@ -12,9 +12,11 @@ from sldb.api.documents.payload_save_steps import check_rules_on_write, load_doc
 from sldb.api.documents.transaction_state import active_state
 from sldb.api.rules.rule_writes import refuse_unknown_family
 from sldb.api.stores.open_store import open_store
+from sldb.api.stores.store_fingerprint import require_store_hash
+from sldb.store.io import store_lock
 
 
-def save_document_payload(store: str | Path | None, model_name: str, document_name: str, payload: dict[str, Any], pythonpath: str | None = None, actor: str | None = None) -> DocumentReference:
+def save_document_payload(store: str | Path | None, model_name: str, document_name: str, payload: dict[str, Any], pythonpath: str | None = None, actor: str | None = None, expected_store_hash: str | None = None) -> DocumentReference:
     """Replace a tracked document's content with the Markdown rendered from `payload`.
 
     Args:
@@ -25,6 +27,10 @@ def save_document_payload(store: str | Path | None, model_name: str, document_na
         pythonpath: Directory to import the model module from; the store's project root
             is tried next, since a linked store's models import from where it lives.
         actor: Optional caller label, stamped into the document's provenance block.
+        expected_store_hash: Optional `StoreFingerprint.store_hash` precondition: the write
+            proceeds only while the store root still matches, checked under the store lock
+            (or, inside a `transaction`, within it) before anything is written; a mismatch
+            raises `ConflictError` and writes nothing.
 
     Returns:
         The document written; its `alerts` carry the `on_write` alerts of the write.
@@ -40,6 +46,15 @@ def save_document_payload(store: str | Path | None, model_name: str, document_na
     """
     state = active_state(store)
     location = state.location if state is not None else open_store(store)
+    if expected_store_hash is not None and state is None:
+        with store_lock(location.store_path, wait=True):
+            require_store_hash(location.store_path, expected_store_hash)
+            return _saved(location, model_name, document_name, payload, pythonpath, actor, state)
+    require_store_hash(location.store_path, expected_store_hash)
+    return _saved(location, model_name, document_name, payload, pythonpath, actor, state)
+
+
+def _saved(location: Any, model_name: str, document_name: str, payload: dict[str, Any], pythonpath: str | None, actor: str | None, state: Any) -> DocumentReference:
     idx, m_entry, m_idx = load_model_indexes(location.store_path, location.project_root, model_name)
     doc_entry = load_document_entry(location.store_path, m_entry.name, document_name)
     model_type = model_class(m_entry.model_ref, pythonpath, location.project_root)

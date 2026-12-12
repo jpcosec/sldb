@@ -26,6 +26,7 @@ from sldb.api.documents.batch_report import BatchReport
 from sldb.api.documents.provenance_stamp import pinned_provenance
 from sldb.api.documents.transaction import Transaction, transaction
 from sldb.api.stores.open_store import open_store
+from sldb.api.stores.store_fingerprint import require_store_hash
 from sldb.api.actor import current_actor
 from sldb.store import write_journal
 from sldb.store.io import store_lock
@@ -41,7 +42,7 @@ _APPLY: dict[str, Callable[[Transaction, dict[str, Any]], Any]] = {
 }
 
 
-def plan_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None) -> BatchReport:
+def plan_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None, expected_store_hash: str | None = None) -> BatchReport:
     """Prevalidate `changes` under the lock as `apply_batch` would, and write nothing.
 
     Shape, model, payload round-trip, guards and targets are checked, and the edges the batch
@@ -58,11 +59,12 @@ def plan_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpa
     """
     location = open_store(store)
     with store_lock(location.store_path, wait=True):
+        require_store_hash(location.store_path, expected_store_hash)
         plan = _plan(location, changes, pythonpath)
         return BatchReport(saved=[], applied=False, planned=[c["id"] for c in plan], rejections=batch_edge_violations(location, plan))
 
 
-def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None) -> BatchReport:
+def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None, expected_store_hash: str | None = None) -> BatchReport:
     """Prevalidate `changes` and apply them in one transaction (see the module for a change).
 
     Returns:
@@ -71,24 +73,29 @@ def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonp
 
     Raises:
         SLDBValidationError: A malformed change, or a payload the model rejects (G4).
-        ConflictError: A guard that does not match the document's current state.
+        ConflictError: A guard that does not match the document's current state, or
+            `expected_store_hash` (a `StoreFingerprint.store_hash` read earlier) no
+            longer matches the store root: checked under the store lock, before
+            anything is written, so the rejection is atomic.
         SLDBStoreError: A document or file that exists where it must not, or is missing.
         RollbackError: A failure while applying whose rollback could not restore every file.
     """
     location = open_store(store)
     with store_lock(location.store_path, wait=True):  # guards are checked and writes made under one lock
+        require_store_hash(location.store_path, expected_store_hash)
         with transaction(location.store_path, pythonpath) as tx:
             report = _run(location, tx, changes, pythonpath)
         return _journaled(location, report)
 
 
-def apply_batches(store: str | Path | None, batches: list[list[dict[str, Any]]], pythonpath: str | None = None) -> list[BatchReport]:
+def apply_batches(store: str | Path | None, batches: list[list[dict[str, Any]]], pythonpath: str | None = None, expected_store_hash: str | None = None) -> list[BatchReport]:
     """Apply `batches` one after the other in one transaction under one lock: each batch is
     prevalidated against the state the previous one left, and if any raises, nothing of any
     of them stays written (the exception is `apply_batch`'s). One report per batch, in order.
     This is what lets a chain of inverses touching the same document be checked step by step."""
     location = open_store(store)
     with store_lock(location.store_path, wait=True):
+        require_store_hash(location.store_path, expected_store_hash)
         with transaction(location.store_path, pythonpath) as tx:
             reports = [_run(location, tx, changes, pythonpath) for changes in batches]
         return [_journaled(location, report) for report in reports]

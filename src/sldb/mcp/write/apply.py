@@ -65,7 +65,7 @@ def run_batch(store_path: Path, proposal: Proposal, undo: UndoStack) -> dict[str
     """`apply_batch` on the proposal, answered as applied, stale or refused; an applied
     batch is recorded by `apply_batch` in the store's write journal, which `undo_changes` reads."""
     try:
-        report = api.apply_batch(store_path, [c.batch_form() for c in proposal.changes])
+        report = api.apply_batch(store_path, [c.batch_form() for c in proposal.changes], expected_store_hash=proposal.store_hash)
     except api.ConflictError as error:
         return rejected("stale", f"the store changed after the proposal was made: {error} Read it again and propose anew.", document=error.ref)
     except Exception as error:

@@ -13,7 +13,7 @@ from .fields import query_field_records
 from .flatten import flatten_payload
 from .iter_records import iter_search_records
 from .map_fields import _field_template_line_map, _map_fields_to_sections
-from .matches import search_records, _matches_term
+from .matches import ranked_search_records, search_records, _matches_term
 from .record_filters import RecordFilters
 from .record_serialization import select_keys, serialize_record, serialize_records
 from .resolve import resolve_runtime_doc
@@ -26,6 +26,6 @@ __all__ = [
     "RecordFilters", "RuntimeDocProxy", "SearchRecord", "SectionRecord",
     "ast_for_target", "build_document_ir", "build_store_ast", "extract_sections",
     "flatten_payload", "iter_search_records", "query_field_records",
-    "resolve_runtime_doc", "search_records", "select_keys", "serialize_record",
+    "ranked_search_records", "resolve_runtime_doc", "search_records", "select_keys", "serialize_record",
     "serialize_records",
 ]

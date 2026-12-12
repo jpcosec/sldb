@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from sldb.mcp.mutability import CONTENT
-from sldb.mcp.write.pending import PENDING
-
 
 def level_pending(level: int) -> list[dict[str, str]]:
-    """The missing store-hash precondition, when the batch writes rules."""
-    return [PENDING["store_hash_precondition"]] if level > CONTENT else []
+    """Nothing per level is pending any more: the store-hash precondition the
+    proposal carries is enforced by `apply_batch` itself (under the store
+    lock), at every level, so no answer needs to declare it missing."""
+    return []

@@ -13,6 +13,7 @@ from sldb.api.documents import transaction_ops as ops
 from sldb.api.documents.document_reference import DocumentReference
 from sldb.api.documents.transaction_state import _OPEN, TransactionState, active_state
 from sldb.api.stores.open_store import open_store
+from sldb.api.stores.store_fingerprint import require_store_hash
 from sldb.api.stores.stale_refresh import stale_checked_once
 from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 from sldb.store.io.lock import index_transaction
@@ -22,17 +23,21 @@ __all__ = ["RollbackError", "Transaction", "active_state", "transaction"]
 
 
 @contextmanager
-def transaction(store: str | Path | None = None, pythonpath: str | None = None, *, defer_reindex: bool = False) -> Iterator[Transaction]:
+def transaction(store: str | Path | None = None, pythonpath: str | None = None, *, defer_reindex: bool = False, expected_store_hash: str | None = None) -> Iterator[Transaction]:
     """Open a transaction over a store; nested blocks over the same store join the open one.
 
     Every operation writes immediately and is visible to the next one. If the block raises,
     the outermost transaction restores every file its operations (and its nested blocks')
     touched, then forgets the in-memory caches; a nested block that raises defers to it.
     With `defer_reindex=True`, `on_write` rules and derived index rebuilds run once on commit.
+    With `expected_store_hash` (a `StoreFingerprint.store_hash` read earlier), the outermost
+    block refuses to open — `ConflictError`, nothing written — when the store root has moved.
     """
     state = _join(store, pythonpath, defer_reindex)
     try:
         with stale_checked_once(state.store_path), index_transaction(state.store_path):
+            if state.depth == 1:
+                require_store_hash(state.store_path, expected_store_hash)
             yield Transaction(state)
             if state.depth == 1 and state.defer_reindex:
                 _flush_deferred(state)

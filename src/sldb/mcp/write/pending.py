@@ -8,10 +8,6 @@ PENDING = {
         "what": "a public dry run of apply_batch: propose_changes answers what would be written, but the prevalidation (model round-trip, guards, on_write rules) runs only when apply_changes calls apply_batch",
         "note": "sldb:20261115-022430-suggestion-specir-dry-run-p-blico-de-apply-batch",
     },
-    "store_hash_precondition": {
-        "what": "the store's fingerprint as an atomic precondition of apply_batch (level 2): only the per-document guards protect the apply",
-        "note": "sldb:20261114-074447-suggestion-specir-brechas-api-p-blica-sldb-para-mcp",
-    },
     "guards_in_transaction": {
         "what": "the guards re-checked inside apply_batch's transaction, or a store write lock: a concurrent writer between prevalidation and write is not detected",
         "note": "sldb:20261115-022444-suggestion-specir-guardas-de-apply-batch-bajo-el-cerrojo-del-store",

@@ -1,7 +1,12 @@
 # Selectors: choosing tracked documents by ref, prefix, path, model and predicate
 
 `sldb.api.select_documents(store, selector, expect="many" | "one")` answers which tracked
-documents a selector names. It is node GD23 of the plan `generalizar-desde-deskops`: it absorbs
+documents a selector names. Its text counterpart is `sldb.api.search(store_path, term, ...)`:
+by default (`ranked=True`) the library search orders results by relevance and each result
+carries its `score` (exact value 1.0, then prefix, word-boundary and substring matches;
+regex scores by match position, fuzzy by similarity ratio — see `ranked_search_records`),
+`where` filters without disturbing that order, and `limit` keeps the most relevant.
+`ranked=False` returns the `sldb find` store order with no scores. It is node GD23 of the plan `generalizar-desde-deskops`: it absorbs
 the `resolve_selector` rule deskops kept in its own `desk_paths` (exact name first, then a
 unique prefix, anything else an error that lists the candidates) and gives it to every consumer
 with the other ways sldb already names documents.

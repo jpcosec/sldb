@@ -1294,6 +1294,7 @@ paths = [
   "api/stores/merged_includes.py",
   "api/stores/migrate_hash_names.py",
   "api/stores/rebuild_index.py",
+  "api/stores/recent_writes.py",
   "api/stores/scaffold_report.py",
   "api/stores/scaffold_sources.py",
   "api/stores/scaffold_store.py",

@@ -66,6 +66,17 @@ procedencia; nulo si el lote lo creó) y el hash de contenido que el lote dejó 
 si lo borró), más el lote inverso. No cuenta en el hash del store (`store_index` hashea solo
 documentos).
 
+`sldb.api.recent_writes(store, limit=None, since=None)` expone ese registro como la consulta
+de escrituras recientes del store: un evento por documento tocado, del más nuevo al más viejo,
+con `at` y `by` (el actor del lote), la acción, el `batch_id`, `after_hash` y `reverted_at` si
+el lote fue deshecho. Además reporta escrituras directas (`create_document`,
+`save_document_payload`) desde el bloque de procedencia indexado del documento, solo cuando
+ese sello es más nuevo que todo lote que tocó el documento (si no, el evento del lote ya
+dijo esa escritura). Sin evidencia no hay evento: un documento trackeado a mano no aparece
+hasta que algo lo escriba por la API. Esto no resucita el journal de escrituras sueltas —
+sigue sin registrar cada guardado sin commit fuera de su sello de procedencia — pero da la
+respuesta a «qué cambió últimamente en el store, con fecha y procedencia» sin caminar git.
+
 `sldb.api.undo_batches(store, steps=1, batch_id=None)` revierte los últimos lotes no revertidos,
 del más nuevo al más viejo, en una transacción: si el hash actual de un documento difiere del que
 el lote dejó, `ConflictError` y no escribe nada; `batch_id` solo se acepta si es el último no

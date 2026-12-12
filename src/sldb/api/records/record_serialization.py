@@ -14,6 +14,8 @@ from sldb.api.records.search_record import SearchRecord
 def serialize_record(record: SearchRecord) -> dict[str, Any]:
     """One record as its JSON mapping; doc records also carry their semantic tags."""
     data = record.as_dict()
+    if record.score is not None:
+        data["score"] = record.score
     if record.kind == "doc":
         data["semantic_tags"] = list(record.semantic)
         data["provenance"] = record.provenance
