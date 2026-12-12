@@ -42,4 +42,4 @@ def resolve_view(store: Path | str, spec_ref: str, pythonpath: str | None = None
     sp = docs[spec_ref]["payload"]
     notation_ref = _notation_ref(docs, sp, spec_ref)
     view = resolve_documents(store_path, notation_ref, list(sp.get("nodes") or []), spec_style=sp.get("style"), docs=docs, strict=strict)
-    return {"spec": spec_ref, "title": sp.get("title", ""), "diagram_type": sp.get("diagram_type", ""), **view}
+    return {"spec": spec_ref, "title": sp.get("title", ""), "diagram_type": sp.get("diagram_type", ""), "style": sp.get("style"), **view}

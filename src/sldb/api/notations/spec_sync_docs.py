@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.notations.spec_refs import node_ref, spec_style_kinds
+from sldb.api.notations.spec_sync_constants import _EDGE_COLLECTIONS, _ELEMENT_COLLECTIONS_SYNC
 from sldb.api.notations.sync_report import SyncReport
 
 _CATALOG_KEYS = ("category", "nav", "summary")
@@ -48,6 +49,26 @@ def _relative(spec_path: Path, root: Path) -> str:
         return str(spec_path)
 
 
+def _non_element_data(spec: dict) -> dict[str, Any]:
+    """Las claves de `data:` del spec que no se sincronizan como elementos ni como aristas.
+
+    Esas claves (como `data.entity` de un spec de estados) no tienen otro sitio en el store,
+    asi que se conservan en el campo `data` del `SpecDoc`; las colecciones de elementos y de
+    aristas del tipo de diagrama (y, en una matriz, `views`/`components`) quedan fuera porque
+    ya viajan como `SpecNodeDoc`/`RelationDoc`.
+    """
+    raw = spec.get("data") or {}
+    if not isinstance(raw, dict):
+        return {}
+    diagram_type = str(spec.get("type") or "")
+    consumed = set(_ELEMENT_COLLECTIONS_SYNC.get(diagram_type, ()))
+    if diagram_type == "component_view_matrix":
+        consumed |= {"views", "components"}
+    elif entry := _EDGE_COLLECTIONS.get(diagram_type):
+        consumed.add(entry[0])
+    return {str(key): value for key, value in raw.items() if key not in consumed}
+
+
 def _spec_head(spec: dict, spec_id: str, spec_path: Path, root: Path, text: str) -> dict[str, Any]:
     """Identidad del `SpecDoc`: id, titulo, tipo, version, ruta y hash del YAML."""
     return {
@@ -65,6 +86,7 @@ def upsert_spec_doc(writer: Any, existing: dict, report: SyncReport, source: tup
     payload = {
         **_spec_head(spec, spec_id, spec_path, writer.root, text), "notation": report.notation,
         **{k: str(catalog.get(k) or "") for k in _CATALOG_KEYS}, "style": spec_style_kinds(spec) or None,
+        "data": _non_element_data(spec),
         "nodes": [node_ref(spec_id, el["id"]) for el in elements], "description": str((spec.get("metadata") or {}).get("description") or ""),
     }
     writer.upsert(existing, report, "SpecDoc", spec_id, out / f"{spec_id}.md", payload)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import Field, field_validator
 from sldb.models.structured_doc import StructuredNLDoc
 
@@ -28,6 +30,7 @@ category: ⸢optrev•category⸥
 nav: ⸢optrev•nav⸥
 summary: ⸢optrev•summary⸥
 style: ⸢optrev•style⸥
+data: ⸢optrev•data⸥
 nodes: ⸢rev,list•nodes⸥
 ---
 
@@ -59,6 +62,10 @@ nodes: ⸢rev,list•nodes⸥
         default=None,
         description="`style.kinds` neutral del spec (kind -> fill, stroke, icon): segundo nivel de la precedencia de estilo (glifo > spec > paleta); ausente si el spec no lo declara.",
     )
+    data: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Claves de `data:` del spec que no son elementos ni aristas (p. ej. `data.entity` de un spec de estados); se conservan tal como las declara el spec.",
+    )
     description: str = Field(default="", description="Descripcion del spec (`metadata.description` del YAML).")
 
     @field_validator("notation", "category", "nav", "summary", mode="before")
@@ -66,3 +73,8 @@ nodes: ⸢rev,list•nodes⸥
     def _absent_text(cls, value):
         # un documento escrito antes de que el campo existiera se extrae como None
         return "" if value is None else value
+
+    @field_validator("data", mode="before")
+    @classmethod
+    def _absent_data(cls, value):
+        return {} if value is None else value

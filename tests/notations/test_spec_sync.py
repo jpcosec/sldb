@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, catalog_entries, edge_name, find_store, load_spec, relation_token, spec_edges, spec_elements, to_slash_ref
+from sldb.api.notations import SpecSync, catalog_entries, edge_name, find_store, load_spec, relation_token, resolve_view, spec_edges, spec_elements, to_slash_ref
 from sldb.cli import main
 from sldb.notations.exceptions import NotationMismatchError
 
@@ -114,6 +114,24 @@ def test_sync_writes_spec_nodes_and_edges(project):
         ("contains", "SpecNodeDoc:arq.core"), ("references", "SpecDoc:arq"), ("uses", "SpecNodeDoc:arq.core"),
     ]
     assert ("loads_path", "SpecNodeDoc:arq.renderers") in _rels(sldb_api.edges_from(store, "SpecNodeDoc:arq.core"), "target")
+
+
+def test_sync_preserves_non_element_data_in_spec_doc(project):
+    SpecSync(project / ".sldb").sync(project / "docs" / "flow.yml")
+    flow_doc = yaml.safe_load((project / "docs" / "sldb" / "flow" / "flow.md").read_text(encoding="utf-8").split("---")[1])
+    # `entity` (y el resto de claves que no son elementos ni aristas) se conserva; `states` y
+    # `transitions` ya viajan como nodos y aristas, asi que no se duplican en `data`.
+    assert flow_doc["data"] == {"entity": "Job", "initial": "a"}
+    docs = {f"{d.model_name}:{d.name}": d.payload for d in sldb_api.load_runtime_documents(project / ".sldb", None, include_linked=False)}
+    assert docs["SpecDoc:flow"]["data"] == {"entity": "Job", "initial": "a"}
+
+
+def test_resolve_view_carries_the_spec_doc_style(project):
+    styled = yaml.safe_load(yaml.safe_dump(FLOW))
+    styled["style"] = {"kinds": {"processing": {"fill": "#ffeecc"}}}
+    (project / "docs" / "styled.yml").write_text(yaml.safe_dump(styled), encoding="utf-8")
+    SpecSync(project / ".sldb").sync(project / "docs" / "styled.yml")
+    assert resolve_view(project / ".sldb", "SpecDoc:flow")["style"] == {"processing": {"fill": "#ffeecc"}}
 
 
 def test_refs_across_specs_show_up_as_edges_the_catalog_reads(project):
