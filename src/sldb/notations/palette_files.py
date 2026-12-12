@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from sldb.core.unique_yaml import UniqueKeyLoader
+from sldb.notations.unique_yaml import UniqueKeyLoader
 from sldb.notations.errors.validation_error import ValidationError
 from sldb.notations.palette_checks import check_palette
 from sldb.notations.palette_constants import DEFAULT_PALETTE, PALETTES_DIR

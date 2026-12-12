@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from sldb.core.unique_yaml import UniqueKeyLoader
+from sldb.notations.unique_yaml import UniqueKeyLoader
 from sldb.notations.exceptions import ParseError
 
 

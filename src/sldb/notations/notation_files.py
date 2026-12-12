@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from sldb.core.unique_yaml import UniqueKeyLoader
+from sldb.notations.unique_yaml import UniqueKeyLoader
 from sldb.notations.errors.validation_error import ValidationError
 from sldb.notations.notation_constants import NOTATIONS_DIR
 from sldb.notations.notation_spec import NotationSpec

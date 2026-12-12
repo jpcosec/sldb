@@ -1107,6 +1107,7 @@ paths = [
   "notations/standard_spec.py",
   "notations/styling.py",
   "notations/theme_color.py",
+  "notations/unique_yaml.py",
   "notations/wcag_contrast.py",
   "notations/where_check.py",
 ]
