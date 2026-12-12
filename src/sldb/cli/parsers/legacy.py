@@ -55,3 +55,7 @@ def _compose(s, hidden):
     p.add_argument("--store", help="Store path")
     p.add_argument("-o", "--output", default="-")
     p.add_argument("--format", choices=("markdown", "json", "yaml"), default="markdown")
+    p.add_argument("--section", help="Compose only this section")
+    p.add_argument("--generated-header", action="store_true")
+    p.add_argument("--check", action="store_true")
+    p.add_argument("--render-links", action="store_true")

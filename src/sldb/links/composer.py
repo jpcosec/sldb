@@ -5,7 +5,7 @@ from sldb.store.source_read import read_source_text
 from .parser import LINK_PATTERN
 from .resolver import resolve_link_target
 from .render import render_links
-from .sections import extract_section, split_anchor, strip_frontmatter
+from .sections import extract_section, split_anchor, strip_frontmatter, with_generated_header
 
 def _load(dp: Path, root: bool, section: str | None) -> str | None:
     text = read_source_text(dp)
@@ -30,3 +30,15 @@ def compose_document(dp: Path, sp: Path | None, s: tuple[Path, ...] = (), _root:
     if links_base is not None: text = render_links(text, dp, sp, links_base)
     md = LINK_PATTERN.sub(lambda m: _expand(m, dp, sp, s, tr, un, links_base), text)
     return {"root": dp.stem, "path": str(dp), "markdown": md, "transclusions": sorted(dict.fromkeys(tr)), "unresolved": sorted(dict.fromkeys(un))}
+
+
+def project_document(dp: Path, sp: Path | None, section: str | None = None, links_base: Path | None = None, generated_header: bool = False) -> dict:
+    """Compose one document for projection: only `section` when given, optionally with the
+    generated header. `missing_section` is reported (not raised) when `section` is absent."""
+    res = compose_document(dp, sp, section=section, links_base=links_base)
+    if generated_header and not res.get("missing_section"):
+        res = {**res, "markdown": with_generated_header(res["markdown"], Path(dp).stem)}
+    return res
+
+
+__all__ = ["compose_document", "project_document"]

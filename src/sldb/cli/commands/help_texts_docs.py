@@ -9,7 +9,10 @@ of the model (`--<field> <value>`, list fields repeated), alone or over a payloa
 Markdown file. `docs update` re-renders an already tracked doc with new payload data.
 `docs recover` resolves `[[links]]` and `[predicate:: [[links]]]`. Predicate axes come
 from definitions registered in the selected store. Unregistered predicates use `CUSTOM`.
-`docs compose` expands `![[transclusions]]`. `docs show` and `docs exists` take `alias:ref`
+`docs compose` expands `![[transclusions]]`; `--generated-header` marks the output as
+generated, `--check` exits 1 when the `-o` file differs from the composed result, and
+`--section X` composes only that section of the source, leaving the rest of the
+source document untouched. `docs show` and `docs exists` take `alias:ref`
 for a store linked directly as `alias` (`stores add --name`); `docs exists` reads indexes only
 and exits 0 ok, 1 missing, 2 ambiguous, 5 link-missing or link-broken.
 
