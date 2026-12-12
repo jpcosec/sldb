@@ -22,6 +22,20 @@ def test_scanner_uses_qualified_names_hashes_and_static_imports(tmp_path):
     ]
 
 
+def test_scanner_sees_nested_imports_and_modules_without_symbols(tmp_path):
+    source = tmp_path / "src" / "demo"
+    (source / "pkg").mkdir(parents=True)
+    (source / "pkg" / "__init__.py").write_text("from .impl import Thing\n", encoding="utf-8")
+    (source / "pkg" / "impl.py").write_text("class Thing:\n    pass\n", encoding="utf-8")
+    (source / "mod.py").write_text("def f():\n    import pkg.impl\n    return pkg.impl.Thing\n", encoding="utf-8")
+    records = PythonScanner().scan(tmp_path / "src", "demo", include_modules=True)
+    module = next(item for item in records if item.kind == "Module" and item.module == "demo.demo.pkg")
+    assert (module.qualname, module.imports) == ("", [".impl"])
+    f = next(item for item in records if item.qualname == "f")
+    assert f.imports == ["pkg.impl"]  # the import inside the function, not only module level
+    assert all(item.kind != "Module" for item in PythonScanner().scan(tmp_path / "src", "demo"))  # sync default unchanged
+
+
 def test_rename_candidates_reject_ambiguous_matches(tmp_path):
     path = tmp_path / "old.md"
     payload = PythonSymbolDoc(id="old", system="demo", module="demo", qualname="Old", kind="ClassDef",

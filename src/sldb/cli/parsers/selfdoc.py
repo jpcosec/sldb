@@ -30,6 +30,8 @@ def _options(parser: argparse.ArgumentParser, command: str) -> None:
         _python_options(parser)
         if command != "python-scan":
             _output_options(parser)
+        else:  # scan tracks nothing, but its graph still names a system
+            parser.add_argument("--system", default="sldb", help="Stable lowercase tool identifier")
         return
     _parser_options(parser)
     if command != "scan":
@@ -41,7 +43,7 @@ def _python_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--package", help="Optional package prefix for stable IDs")
     parser.add_argument("--store", help="Store used to anchor source root")
     parser.add_argument("--architecture-spec", help="Explicit spec2viz YAML relative to store root")
-    parser.add_argument("--graph-output", default=".sldb_cache/graphs/python-source.graph.json", help="Source graph (node-link JSON) relative to the project root")
+    parser.add_argument("--graph-output", help="Source graph (node-link JSON) relative to the project root; default .sldb_cache/graphs/python-source.graph.json for sync/check, written by scan only when given")
     parser.add_argument("--kgdb-output", action=_RemovedKgdbFlag, help=argparse.SUPPRESS)
     parser.add_argument("--kgdb-command", action=_RemovedKgdbFlag, help=argparse.SUPPRESS)
 

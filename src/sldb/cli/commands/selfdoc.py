@@ -37,14 +37,18 @@ class SelfdocCLI:
         return self._operate(args, records, store, root, output)
 
     def _python_operate(self, args) -> int:
-        _store, root = documentation_store(args.store)
+        store, root = documentation_store(args.store)
         source = (root / args.source_root).resolve()
         if not source.is_relative_to(root):
             raise ValueError("Python source root must stay within the store project")
-        records = PythonScanner().scan(source, args.package)
         if args.selfdoc_command == "python-scan":
+            records = PythonScanner().scan(source, args.package, include_modules=True)
             selfdoc_python.print_python_records(source, root, records)
+            if getattr(args, "graph_output", None):  # scan only: write the graph, track nothing
+                graph, graph_output = selfdoc_python.python_graph(args, store, root, validate=False)
+                selfdoc_python.write_python_graph(graph, graph_output)
             return 0
+        records = PythonScanner().scan(source, args.package)
         report = self._sync_python_documents(args, root, records)
         return 0 if report.ok else 1
 

@@ -19,6 +19,8 @@ from sldb.selfdoc.python_source_graph import source_snapshot
 from sldb.selfdoc.python_purpose import purpose_conflict
 from sldb.selfdoc.python_source_scan import docstring_survey, metadata_diagnostics, scan_source_facts
 
+DEFAULT_GRAPH_OUTPUT = ".sldb_cache/graphs/python-source.graph.json"
+
 
 def print_python_records(source, root, records) -> None:
     print(json.dumps({"source_root": str(source.relative_to(root)), "symbols": [item.model_dump() for item in records]}, indent=2))
@@ -42,16 +44,21 @@ def _survey(report, metadata: dict) -> None:
     report.unresolved_references = list(metadata.get("unresolved_references", []))
 
 
-def python_graph(args, store, root):
-    output = (root / args.graph_output).resolve()
+def python_graph(args, store, root, validate: bool = True):
+    """The source graph for `--source-root` under `root` (the store's own project, so a sibling
+    repo is scanned through its store). Without validation it is a plain scan artifact: nothing
+    is tracked and the store's registered relation types are not required, so a fresh store
+    can still emit its graph. sync/check keep the validated default."""
+    output = (root / (getattr(args, "graph_output", None) or DEFAULT_GRAPH_OUTPUT)).resolve()
     if not output.is_relative_to(root):
         raise ValueError("The source graph must stay within the store project")
     source = (root / args.source_root).resolve()
     files = scan_source_facts(source, args.package)
-    graph = source_snapshot(files, args.system)
+    graph = source_snapshot(files, getattr(args, "system", None) or "sldb")
     graph["metadata"]["diagnostics"] = metadata_diagnostics(source, files)
     graph["metadata"]["survey"] = docstring_survey(source)
-    validate_source_snapshot(graph, registered_source_relations(store, root))
+    if validate:
+        validate_source_snapshot(graph, registered_source_relations(store, root))
     return graph, output
 
 

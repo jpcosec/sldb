@@ -65,4 +65,4 @@ def _scan_file(path: Path, root: Path, package: str | None) -> dict:
 def _file_fact(visitor: PythonSourceFacts, tree: ast.Module) -> dict:
     return {"module": visitor.module, "id": visitor.module_id, "path": visitor.path, "hash": visitor.digest,
             "metadata": frontmatter(tree), "symbols": visitor.symbols, "imports": visitor.imports,
-            "references": visitor.references, "rebinds": visitor.rebinds}
+            "references": visitor.references, "rebinds": visitor.rebinds, "lazy_bindings": visitor.lazy_bindings}

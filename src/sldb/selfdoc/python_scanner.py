@@ -11,14 +11,24 @@ from .python_symbol import PythonSymbol
 class PythonScanner:
     """Scan Python files into deterministic, qualified symbol facts."""
 
-    def scan(self, source_root: Path, package: str | None = None) -> list[PythonSymbol]:
-        return [symbol for path in sorted(source_root.rglob("*.py")) for symbol in self._file_symbols(path, source_root, package)]
+    def scan(self, source_root: Path, package: str | None = None, include_modules: bool = False) -> list[PythonSymbol]:
+        """Symbols of every file; with `include_modules`, one `Module` record per file first,
+        so a module without definitions (an `__init__` that only re-exports) is visible too.
+        Sync/check keep the default: module records are never materialized as documents."""
+        return [symbol for path in sorted(source_root.rglob("*.py")) for symbol in self._file_symbols(path, source_root, package, include_modules)]
 
-    def _file_symbols(self, path: Path, root: Path, package: str | None) -> list[PythonSymbol]:
+    def _file_symbols(self, path: Path, root: Path, package: str | None, include_modules: bool = False) -> list[PythonSymbol]:
         text = path.read_text(encoding="utf-8")
         module = self._module_name(path, root, package)
         tree = ast.parse(text, filename=str(path))
-        return self._symbols(tree, path, root, module, hashlib.sha256(text.encode()).hexdigest())
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        symbols = self._symbols(tree, path, root, module, digest)
+        return [self._module_symbol(tree, path, root, module, digest, text)] + symbols if include_modules else symbols
+
+    def _module_symbol(self, tree, path, root, module, digest, text) -> PythonSymbol:
+        return PythonSymbol(id=f"python:{module}:", kind="Module", module=module, qualname="",
+            path=str(path.relative_to(root)), line_start=1, line_end=max(len(text.splitlines()), 1), signature=None,
+            docstring=ast.get_docstring(tree), source_sha256=digest, imports=self._imports(tree))
 
     def _module_name(self, path: Path, root: Path, package: str | None) -> str:
         parts = list(path.relative_to(root).with_suffix("").parts)
@@ -48,7 +58,8 @@ class PythonScanner:
         return f"{node.name}({ast.unparse(node.args)})"
 
     def _imports(self, tree) -> list[str]:
-        return sorted({self._import_name(node) for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))})
+        """Every import in the file, nested ones included (inside functions, classes, `if`/`try`)."""
+        return sorted({self._import_name(node) for node in ast.walk(tree) if isinstance(node, (ast.Import, ast.ImportFrom))})
 
     def _import_name(self, node) -> str:
         if isinstance(node, ast.Import): return ",".join(alias.name for alias in node.names)
