@@ -27,6 +27,7 @@ Commands
 - `sldb validate <model-ref> --data <json-or-yaml>`
 - `sldb validate <model-ref> --input <markdown> --pythonpath <project-path>`
 - `sldb init [path]`
+- Si escribiste el Markdown a mano, `sldb docs track <ruta> --model <M> --canonical` lo lleva al render canónico y muestra el diff.
 
 Python marker modes
 - Safe mode is the default; `py` markers stay literal and are not evaluated

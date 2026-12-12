@@ -40,10 +40,12 @@ class DocCLI:
         return 0
 
     def track(self, args: Any) -> int:
+        if getattr(args, "glob", None) and getattr(args, "canonical", False): raise SLDBError("docs track --canonical cannot be combined with --glob.")
         if getattr(args, "glob", None): return track_glob(args)
         if not args.path: raise SLDBError("docs track needs a path or --glob.")
-        tracked = track_document_file(args.store, args.model, args.path, args.name, args.pythonpath, args.force, reindex=getattr(args, "reindex", False))
+        tracked = track_document_file(args.store, args.model, args.path, args.name, args.pythonpath, args.force, reindex=getattr(args, "reindex", False), canonical=getattr(args, "canonical", False))
         print(f"Tracked '{tracked.name}'")
+        if getattr(args, "canonical", False): print(tracked.canonical_diff or "already canonical")
         return 0
 
     def update(self, args: Any) -> int:

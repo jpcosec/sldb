@@ -3,6 +3,7 @@
 from __future__ import annotations
 from sldb.api.stores.declaration_sync import declare_tracked, project_relative
 
+import difflib
 from pathlib import Path
 
 from sldb.api.documents.document_reference import DocumentReference
@@ -14,12 +15,12 @@ from sldb.api.documents.frontmatter_keys import refuse_undeclared_frontmatter
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.open_store import open_store
 from sldb.core.exceptions import SLDBError, SLDBValidationError
-from sldb.runtime.validation import validate_model_input_roundtrip
+from sldb.runtime.validation import extract_model_data, render_model_markdown, validate_model_input_roundtrip
 from sldb.store.ops import track_document
 from sldb.store.source_read import read_source_text, refuse_unreadable
 
 
-def track_document_file(store: str | Path | None, model_name: str, path: str | Path, name: str | None = None, pythonpath: str | None = None, force: bool = False, actor: str | None = None, reindex: bool = False) -> DocumentReference:
+def track_document_file(store: str | Path | None, model_name: str, path: str | Path, name: str | None = None, pythonpath: str | None = None, force: bool = False, actor: str | None = None, reindex: bool = False, canonical: bool = False) -> DocumentReference:
     """Index a Markdown file as a document of a model.
 
     Args:
@@ -36,6 +37,11 @@ def track_document_file(store: str | Path | None, model_name: str, path: str | P
             file), but the file is validated as in a normal track; if it does not validate the error is
             raised and the index is left as it was. On an untracked document it behaves as track. Not
             combinable with `force`.
+        canonical: Extract the payload from the file as written, render it canonically, validate the
+            canonical text and, only if everything passes, rewrite the file with the render before
+            tracking it; the unified diff between the original and the render comes back in the
+            returned reference's `canonical_diff`. A payload that cannot be extracted refuses the
+            track and writes nothing.
 
     Returns:
         The tracked document.
@@ -53,10 +59,15 @@ def track_document_file(store: str | Path | None, model_name: str, path: str | P
     doc_path = _resolve_path(path, location.project_root)
     doc_name = name or doc_path.stem
     text = read_source_text(doc_path)
+    canonical_diff = ""
+    if canonical:
+        text, canonical_diff = _canonical_text(registered.model_type, registered.entry.name, text, doc_path)
     _refuse_unfit(registered.model_type, text, doc_name, location.store_path) if not force else None
     check_entering_text(location.store_path, registered.model_type, registered.entry.name, doc_name, text, force)
+    if canonical and canonical_diff:
+        doc_path.write_text(text, encoding="utf-8")
     _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath, force or reindex)
-    return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path)
+    return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path, canonical_diff=canonical_diff)
 
 
 def _refuse_both(force: bool, reindex: bool) -> None:
@@ -74,6 +85,22 @@ def _resolve_path(raw: str | Path, root: Path) -> Path:
 def _track(sp: Path, root: Path, registered, doc_path: Path, doc_name: str, pythonpath: str | None, force: bool) -> None:
     track_document(sp, root, registered.store_index, registered.model_type, registered.entry, doc_path, doc_name, resolve_model_ref, pythonpath, force)
     declare_tracked(sp, root, registered.entry.name, project_relative(root, doc_path), doc_name)
+
+
+def _canonical_text(model_type: type, model_name: str, text: str, doc_path: Path) -> tuple[str, str]:
+    """The canonical render of the payload extracted from `text`, and the unified diff against it.
+
+    Extraction runs on the original hand-written text; an unextractable payload refuses here,
+    before anything is written. Validation of the render happens in `_refuse_unfit`, also before
+    the caller rewrites the file.
+    """
+    try:
+        payload = extract_model_data(model_type, text)
+    except Exception as exc:  # noqa: BLE001 - the CLI reports the extraction failure as the refusal
+        raise SLDBValidationError(f"error: cannot extract {doc_path} as {model_name}: {exc}") from exc
+    rendered = render_model_markdown(model_type, payload)
+    diff = "".join(difflib.unified_diff(text.splitlines(keepends=True), rendered.splitlines(keepends=True), fromfile=str(doc_path), tofile=f"{doc_path} (canonical)"))
+    return rendered, diff
 
 
 def _refuse_unfit(model_type: type, text: str, doc_name: str, store_path: Path) -> None:

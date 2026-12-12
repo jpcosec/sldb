@@ -1684,3 +1684,91 @@ def test_fields_update_and_append_accept_format(tmp_path, capsys):
     assert "saved: true" in capsys.readouterr().out
 
 
+def _roadmap_handwritten_variant(pythonpath: str) -> tuple[str, str]:
+    """(canonical, variante): una variante del render que extrae el mismo payload y que un track
+    sin --canonical rechaza hoy. La línea en blanco y los espacios de más pasan el round-trip
+    render_validity actual, así que la variante útil es la que suma un encabezado no declarado:
+    extrae igual, `_refuse_unfit` la rechaza por ruido estructural y el render canónico la descarta."""
+    import importlib.util
+
+    from sldb.api.documents.refuse_structural_noise import refuse_structural_noise
+    from sldb.runtime.validation import extract_model_data, render_model_markdown
+
+    spec = importlib.util.spec_from_file_location("cli_v2_models", Path(pythonpath) / "cli_v2_models.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["cli_v2_models"] = module
+    spec.loader.exec_module(module)
+    payload = {"title": "Roadmap", "status": "draft", "tasks": ["Ship CLI", "Write docs"], "semantic_tags": ["project.sldb.database"]}
+    canonical = render_model_markdown(module.RoadmapDoc, payload)
+    candidates = [
+        canonical.replace("\n## Semantic Tags", "\n\n## Semantic Tags", 1),
+        canonical.replace("Status: draft\n", "Status: draft  \n", 1),
+        canonical.replace("- Ship CLI", "* Ship CLI", 1),
+        canonical.replace("\n## Semantic Tags", "\n\n## Notas\n\ntexto libre\n\n## Semantic Tags", 1),
+    ]
+    for variant in candidates:
+        if variant == canonical:
+            continue
+        try:
+            extracted = extract_model_data(module.RoadmapDoc, variant)
+        except Exception:  # noqa: BLE001 - una variante que no extrae no sirve para este test
+            continue
+        if extracted != payload:
+            continue
+        try:
+            refuse_structural_noise(module.RoadmapDoc, variant, "handwritten")
+        except Exception:  # noqa: BLE001 - solo sirve una variante que el track de hoy rechaza
+            return canonical, variant
+    raise AssertionError("ninguna variante no canónica extrae el payload de RoadmapDoc y es rechazada hoy")
+
+
+def _track_args(path: Path, store: Path, pythonpath: str, *extra: str) -> list[str]:
+    return ["docs", "track", str(path), "--model", "RoadmapDoc", "--store", str(store), "--pythonpath", pythonpath, *extra]
+
+
+def test_docs_track_canonical_rewrites_a_hand_written_file_and_prints_the_diff(tmp_path, capsys):
+    store, pythonpath = _setup_store(tmp_path)
+    canonical, variant = _roadmap_handwritten_variant(pythonpath)
+    target = store.parent / "handwritten.md"
+    target.write_text(variant, encoding="utf-8")
+    capsys.readouterr()
+    assert cli_main(_track_args(target, store, pythonpath, "--canonical")) == 0
+    out = capsys.readouterr().out
+    assert "(canonical)" in out and "@@" in out
+    assert target.read_text(encoding="utf-8") == canonical
+
+
+def test_docs_track_canonical_refuses_an_unextractable_file_and_leaves_it_intact(tmp_path, capsys):
+    store, pythonpath = _setup_store(tmp_path)
+    target = store.parent / "handwritten.md"
+    original = "esto no es un roadmap\n"
+    target.write_text(original, encoding="utf-8")
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as exc:
+        cli_main(_track_args(target, store, pythonpath, "--canonical"))
+    assert "cannot extract" in str(exc.value.code) and "RoadmapDoc" in str(exc.value.code)
+    assert target.read_text(encoding="utf-8") == original
+
+
+def test_docs_track_without_canonical_rejects_the_same_hand_written_file(tmp_path, capsys):
+    store, pythonpath = _setup_store(tmp_path)
+    _, variant = _roadmap_handwritten_variant(pythonpath)
+    target = store.parent / "handwritten.md"
+    target.write_text(variant, encoding="utf-8")
+    capsys.readouterr()
+    with pytest.raises(SystemExit):
+        cli_main(_track_args(target, store, pythonpath))
+    assert target.read_text(encoding="utf-8") == variant
+
+
+def test_docs_track_canonical_on_an_already_canonical_file(tmp_path, capsys):
+    store, pythonpath = _setup_store(tmp_path)
+    canonical, _ = _roadmap_handwritten_variant(pythonpath)
+    target = store.parent / "handwritten.md"
+    target.write_text(canonical, encoding="utf-8")
+    capsys.readouterr()
+    assert cli_main(_track_args(target, store, pythonpath, "--canonical")) == 0
+    assert "already canonical" in capsys.readouterr().out
+    assert target.read_text(encoding="utf-8") == canonical
+
+
