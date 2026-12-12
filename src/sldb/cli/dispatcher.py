@@ -84,8 +84,11 @@ class CLI:
         return False
 
     def _parse_args(self, argv: Any) -> Any:
+        from sldb.cli.commands.docs_create_flags import expand_docs_create_flags
+        expanded = expand_docs_create_flags(argv)
+        if isinstance(expanded, int): return expanded
         parser = build_parser()
-        try: return parse_reporting_subcommand(parser, argv)
+        try: return parse_reporting_subcommand(parser, expanded if expanded is not None else argv)
         except SystemExit as e: return e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
 
     def _dispatch(self, args: Any) -> int:

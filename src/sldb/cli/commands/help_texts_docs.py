@@ -3,7 +3,9 @@ DOCS_HELP = """sldb docs
 Document lifecycle commands.
 
 `docs create` renders a new Markdown file from a registered model plus inline YAML/JSON
-or a YAML/JSON file, then tracks it. `docs track` validates and registers an existing
+or a YAML/JSON file, then tracks it. A payload may also be given as one flag per field
+of the model (`--<field> <value>`, list fields repeated), alone or over a payload;
+`docs create --model M --help` lists M's fields with their defaults and patterns. `docs track` validates and registers an existing
 Markdown file. `docs update` re-renders an already tracked doc with new payload data.
 `docs recover` resolves `[[links]]` and `[predicate:: [[links]]]`. Predicate axes come
 from definitions registered in the selected store. Unregistered predicates use `CUSTOM`.
@@ -13,6 +15,7 @@ and exits 0 ok, 1 missing, 2 ambiguous, 5 link-missing or link-broken.
 
 Examples:
   sldb docs create --model Book -o docs/book.md data.yaml
+  sldb docs create --model Book -o docs/book.md --title "My book" --status draft
   sldb docs track docs/book.md --model Book
   sldb docs update my-book '{"title":"Updated"}'
   sldb docs show my-book

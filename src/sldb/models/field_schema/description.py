@@ -16,3 +16,5 @@ class FieldDescription(BaseModel):
     enum: list[Any] | None = Field(default=None, description="Allowed values for enum kinds; None when the field is not an enumeration.")
     annotation: str = Field(description="Name of the declared annotation, Optional wrappers included.")
     description: str = Field(description="The field's declared description; empty when it has none.")
+    default: Any = Field(default=None, description="The field's declared default value (a default_factory is called); None when the field is required or its default is None.")
+    pattern: str | None = Field(default=None, description="The regex pattern the field declares, if any; None when it has none.")

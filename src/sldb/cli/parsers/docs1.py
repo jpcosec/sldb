@@ -10,10 +10,10 @@ def add_docs_group(s: argparse._SubParsersAction) -> None:
     _add_docs_part2(sub)
 
 def _create(s):
-    a = s.add_parser("create", help="Create and track document.")
+    a = s.add_parser("create", help="Create and track document.", epilog="A payload file or inline YAML/JSON may be replaced by one flag per field of --model (e.g. --title 'My doc' --status draft), optionally mixed with a payload that the flags complete or override; list fields are repeated. --model, -o/--output, --name, --store and --pythonpath keep their own meaning. `docs create --model M --store S --pythonpath P --help` lists the fields of M with their defaults and patterns.")
     a.add_argument("--model", required=True)
     a.add_argument("-o", "--output", required=True)
-    a.add_argument("payload", help="Data file or inline YAML/JSON")
+    a.add_argument("payload", help="Data file or inline YAML/JSON; optional when per-field --<field> flags carry the values")
     a.add_argument("--name", help="Doc name")
     a.add_argument("--store", help="Store path")
     a.add_argument("--pythonpath", help="Project path")
