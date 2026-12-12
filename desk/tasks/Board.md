@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T04:08:20Z'
+  at: '2026-12-12T04:27:40Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -39,7 +39,6 @@ tasks:
 - desk/tasks/task-los-modelos-de-sldb-declaran-patron-de-ruta-y-cardinalidad-serve-los-expone-por-modelo-y-post-save-c.md
 - desk/tasks/task-una-tabla-vacia-no-renderiza-fila-ni-extrae-dato-y-el-marcador-rev-dict-con-un-basemodel-no-da-el-wa.md
 - desk/tasks/task-fields-update-repara-un-documento-hoy-invalido-cuando-la-escritura-lo-deja-valido.md
-- desk/tasks/task-los-facts-de-handler-jsx-traen-los-atributos-estaticos-del-elemento-data-testid-aria-label-role-name.md
 - desk/tasks/task-en-un-componente-con-varios-handlers-en-linea-cada-handler-jsx-nombra-las-llamadas-que-son-suyas.md
 - desk/tasks/task-el-listado-de-specs-y-vistas-de-sldb-serve-trae-la-cobertura-de-atomos-de-cada-una.md
 - desk/tasks/task-sldb-serve-devuelve-de-un-codeanchordoc-las-lineas-de-su-fragmento-y-su-estado-intact-changed-o-lost.md
@@ -136,7 +135,6 @@ _Generated from the task references above._
 - Los modelos de sldb declaran patron de ruta y cardinalidad, serve los expone por modelo y POST /save create acepta path [draft] - Un atributo de clase documentado declara en el modelo el patron de ruta y la cardinalidad; un endpoint de serve los expone por modelo; POST /save con action create acepta path y respeta el patron.
 - Una tabla vacia no renderiza fila ni extrae dato, y el marcador rev,dict con un BaseModel no da el warning falso [draft] - Render y extract de tablas vacias no inventan fila ni dato, y resolver rev,dict sobre un BaseModel no emite el warning falso.
 - fields update repara un documento hoy invalido cuando la escritura lo deja valido [draft] - fields update valida el resultado de la escritura, no el estado previo: puede escribir un campo en un documento invalido si con eso queda valido.
-- Los facts de handler JSX traen los atributos estaticos del elemento: data-testid, aria-label, role, name y type [draft] - Que cada handler JSX de code_facts lleve los atributos literales de su elemento, para derivar un localizador.
 - En un componente con varios handlers en linea, cada handler JSX nombra las llamadas que son suyas [draft] - Que code_facts diga que llamadas pertenecen a cada handler en linea, no solo la primera.
 - El listado de specs y vistas de sldb serve trae la cobertura de atomos de cada una [draft] - Que cada entrada de /notations (specs) y /views traiga covered y total de atomos, calculados por sldb.
 - sldb serve devuelve de un CodeAnchorDoc las lineas de su fragmento y su estado intact, changed o lost [draft] - Una ruta GET de solo lectura que, dado un anchor, devuelva ruta, rango, lineas del fragmento con contexto y su estado.
