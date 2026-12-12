@@ -62,12 +62,26 @@ from sldb.models.notation.diagram_specs.reflection.enforcement_fact import Enfor
 from sldb.models.notation.diagram_specs.loader.any_diagram import AnyDiagram
 from sldb.models.notation.diagram_specs.catalog.diagram_store_envelope import DiagramStoreEnvelope
 from sldb.notations import AmbiguousPathError, NotationError, UnknownNotationError, UnknownReferenceError
-from sldb.notations.notation_constants import DEFAULT_NOTATIONS
+from sldb.notations.notation_constants import DEFAULT_NOTATIONS, SHAPES
+from sldb.notations.notation_spec import NotationSpec
+from sldb.notations.palette_spec import PaletteSpec
+from sldb.notations.notation_files import load_notation
+from sldb.notations.notation_palette import notation_palette
+from sldb.notations.palette_checks import check_palette
+from sldb.notations.wcag_contrast import contrast
+from sldb.notations.color_resolution import resolve_color
+from sldb.notations.errors.validation_error import ValidationError
+from sldb.notations.errors.invalid_color_error import InvalidColorError
+from sldb.notations.errors.unknown_icon_error import UnknownIconError
+from sldb.notations.errors.unknown_kind_error import UnknownKindError
+from sldb.notations.errors.unknown_shape_error import UnknownShapeError
 from sldb.notations.notation_files import builtin_notations
 from sldb.notations.palette_files import load_palette
 from sldb.notations.styling import resolve_style
 
 __all__ = [
+    "SHAPES", "NotationSpec", "PaletteSpec", "load_notation", "notation_palette", "check_palette", "contrast", "resolve_color",
+    "ValidationError", "InvalidColorError", "UnknownIconError", "UnknownKindError", "UnknownShapeError",
     "resolve_view",
     "resolve_documents",
     "evaluate_projection_view",

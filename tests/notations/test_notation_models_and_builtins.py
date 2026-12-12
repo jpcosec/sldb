@@ -486,3 +486,14 @@ def test_api_notations_exports():
     for name, (exported_obj, original_obj) in exported.items():
         assert name in api_notations.__all__, name
         assert exported_obj is original_obj, name
+
+
+def test_api_notations_exports_the_notation_files_palettes_and_errors():
+    """What specIR's notation styling imports, reachable from the public door."""
+    import sldb.api.notations as door
+    import sldb.notations as inner
+
+    names = ["SHAPES", "NotationSpec", "PaletteSpec", "load_notation", "notation_palette", "check_palette", "contrast", "resolve_color",
+             "ValidationError", "InvalidColorError", "UnknownIconError", "UnknownKindError", "UnknownShapeError"]
+    assert [n for n in names if getattr(door, n, None) is not getattr(inner, n)] == []
+    assert set(names) <= set(door.__all__)
