@@ -7,6 +7,7 @@ from typing import Any
 
 from sldb.cli.commands.fields_save import save_payload
 from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.api.stores.doc_ref import matches_doc_ref
 from sldb.store.query import load_runtime_documents
 
 
@@ -29,5 +30,10 @@ def ensure_save_request(doc_name: Any, payload: Any) -> None:
 
 
 def find_runtime_document(store_path: Path, pythonpath: str, doc_name: str) -> Any:
+    """The document `doc_name` names: bare name, tracked path or `Model/name`.
+
+    The qualified form is what disambiguates two homonyms in different
+    models; a bare name keeps the historical first-match behaviour.
+    """
     docs = load_runtime_documents(store_path, resolve_model_ref, pythonpath)
-    return next((doc for doc in docs if doc.name == doc_name), None)
+    return next((doc for doc in docs if matches_doc_ref(doc_name, doc.name, doc.path, doc.model_name)), None)

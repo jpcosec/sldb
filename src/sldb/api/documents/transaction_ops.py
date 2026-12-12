@@ -26,9 +26,10 @@ from sldb.store.source_guard import read_source_bytes, write_source_bytes
 
 def create(state: TransactionState, model: str, name: str, payload: dict[str, Any], path: str | Path | None) -> DocumentReference:
     registered = load_registered_model(state.store_path, model, state.pythonpath).entry.name
-    target = state.inside(path) if path is not None else default_document_path(state.store_path, state.root, registered, name)
-    _remember(state, registered, name, target)
-    return create_document(state.store_path, model, target, payload, name, state.pythonpath)
+    bare = _bare_name(registered, name)
+    target = state.inside(path) if path is not None else default_document_path(state.store_path, state.root, registered, bare)
+    _remember(state, registered, bare, target)
+    return create_document(state.store_path, model, target, payload, bare, state.pythonpath)
 
 
 def update(state: TransactionState, ref: str, payload: dict[str, Any], expected_source_hash: str | None, expected: Any) -> DocumentReference:
@@ -41,7 +42,8 @@ def update(state: TransactionState, ref: str, payload: dict[str, Any], expected_
 def delete(state: TransactionState, ref: str) -> DocumentReference:
     m_entry, doc = _found(state, ref)
     _remember(state, m_entry.name, doc.name, state.root / doc.path)
-    return delete_document(state.store_path, doc.name, state.pythonpath)
+    # By path, not bare name: a homonym in another model must not be the one deleted.
+    return delete_document(state.store_path, doc.path, state.pythonpath)
 
 
 def move(state: TransactionState, ref: str, new_path: str | Path) -> DocumentReference:
@@ -49,20 +51,21 @@ def move(state: TransactionState, ref: str, new_path: str | Path) -> DocumentRef
     target = state.inside(new_path)
     _remember(state, m_entry.name, doc.name, state.root / doc.path)
     state.remember([target])
-    return move_document(state.store_path, doc.name, target, state.pythonpath)
+    return move_document(state.store_path, doc.path, target, state.pythonpath)
 
 
 def track(state: TransactionState, path: str | Path, model: str, name: str | None) -> DocumentReference:
     target = state.inside(path)
     registered = load_registered_model(state.store_path, model, state.pythonpath).entry.name
-    _remember(state, registered, name or target.stem, None)
-    return track_document_file(state.store_path, model, target, name, state.pythonpath)
+    bare = _bare_name(registered, name) if name is not None else None
+    _remember(state, registered, bare or target.stem, None)
+    return track_document_file(state.store_path, model, target, bare, state.pythonpath)
 
 
 def untrack(state: TransactionState, ref: str) -> DocumentReference:
     m_entry, doc = _found(state, ref)
     _remember(state, m_entry.name, doc.name, None)
-    return untrack_document(state.store_path, doc.name, state.pythonpath)
+    return untrack_document(state.store_path, doc.path, state.pythonpath)
 
 
 def write_file(state: TransactionState, path: str | Path, data: bytes, expected_sha256: str | None) -> Path:
@@ -88,6 +91,16 @@ def record(state: TransactionState, path: str | Path) -> Path:
 def _found(state: TransactionState, ref: str) -> tuple[Any, Any]:
     m_entry, _, doc = find_doc(state.store_path, state.root, load_store_index(state.store_path), ref)
     return m_entry, doc
+
+
+def _bare_name(model: str, name: str) -> str:
+    """`name` without a leading `Model/` selector prefix for `model`, when present.
+
+    A batch may address a tracked document as `Model/name` (and its inverse
+    recreates it under that id), but a created/tracked document's name is bare.
+    """
+    prefix = f"{model}/"
+    return name[len(prefix):] if name.startswith(prefix) else name
 
 
 def _remember(state: TransactionState, model: str, name: str, doc_path: Path | None) -> None:

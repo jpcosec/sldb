@@ -9,6 +9,7 @@ nothing is saved partially any more. Nothing of the store is reimplemented here.
 from __future__ import annotations
 
 import threading
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -36,11 +37,29 @@ def batch_save(request: dict[str, Any], store_path: Path, project_root: Path, py
     if not batch_shape(request):
         return bad("Lista de cambios inválida.")
     docs = load_runtime_documents(store_path, resolve_model_ref, pythonpath)
-    current = {doc.name: doc for doc in docs}
+    current = current_by_selector(docs)
     prepared, error = prepare_batch(request["changes"], current, docs, store_path, project_root, pythonpath)
     if error is not None:
         return error
     return apply_prepared(prepared, store_path, pythonpath)
+
+
+def current_by_selector(docs: list[Any]) -> dict[str, Any]:
+    """Live documents keyed by every id a change may carry.
+
+    `Model/name` (and the tracked path) always resolve; the bare name only
+    when a single model holds it, so two homonyms never collapse onto the
+    first one loaded. A change naming a bare homonym then finds nothing
+    here and is rejected as stale instead of writing the wrong document.
+    """
+    counts = Counter(doc.name for doc in docs)
+    current: dict[str, Any] = {}
+    for doc in docs:
+        current[f"{doc.model_name}/{doc.name}"] = doc
+        current[doc.path] = doc
+        if counts[doc.name] == 1:
+            current[doc.name] = doc
+    return current
 
 
 def batch_shape(request: dict[str, Any]) -> bool:
@@ -62,7 +81,11 @@ def prepare_step(change: Any, seen: set[str], current: dict[str, Any], docs: lis
     name, error = change_name(change, seen)
     if error is not None:
         return None, error
-    seen.add(name)
+    existing = current.get(name)
+    canonical = f"{existing.model_name}/{existing.name}" if existing is not None else name
+    if canonical in seen:
+        return None, bad("Identificador duplicado o inválido.")
+    seen.add(canonical)
     path, error = prevalidate(change, name, current, docs, store_path, project_root, pythonpath)
     if error is not None:
         return None, error

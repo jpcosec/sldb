@@ -21,14 +21,25 @@ from sldb.store.models.store_index import StoreIndex
 def find_doc(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, ModelsIndex, DocumentEntry]:
     """The model entry, models index and document entry of a tracked document.
 
-    `doc_ref` is usually a name: one cheap shard check per model. A path may be given as the
-    store recorded it (relative to the project root) or absolute. Falling back to a match
+    `doc_ref` is usually a name: one cheap shard check per model. It may also be
+    `Model/name`, which restricts the check to that model so two homonyms in
+    different models resolve each to its own; only when the prefix names a
+    registered model is it read as a selector, so a tracked path keeps
+    resolving as before. A path may be given as the store recorded it
+    (relative to the project root) or absolute. Falling back to a match
     by path uses this operation's own cached entries (PLAN 15 capa 8: a doc found by name
     never pays for that; a fallback within an already-composed operation pays nothing new).
 
     Raises:
         SLDBError: When no model tracks a document with that name or path.
     """
+    scoped = _model_scoped(idx, doc_ref)
+    if scoped is not None:
+        m_entry, bare = scoped
+        if (doc := load_document_shard(documents_shard_path(sp, m_entry.name, bare))) is not None:
+            return m_entry, load_models_index(root / m_entry.models_index), doc
+        # No shard under that model: fall through so a tracked path whose
+        # first segment happens to name a model still resolves by path.
     for m_entry in idx.models:
         if (doc := load_document_shard(documents_shard_path(sp, m_entry.name, doc_ref))) is not None:
             return m_entry, load_models_index(root / m_entry.models_index), doc
@@ -37,6 +48,15 @@ def find_doc(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[Model
         if doc := next((d for d in documents_hash.entries_of(sp, m_entry.name) if d.path == recorded), None):
             return m_entry, load_models_index(root / m_entry.models_index), doc
     raise SLDBError(f"Doc '{doc_ref}' not found.")
+
+
+def _model_scoped(idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, str] | None:
+    """(`Model/name` -> (that model's entry, bare name)) when the prefix is a registered model."""
+    model, separator, bare = doc_ref.partition("/")
+    if not separator or not bare:
+        return None
+    entry = next((m for m in idx.models if m.name == model), None)
+    return (entry, bare) if entry is not None else None
 
 
 def _as_recorded(root: Path, doc_ref: str) -> str:

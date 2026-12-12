@@ -39,7 +39,7 @@ def move_document(store: str | Path | None, ref: str, new_path: str | Path, pyth
     location = open_store(store)
     m_entry, _, doc = find_doc(location.store_path, location.project_root, load_store_index(location.store_path), ref)
     target = _destination(location.project_root, new_path)
-    untracked = untrack_document(location.store_path, doc.name, pythonpath)
+    untracked = untrack_document(location.store_path, doc.path, pythonpath)
     relocate_file(untracked.path, target)
     return track_document_file(location.store_path, m_entry.name, target, doc.name, pythonpath, force=True)
 
