@@ -3700,7 +3700,6 @@ include:
   - desk/tasks/task-reindexar-los-tags-semanticos-de-un-modelo-cuando-cambia-su-semantics.md
   - desk/tasks/task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si.md
   - desk/tasks/task-una-ruta-de-archivo-versionado-puede-ser-extremo-de-un-relationdoc-file-path.md
-  - desk/tasks/task-sldb-notations-validate-rechaza-un-yaml-con-una-clave-duplicada-en-vez-de-quedarse-con-la-ultima.md
   - desk/tasks/task-start-y-end-son-opcionales-en-las-specs-de-actividad-diagramas-que-son-un-lazo.md
   - desk/tasks/task-el-error-de-builtin-tag-namespace-nombra-el-comando-para-declarar-el-namespace-y-store-yaml-marca-ta.md
   - desk/tasks/task-los-nodos-de-componentes-aceptan-un-campo-propio-partition-o-x-que-layout-by-puede-leer.md

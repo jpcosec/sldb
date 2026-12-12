@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T00:04:17Z'
+  at: '2026-12-12T01:01:31Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -61,7 +61,6 @@ tasks:
 - desk/tasks/task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si.md
 - desk/tasks/task-una-ruta-de-archivo-versionado-puede-ser-extremo-de-un-relationdoc-file-path.md
 - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
-- desk/tasks/task-sldb-notations-validate-rechaza-un-yaml-con-una-clave-duplicada-en-vez-de-quedarse-con-la-ultima.md
 - desk/tasks/task-start-y-end-son-opcionales-en-las-specs-de-actividad-diagramas-que-son-un-lazo.md
 - desk/tasks/task-el-error-de-builtin-tag-namespace-nombra-el-comando-para-declarar-el-namespace-y-store-yaml-marca-ta.md
 - desk/tasks/task-los-nodos-de-componentes-aceptan-un-campo-propio-partition-o-x-que-layout-by-puede-leer.md
@@ -166,7 +165,6 @@ _Generated from the task references above._
 - selfdoc python-scan ve módulos sin símbolos, imports anidados y reexportes, y puede emitir el grafo sin trackear [draft] - python-scan incluye nodos de módulo para todo .py aunque no tenga símbolos, ve imports anidados, resuelve reexportes (incluidos los perezosos por mapa de nombres) y acepta --graph-output sin trackear, con repos hermanos vía su propio store.
 - Una ruta de archivo versionado puede ser extremo de un RelationDoc (file:<path>) [draft] - Existe un tipo de nodo para archivos versionados (p. ej. file:<path>) válido como extremo de RelationDoc, o la forma que sldb prefiera para colgar una arista de un archivo del repo, y edges check deja de marcar esas citas como inválidas.
 - El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
-- sldb notations validate rechaza un YAML con una clave duplicada en vez de quedarse con la última [draft] - notations validate (y la carga de specs y paletas) falla ante una clave duplicada en cualquier mapa del YAML, con la clave nombrada en el error.
 - start y end son opcionales en las specs de actividad (diagramas que son un lazo) [draft] - Una spec de actividad sin start ni end valida; al sincronizar no se marca initial ni final, y el layout toma como raíces los pasos sin entradas.
 - El error de builtin:tag_namespace nombra el comando para declarar el namespace y store.yaml marca tag_namespaces como derivado [draft] - El mensaje de la regla sugiere `deskops atoms add-namespace <ns>` y store.yaml declara tag_namespaces como derivado de desk/atoms/tag-namespaces.yaml.
 - Los nodos de componentes aceptan un campo propio (partition o x-…) que layout.by puede leer [draft] - Un nodo de componentes puede declarar partition (o campos x-… como StepModel) y ese dato llega al SpecNodeDoc para que layout.by lo lea.
