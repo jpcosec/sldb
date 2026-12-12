@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 from sldb.api import evaluate_projection_view, list_projection_views, save_projection_view
-from sldb.cli.serve.notations_payloads import JsonDict, attempt
+from sldb.cli.serve.notations_payloads import JsonDict, attempt, views_with_coverage
 from sldb.cli.serve.params import query_params
 from sldb.cli.serve.responses import read_json_body
 
@@ -17,8 +17,9 @@ def _strict(value: object) -> bool:
 
 
 def list_views_payload(handler: BaseHTTPRequestHandler, store_path: Path, pythonpath: str) -> tuple[JsonDict, int]:
-    """The projection views in the store."""
-    return {"ok": True, "views": list_projection_views(store_path, pythonpath)}, 200
+    """The projection views in the store, each with its atom coverage."""
+    views = views_with_coverage(list_projection_views(store_path, pythonpath), store_path, pythonpath)
+    return {"ok": True, "views": views}, 200
 
 
 def evaluate_view_get_payload(handler: BaseHTTPRequestHandler, store_path: Path, pythonpath: str) -> tuple[JsonDict, int]:
