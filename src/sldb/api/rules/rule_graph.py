@@ -23,7 +23,7 @@ from sldb.api.rules.rule_reach import needs_linked
 from sldb.api.rules.rule_view import declared_view, unindexed
 from sldb.api.stores.open_store import open_store
 from sldb.store.edge_index.node_ids import bare, kind
-from sldb.store.graph.backend.index_view import index_view
+from sldb.store.graph.backend.index_view import authored_relations, index_view
 from sldb.store.graph.language.predicate_api import node_finding
 from sldb.store.graph.language.predicate_view import with_node
 
@@ -39,6 +39,7 @@ class RuleGraph:
     override: tuple[str, dict[str, Any]] | None = None
     linked: bool = True
     declared: tuple[str, tuple[Any, ...]] | None = None
+    relations: frozenset[str] = frozenset()  # the local store's authored edges (`RelationDoc:<name>`), elements of the view but not documents of `local`
 
     def holds(self, predicate: str, node: str) -> dict[str, Any]:
         """The eval finding (node, holds, clause, seen) of `predicate` on the document `node`."""
@@ -89,7 +90,7 @@ class RuleGraph:
         that checks many documents (a board, one transition per task) asks the same
         predicates (`rules_of`) of the same graph each time."""
         if predicate not in self._domains:
-            self._domains[predicate] = [f["node"] for f in self.backend.eval(predicate) if f["holds"] == "true" and f["node"] in self.local]
+            self._domains[predicate] = [f["node"] for f in self.backend.eval(predicate) if f["holds"] == "true" and (f["node"] in self.local or f["node"] in self.relations)]
         return list(self._domains[predicate])
 
     def semantics(self, node: str) -> dict[str, Any]:
@@ -99,7 +100,10 @@ class RuleGraph:
 
     def payload(self, node: str) -> dict[str, Any]:
         record = self.index.node(node)
-        return dict(record.payload) if record is not None else {}
+        if record is not None:
+            return dict(record.payload)
+        known = self._view["node"](node)  # an authored edge: its element in the view carries its payload
+        return dict(known["payload"]) if known is not None else {}
 
 
 def rule_graph(store: str | Path | None, linked: bool | None = True) -> RuleGraph:
@@ -109,35 +113,36 @@ def rule_graph(store: str | Path | None, linked: bool | None = True) -> RuleGrap
     store_path = open_store(store, mode="readonly").store_path
     own = load_edge_index(store_path, False)
     local = _documents(own)
+    relations = frozenset(authored_relations(own))
     if linked is None:
-        graph = _loaded(own, local, store_path, False)
+        graph = _loaded(own, local, relations, store_path, False)
         linked = needs_linked(graph)
         if not linked:
             return graph
-    return _loaded(load_edge_index(store_path, True) if linked else own, local, store_path, linked)
+    return _loaded(load_edge_index(store_path, True) if linked else own, local, relations, store_path, linked)
 
 
 def reading(graph: RuleGraph, node: str) -> RuleGraph:
     """`graph`, or the store's graph with its linked stores when `node` is not a local document
     (a subject behind `alias:`): a rule on it reads what the composed index says."""
-    return graph if graph.linked or node in graph.local else rule_graph(graph.store_path, True)
+    return graph if graph.linked or node in graph.local or node in graph.relations else rule_graph(graph.store_path, True)
 
 
-_GRAPHS: dict[tuple[str, bool], tuple[Any, frozenset[str], RuleGraph]] = {}
+_GRAPHS: dict[tuple[str, bool], tuple[Any, frozenset[str], frozenset[str], RuleGraph]] = {}
 
 
-def _loaded(index: Any, local: frozenset[str], store_path: Path, linked: bool) -> RuleGraph:
+def _loaded(index: Any, local: frozenset[str], relations: frozenset[str], store_path: Path, linked: bool) -> RuleGraph:
     """The graph over `index`, loaded once per index: `load_edge_index` shares one index while
     the shards hold, and a `RuleGraph` is immutable, so a process that reads the same store
     again (the resident, one board after another) reuses the loaded backend and its domains."""
     key = (str(store_path), linked)
     hit = _GRAPHS.get(key)
-    if hit is not None and hit[0] is index and hit[1] == local:
-        return hit[2]
+    if hit is not None and hit[0] is index and hit[1] == local and hit[2] == relations:
+        return hit[3]
     backend = backend_for(store_path)
-    backend.load(index, {bare(n.id): n.payload for n in index.nodes.values() if kind(n.id) == "document"})
-    graph = RuleGraph(backend, index, local, store_path, linked=linked)
-    _GRAPHS[key] = (index, local, graph)
+    backend.load(index, {**{bare(n.id): n.payload for n in index.nodes.values() if kind(n.id) == "document"}, **authored_relations(index)})
+    graph = RuleGraph(backend, index, local, store_path, linked=linked, relations=relations)
+    _GRAPHS[key] = (index, local, relations, graph)
     return graph
 
 

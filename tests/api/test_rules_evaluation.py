@@ -238,6 +238,27 @@ def test_a_closure_over_a_cycle_terminates_and_names_the_open_document(world: Wo
     assert rules_on_check(world.store) == []
 
 
+def test_an_on_check_rule_takes_each_authored_edge_as_subject_and_reads_its_attributes(world: World, recomputed: list[str]) -> None:
+    _machine(world)
+    payload = {"title": "reopen", "source_id": "State:done", "target_id": "State:open", "relation_type": "moves_to", "attributes": {"sets": {"status": "closed"}}}
+    world.doc("RelationDoc", "e-other", payload)
+    world.rule("edge-sets", subject="model <= RelationDoc", condition='attributes.sets.status = "closed"')
+    assert _codes(rules_on_check(world.store)) == [("error", "rules/edge-sets", "RelationDoc:e-finish")]
+    assert sorted(recomputed) == ["edge-sets@RelationDoc:e-finish", "edge-sets@RelationDoc:e-other"]
+    recomputed.clear()
+    assert _codes(rules_on_check(world.store)) == [("error", "rules/edge-sets", "RelationDoc:e-finish")] and recomputed == []
+    world.save("RelationDoc", "e-finish", {"title": "finish", "source_id": "State:open", "target_id": "State:done", "relation_type": "moves_to", "attributes": {"sets": {"status": "closed"}}})
+    assert rules_on_check(world.store) == [] and "edge-sets@RelationDoc:e-finish" in recomputed
+
+
+def test_an_on_check_rule_over_an_authored_edge_reaches_its_ends(world: World) -> None:
+    _machine(world)
+    world.rule("edge-ends", subject="model <= RelationDoc", condition='any(source_id: title = "open") and any(target_id: title = "done")')
+    assert rules_on_check(world.store) == []
+    world.rule("edge-source", subject="model <= RelationDoc", condition='any(source_id: title = "closed")')
+    assert _codes(rules_on_check(world.store)) == [("error", "rules/edge-source", "RelationDoc:e-finish")]
+
+
 def test_edges_check_fails_on_a_condition_that_does_not_parse(world: World, capsys) -> None:
     _machine(world)
     assert api.check_edges(world.store).ok
