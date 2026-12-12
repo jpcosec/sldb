@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T05:28:33Z'
+  at: '2026-12-12T05:48:25Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -51,7 +51,6 @@ tasks:
 - desk/tasks/task-un-pythonsymboldoc-cuyo-simbolo-desaparecio-queda-marcado-como-perdido-y-no-se-destrackea.md
 - desk/tasks/task-la-specdoc-local-de-docs-models-py-se-borra-o-hereda-de-la-specdoc-integrada-en-sldb.md
 - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
-- desk/tasks/task-reindexar-los-tags-semanticos-de-un-modelo-cuando-cambia-su-semantics.md
 - desk/tasks/task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si.md
 - desk/tasks/task-una-ruta-de-archivo-versionado-puede-ser-extremo-de-un-relationdoc-file-path.md
 - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
@@ -144,7 +143,6 @@ _Generated from the task references above._
 - Un PythonSymbolDoc cuyo símbolo desapareció queda marcado como perdido y no se destrackea [draft] - python sync y stores build marcan como perdido el PythonSymbolDoc cuyo símbolo ya no está en el código, lo muestran en stores check como alerta y lo desmarcan si el símbolo vuelve.
 - La SpecDoc local de docs/models.py se borra o hereda de la SpecDoc integrada en sldb [draft] - docs/models.py deja de declarar su propia SpecDoc: la borra si nada la usa, o la reemplaza por una subclase de la integrada con otro nombre.
 - Un paquete declara sus modelos, semillas y composición de pantalla, y sldb los instala y descubre como plugin [draft] - Un paquete declara modelos, tipos de relación, reglas, notaciones, documentos semilla y (surface) la composición de una pantalla como dato en el store; un comando de sldb lo instala y actualiza diciendo qué cambió, y `sldb mcp` lo descubre por entry points sin --extension a mano. specIR borra install.py y su catálogo se abre desde el documento de composición.
-- Reindexar los tags semánticos de un modelo cuando cambia su __semantics__ [draft] - Una operación en bloque (p. ej. reindex_model con semantics=True o `sldb stores update --semantics`) descarta los shards de un modelo cuyo flatten_model_semantics ya no está contenido en semantic_tags.
 - selfdoc python-scan ve módulos sin símbolos, imports anidados y reexportes, y puede emitir el grafo sin trackear [draft] - python-scan incluye nodos de módulo para todo .py aunque no tenga símbolos, ve imports anidados, resuelve reexportes (incluidos los perezosos por mapa de nombres) y acepta --graph-output sin trackear, con repos hermanos vía su propio store.
 - Una ruta de archivo versionado puede ser extremo de un RelationDoc (file:<path>) [draft] - Existe un tipo de nodo para archivos versionados (p. ej. file:<path>) válido como extremo de RelationDoc, o la forma que sldb prefiera para colgar una arista de un archivo del repo, y edges check deja de marcar esas citas como inválidas.
 - El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
