@@ -1347,6 +1347,7 @@ does = "iniciar, declarar, construir, revisar, diagnosticar, exportar"
 id = "mcp"
 ring = "faces"
 paths = [
+  "api/mcp.py",
   "mcp/__init__.py",
   "mcp/addresses.py",
   "mcp/changes/__init__.py",

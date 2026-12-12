@@ -50,6 +50,25 @@ def build_server(store: str | Path, level: int = READ, actor: str | None = None,
     return server
 
 
+def extend_tool_description(server: SignalServer, name: str, extra: str) -> bool:
+    """Append `extra` to the description of the tool `name` already registered on `server`.
+
+    An extension that must say one rule of its own in a built-in tool's description (for
+    instance `propose_changes`) uses this instead of reaching into the server's tool
+    manager. Returns whether the tool was there to extend: a tool the level did not
+    register, or a server without a tool manager, is left alone and answers False.
+    """
+    text = extra.strip()
+    manager = getattr(server, "_tool_manager", None)
+    get_tool = getattr(manager, "get_tool", None)
+    tool = get_tool(name) if get_tool is not None else None
+    if tool is None or not text:
+        return False
+    current = (tool.description or "").rstrip()
+    tool.description = f"{current} {text}" if current else text
+    return True
+
+
 def serve(store: str | Path, level: int = READ, actor: str | None = None, extensions: Sequence[str] = ()) -> None:
     """Serve `store` over stdio until the client goes away; `extensions` are `module:function`."""
     build_server(store, level, actor, [load_extension(spec) for spec in extensions]).run("stdio")

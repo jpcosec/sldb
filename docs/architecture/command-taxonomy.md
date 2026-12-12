@@ -305,3 +305,23 @@ del 2026-11-27.
 - Con qué modelo del store queda la tabla cuando se apruebe.
 - La gramática de direcciones (ADR [One Address Grammar](one-address-grammar-two-spaces.md),
   borrador): cambia los argumentos de casi todas las filas, no las filas.
+
+## Puerta pública del MCP: `sldb.api.mcp`
+
+Extender el servidor MCP es parte de la cara `mcp`, no una operación: quien escribe una
+extensión (`--extension module:function`, o una pasada a `build_server(..., extensions=)`)
+importa todo desde `sldb.api.mcp` en vez de módulos internos de `sldb.mcp`. El submódulo
+reexporta, sin moverlos de donde viven: `serve` y `build_server` (con `extensions=`), el
+contrato de la extensión (`Extension`, `BatchValidator`, `load_extension`, `ServerContext`,
+`SignalServer`), los niveles de mutabilidad (`READ`, `CONTENT`, `RULES`, `LEVELS`,
+`LevelError`, `server_level`, `model_level`, `require`), las anotaciones de herramienta
+(`READ_ONLY`, `PROPOSES`, `WRITES`), el paginado (`DEFAULT_LIMIT`, `MAX_LIMIT`, `page`,
+`check_window`) y los cambios tipados (`AssertEdge`, `BatchChange`, `Change`,
+`CreateDocument`, `DeleteDocument`, `Proposal`, `RetractEdge`, `UpdateDocument`). Para
+decir una regla propia en la descripción de una herramienta ya registrada (por ejemplo
+`propose_changes`) está `extend_tool_description(server, name, extra)`, que devuelve
+`False` si el nivel no registró esa herramienta; no hace falta tocar el tool manager del
+servidor. Estos nombres no están en `sldb.api.__all__`: el servidor MCP pide el extra
+opcional `mcp`, así que el submódulo los importa al primer uso y `sldb.api` sigue siendo
+usable sin él; por eso tampoco son filas de las tablas de arriba.
+Test: `tests/mcp/test_api_mcp.py`.
