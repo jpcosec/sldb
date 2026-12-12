@@ -18,6 +18,7 @@ _ALERTS = (
     ("untracked", "selfdoc/untracked", "not tracked in the store"),
     ("stale_indexes", "selfdoc/stale-index", "its index hash is stale"),
     ("removed", "selfdoc/removed", "its symbol or command is gone from the source; the document is kept"),
+    ("lost", "selfdoc/symbol-lost", "its symbol is gone from the source; the document is kept and marked lost"),
     ("graph_stale", "selfdoc/graph-stale", "the source graph is stale against the scanned AST"),
 )
 

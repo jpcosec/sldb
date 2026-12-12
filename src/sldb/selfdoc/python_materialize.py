@@ -21,8 +21,25 @@ def plan_python_documents(records: list[PythonSymbol], system: str, output: Path
     _validate_system(system)
     spec = _architecture_spec(architecture_spec, output.parent)
     plans = [_plan(record, (system, doc_id), output, spec) for record, doc_id in zip(records, document_ids(records, system))]
+    plans += _lost_plans(plans, system, output)
     _validate_paths(plans, output)
     return plans
+
+
+def _lost_plans(plans: list[PlannedDocument], system: str, output: Path) -> list[PlannedDocument]:
+    """Plans marking retained documents whose symbol left the scanned source as lost (never deleted/untracked)."""
+    expected = {plan.path for plan in plans}
+    lost = []
+    for raw in sorted((output / "symbols").glob(f"python-{system}-*.md")):
+        refuse_unread(output, raw, f"PythonSymbolDoc:{raw.stem}")
+        path = raw.resolve()
+        if path in expected:
+            continue
+        previous = read_source_text(path)
+        existing = extract_model_data(PythonSymbolDoc, previous)
+        payload = PythonSymbolDoc.model_validate({**existing, "lost": True})
+        lost.append(_planned(path, previous, existing, {"lost": True}, payload))
+    return lost
 
 
 def _validate_system(system: str) -> None:
@@ -46,7 +63,7 @@ def _fields(record: PythonSymbol, named: tuple[str, str], spec: str) -> dict:
     digest = hashlib.sha256(json.dumps(record.model_dump(), sort_keys=True).encode()).hexdigest()
     return {"id": doc_id, "system": system, "module": record.module,
             "qualname": record.qualname, "kind": record.kind, "source_path": record.path,
-            "source_span": f"{record.line_start}:{record.line_end}", "source_sha256": record.source_sha256,
+            "source_span": f"{record.line_start}:{record.line_end}", "source_sha256": record.source_sha256, "lost": False,
             "signature": record.signature or "Not applicable.", "docstring": record.docstring or "Not documented.",
             "imports": json.dumps(record.imports), "architecture_spec": spec,
             "provenance": f"python-ast:{record.id}; contract-sha256:{digest}"}

@@ -24,6 +24,8 @@ def inspect_documents(plans: list[PlannedDocument], store: Path, root: Path, out
 
 def _inspect_plan(plan, registry, root, report) -> None:
     path = str(plan.path.relative_to(root))
+    if isinstance(plan.payload, PythonSymbolDoc) and plan.payload.lost:
+        report.lost.append(path)
     if plan.previous is None:
         report.missing.append(path)
     elif plan.changed:

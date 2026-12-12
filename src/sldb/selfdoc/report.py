@@ -40,6 +40,7 @@ class DocumentationReport(BaseModel):
     untracked: list[str] = Field(default_factory=list, description="Documents missing from the store.")
     stale_indexes: list[str] = Field(default_factory=list, description="Document hashes need refresh.")
     removed: list[str] = Field(default_factory=list, description="Retained documents absent from the parser.")
+    lost: list[str] = Field(default_factory=list, description="Python symbol documents marked lost because their symbol is gone from the source; kept, neither deleted nor untracked.")
     renamed: list[dict[str, str]] = Field(default_factory=list, description="Unverified rename hints without a uniqueness guarantee.")
     semantic_gaps: int = Field(default=0, description="Symbols whose authored purpose or architecture remains undeclared.")
     graph_stale: list[str] = Field(default_factory=list, description="Source graphs stale against the scanned AST.")

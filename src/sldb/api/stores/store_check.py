@@ -14,7 +14,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.store_check_summary import _classified, _summarize, model_payloads
+from sldb.core.finding import alert
+from sldb.store.query import load_runtime_documents
 
 
 def derived_prefixes(store_path: Path) -> list[str]:
@@ -50,7 +53,17 @@ def all_findings(diagnosis: Any, store_path: Path, project_root: Path, pythonpat
     from sldb.api.stores.store_surroundings import surroundings_findings
 
     found = judged(diagnosis_findings(diagnosis) + surroundings_findings(store_path, project_root, pythonpath), store_path, pythonpath)
-    return once_per_invalid(found + on_check_findings(store_path, pythonpath), diagnosis)
+    return once_per_invalid(found + on_check_findings(store_path, pythonpath) + _symbol_lost_findings(store_path, pythonpath), diagnosis)
+
+
+def _symbol_lost_findings(store_path: Path, pythonpath: str | None) -> list:
+    """One alert per PythonSymbolDoc marked lost: its symbol left the source (kept, not untracked)."""
+    try:
+        docs = load_runtime_documents(store_path, resolve_model_ref, pythonpath, accepted_only=True)
+    except Exception:
+        return []
+    return [alert("store/symbol-lost", f"{d.model_name}:{d.name}", "its symbol is gone from the source; the document is kept and marked lost", "restore the symbol (python-sync unmarks it) or delete the document", d.name)
+            for d in docs if d.model_name == "PythonSymbolDoc" and isinstance(d.payload, dict) and d.payload.get("lost")]
 
 
 def _broken_links(store_path: Path) -> list[dict[str, str]]:
