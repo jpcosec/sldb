@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T13:48:02Z'
+  at: '2026-12-12T14:09:35Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -36,7 +36,6 @@ tasks:
 - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
 - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
-- desk/tasks/task-las-reglas-on-check-pueden-tomar-una-arista-autorada-relationdoc-como-sujeto-y-leer-sus-attributes.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -108,4 +107,3 @@ _Generated from the task references above._
 - El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
 - Proyectar un documento desde átomos: generar el doc desde transclusiones, chequearlo contra docs compose y proyectar una sección [draft] - Un comando proyecta el doc desde la fuente de transclusiones trackeada hacia el destino declarado, un chequeo compara lo commiteado con `sldb docs compose`, y se puede proyectar una sola sección.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
-- Las reglas on_check pueden tomar una arista autorada (RelationDoc) como sujeto y leer sus attributes [draft] - Una regla on_check con sujeto model <= RelationDoc evalúa cada arista autorada, lee sus attributes y nombra el sitio, sin cambiar el dominio ordinario de las demás reglas.
