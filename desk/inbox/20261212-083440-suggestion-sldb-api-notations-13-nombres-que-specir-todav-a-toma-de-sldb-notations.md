@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-12T11:35:20Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion | alert
 kind: suggestion
 # e.g., other_repo
@@ -8,11 +13,13 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-12-12T08:34:40'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-12T08:35:15'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Pasa a tarea: los 13 nombres restantes en sldb.api.notations'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
