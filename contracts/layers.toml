@@ -1252,6 +1252,7 @@ paths = [
   "api/stores/ensure_merge_driver.py",
   "api/stores/gitignore_lines.py",
   "api/stores/gitignore_policy.py",
+  "api/stores/init_hook.py",
   "api/stores/merge_driver.py",
   "api/stores/merge_driver_install.py",
   "api/stores/store_file_merge.py",

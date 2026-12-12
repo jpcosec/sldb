@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +24,7 @@ class StoresCLI:
         self._store = StoreCLI()
 
     def run(self, args: Any) -> int:
-        own = {"list": self.list, "semantic-export": self.semantic_export, "reconcile": self.reconcile, "declare": _declare, "build": _build, "scaffold": _scaffold, "rebuild-index": _merge, "merge-driver": _merge}
+        own = {"list": self.list, "semantic-export": self.semantic_export, "reconcile": self.reconcile, "declare": _declare, "build": _build, "scaffold": _scaffold, "rebuild-index": _merge, "merge-driver": _merge, "init-hook-check": _init_hook_check}
         if args.stores_command in own:
             return own[args.stores_command](args)
         args.store_command = args.stores_command
@@ -102,6 +103,19 @@ def _scaffold(args: Any) -> int:
     from sldb.cli.commands.stores_scaffold import scaffold_command
 
     return scaffold_command(args)
+
+
+def _init_hook_check(args: Any) -> int:
+    """`sldb stores init-hook-check`: what the pre-commit hook installed by `stores init` runs.
+
+    1 (and the refusal on stderr) when a staged tracked document changed without sldb; 0 otherwise."""
+    from sldb.api.stores.init_hook import hand_edit_message, staged_hand_edits
+
+    edited = staged_hand_edits(Path(args.store).resolve() if args.store else Path.cwd() / ".sldb")
+    if edited:
+        print(hand_edit_message(edited), file=sys.stderr)
+        return 1
+    return 0
 
 
 def _merge(args: Any) -> int:

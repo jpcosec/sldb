@@ -7,7 +7,12 @@ def add_stores_group(s: argparse._SubParsersAction) -> None:
     sub = p.add_subparsers(dest="stores_command", required=True)
     _init(sub); _add(sub); _remove(sub); _check(sub); _update(sub); _reconcile(sub)
     _semantic_map(sub); _semantic_export(sub); _list(sub); _migrate_hashes(sub)
-    _migrate_layout(sub); _declare(sub); _build(sub); _scaffold(sub); add_merge_parsers(sub)
+    _migrate_layout(sub); _declare(sub); _build(sub); _scaffold(sub); _init_hook_check(sub); add_merge_parsers(sub)
+
+def _init_hook_check(s):
+    # Hidden on purpose: only the pre-commit hook installed by `stores init` calls this.
+    h = s.add_parser("init-hook-check", help=argparse.SUPPRESS)
+    h.add_argument("--store", help="Store path")
 
 def _init(s):
     i = s.add_parser("init", help="Init .sldb store.")
