@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T21:26:11Z'
+  at: '2026-12-12T21:47:51Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -25,7 +25,6 @@ tasks:
 - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
 - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
-- desk/tasks/task-sldb-api-anchors-expone-los-anclajes-que-cubren-un-documento-desde-el-indice-el-estado-de-un-anclaje.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -86,4 +85,3 @@ _Generated from the task references above._
 - Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
 - El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
-- sldb.api.anchors expone los anclajes que cubren un documento desde el índice, el estado de un anclaje con la fuente leída por quien llama y el alcance de un tag [draft] - En sldb.api.anchors, públicos: (1) los anclajes que cubren un documento, directo o por tag en el DAG semántico, leídos del índice sin abrir cuerpos; (2) el estado de un anclaje dado su payload y el texto de la fuente que ya leyó quien llama (check_one público); (3) los tags de un payload y el alcance de un tag en el DAG (payload_tags, tag_reach) y parse_code_ref.
