@@ -15,9 +15,23 @@ import yaml
 from sldb.api.matching.atom_keys import alias_candidates, normalize_key
 from sldb.api.matching.matching_findings import finding
 from sldb.core.finding import Finding
+from sldb.store.layout import project_root
 
 
-def merge_atom(payload: dict[str, dict], atom: dict, doc_path: Path, store_path: Path) -> None:
+def _relative_path(doc_path: Path, store_path: Path | None) -> str:
+    """`doc_path` relativo a la raíz del proyecto de su store, en posix; si no cae bajo ella,
+    solo el nombre del archivo. Una ruta ya relativa se guarda tal cual."""
+    if not doc_path.is_absolute():
+        return doc_path.as_posix()
+    if store_path is not None:
+        try:
+            return doc_path.resolve().relative_to(project_root(store_path)).as_posix()
+        except ValueError:
+            pass
+    return doc_path.name
+
+
+def merge_atom(payload: dict[str, dict], atom: dict, doc_path: Path, store_path: Path | None = None) -> None:
     """Agrega un `AtomDoc` del store bajo la clave de su título (sin título, pregunta o cuerpo, nada)."""
     title, question = str(atom.get("title") or "").strip(), str(atom.get("five_wh_one_plus") or "").strip().lower()
     body = str(atom.get("answer") or "").strip()
@@ -27,7 +41,7 @@ def merge_atom(payload: dict[str, dict], atom: dict, doc_path: Path, store_path:
     tags = atom.get("tags") or []
     entry = payload.setdefault(title_norm, {"title": title, "atoms": {}, "aliases": alias_candidates(title, tags)})
     entry["aliases"] = alias_candidates(title, tags)
-    entry["atoms"][question] = {"id": atom.get("id") or doc_path.stem, "body": body, "path": str(doc_path), "store": str(store_path), "tags": tags, "provenance": atom.get("provenance")}
+    entry["atoms"][question] = {"id": atom.get("id") or doc_path.stem, "body": body, "path": _relative_path(doc_path, store_path), "tags": tags, "provenance": atom.get("provenance")}
 
 
 def atoms_from_documents(docs: list[dict]) -> dict[str, dict]:
@@ -35,7 +49,7 @@ def atoms_from_documents(docs: list[dict]) -> dict[str, dict]:
     payload: dict[str, dict] = {}
     for doc in docs:
         if doc["model"] == "AtomDoc":
-            merge_atom(payload, doc["payload"], Path(doc["path"]), Path(doc["store"]))
+            merge_atom(payload, doc["payload"], Path(doc["path"]))
     return payload
 
 

@@ -37,7 +37,7 @@ def _resolve_view(view: SpecView, reader: StoreReader, strict: bool, findings: l
 def build_explicit_refs(
     views: list[SpecView], reader: StoreReader | None = None, strict: bool = False
 ) -> tuple[dict[str, dict[str, list[dict]]], list[Finding]]:
-    """`vista -> clave de etiqueta -> [{ref, model, name, title, path, store, summary, edges}]` y
+    """`vista -> clave de etiqueta -> [{ref, model, name, title, path, store_name, summary, edges}]` y
     los findings; con `strict` una ref que no existe lanza `UnknownAtomError`."""
     reader = reader or StoreReader()
     findings: list[Finding] = []

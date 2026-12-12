@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 from sldb.api.matching import (
-    SpecView, UnknownAtomError, alias_candidates, build_explicit_atoms, filter_atoms_payload, label_key, parse_atoms, raw_atoms_by_view,
+    SpecView, UnknownAtomError, alias_candidates, atoms_from_documents, build_explicit_atoms, filter_atoms_payload, label_key, merge_atom, parse_atoms, raw_atoms_by_view, store_documents,
 )
 
 
@@ -138,6 +138,41 @@ def test_parse_atoms_builds_index_and_skips_bad_files(tmp_path):
     assert payload["architecture"]["atoms"]["what"]["body"] == "Body text."
     assert [f.code for f in findings] == ["matching/atom-parse-failed"]
     assert "Failed to parse atom" in findings[0].what
+
+
+def _assert_no_path(value, forbidden):
+    if isinstance(value, str):
+        assert forbidden not in value
+    elif isinstance(value, dict):
+        for item in value.values():
+            _assert_no_path(item, forbidden)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _assert_no_path(item, forbidden)
+
+
+def test_atoms_from_store_documents_carry_no_absolute_paths(matching_store, tmp_path):
+    docs = store_documents(matching_store)
+    _assert_no_path(docs, str(tmp_path))
+    assert all("store" not in doc for doc in docs)
+    assert {doc["path"] for doc in docs} == {"desk/atoms/atom-y.md", "desk/tasks/task-x.md"}
+    payload = atoms_from_documents(docs)
+    _assert_no_path(payload, str(tmp_path))
+    atom = payload["atomo y"]["atoms"]["what"]
+    assert atom["path"] == "desk/atoms/atom-y.md"
+    assert "store" not in atom
+
+
+def test_merge_atom_relativizes_an_absolute_doc_path(tmp_path):
+    store_path = tmp_path / "proj" / ".sldb"
+    atom = {"id": "a", "title": "Uno", "five_wh_one_plus": "what", "answer": "Cuerpo", "tags": []}
+    payload = {}
+    merge_atom(payload, atom, tmp_path / "proj" / "desk" / "atoms" / "a.md", store_path)
+    assert payload["uno"]["atoms"]["what"]["path"] == "desk/atoms/a.md"
+    payload = {}
+    merge_atom(payload, atom, tmp_path / "fuera" / "a.md", store_path)
+    assert payload["uno"]["atoms"]["what"]["path"] == "a.md"
+    assert "store" not in payload["uno"]["atoms"]["what"]
 
 
 def test_aliases_by_title_and_tags():

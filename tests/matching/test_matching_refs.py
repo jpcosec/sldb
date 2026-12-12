@@ -39,7 +39,7 @@ def test_build_resolves_refs_with_title_path_and_summary(matching_store):
     assert [r["ref"] for r in refs] == ["TaskDoc:task-x", "AtomDoc:atom-y"]
     assert refs[0] == {
         "ref": "TaskDoc:task-x", "model": "TaskDoc", "name": "task-x", "title": "Tarea X",
-        "path": str(matching_store.parent / "desk/tasks/task-x.md"), "store": str(matching_store), "summary": "Resumen de X",
+        "path": "desk/tasks/task-x.md", "store_name": "local", "summary": "Resumen de X",
         "edges": [OUT_TO_ATOM],
     }
     assert refs[1]["summary"] == "Respuesta Y"
@@ -109,8 +109,9 @@ def test_store_documents_come_from_sldb_api(tmp_path, store_factory):
 
     docs = {d["ref"]: d for d in store_documents(store)}
     assert {"AtomDoc:atom-a", "desk:TaskDoc:task-b"} <= set(docs)
-    assert docs["AtomDoc:atom-a"]["path"] == str(tmp_path / "proj/desk/atoms/atom-a.md")
-    assert docs["desk:TaskDoc:task-b"]["path"] == str(tmp_path / "other/desk/tasks/task-b.md")
+    assert docs["AtomDoc:atom-a"]["path"] == "desk/atoms/atom-a.md"
+    assert docs["desk:TaskDoc:task-b"]["path"] == "desk/tasks/task-b.md"
+    assert all("store" not in doc for doc in docs.values())
 
     reader = StoreReader()
     payload = reader.atoms(store)
