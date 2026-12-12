@@ -441,6 +441,7 @@ include:
   - desk/inbox/20261125-204711-suggestion-sldb-notations-validate-acept-sin-avisar-un-yaml-con-una-clave-mapeada.md
   - desk/inbox/20261212-003204-unclear-un-worktree-de-un-repo-con-sldb-fuera-de-git-nace-sin-store.md
   - desk/inbox/20261212-064654-suggestion-el-resolver-de-vistas-no-dibuja-aristas-de-campos-de-referencia-solo-relationdocs.md
+  - desk/inbox/20261212-071310-suggestion-sldb-api-operaci-n-p-blica-para-saber-si-una-ruta-es-un-store-sin-exigir-el-ndice.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -3685,6 +3686,7 @@ include:
   - desk/tasks/task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si.md
   - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
   - desk/tasks/task-las-reglas-on-check-pueden-tomar-una-arista-autorada-relationdoc-como-sujeto-y-leer-sus-attributes.md
+  - desk/tasks/task-sldb-api-expone-store-exists-path-si-una-ruta-es-un-store-sin-exigir-el-indice-construido.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-run-view-dice-que-el-store-no-está-construido-en-vez-de-unknown-view-h12-y-se-reproduce-si-la-revisi.md

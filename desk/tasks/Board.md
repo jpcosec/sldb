@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T10:08:01Z'
+  at: '2026-12-12T10:14:24Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -45,6 +45,7 @@ tasks:
 - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
 - desk/tasks/task-las-reglas-on-check-pueden-tomar-una-arista-autorada-relationdoc-como-sujeto-y-leer-sus-attributes.md
+- desk/tasks/task-sldb-api-expone-store-exists-path-si-una-ruta-es-un-store-sin-exigir-el-indice-construido.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -125,3 +126,4 @@ _Generated from the task references above._
 - Proyectar un documento desde átomos: generar el doc desde transclusiones, chequearlo contra docs compose y proyectar una sección [draft] - Un comando proyecta el doc desde la fuente de transclusiones trackeada hacia el destino declarado, un chequeo compara lo commiteado con `sldb docs compose`, y se puede proyectar una sola sección.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
 - Las reglas on_check pueden tomar una arista autorada (RelationDoc) como sujeto y leer sus attributes [draft] - Una regla on_check con sujeto model <= RelationDoc evalúa cada arista autorada, lee sus attributes y nombra el sitio, sin cambiar el dominio ordinario de las demás reglas.
+- sldb.api expone store_exists(path): si una ruta es un store, sin exigir el índice construido [draft] - sldb.api.store_exists(path) responde si la ruta es un store declarado, sin construir ni exigir el índice, usando sldb.store.layout.store_exists.
