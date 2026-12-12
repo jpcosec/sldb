@@ -34,6 +34,14 @@ class Validator:
         values = self.data_extractor.extract_values(self.ast_handler.split_nodes(markdown), self._get_recipes(), raw_markdown=markdown)
         return self.model_type(**self._without_absent_defaults(values)).model_dump(mode="json", exclude_none=True)
 
+    def extract_unvalidated(self, markdown: str) -> dict[str, Any]:
+        """El payload tal como el documento lo trae, sin que el modelo lo juzgue: un documento hoy
+        inválido (un campo requerido ausente, un valor que el modelo rechaza) igual se puede leer,
+        para que una escritura que lo repara se juzgue por su resultado y no por su estado previo
+        (`model_construct` no valida, pero el volcado sale con la misma forma que `extract`)."""
+        values = self.data_extractor.extract_values(self.ast_handler.split_nodes(markdown), self._get_recipes(), raw_markdown=markdown)
+        return self.model_type.model_construct(**self._without_absent_defaults(values)).model_dump(mode="json", exclude_none=True)
+
     def _without_absent_defaults(self, values: dict[str, Any]) -> dict[str, Any]:
         """A field the document does not carry comes out of extraction as None; if the model gives
         it a default, drop it so the default applies (a field added later does not invalidate the
@@ -103,6 +111,7 @@ def _recipes(template: str) -> list[dict[str, Any]]:
     return TemplateExtractor().extract_nodes(AST_Handler().split_nodes(template))
 
 def extract_model_data(m: type[StructuredNLDoc], md: str) -> dict[str, Any]: return Validator(m).extract(md)
+def extract_model_data_unvalidated(m: type[StructuredNLDoc], md: str) -> dict[str, Any]: return Validator(m).extract_unvalidated(md)
 def validate_model_input_roundtrip(m: type[StructuredNLDoc], md: str) -> tuple[bool, dict[str, Any]]: return Validator(m).validate(markdown=md)
 def validate_model_data_roundtrip(m: type[StructuredNLDoc], d: dict[str, Any]) -> tuple[bool, dict[str, Any]]: return Validator(m).validate(data=d)
 def render_model_markdown(m: type[StructuredNLDoc], d: dict[str, Any], ref_root: Path | None = None) -> str: return Validator(m).render(d, ref_root)

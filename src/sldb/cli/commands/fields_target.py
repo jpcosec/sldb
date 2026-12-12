@@ -1,12 +1,21 @@
 from typing import Any
+from pydantic import ValidationError
 from sldb.api.stores.store_context import get_store_context
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store.query import load_runtime_documents
+from sldb.store.runtime_codec import UnvalidatedRuntimeCodec
 
-def resolve_doc_target(target: str, store_arg: str | None, pythonpath: str | None) -> tuple[Any, str]:
+def resolve_doc_target(target: str, store_arg: str | None, pythonpath: str | None, *, allow_invalid: bool = False) -> tuple[Any, str]:
+    """El documento y el campo de `target`. Con `allow_invalid` (solo `fields update`), si la carga
+    validada rechaza un documento, se recarga sin validar: la escritura se juzga por su resultado
+    al guardar —puede reparar el documento inválido—, no por el estado previo."""
     parts = _parse_target_parts(target)
     store_path, _ = get_store_context(store_arg)
-    docs = load_runtime_documents(store_path, resolve_model_ref, pythonpath)
+    try:
+        docs = load_runtime_documents(store_path, resolve_model_ref, pythonpath)
+    except ValidationError:
+        if not allow_invalid: raise
+        docs = load_runtime_documents(store_path, resolve_model_ref, pythonpath, codec=UnvalidatedRuntimeCodec())
     candidates = _find_doc_candidates(docs, parts)
     return _select_doc_candidate(candidates, target)
 

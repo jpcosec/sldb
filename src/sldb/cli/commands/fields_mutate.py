@@ -7,7 +7,7 @@ from sldb.cli.commands.fields_target import resolve_doc_target
 from sldb.cli.commands.fields_save import save_payload
 
 def mutate_field(args: Any, mode: str) -> int:
-    runtime_doc, field_path = resolve_doc_target(args.target, args.store, args.pythonpath)
+    runtime_doc, field_path = resolve_doc_target(args.target, args.store, args.pythonpath, allow_invalid=mode == "update")
     payload = json.loads(json.dumps(runtime_doc.payload))
     _apply_mutation(payload, field_path, args, mode, runtime_doc.model_type)
     return save_payload(runtime_doc, payload, args.store, args.pythonpath, getattr(args, "format", "text"), f"{mode}:{field_path}")
