@@ -234,3 +234,4 @@
 {"task_id": "task-find-global-y-la-lectura-federada-de-registros-saltan-un-documento-invalido-de-un-store-enlazado-lo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-reindexar-los-tags-semanticos-de-un-modelo-cuando-cambia-su-semantics", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-models-validate-importa-los-modelos-de-deskops-models-como-lo-hacen-extract-y-render-no-module", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-un-pythonsymboldoc-cuyo-simbolo-desaparecio-queda-marcado-como-perdido-y-no-se-destrackea", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

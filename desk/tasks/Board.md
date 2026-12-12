@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T06:06:52Z'
+  at: '2026-12-12T06:30:28Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -47,7 +47,6 @@ tasks:
 - desk/tasks/task-stores-check-detecta-y-arregla-rutas-absolutas-de-maquina-en-campos-de-referencia-pedido-c6-de-desko.md
 - desk/tasks/task-sldb-docs-create-arma-el-documento-desde-el-esquema-del-modelo-con-flags-por-campo-pedido-c9-de-desk.md
 - desk/tasks/task-sldb-stores-init-instala-un-hook-que-rechaza-la-edicion-a-mano-de-archivos-que-trackea-el-store.md
-- desk/tasks/task-un-pythonsymboldoc-cuyo-simbolo-desaparecio-queda-marcado-como-perdido-y-no-se-destrackea.md
 - desk/tasks/task-la-specdoc-local-de-docs-models-py-se-borra-o-hereda-de-la-specdoc-integrada-en-sldb.md
 - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
 - desk/tasks/task-selfdoc-python-scan-ve-modulos-sin-simbolos-imports-anidados-y-reexportes-y-puede-emitir-el-grafo-si.md
@@ -138,7 +137,6 @@ _Generated from the task references above._
 - stores check detecta y arregla rutas absolutas de máquina en campos de referencia (pedido C6 de deskops) [draft] - stores check reporta una ruta absoluta de máquina en un campo de referencia y un arreglo la reescribe resolviendo por el nombre del store en el catálogo.
 - sldb docs create arma el documento desde el esquema del modelo, con flags por campo (pedido C9 de deskops) [draft] - sldb docs create --model M acepta un flag por campo del modelo y FieldDescription trae default y pattern.
 - sldb stores init instala un hook que rechaza la edición a mano de archivos que trackea el store [draft] - sldb stores init instala un hook (git pre-commit) que rechaza un commit cuando un archivo trackeado por el store cambió sin pasar por la API de sldb, con un mensaje que nombra el comando correcto.
-- Un PythonSymbolDoc cuyo símbolo desapareció queda marcado como perdido y no se destrackea [draft] - python sync y stores build marcan como perdido el PythonSymbolDoc cuyo símbolo ya no está en el código, lo muestran en stores check como alerta y lo desmarcan si el símbolo vuelve.
 - La SpecDoc local de docs/models.py se borra o hereda de la SpecDoc integrada en sldb [draft] - docs/models.py deja de declarar su propia SpecDoc: la borra si nada la usa, o la reemplaza por una subclase de la integrada con otro nombre.
 - Un paquete declara sus modelos, semillas y composición de pantalla, y sldb los instala y descubre como plugin [draft] - Un paquete declara modelos, tipos de relación, reglas, notaciones, documentos semilla y (surface) la composición de una pantalla como dato en el store; un comando de sldb lo instala y actualiza diciendo qué cambió, y `sldb mcp` lo descubre por entry points sin --extension a mano. specIR borra install.py y su catálogo se abre desde el documento de composición.
 - selfdoc python-scan ve módulos sin símbolos, imports anidados y reexportes, y puede emitir el grafo sin trackear [draft] - python-scan incluye nodos de módulo para todo .py aunque no tenga símbolos, ve imports anidados, resuelve reexportes (incluidos los perezosos por mapa de nombres) y acepta --graph-output sin trackear, con repos hermanos vía su propio store.
