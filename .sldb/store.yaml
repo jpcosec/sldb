@@ -3685,7 +3685,6 @@ include:
   - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
   - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
   - desk/tasks/task-las-reglas-on-check-pueden-tomar-una-arista-autorada-relationdoc-como-sujeto-y-leer-sus-attributes.md
-  - desk/tasks/task-sldb-api-mcp-es-la-puerta-publica-para-extender-el-servidor-mcp-serve-con-extensiones-niveles-de-mut.md
   - desk/tasks/task-sldb-api-des-prepara-un-store-y-deja-stale-un-documento-y-una-lectura-no-hace-mkdir-del-directorio-d.md
 - model: TaskDebugDoc
   paths:
