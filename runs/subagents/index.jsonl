@@ -258,3 +258,4 @@
 {"task_id": "task-sldb-serve-devuelve-de-un-codeanchordoc-las-lineas-de-su-fragmento-y-su-estado-intact-changed-o-lost", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-api-p\u00fablica-b\u00fasqueda-rankeada-escrituras-recientes-y-store-hash-como-precondici\u00f3n-at\u00f3mica-brechas-de", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-un-vinculo-declarado-cuyo-destino-falta-no-rompe-apply-models-ni-bloquea-stores-add-y-stores-list-pa", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-serve-acepta-tipo-nombre-en-document-document-ir-document-segments-y-post-save-dos-homonimos-en", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
