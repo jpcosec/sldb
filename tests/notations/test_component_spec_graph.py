@@ -254,3 +254,35 @@ def test_python_source_graph_labels_kinds_and_scope(tmp_path):
     assert sorted(e["relation"] for e in spec["data"]["edges"]) == ["references"]  # el import a sldb.api quedo fuera del alcance
     assert "module_prefix=sldb.selfdoc" in spec["metadata"]["description"]
     _validated(spec)
+
+
+# --- campo propio del nodo: `partition` y anotaciones `x-*` (como en los pasos de actividad) ----
+
+def test_node_accepts_partition_and_x_extensions():
+    spec = {
+        "id": "capas", "title": "Capas", "type": "component", "version": "1",
+        "data": {
+            "nodes": {
+                "a": {"label": "A", "partition": "Capa1", "x-capa": "uno"},
+                "b": {"label": "B", "partition": "Capa2"},
+            },
+            "edges": [{"from": "a", "to": "b", "relation": "uses"}],
+        },
+    }
+    diagram = _validated(spec)
+    assert diagram.data.nodes["a"].partition == "Capa1"
+    assert diagram.data.nodes["a"].extensions == {"x-capa": "uno"}
+    assert diagram.data.nodes["b"].partition == "Capa2"
+    assert diagram.data.nodes["b"].extensions == {}
+
+
+def test_node_still_rejects_unknown_keys():
+    import pytest
+    from pydantic import ValidationError
+
+    spec = {
+        "id": "capas", "title": "Capas", "type": "component", "version": "1",
+        "data": {"nodes": {"a": {"label": "A", "capa": "uno"}}, "edges": []},
+    }
+    with pytest.raises(ValidationError, match="capa"):
+        ComponentDiagram.model_validate(spec)

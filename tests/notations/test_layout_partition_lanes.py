@@ -8,6 +8,7 @@ import pytest
 
 import sldb.api as api
 from sldb.api import resolve_view, sync_notation, sync_palette
+from sldb.api.notations import load_spec, sync_spec, validate_spec
 from sldb.notations.notation_spec import NotationSpec
 
 _GLYPH = {"id": "box", "title": "Box", "model": "SpecNodeDoc", "shape": "class-box", "label": "{title}"}
@@ -60,3 +61,38 @@ def test_resolved_view_keeps_kind_and_by(tmp_path: Path):
     view = resolve_view(store, "SpecDoc:s")
     assert view["layout"]["kind"] == "partition-lanes"
     assert view["layout"]["by"] == "lane"
+
+
+def test_component_partition_and_x_keys_reach_resolved_view(tmp_path: Path):
+    """Un spec de componentes con `partition` (y un `x-*`) por nodo sincroniza sin error y la
+    vista resuelta expone ese campo por nodo (`data.*`, como los pasos de actividad), para que
+    un layout `partition-lanes` con `by: partition` lo pueda leer."""
+    root = tmp_path / "project"
+    root.mkdir()
+    store = root / ".sldb"
+    api.init_store(root)
+    sync_palette(store, "default")
+    notation = tmp_path / "lanes-comp.yml"
+    notation.write_text(
+        "name: lanes-comp\ntitle: LanesComp\ndiagram_type: component\n"
+        "layout: {kind: partition-lanes, by: partition}\n"
+        "glyphs:\n  - id: box\n    title: Box\n    model: SpecNodeDoc\n    shape: class-box\n    label: \"{title}\"\n",
+        encoding="utf-8",
+    )
+    sync_notation(store, notation)
+    spec = root / "comp.yml"
+    spec.write_text(
+        "id: comp\ntitle: Comp\ntype: component\nversion: '1'\ndata:\n"
+        "  nodes:\n"
+        "    a:\n      label: A\n      partition: Capa1\n      x-capa: uno\n"
+        "    b:\n      label: B\n      partition: Capa2\n"
+        "  edges:\n    - {from: a, to: b, relation: uses}\n",
+        encoding="utf-8",
+    )
+    sync_spec(store, spec, notation="lanes-comp", validate=lambda p: validate_spec(load_spec(p)))
+    view = resolve_view(store, "SpecDoc:comp")
+    assert view["layout"] == {"kind": "partition-lanes", "by": "partition"}
+    by_element = {n["element"]: n for n in view["nodes"]}
+    assert by_element["a"]["data"]["partition"] == "Capa1"
+    assert by_element["a"]["data"]["x-capa"] == "uno"
+    assert by_element["b"]["data"]["partition"] == "Capa2"

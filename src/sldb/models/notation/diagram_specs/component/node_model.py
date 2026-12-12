@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from sldb.models.notation.diagram_specs.base.doc_ref import DocRef
+from sldb.models.notation.diagram_specs.base.extensions import move_extensions
 
 
 class NodeModel(BaseModel):
@@ -31,3 +34,20 @@ class NodeModel(BaseModel):
         default=None,
         description="Optional URL the node opens when clicked; the mermaid renderer emits it as a `click` line.",
     )
+    partition: str | None = Field(
+        default=None,
+        description="Optional partition (lane) the node belongs to, such as a layer or group name; a `partition-lanes` layout can read it via `layout.by`. Like activity steps, it travels to the SpecNodeDoc as `data.partition`.",
+    )
+    extensions: dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Project annotations: every node key that starts with `x-` (`x-capa`, `x-grupo`), kept as "
+            "written (renderers ignore them, but a `partition-lanes` layout can read one via `layout.by`). "
+            "Any other unknown key in a node is an error."
+        ),
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _extensions(cls, value: Any) -> Any:
+        return move_extensions(value)
