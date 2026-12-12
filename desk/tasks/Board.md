@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T18:55:42Z'
+  at: '2026-12-12T19:06:33Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -33,7 +33,6 @@ tasks:
 - desk/tasks/task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen.md
 - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
-- desk/tasks/task-sldb-models-remove-tambien-quita-el-modelo-de-la-declaracion-en-store-yaml.md
 - desk/tasks/task-un-modelo-declarado-que-ya-no-se-puede-importar-no-deja-el-store-sin-abrir-y-reconstruir-el-indice-n.md
 # List of pill-xxx paths
 pills:
@@ -103,5 +102,4 @@ _Generated from the task references above._
 - El propósito de cada hash del store queda en un solo lugar y los docs viejos ya no se contradicen [draft] - Un átomo por hash con su propósito y sus consumidores; la sección del README generada desde esos átomos; docs/architecture/derived-store-boundary.md, docs/atoms/runtime-cache.atom.md y docs/architecture/current-system-overview.md corregidos o retirados, con la decisión de versionar .sldb/core revisada y explícita.
 - Proyectar un documento desde átomos: generar el doc desde transclusiones, chequearlo contra docs compose y proyectar una sección [draft] - Un comando proyecta el doc desde la fuente de transclusiones trackeada hacia el destino declarado, un chequeo compara lo commiteado con `sldb docs compose`, y se puede proyectar una sola sección.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
-- sldb models remove también quita el modelo de la declaración en store.yaml [draft] - sldb models remove NAME (y la API remove_model) quita también la entrada del modelo en la declaración de store.yaml, sin tocar el resto del archivo; con --keep-declared conserva el comportamiento actual.
 - Un modelo declarado que ya no se puede importar no deja el store sin abrir, y reconstruir el índice no se bloquea a sí mismo [draft] - Al reconstruir el índice, un modelo declarado cuyo model_ref no importa se salta con un aviso nombrado (build/model-missing, como build/link-missing) y el store abre con el resto; y add_model dentro de una reconstrucción usa el store que se está construyendo, sin abrir otra conexión.

@@ -268,3 +268,4 @@
 {"task_id": "task-facts-de-codigo-ts-js-rutas-de-router-jsx-route-path-y-element-y-enlaces-link-navlink-con-su-to-lite", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-retira-sus-8-notaciones-builtin-las-trae-specir-los-tests-de-sldb-usan-notaciones-sinteticas-pr", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-las-notaciones-pueden-pedir-un-circulo-hueco-y-un-glifo-por-tipo-de-nodo-sin-codigo-por-notacion", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-models-remove-tambien-quita-el-modelo-de-la-declaracion-en-store-yaml", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

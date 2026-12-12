@@ -3682,7 +3682,6 @@ include:
   - desk/tasks/task-la-specdoc-local-de-docs-models-py-se-borra-o-hereda-de-la-specdoc-integrada-en-sldb.md
   - desk/tasks/task-un-paquete-declara-sus-modelos-semillas-y-composicion-de-pantalla-y-sldb-los-instala-y-descubre-como.md
   - desk/tasks/task-proyectar-un-documento-desde-atomos-generar-el-doc-desde-transclusiones-chequearlo-contra-docs-compo.md
-  - desk/tasks/task-sldb-models-remove-tambien-quita-el-modelo-de-la-declaracion-en-store-yaml.md
   - desk/tasks/task-un-modelo-declarado-que-ya-no-se-puede-importar-no-deja-el-store-sin-abrir-y-reconstruir-el-indice-n.md
 - model: TaskDebugDoc
   paths:
