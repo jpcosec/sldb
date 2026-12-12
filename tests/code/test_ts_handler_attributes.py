@@ -24,7 +24,7 @@ def _handlers(tmp_path: Path, source: str) -> list[dict]:
 
 def test_literal_attributes_of_the_element_carried_by_the_handler(tmp_path):
     handlers = _handlers(tmp_path, 'export function C() { return <button data-testid="save" aria-label="Guardar" onClick={save} />; }\n')
-    assert handlers == [{"element": "button", "attribute": "onClick", "handler": "save",
+    assert handlers == [{"element": "button", "attribute": "onClick", "handler": "save", "calls": ["save"],
                          "attributes": {"data-testid": "save", "aria-label": "Guardar"}}]
 
 
