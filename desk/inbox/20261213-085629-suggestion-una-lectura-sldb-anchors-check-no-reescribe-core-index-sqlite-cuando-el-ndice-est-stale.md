@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T11:56:32Z'
+  at: '2026-12-13T11:57:09Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # unclear | suggestion | alert
 kind: suggestion
 # e.g., other_repo
@@ -13,11 +13,13 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-12-13T08:56:29'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-13T08:57:05'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: Pasó a tarea en el desk de sldb
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
