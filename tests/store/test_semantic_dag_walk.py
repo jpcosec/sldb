@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb.store.io import load_semantic_dag, save_semantic_dag
+from sldb.store.io import index_db, load_semantic_dag, save_semantic_dag
 from sldb.store.models.semantic_d_a_g import SemanticDAG
 from sldb.store.models.semantic_node import SemanticNode
 from sldb.store.query import list_semantic
@@ -69,6 +69,11 @@ def store(tmp_path: Path) -> Path:
     (store_path / "core").mkdir(parents=True)
     (store_path / "core" / "store_index.yaml").write_text("models: []\nstores: []\n", encoding="utf-8")
     save_semantic_dag(store_path, DERIVED)
+    # The fixture hand-builds the index (a DAG with no documents behind it): mark it built, or
+    # the first read that loads the store index rebuilds it from the sources -- there are none --
+    # and `write_empty_store` drops the DAG the fixture just wrote. That rebuild only runs when
+    # an earlier test imported the API layer, which registers the missing-index builder.
+    index_db.mark_built(store_path)
     return store_path
 
 

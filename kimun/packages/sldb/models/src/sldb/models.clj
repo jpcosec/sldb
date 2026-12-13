@@ -8,6 +8,7 @@
 ;; Domain relations derived from model fields
 (relation has-template "Original StructuredNLDoc __template__ string attached to class A." {:kind :property})
 (relation semantic-facet "Compiled semantic facet token attached to class A." {:kind :property})
+(relation annotation "W3C Web Annotation (TextQuoteSelector and FragmentSelector RFC 5147) of the selection; null when recorded by ref." {:kind :property})
 (relation architecture "Authored architectural role or boundary." {:kind :property})
 (relation architecture-spec "Explicit architecture-spec reference and hash." {:kind :property})
 (relation arguments "Markdown argument reference; selfdoc emits fenced JSON retaining argparse defaults, cardinality, choices, actions, and exclusive groups." {:kind :property})
@@ -26,7 +27,7 @@
 (relation compartments "Campos del payload que se muestran como compartimentos, en orden (`data.attributes`)." {:kind :property})
 (relation condition "sldb --where predicate for this edge only; empty inherits the type's condition." {:kind :property})
 (relation contains "Ids `SpecNodeDoc:<spec>.<elemento>` de los elementos anidados (`contains:` del spec)." {:kind :object})
-(relation data "El resto del elemento tal como esta en el spec (attributes, methods, guard, initial...); los compartimentos de un GlyphDoc leen de aqui." {:kind :property})
+(relation data "Claves de `data:` del spec que no son elementos ni aristas (p. ej. `data.entity` de un spec de estados); se conservan tal como las declara el spec." {:kind :property})
 (relation description "Texto libre." {:kind :property})
 (relation diagram-type "Tipo de diagrama al que aplica (class, state, component...)." {:kind :property})
 (relation direction "Directed edges read source->target only; undirected edges are materialized in both directions." {:kind :property})
@@ -54,11 +55,12 @@
 (relation level "Nivel que dibuja: `types`, `instances` o `both`." {:kind :property})
 (relation line "Trazo de la linea: `solid`, `dashed`, `dotted`." {:kind :property})
 (relation links "Ids `LinkDoc:<notation>.<link>`." {:kind :object})
+(relation lost "Whether the symbol is gone from the scanned source; the document is kept and marked lost, not deleted or untracked." {:kind :property})
 (relation markers "Marcas que apuntan a un elemento sin ser su glifo (el pseudoestado inicial): `id`, `shape`, `model`, `where`." {:kind :property})
 (relation message "Optional text the finding starts with, before the explanation of the clause that decided it." {:kind :property})
 (relation model "Modelo del store cuyos documentos dibuja (SpecNodeDoc, ClassDoc...)." {:kind :property})
 (relation module "Importable module containing the symbol." {:kind :property})
-(relation moment "When the rule is evaluated; `sldb rules check` without --subject runs only the on_check rules." {:kind :property})
+(relation moment "When the rule is evaluated; `sldb rules check` without --subject runs only the on_check rules, and an on_delete rule runs before a document stops being tracked." {:kind :property})
 (relation motive "Natural-language meaning of the symbol: what it refers to and why, legible to humans." {:kind :property})
 (relation name "Nombre de la notacion, igual al id." {:kind :property})
 (relation nav "Rotulo corto de navegacion del catalogo (`nav` de vistas.yml)." {:kind :property})
@@ -72,7 +74,7 @@
 (relation provenance "Source of this anchor definition (spec section or code path)." {:kind :property})
 (relation purpose "Why the command exists and what problem it solves." {:kind :property})
 (relation qualname "Lexical qualified name inside the module." {:kind :property})
-(relation recorded-with "The scanner and grammar that produced `seen`, e.g. `treesitter-symbols/1 (tree-sitter-python 0.25)`." {:kind :property})
+(relation recorded-with "The scanner that produced `seen`, e.g. `treesitter-symbols/1 (tree-sitter-python 0.25)` for code or `markdown-sections/1 (...)` for text." {:kind :property})
 (relation ref "Typed referent: model:<Name> | doc:<name> | edge:<rel>[:dir] | op:<fn> | fields:<f1,f2> | view:<name> | expr:(<s-expression with _ holes>)." {:kind :property})
 (relation refs "`refs:` del elemento: ids `Model:name` (o `store:Model:name`) de documentos que el nodo apunta." {:kind :object})
 (relation relation "Nombre de la relacion del store que dibuja (`relation_type` de los RelationDoc)." {:kind :property})
@@ -80,12 +82,13 @@
 (relation relations "Nombres de tipos de relacion que se conservan entre esos nodos; vacio = todos." {:kind :property})
 (relation sections "Secciones ordenadas de vista compuesta (GD25); vacio = vista de proyeccion de grafo (SV02)." {:kind :property})
 (relation seen "One fingerprint per node as recorded: signature, shape, docstring (null when none) and body." {:kind :property})
+(relation selection "The selection this anchor was recorded from, with the exact quote of the span; null when recorded by ref." {:kind :property})
 (relation severity "Level of the finding a false condition produces; an error fails `sldb rules check`." {:kind :property})
 (relation sha256 "SHA-256 del YAML en el momento de la sincronizacion." {:kind :property})
 (relation shape "Forma primitiva de la superficie (class-box, rounded-box, rounded-container, bullseye...)." {:kind :property})
 (relation signature "Syntactic callable signature, when applicable." {:kind :property})
 (relation source-end "Terminal en el origen (none, open-arrow, filled-arrow, hollow-triangle, hollow-diamond, filled-diamond, filled-circle, bar)." {:kind :property})
-(relation source-id "Export id of the source document, Model:name (store:Model:name for a linked store)." {:kind :object})
+(relation source-id "Export id of the source document, Model:name (store:Model:name for a linked store), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document." {:kind :object})
 (relation source-label "Plantilla del rotulo junto al origen (`{from_multiplicity}`), sobre el payload y los `attributes` del RelationDoc." {:kind :property})
 (relation source-path "Path relative to the scanned root." {:kind :property})
 (relation source-sha256 "Hash of the containing source file." {:kind :property})
@@ -104,7 +107,7 @@
 (relation system "System/tool that owns this command (e.g. sldb, deskops)." {:kind :property})
 (relation tags "Namespaced semantic tags for retrieval and grouping." {:kind :property})
 (relation target-end "Terminal en el destino." {:kind :property})
-(relation target-id "Export id of the target document, Model:name (store:Model:name for a linked store)." {:kind :object})
+(relation target-id "Export id of the target document, Model:name (store:Model:name for a linked store), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document." {:kind :object})
 (relation target-label "Plantilla del rotulo junto al destino (`{to_multiplicity}`)." {:kind :property})
 (relation target-types "Node classes allowed as target: model names (with inheritance) or index node types; empty means any." {:kind :property})
 (relation title "Nombre legible del glifo." {:kind :property})
@@ -126,7 +129,7 @@
 (semantic-facet sldb.models/CliCommandDoc "workspace:commands")
 (semantic-facet sldb.models/CliCommandDoc "workspace:knowledge")
 (rdf/type sldb.models/CodeAnchorDoc rdfs/Class)
-(has-template sldb.models/CodeAnchorDoc "---\nref: ⸢rev•ref⸥\nkind: ⸢rev•kind⸥\nseen: ⸢rev,dict•seen⸥\nnormalization: ⸢rev•normalization⸥\nrecorded_with: ⸢rev•recorded_with⸥\nhistory: ⸢optrev,list•history⸥\ntags: ⸢optrev,list•tags⸥\n---\n\n# ⸢render•ref⸥\n\n## Claim\n\n⸢rev•claim⸥")
+(has-template sldb.models/CodeAnchorDoc "---\nref: ⸢rev•ref⸥\nkind: ⸢rev•kind⸥\nseen: ⸢rev,dict•seen⸥\nnormalization: ⸢rev•normalization⸥\nrecorded_with: ⸢rev•recorded_with⸥\nselection: ⸢optrev,dict•selection⸥\nannotation: ⸢optrev,dict•annotation⸥\nhistory: ⸢optrev,list•history⸥\ntags: ⸢optrev,list•tags⸥\n---\n\n# ⸢render•ref⸥\n\n## Claim\n\n⸢rev•claim⸥")
 (semantic-facet sldb.models/CodeAnchorDoc "type:anchor")
 (semantic-facet sldb.models/CodeAnchorDoc "type:code")
 (semantic-facet sldb.models/CodeAnchorDoc "type:knowledge")
@@ -157,7 +160,7 @@
 (semantic-facet sldb.models/PaletteDoc "type:palette")
 (semantic-facet sldb.models/PaletteDoc "type:vocabulary")
 (rdf/type sldb.models/PythonSymbolDoc rdfs/Class)
-(has-template sldb.models/PythonSymbolDoc "---\nid: ⸢rev•id⸥\nsystem: ⸢rev•system⸥\nmodule: ⸢rev•module⸥\nqualname: ⸢rev•qualname⸥\nkind: ⸢rev•kind⸥\nsource_path: ⸢rev•source_path⸥\nsource_span: ⸢rev•source_span⸥\nsource_sha256: ⸢rev•source_sha256⸥\narchitecture_spec: ⸢rev•architecture_spec⸥\ntags: ⸢rev•tags⸥\nprovenance: ⸢rev•provenance⸥\n---\n\n# ⸢render•qualname⸥\n\n## Signature\n\n⸢rev•signature⸥\n\n## Docstring\n\n⸢rev•docstring⸥\n\n## Imports\n\n⸢rev•imports⸥\n\n## Purpose\n\n⸢rev•purpose⸥\n\n## Architecture\n\n⸢rev•architecture⸥")
+(has-template sldb.models/PythonSymbolDoc "---\nid: ⸢rev•id⸥\nsystem: ⸢rev•system⸥\nmodule: ⸢rev•module⸥\nqualname: ⸢rev•qualname⸥\nkind: ⸢rev•kind⸥\nsource_path: ⸢rev•source_path⸥\nsource_span: ⸢rev•source_span⸥\nsource_sha256: ⸢rev•source_sha256⸥\nlost: ⸢rev•lost⸥\narchitecture_spec: ⸢rev•architecture_spec⸥\ntags: ⸢rev•tags⸥\nprovenance: ⸢rev•provenance⸥\n---\n\n# ⸢render•qualname⸥\n\n## Signature\n\n⸢rev•signature⸥\n\n## Docstring\n\n⸢rev•docstring⸥\n\n## Imports\n\n⸢rev•imports⸥\n\n## Purpose\n\n⸢rev•purpose⸥\n\n## Architecture\n\n⸢rev•architecture⸥")
 (semantic-facet sldb.models/PythonSymbolDoc "source:code")
 (semantic-facet sldb.models/PythonSymbolDoc "source:python")
 (semantic-facet sldb.models/PythonSymbolDoc "type:code_symbol")
@@ -179,7 +182,7 @@
 (semantic-facet sldb.models/RuleDoc "layer:governance")
 (semantic-facet sldb.models/RuleDoc "type:rule")
 (rdf/type sldb.models/SpecDoc rdfs/Class)
-(has-template sldb.models/SpecDoc "---\nid: ⸢rev•id⸥\ndiagram_type: ⸢rev•diagram_type⸥\nversion: ⸢rev•version⸥\nspec_path: ⸢rev•spec_path⸥\nsha256: ⸢rev•sha256⸥\nnotation: ⸢optrev•notation⸥\ncategory: ⸢optrev•category⸥\nnav: ⸢optrev•nav⸥\nsummary: ⸢optrev•summary⸥\nstyle: ⸢optrev•style⸥\nnodes: ⸢rev,list•nodes⸥\n---\n\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
+(has-template sldb.models/SpecDoc "---\nid: ⸢rev•id⸥\ndiagram_type: ⸢rev•diagram_type⸥\nversion: ⸢rev•version⸥\nspec_path: ⸢rev•spec_path⸥\nsha256: ⸢rev•sha256⸥\nnotation: ⸢optrev•notation⸥\ncategory: ⸢optrev•category⸥\nnav: ⸢optrev•nav⸥\nsummary: ⸢optrev•summary⸥\nstyle: ⸢optrev•style⸥\ndata: ⸢optrev•data⸥\nnodes: ⸢rev,list•nodes⸥\n---\n\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
 (semantic-facet sldb.models/SpecDoc "layer:topology")
 (semantic-facet sldb.models/SpecDoc "system:spec2viz")
 (semantic-facet sldb.models/SpecDoc "type:architecture")
@@ -227,13 +230,15 @@
                 {sh/path sldb.models/usage sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/CodeAnchorDocShape
   {sh/targetClass sldb.models/CodeAnchorDoc
-   sh/property [{sh/path sldb.models/claim sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+   sh/property [{sh/path sldb.models/annotation sh/maxCount 1}
+                {sh/path sldb.models/claim sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/history}
                 {sh/path sldb.models/kind sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/normalization sh/minCount 1 sh/maxCount 1 sh/datatype xsd/integer}
                 {sh/path sldb.models/recorded-with sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/ref sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/seen sh/minCount 1 sh/maxCount 1}
+                {sh/path sldb.models/selection sh/maxCount 1}
                 {sh/path sldb.models/tags sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/GlyphDocShape
   {sh/targetClass sldb.models/GlyphDoc
@@ -307,6 +312,7 @@
                 {sh/path sldb.models/id sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/imports sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/kind sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/lost sh/maxCount 1 sh/datatype xsd/boolean}
                 {sh/path sldb.models/module sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/provenance sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/purpose sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
@@ -341,7 +347,7 @@
   {sh/targetClass sldb.models/RuleDoc
    sh/property [{sh/path sldb.models/condition sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/message sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/moment sh/minCount 1 sh/maxCount 1 sh/in ["on_check" "on_transition" "on_write"]}
+                {sh/path sldb.models/moment sh/minCount 1 sh/maxCount 1 sh/in ["on_check" "on_delete" "on_transition" "on_write"]}
                 {sh/path sldb.models/severity sh/minCount 1 sh/maxCount 1 sh/in ["alert" "error"]}
                 {sh/path sldb.models/subject sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
@@ -349,6 +355,7 @@
 (sh/NodeShape sldb.models/SpecDocShape
   {sh/targetClass sldb.models/SpecDoc
    sh/property [{sh/path sldb.models/category sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/data sh/maxCount 1}
                 {sh/path sldb.models/description sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/diagram-type sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/id sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
