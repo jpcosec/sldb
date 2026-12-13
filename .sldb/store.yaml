@@ -457,6 +457,7 @@ include:
   - desk/inbox/20261213-004735-unclear-apply-batch-con-expected-source-hash-no-casa-con-la-revisi-n-de-bytes-que-ve-un-consumidor-y-faltan-nombres-en-sldb-api.md
   - desk/inbox/20261213-010359-suggestion-la-vista-resuelta-de-un-spec-class-trae-la-direction-del-spec-no-solo-la-del-layout-de-la-notaci-n.md
   - desk/inbox/20261213-011539-suggestion-record-anchor-from-selection-ancla-tambi-n-una-selecci-n-de-texto-secci-n-o-bloque-de-markdown-no-solo-c-digo.md
+  - desk/inbox/20261213-014439-suggestion-sldb-api-parsea-una-ref-de-ancla-de-texto-ruta-secci-n-como-parse-code-ref-y-anchors-covering-anchor-status-la-tratan-igual.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
