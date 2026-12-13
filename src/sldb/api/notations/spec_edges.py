@@ -43,12 +43,6 @@ def _edge_attributes(diagram_type: str, raw: dict) -> dict[str, Any]:
         event = raw.get("event") or raw.get("on")
         if event not in (None, ""):
             attributes["event"] = plain(event)
-        # Transición: la vista también entrega los nombres de antes (`on`, `guard`) hasta que los
-        # consumidores (renderers de specIR) lean `event`/`cond`; después se retiran.
-        if "event" in attributes:
-            attributes["on"] = attributes["event"]
-        if "cond" in attributes:
-            attributes["guard"] = attributes["cond"]
         # anotaciones `x-*` de la transicion: tal cual en el YAML crudo, o ya movidas a
         # `extensions` si el spec viene del modelo validado; en ambos casos planas en attributes
         if isinstance(raw.get("extensions"), dict):
