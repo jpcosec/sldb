@@ -291,3 +291,4 @@
 {"task_id": "task-la-vista-resuelta-trae-lo-que-los-exportes-de-texto-de-specir-necesitan-visibilidad-static-y-abstrac", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-resuelve-una-seleccion-archivo-y-rango-al-nodo-del-ast-que-la-contiene-ancla-sobre-ese-nodo-con", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-apply-batch-guarda-contra-la-revision-que-expone-la-lectura-doc-version-rechaza-nombres-pelados-ambi", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-record-anchor-from-selection-ancla-tambien-una-seleccion-de-texto-seccion-o-bloque-de-markdown-con-h", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
