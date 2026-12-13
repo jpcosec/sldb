@@ -295,3 +295,4 @@
 {"task_id": "task-el-modelo-state-de-sldb-representa-statecharts-con-los-terminos-de-scxml-regiones-paralelas-inicial", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-rechazo-de-aristas-invalidas-vive-en-apply-batch-real-bajo-el-mismo-lock-con-las-violaciones-como", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-vista-resuelta-de-un-spec-trae-la-direction-que-declara-el-spec-por-encima-de-la-de-la-notacion", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-docs-create-y-fields-update-no-dejan-marcadores-crudos-ni-filas-basura-con-campos-none-listas-vacias", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

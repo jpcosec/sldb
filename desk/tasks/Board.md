@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T06:05:29Z'
+  at: '2026-12-13T06:06:18Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -21,7 +21,6 @@ tasks:
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
 - desk/tasks/task-un-worktree-de-un-repo-con-sldb-fuera-de-git-resuelve-el-store-del-checkout-principal-por-la-api-y-l.md
 - desk/tasks/task-los-facts-de-django-resuelven-el-destino-simbolico-de-foreignkey-onetoone-y-manytomany-o-lo-marcan-n.md
-- desk/tasks/task-docs-create-y-fields-update-no-dejan-marcadores-crudos-ni-filas-basura-con-campos-none-listas-vacias.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -78,4 +77,3 @@ _Generated from the task references above._
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
 - Un worktree de un repo con .sldb fuera de git resuelve el store del checkout principal por la API y la CLI [draft] - Que sldb resuelva el store de un git worktree que no tiene .sldb propio (repos que ignoran .sldb, como MEPU), en vez de subir a buscar el de una carpeta superior o fallar.
 - Los facts de Django resuelven el destino simbólico de ForeignKey, OneToOne y ManyToMany o lo marcan no resuelto [draft] - Que el fact de un campo relacional de Django traiga el destino resuelto a una clase extraída cuando se pueda (texto app.Model, referencia directa, settings.AUTH_USER_MODEL con su valor literal en settings) o lo marque como no resuelto.
-- docs create y fields update no dejan marcadores crudos ni filas basura con campos None, listas vacías o dicts tipados [draft] - Que el render y la extracción de sldb manejen bien los casos de la wiki de negocio: rev en None, optrev en None que luego se vuelve a poner por dirección, tabla con lista vacía y dict cuyo tipo es un BaseModel.
