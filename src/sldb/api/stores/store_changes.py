@@ -17,6 +17,7 @@ from typing import Any
 from sldb.api.edges.edge_reading import model_type_of
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.read_store import read_store
+from sldb.api.stores.resolve_indexed_document import indexed_model_bases
 from sldb.api.stores.store_check import derived_prefixes
 from sldb.core.command_scope import command_scope
 from sldb.store.diagnostics import diagnose_store
@@ -75,11 +76,12 @@ def _incoming(store_path: Path, stale: list[str], paths: dict[str, str]) -> dict
     """Each stale document's incoming edges as its neighbours' shards record them, target read as its document id."""
     wanted = set(stale)
     by_path = {normalized_ref(path): export_id for export_id, path in paths.items()}
+    bases_by_model = indexed_model_bases(store_path) if stale else {}
     found: dict[str, list[dict[str, Any]]] = {export_id: [] for export_id in stale}
     parts, _ = read_store_contributions(store_path, frozenset())
     for part in parts:
         for edge in part.edges:
-            if (target := _target_of(edge, wanted, by_path)) is not None:
+            if (target := _target_of(edge, wanted, by_path, bases_by_model)) is not None:
                 found[target].append(_named(edge, target).model_dump())
     return found
 
@@ -90,7 +92,7 @@ def _named(edge: EdgeRecord, export_id: str) -> EdgeRecord:
     return edge if edge.target == target else edge.model_copy(update={"target": target})
 
 
-def _target_of(edge: EdgeRecord, stale: set[str], by_path: dict[str, str]) -> str | None:
+def _target_of(edge: EdgeRecord, stale: set[str], by_path: dict[str, str], bases_by_model: dict[str, list[str]]) -> str | None:
     """The stale document an edge points at, as written in its shard; None when it points elsewhere or nowhere known."""
     if edge.target.startswith(_DOCUMENT) and ":" in edge.target[len(_DOCUMENT):]:
         export_id = edge.target[len(_DOCUMENT):].split("#", 1)[0]
@@ -102,8 +104,15 @@ def _target_of(edge: EdgeRecord, stale: set[str], by_path: dict[str, str]) -> st
         if (owner := by_path.get(normalized_ref(declared))) in stale:
             return owner
         allowed = [str(m) for m in edge.metadata.get("allowed_models") or []]
-        hits = [e for e in stale if e.rsplit(":", 1)[-1] == declared and (not allowed or e.split(":", 1)[0] in allowed)]
-        return hits[0] if len(hits) == 1 else None
+        hits = [e for e in stale if e.rsplit(":", 1)[-1] == declared and (not allowed or _allowed_by(e.split(":", 1)[0], allowed, bases_by_model))]
+        exact = [e for e in hits if e.split(":", 1)[0] in allowed]
+        candidates = exact or hits
+        return candidates[0] if len(candidates) == 1 else None
     ref_path = str(edge.metadata.get("ref_path") or "")
     owner = by_path.get(normalized_ref(ref_path)) if ref_path else None
     return owner if owner in stale else None
+
+
+def _allowed_by(model: str, allowed: list[str], bases_by_model: dict[str, list[str]]) -> bool:
+    """Whether `model` is an allowed model or a submodel of one (its bases include an allowed name)."""
+    return model in allowed or bool(set(allowed) & set(bases_by_model.get(model, [])))
