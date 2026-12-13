@@ -453,6 +453,7 @@ include:
   - desk/inbox/20261212-203425-suggestion-api-p-blica-de-solo-lectura-para-stale-y-data-mutation-que-no-absorba-la-edici-n-y-dependientes-de-un-documento-stale.md
   - desk/inbox/20261212-210546-unclear-store-changes-no-devuelve-aristas-entrantes-cuyo-allowed-models-nombra-el-modelo-base-taskdoc-y-el-origen-es-un-subtipo-taskcodedoc.md
   - desk/inbox/20261212-225956-suggestion-sldb-api-expone-los-tipos-de-relaci-n-builtin-builtin-relation-types-builtin-payload-para-declararlos-en-un-paquete.md
+  - desk/inbox/20261213-002927-suggestion-resolver-una-selecci-n-archivo-y-rango-al-nodo-del-ast-que-la-contiene-para-c-digo-y-texto-y-anclar-sobre-ese-nodo.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
