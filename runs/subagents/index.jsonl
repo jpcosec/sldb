@@ -293,3 +293,4 @@
 {"task_id": "task-apply-batch-guarda-contra-la-revision-que-expone-la-lectura-doc-version-rechaza-nombres-pelados-ambi", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-record-anchor-from-selection-ancla-tambien-una-seleccion-de-texto-seccion-o-bloque-de-markdown-con-h", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-modelo-state-de-sldb-representa-statecharts-con-los-terminos-de-scxml-regiones-paralelas-inicial", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-el-rechazo-de-aristas-invalidas-vive-en-apply-batch-real-bajo-el-mismo-lock-con-las-violaciones-como", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
