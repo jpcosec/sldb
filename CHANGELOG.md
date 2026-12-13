@@ -4,6 +4,8 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- Mapa de la wiki del spec al store (`docs/spec/mapa-al-store.md`): una fila por cada `docs/spec/**/*.md` (91 con el propio mapa) con clase de página, modelo existente que la expresa, aristas, procedencia y, cuando falta, la frase de por qué ningún modelo existente lo cubre. Sin modelos ni código nuevos; las salidas genéricas quedan nombradas para sldb y el contenido, para el plugin/store. Test: `tests/test_spec_map.py` (falla si una página del spec no tiene fila en el mapa).
+
 - `test_kimun_bridge` y `test_semantic_dag_walk` vuelven a pasar en main: el paquete `sldb/models` de kimun estaba desactualizado frente a los modelos (campos `selection`/`annotation`/`lost`/`data` y descripciones nuevas) y se regeneró con `tools/compile_kimun_packages.py` (el cambio era legítimo; el sha256 de `pkg.edn` pasa de `bb15…` a `3791…`); y el fixture de `test_semantic_dag_walk` no marcaba su índice como construido, así que al correr tras tests que importan la capa API el auto-build del índice vacío borraba el DAG recién guardado y `list_semantic(store, "se")` devolvía `[]` en vez de `["layer", "type"]` — ahora el fixture marca el índice como construido, que es lo que declara.
 
 - Las vistas evalúan también las reglas enlazadas: `SharedRules` delega `origins` en el grafo de reglas, que es lo que `applies` pregunta por una regla enlazada (`owned_by`); sin la delegación, `row_findings` lanzaba `AttributeError` sobre una regla del store dueño de un modelo heredado. Test: `tests/api/test_linked_rules.py::test_a_views_shared_rules_evaluate_the_owners_rule`.
