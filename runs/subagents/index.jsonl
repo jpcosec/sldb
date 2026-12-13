@@ -287,3 +287,4 @@
 {"task_id": "task-el-proposito-de-cada-hash-del-store-queda-en-un-solo-lugar-y-los-docs-viejos-ya-no-se-contradicen", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-style-kinds-acepta-label-y-la-leyenda-resuelta-lo-propaga", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-una-operacion-publica-de-solo-lectura-reporta-stale-y-data-mutation-sin-refrescar-el-indice-y-da-las", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-store-changes-conserva-una-arista-entrante-cuyo-origen-es-un-subtipo-del-modelo-permitido", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
