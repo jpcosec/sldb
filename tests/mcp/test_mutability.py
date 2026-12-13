@@ -39,7 +39,7 @@ def test_level_1_refuses_rules_before_evaluating_anything(content_writer, write_
 
 def test_level_1_refuses_to_apply_a_rules_proposal(writer, content_writer, write_copy: Path) -> None:
     item = an_item(writer, write_copy)
-    rule = {"title": "x", "subject": f"model <= {item['model']}", "condition": "true", "severity": "alert", "moment": "on_write", "message": ""}
+    rule = {"title": "x", "subject": f"model <= {item['model']}", "condition": "nonempty(title)", "severity": "alert", "moment": "on_write", "message": ""}
     proposal = writer.call("propose_changes", changes=[{"action": "create", "model": "RuleDoc", "name": "rule-level", "payload": rule, "path": "ruledoc/rule-level.md"}])["proposal"]
     assert proposal["level"] == 2
     error = content_writer.error_of("apply_changes", proposal=proposal)
