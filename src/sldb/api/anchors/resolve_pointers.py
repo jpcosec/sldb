@@ -51,8 +51,9 @@ def anchors_covering(store: str | Path | None, document: str) -> list[dict[str, 
     document is that anchor itself, and `tag:<t>` when the document carries the tag `t` (a
     payload `tags`/`semantic_tags` entry, declared in the semantic DAG) and the anchor carries
     `t`, a tag below it, or one equivalent to either. Returns `[{doc, via, ref}]` sorted by
-    `(doc, via)`; `ref` is the anchor's code reference as the index projects it (`""` when the
-    index carries no projected payload for it). No document body is opened and no model class
+    `(doc, via)`; `ref` is the anchor's reference (code or text) as the index projects it (`""`
+    when the index carries no projected payload for it) and `source` the file it points at
+    (`parse_anchor_ref`; `""` when the ref has no known form). No document body is opened and no model class
     is imported: payloads come from the index projection, with the index entry's semantic
     tags as the fallback when a projection is missing.
 
@@ -74,13 +75,20 @@ def anchors_covering(store: str | Path | None, document: str) -> list[dict[str, 
         doc_id = f"{a_model}:{a_name}"
         ref = str((a_payload or {}).get("ref", ""))
         if (a_model, a_name) == (model, name):
-            found[(doc_id, "direct")] = {"doc": doc_id, "via": "direct", "ref": ref}
+            found[(doc_id, "direct")] = {"doc": doc_id, "via": "direct", "ref": ref, "source": _source(ref)}
             continue
         a_tags = set(_index_tags(store_path, a_model, a_name, a_payload))
         for tag in sorted(mine):
             if a_tags & tag_reach(dag, tag):
-                found.setdefault((doc_id, f"tag:{tag}"), {"doc": doc_id, "via": f"tag:{tag}", "ref": ref})
+                found.setdefault((doc_id, f"tag:{tag}"), {"doc": doc_id, "via": f"tag:{tag}", "ref": ref, "source": _source(ref)})
     return [found[key] for key in sorted(found)]
+
+
+def _source(ref: str) -> str:
+    from sldb.api.anchors.anchor_ref import parse_anchor_ref
+
+    parsed = parse_anchor_ref(ref)
+    return parsed["source"] if parsed else ""
 
 
 def _index_tags(store_path: Path, model: str, name: str, payload: dict[str, Any] | None) -> list[str]:

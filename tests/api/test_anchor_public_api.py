@@ -12,7 +12,7 @@ import pytest
 
 import sldb.api as api
 import sldb.api.anchors as anchors_api
-from sldb.api.anchors import anchor_status, anchors_covering, payload_tags, parse_code_ref, record_anchor, tag_reach, write_anchor
+from sldb.api.anchors import anchor_status, anchors_covering, parse_anchor_ref, payload_tags, parse_code_ref, record_anchor, tag_reach, write_anchor
 from sldb.code.runtime import available
 from sldb.core.exceptions import SLDBStoreError
 from sldb.models.anchor_state import AnchorState
@@ -31,6 +31,7 @@ class Note(StructuredNLDoc):
 '''
 CODE = 'class K:\n    """K doc."""\n\n    def m(self, x: int = 1) -> int:\n        """M doc."""\n        y = x + 1\n        return y\n'
 REF = "code:src/x.py::K.m"
+SOURCE = "src/x.py"
 
 
 @pytest.fixture
@@ -64,7 +65,7 @@ def _forbid_open(monkeypatch, suffix: str) -> None:
 
 
 def test_the_names_are_public_in_anchors_and_in_the_api():
-    for name in ("anchors_covering", "anchor_status", "payload_tags", "tag_reach", "parse_code_ref"):
+    for name in ("anchors_covering", "anchor_status", "payload_tags", "tag_reach", "parse_code_ref", "parse_anchor_ref"):
         assert name in anchors_api.__all__ and name in api.__all__
         assert getattr(anchors_api, name) is getattr(api, name)
 
@@ -72,8 +73,8 @@ def test_the_names_are_public_in_anchors_and_in_the_api():
 def test_anchors_covering_reads_the_index_and_opens_no_document(world, monkeypatch):
     _root, store, _py, _block = world
     _forbid_open(monkeypatch, ".md")
-    assert anchors_covering(store, "Note:parent") == [{"doc": "CodeAnchorDoc:m", "via": "tag:layer.interface", "ref": REF}]
-    assert anchors_covering(store, "CodeAnchorDoc:m") == [{"doc": "CodeAnchorDoc:m", "via": "direct", "ref": REF}]
+    assert anchors_covering(store, "Note:parent") == [{"doc": "CodeAnchorDoc:m", "via": "tag:layer.interface", "ref": REF, "source": SOURCE}]
+    assert anchors_covering(store, "CodeAnchorDoc:m") == [{"doc": "CodeAnchorDoc:m", "via": "direct", "ref": REF, "source": SOURCE}]
     assert anchors_covering(store, "Note:stray") == []
     with pytest.raises(SLDBStoreError):
         anchors_covering(store, "Note:nobody")
@@ -103,3 +104,23 @@ def test_the_tag_helpers(world):
     reach = tag_reach(store, "layer.interface")
     assert {"layer.interface", "layer.interface.panel"} <= reach
     assert "layer.other" not in reach
+
+
+def test_parse_anchor_ref_gives_the_source_and_node_of_code_and_text_refs():
+    assert parse_anchor_ref("code:src/m.py::Box.area") == {"kind": "code", "source": "src/m.py", "node": "Box.area"}
+    assert parse_anchor_ref("docs/page.md#Alpha") == {"kind": "text", "source": "docs/page.md", "node": "Alpha"}
+    assert parse_anchor_ref("docs/page.md#") == {"kind": "text", "source": "docs/page.md", "node": ""}
+    assert parse_anchor_ref("not a ref") is None
+    assert parse_anchor_ref("/abs/page.md#Alpha") is None
+
+
+def test_anchors_covering_gives_the_source_file_of_a_text_anchor(world):
+    from sldb.api.anchors import record_anchor_from_selection
+
+    root, store, py, _ = world
+    (root / "docs").mkdir()
+    (root / "docs" / "page.md").write_text("# Alpha\n\ncuerpo del texto\n", encoding="utf-8")
+    block = record_anchor_from_selection(root, "docs/page.md", {"start_line": 3, "start_column": 0, "end_line": 3, "end_column": 6})
+    assert block["ref"] == "docs/page.md#Alpha"
+    write_anchor(store, py, root / "anchors" / "t.md", block, "t cites Alpha", "t")
+    assert anchors_covering(store, "CodeAnchorDoc:t") == [{"doc": "CodeAnchorDoc:t", "via": "direct", "ref": "docs/page.md#Alpha", "source": "docs/page.md"}]
