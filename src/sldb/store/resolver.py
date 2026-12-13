@@ -1,5 +1,5 @@
 from pathlib import Path
-from sldb.ports.git import git_output
+
 from sldb.store.layout import store_exists
 
 
@@ -7,32 +7,28 @@ def global_store_path() -> Path:
     return Path.home() / ".sldb"
 
 
-def _git_cwd(start: Path) -> Path:
-    """A directory git can run from for `start` (itself, or its parent when it is a file)."""
-    return start if start.is_dir() else start.parent
-
-
-def _git_toplevel(start: Path) -> Path | None:
-    """The work-tree root holding `start`; None outside a git work tree or without git."""
-    out = git_output(_git_cwd(start), "rev-parse", "--show-toplevel")
-    return Path(out.strip()).resolve() if out and out.strip() else None
-
-
-def _main_checkout_root(start: Path) -> Path | None:
-    """The root of the main checkout of `start`'s repository (`--git-common-dir`'s parent).
-
-    In a linked work tree that is the checkout that owns the common `.git` directory;
-    in the main checkout it is the work tree itself. A relative `--git-common-dir` is
-    relative to the directory git ran from.
-    """
-    cwd = _git_cwd(start)
-    out = git_output(cwd, "rev-parse", "--git-common-dir")
-    if not out or not out.strip():
-        return None
-    common_dir = Path(out.strip())
-    if not common_dir.is_absolute():
-        common_dir = cwd / common_dir
-    return common_dir.resolve().parent
+def _work_tree(current: Path) -> tuple[Path, Path | None] | None:
+    """`(work tree root, main checkout root or None)` of the git work tree holding `current`,
+    read from the filesystem (no git process): the nearest ancestor with a `.git` entry is the
+    root. A `.git` file is a linked work tree when its `gitdir` has a `commondir`; the main
+    checkout is that common directory's parent. None outside git."""
+    for directory in [current, *current.parents]:
+        marker = directory / ".git"
+        if marker.is_dir():
+            return directory, None
+        if marker.is_file():
+            text = marker.read_text(encoding="utf-8", errors="replace").strip()
+            if not text.startswith("gitdir:"):
+                return directory, None
+            gitdir = Path(text.split(":", 1)[1].strip())
+            gitdir = gitdir if gitdir.is_absolute() else (directory / gitdir)
+            commondir = gitdir / "commondir"
+            if not commondir.is_file():
+                return directory, None  # a submodule, not a linked work tree
+            common = Path(commondir.read_text(encoding="utf-8").strip())
+            common = common if common.is_absolute() else (gitdir / common)
+            return directory, common.resolve().parent
+    return None
 
 
 def find_local_store(start: Path | None = None) -> Path | None:
@@ -64,10 +60,11 @@ def ancestor_stores(start: Path | None = None) -> list[Path]:
     folder's store that is not that main checkout is never included.
     """
     current = (start or Path.cwd()).resolve()
-    toplevel = _git_toplevel(current)
     chain = [current, *current.parents]
-    if toplevel is None or toplevel not in chain:
+    tree = _work_tree(current)
+    if tree is None:
         return [candidate for directory in chain if store_exists(candidate := directory / ".sldb")]
+    toplevel, main_root = tree
     stores: list[Path] = []
     for directory in chain:
         candidate = directory / ".sldb"
@@ -75,7 +72,6 @@ def ancestor_stores(start: Path | None = None) -> list[Path]:
             stores.append(candidate)
         if directory == toplevel:
             break
-    main_root = _main_checkout_root(current)
     if main_root is not None and main_root != toplevel:
         candidate = main_root / ".sldb"
         if candidate not in stores and store_exists(candidate):
