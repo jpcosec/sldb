@@ -195,3 +195,33 @@ def test_anchor_route_rejects_a_path_outside_the_project_root(world, served, tmp
     status, body = _request_json(f"{served}/anchors/escape", expected_error=400)
     assert status == 400
     assert body["ok"] is False
+
+
+def test_resolve_selection_by_post_and_get(served):
+    selection = {"start_line": 6, "start_column": 4, "end_line": 6, "end_column": 10}
+    status, body = _request_json(f"{served}/anchors/resolve-selection", method="POST", body={"path": "src/x.py", "selection": selection})
+    assert status == 200 and body["ok"] is True
+    assert body["ref"] == REF and body["kind"] == "function" and body["quote"] == "return"
+    assert [c["kind"] for c in body["containers"]] == ["module"]
+    assert body["annotation"]["target"]["selector"][0]["exact"] == "return"
+    query = "path=src/x.py&start_line=6&start_column=4&end_line=6&end_column=10"
+    status, got = _request_json(f"{served}/anchors/resolve-selection?{query}")
+    assert status == 200 and got["ref"] == REF and got["quote"] == "return"
+    status, bad = _request_json(f"{served}/anchors/resolve-selection", method="POST", expected_error=400, body={"path": "../x.py", "selection": selection})
+    assert status == 400 and bad["ok"] is False
+
+
+def test_anchor_post_by_selection_keeps_the_quote_and_rerecords_intact(world, served):
+    selection = {"start_line": 10, "start_column": 4, "end_line": 10, "end_column": 10}
+    body_req = {"source": "src/x.py", "selection": selection, "claim": "other returns 0", "path": "anchors/other.md", "name": "other"}
+    status, body = _request_json(f"{served}/anchors", method="POST", body=body_req)
+    assert status == 200
+    assert body["ref"] == "code:src/x.py::other" and body["state"] == "intact"
+    assert body["quote"] == "return" and body["selection"]["quote"] == "return"
+    assert body["annotation"]["target"]["selector"][0]["exact"] == "return"
+    root, _store = world
+    (root / "src" / "x.py").write_text(CODE.replace("return 0", "return 1"), encoding="utf-8")
+    status, body = _request_json(f"{served}/anchors", method="POST", body=body_req)
+    assert status == 200 and body["state"] == "intact" and body["ref"] == "code:src/x.py::other"
+    status, read = _request_json(f"{served}/anchors/other?context=0")
+    assert status == 200 and read["state"] == "intact"

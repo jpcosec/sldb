@@ -207,6 +207,7 @@ sección quedaría como `relation_types_*`.
 | anchors_record | 1 | escribe | — | `anchors record` | `POST /anchors` | — | hueco: api; escribe solo con `--write` |
 | anchors_check | 1 | lee | `check_doc_anchors` | `anchors check` | `GET /anchors`, `GET /anchors/coverage` | — | escribe con `--record`; serve lista el estado y la cobertura por fuente |
 | anchors_resolve | 1 | lee | `anchors_resolve` | — | — | `anchors_resolve` | hueco: cli |
+| anchors_resolve_selection | 1 | lee | `resolve_selection`, `record_anchor_from_selection` | — | `GET /anchors/resolve-selection`, `POST /anchors/resolve-selection` | — | hueco: cli; la cita exacta y la anotación W3C viajan en el bloque y `POST /anchors` por selección escribe el ancla |
 
 ### Tags y DAG semántico
 

@@ -2,8 +2,10 @@
 
 Write: body ``{ref, claim, path, name?}`` records the symbol ``ref`` names and writes
 its ``CodeAnchorDoc`` at ``path`` (under ``project_root``) through ``sldb.api.anchors``;
-answers ``{ok, name, path, ref, state}``. Bad body, unknown symbol or a path outside
-the root: 400, nothing written. List: every anchor with its ``check_anchors`` state
+or ``{source, selection, claim, path, name?}`` anchors on the node the selection
+resolves to, keeping its exact quote; answers ``{ok, name, path, ref, state}``
+(plus ``selection``/``quote``/``annotation`` in selection mode). Bad body, unknown
+symbol or a path outside the root: 400, nothing written. List: every anchor with its ``check_anchors`` state
 and source file. Coverage: anchors grouped by source file, counted by state
 (``anchor_coverage``). The one-anchor fragment route stays in ``anchor_routes``.
 """
@@ -11,7 +13,7 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
-from sldb.api.anchors import anchor_coverage, check_anchors, record_anchor, write_anchor
+from sldb.api.anchors import anchor_coverage, check_anchors, record_anchor, record_anchor_from_selection, write_anchor
 from sldb.cli.serve.responses import read_json_body
 from sldb.cli.serve.save_routes import SAVE_LOCK
 from sldb.models.code_ref import parse_code_ref
@@ -26,7 +28,7 @@ def dispatch_anchor_write(handler: BaseHTTPRequestHandler, store_path: Path, pro
     target, error = _write_target(request, project_root)
     if error is not None:
         return error
-    block, error = _recorded(project_root, request["ref"])
+    block, error = _recorded(project_root, request)
     if error is not None:
         return error
     return _written(store_path, pythonpath, project_root, target, block, request), 200
@@ -38,12 +40,19 @@ def _write_request(handler):
     except ValueError:
         return {}, ({"ok": False, "error": "Invalid body: expected a JSON object."}, 400)
     if not _write_fields(request):
-        return {}, ({"ok": False, "error": "Invalid body: expected {ref, claim, path} strings and optional name."}, 400)
+        return {}, ({"ok": False, "error": "Invalid body: expected {ref, claim, path} or {source, selection, claim, path}, and optional name."}, 400)
     return request, None
 
 
 def _write_fields(request: JsonDict) -> bool:
-    return all(isinstance(request.get(key), str) and request[key] for key in ("ref", "claim", "path")) and (request.get("name") is None or isinstance(request.get("name"), str))
+    common = all(isinstance(request.get(key), str) and request[key] for key in ("claim", "path"))
+    by_ref = isinstance(request.get("ref"), str) and bool(request["ref"])
+    by_selection = isinstance(_source(request), str) and isinstance(request.get("selection"), dict)
+    return common and (by_ref or by_selection) and (request.get("name") is None or isinstance(request.get("name"), str))
+
+
+def _source(request: JsonDict) -> Any:
+    return request.get("source") or request.get("source_path")
 
 
 def _write_target(request, project_root):
@@ -54,10 +63,12 @@ def _write_target(request, project_root):
     return target, None
 
 
-def _recorded(project_root, ref):
+def _recorded(project_root, request):
     try:
-        return record_anchor(project_root, ref), None
-    except ValueError as exc:
+        if isinstance(request.get("selection"), dict) and _source(request):
+            return record_anchor_from_selection(project_root, _source(request), request["selection"]), None
+        return record_anchor(project_root, request["ref"]), None
+    except (ValueError, FileNotFoundError) as exc:
         return None, ({"ok": False, "error": str(exc)}, 400)
 
 
@@ -65,7 +76,14 @@ def _written(store_path, pythonpath, project_root, target, block, request):
     with SAVE_LOCK:
         written = write_anchor(store_path, pythonpath, target, block, request["claim"], request.get("name"))
     state = next((r.state.value for r in check_anchors(store_path, pythonpath) if r.document == written.name), "lost")
-    return {"ok": True, "name": written.name, "path": _rel(written.path, project_root), "ref": block["ref"], "state": state}
+    answer = {"ok": True, "name": written.name, "path": _rel(written.path, project_root), "ref": block["ref"], "state": state}
+    return {**answer, **_selection_answer(block)}
+
+
+def _selection_answer(block: JsonDict) -> JsonDict:
+    if "selection" not in block:
+        return {}
+    return {"selection": block["selection"], "quote": block["selection"]["quote"], "annotation": block.get("annotation")}
 
 
 def _rel(path, project_root):
