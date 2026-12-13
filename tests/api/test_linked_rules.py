@@ -109,6 +109,24 @@ def test_a_store_without_the_owners_models_does_not_inherit_its_rules(world: Wor
     assert rules_of(rule_graph(other, None)) == []
 
 
+def test_a_views_shared_rules_evaluate_the_owners_rule(world: World) -> None:
+    """`row_findings` over a view's `SharedRules` applies linked rules too: `applies` asks
+    the graph for the inherited models by owner (`owned_by`), which the shared wrapper
+    must delegate instead of raising `AttributeError`."""
+    from sldb.api.views.view_rules import SharedRules, row_findings
+
+    world.rule(world.pkg, CLOSED)
+    world.doc(world.repo, "ItemDoc", "open-item", {"title": "open", "status": "open"})
+    world.doc(world.repo, "ItemDoc", "done-item", {"title": "done", "status": "closed"})
+    world.doc(world.repo, "NoteDoc", "open-note", {"title": "note", "status": "open"})
+
+    shared = SharedRules(rule_graph(world.repo, None))
+    found = [(f["code"], f["subject"]) for f in row_findings(shared, shared.rules(), "ItemDoc:open-item")]
+    assert found == [("rules/closed", "ItemDoc:open-item")]
+    assert row_findings(shared, shared.rules(), "ItemDoc:done-item") == []
+    assert row_findings(shared, shared.rules(), "NoteDoc:open-note") == []
+
+
 def test_the_owners_on_write_rule_rejects_a_write_where_the_model_is_inherited(world: World) -> None:
     world.rule(world.pkg, {**CLOSED, "moment": "on_write"})
     with pytest.raises(SLDBRuleViolationError):

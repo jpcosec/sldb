@@ -34,6 +34,12 @@ class SharedRules:
     def semantics(self, node: str) -> dict[str, Any]:
         return self.graph.semantics(node)
 
+    @property
+    def origins(self) -> Any:
+        """The models the store inherits, by owner alias (`linked_rules.origins`): what
+        `applies` asks a linked rule's graph for (`owned_by`)."""
+        return self.graph.origins
+
     def rules(self) -> list[dict[str, Any]]:
         """Every local rule (`rules_of`), read once."""
         if not hasattr(self, "_rules"):
