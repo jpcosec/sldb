@@ -22,5 +22,6 @@ class PackageInstallReport(BaseModel):
     seeds_updated: list[str] = Field(default_factory=list, description="Seed paths whose declaration this update replaced (a `managed` file is then rewritten by the scaffold).")
     seeds_present: list[str] = Field(default_factory=list, description="Seed/folder paths already in place, unchanged.")
     seeds_conflicts: list[str] = Field(default_factory=list, description="Seed/folder paths held by the wrong kind of entry; nothing was written there.")
+    relation_types_seeded: list[str] = Field(default_factory=list, description="Builtin relation types this install wrote or refreshed (sldb seeds them; a package never declares them).")
     notations_synced: list[str] = Field(default_factory=list, description="Notation names synchronized into the store.")
     build: dict[str, Any] = Field(default_factory=dict, description="The `build_store` report of the applied install (empty on a dry run).")

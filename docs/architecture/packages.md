@@ -42,13 +42,16 @@ sldb stores install-package ./mi-paquete.yaml --store . --apply
 `sldb.api.install_package(store, declaration, apply=True)` fusiona la declaración en
 `.sldb/store.yaml` — modelos y predicados por nombre, carpetas y semillas por ruta —,
 guarda, y construye el store (`build_store`: registra los modelos, trackea lo declarado
-y siembra carpetas y semillas), y por último sincroniza las notaciones. Un store que no
+y siembra carpetas y semillas), siembra los tipos de relación builtin de sldb
+(`init_relations`: `RelationTypeDoc`, `RelationDoc` y sus predicados) y por último
+sincroniza las notaciones. Los tipos de relación builtin son de sldb: un paquete no los
+declara ni importa `sldb.models.builtin_relation_types`. Un store que no
 existe se crea (`init_store`): un store nuevo queda con los modelos y semillas del
 paquete usando solo el comando.
 
 El informe (`PackageInstallReport`) dice qué cambió: `models_added/present`,
 `predicates_added/present`, `seeds_added/updated/present/conflicts`,
-`notations_synced`, `changed`. Una segunda instalación idéntica no cambia nada y lo
+`relation_types_seeded`, `notations_synced`, `changed`. Una segunda instalación idéntica no cambia nada y lo
 reporta como presente. Una semilla cuya declaración cambió es una **actualización**
 (la entrada se reemplaza y se reporta; el modo `managed` reescribe el archivo,
 `if_missing` lo conserva). Un modelo que el store ya declara con otro `model_ref`, o

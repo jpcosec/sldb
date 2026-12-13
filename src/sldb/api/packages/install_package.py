@@ -9,8 +9,10 @@ is written. A seed path the package declares anew is an *update*: the entry is r
 On a project with no store yet the install creates one (`init_store`) — "a new store with
 a plugin's models and seeds, using only the sldb command". A second install of the same
 declaration changes nothing and reports it all as present. Notations synchronize after
-the build, when their models are registered. Without `apply`, nothing is written — not
-even a new store — and the report says what would change.
+the build, when their models are registered. The builtin relation types (and their
+predicates) belong to sldb, so the install seeds them itself (`init_relations`): a package
+never declares them. Without `apply`, nothing is written — not even a new store — and the
+report says what would change.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from sldb.api.edges.init_relations import init_relations
 from sldb.api.packages.package_declaration import PackageDeclaration
 from sldb.api.packages.package_install_report import PackageInstallReport
 from sldb.api.stores.build_store import build_store
@@ -60,11 +63,13 @@ def install_package(store: str | Path, declaration: PackageDeclaration, *, apply
     built = build_store(store_path)
     _absorb_scaffold(report, built)
     report.build = built
+    relations = init_relations(store_path)
+    report.relation_types_seeded = sorted({*relations.types_written, *relations.types_updated})
     report.notations_synced = _sync_notations(store_path, root, declaration)
     report.changed = bool(
         report.models_added or report.predicates_added or report.seeds_added or seeds_updated or report.seeds_conflicts
         or built.get("links") or built.get("tracked") or (built.get("scaffold") or {}).get("created")
-        or (built.get("scaffold") or {}).get("rewritten") or report.notations_synced
+        or (built.get("scaffold") or {}).get("rewritten") or report.notations_synced or report.relation_types_seeded
     )
     return report
 

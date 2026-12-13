@@ -109,6 +109,17 @@ def test_a_second_install_changes_nothing_and_reports_everything_present(project
     assert report.seeds_added == [] and report.seeds_updated == []
 
 
+def test_the_install_seeds_the_builtin_relation_types_without_the_package_declaring_them(project):
+    root, _notation = project
+    report = api.install_package(root, declaration())
+    store = root / ".sldb"
+    assert {"links_to", "has_model"} <= set(report.relation_types_seeded)
+    assert {m.name for m in api.registered_models(store)} >= {"RelationTypeDoc", "RelationDoc"}
+    assert "links_to" not in load_declaration(store).predicates  # sldb's own, never the package's
+    again = api.install_package(root, declaration())
+    assert again.relation_types_seeded == [] and not again.changed
+
+
 def test_a_changed_seed_is_an_update_and_the_managed_file_is_rewritten(project):
     root, _notation = project
     api.install_package(root, declaration())
