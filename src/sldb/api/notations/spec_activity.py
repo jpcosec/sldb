@@ -22,6 +22,21 @@ def activity_pseudonodes(data: dict, steps: set[str]) -> list[dict]:
     return out
 
 
+def activity_group_elements(data: dict) -> list[dict]:
+    """Un elemento por grupo declarado (`collection: groups`), con su contencion: los pasos cuyo `group` es el.
+
+    El `label` va como titulo y `tone`/`detail` en `data`, tal como los declara `GroupModel` en el spec."""
+    steps = data.get("steps") or {}
+    out = []
+    for gid, group in (data.get("groups") or {}).items():
+        if not isinstance(group, dict):
+            continue
+        members = [str(sid) for sid, step in steps.items() if isinstance(step, dict) and step.get("group") == gid]
+        declared = {**group, "contains": members}
+        out.append(element(str(gid), declared, "groups"))
+    return out
+
+
 def _pseudonode(eid: str, kind: str, flags: dict[str, Any]) -> dict:
     # el titulo es `start`/`end` (SpecNodeDoc lo exige); los glifos start y end no lo muestran
     return element(eid, {"kind": kind, "label": kind}, "steps", flags)

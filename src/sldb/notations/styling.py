@@ -8,7 +8,7 @@ from typing import Any
 from sldb.notations.color_resolution import resolve_color
 from sldb.notations.palette_files import load_palette
 
-PROPERTIES = ("fill", "stroke", "icon")
+PROPERTIES = ("fill", "stroke", "font", "icon")
 
 
 @lru_cache(maxsize=1)
@@ -66,7 +66,8 @@ def _resolve_all(layers: list[tuple[str, dict]], tokens: dict[str, Any]) -> dict
 
 def resolve_style(glyph: dict[str, Any] | None, kind: str, spec_kinds: dict[str, dict] | None,
                   palette: dict[str, Any] | None) -> dict[str, Any]:
-    """`{fill, stroke, icon, source}` de un elemento; `source` dice de que capa salio cada una.
+    """`{fill, stroke, font, icon, source}` de un elemento; `source` dice de que capa salio cada una.
+    `font` es el color de fuente resuelto a `{light, dark}` como `fill`/`stroke`.
     `label`, cuando una capa lo declara, es el texto de leyenda del kind (no es visual)."""
     tokens = dict((palette or _builtin_default()).get("colors") or {})
     layers = _layers(glyph or {}, kind, spec_kinds, palette)

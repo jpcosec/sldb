@@ -101,7 +101,7 @@ def test_class_view_picks_glyphs_by_where_and_links_by_relation(project):
     assert nodes["Base"]["glyph"] == "GlyphDoc:demo-class.abstract" and nodes["Base"]["label_style"] == "italic"
     assert nodes["Circle"]["glyph"] == "GlyphDoc:demo-class.thing" and nodes["Circle"]["label"] == "Circle"
     assert [c["path"] for c in nodes["Circle"]["compartments"]] == ["data.attributes", "data.methods"]
-    assert nodes["Circle"]["compartments"][0]["items"] == [{"name": "r", "type": "float"}]
+    assert nodes["Circle"]["compartments"][0]["items"] == [{"name": "r", "type": "float", "visibility": "public", "static": False}]
     assert [c["path"] for c in nodes["Shape"]["compartments"]] == ["data.methods"]  # sin atributos no hay compartimento
     links = {(l["source"].split(".")[-1], l["target"].split(".")[-1]): l for l in view["links"]}
     assert links[("Circle", "Base")]["target_end"] == "hollow-triangle" and links[("Circle", "Base")]["line"] == "solid"

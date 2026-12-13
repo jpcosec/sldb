@@ -14,7 +14,7 @@ from sldb.store.resolver import find_local_store
 
 
 def spec_style_kinds(spec: dict) -> dict[str, dict[str, str]]:
-    """`style.kinds` del spec reducido a las claves neutrales: kind -> {fill, stroke, icon, label}."""
+    """`style.kinds` del spec reducido a las claves neutrales: kind -> {fill, stroke, font, icon, label}."""
     kinds = ((spec.get("style") or {}).get("kinds") or {}) if isinstance(spec.get("style"), dict) else {}
     out: dict[str, dict[str, str]] = {}
     for kind, entry in kinds.items():

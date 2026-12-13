@@ -6,7 +6,7 @@ Migradas de `spec2viz.sldb_sync` (y `_ELEMENT_COLLECTIONS` de `spec2viz.deskops`
 from __future__ import annotations
 
 # claves neutrales de `style.kinds` de un spec (las de un renderer, como `plantuml`, quedan para el)
-STYLE_KEYS = ("fill", "stroke", "icon")
+STYLE_KEYS = ("fill", "stroke", "font", "icon")
 LABEL_KEY = "label"  # texto de la leyenda de un kind; viaja con el estilo pero no es visual
 
 # coleccion de aristas por tipo de diagrama: (coleccion, campo con la relacion o None,

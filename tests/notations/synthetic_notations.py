@@ -72,12 +72,14 @@ PRESETS: dict[str, dict] = {
         "name": "demo-activity", "title": "Demo activity", "diagram_type": "activity",
         "layout": {"kind": "graph", "direction": "TB"},
         "glyphs": [
+            {"id": "group", "model": "SpecNodeDoc", "where": 'collection = "groups"', "shape": "rounded-container", "label": "{title}"},
             {"id": "start", "model": "SpecNodeDoc", "where": "has(initial)", "shape": "filled-circle", "label": ""},
             {"id": "end", "model": "SpecNodeDoc", "where": "has(final)", "shape": "bullseye", "label": ""},
             {"id": "decision", "model": "SpecNodeDoc", "where": 'kind = "decision"', "shape": "diamond", "label": "{title}"},
             {"id": "action", "model": "SpecNodeDoc", "shape": "rounded-box", "label": "{title}"},
         ],
         "links": [
+            {"id": "contains", "relation": "contains", "draw": "nest"},
             {"id": "next", "relation": "next"},
             {"id": "branch", "relation": "branch", "label": "[{notes}]"},
         ],

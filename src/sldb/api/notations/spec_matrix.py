@@ -30,23 +30,54 @@ def _stage_elements(data: dict) -> list[dict]:
     return out
 
 
-def _component_elements(components: Any, out: list[dict]) -> list[dict]:
-    """Los componentes, anidados por `children` -> contains."""
+def _stage_orders(data: dict) -> dict[str, dict[str, int]]:
+    """`{vista: {etapa: orden}}` segun el orden en que cada vista declara sus etapas."""
+    return {
+        str(view["id"]): {str(stage["id"]): order for order, stage in enumerate(view.get("stages") or [], start=1)
+                            if isinstance(stage, dict) and stage.get("id")}
+        for view in data.get("views") or [] if isinstance(view, dict) and view.get("id")
+    }
+
+
+def _spans(comp: dict, orders: dict[str, dict[str, int]]) -> list[dict]:
+    """Tramos contiguos ocupados por el componente en cada vista: `{view, start_stage, end_stage, start_order, end_order}`.
+
+    Es la misma informacion que los links `occupies` (uno por etapa), agrupada por contiguidad
+    en el orden de la vista; una etapa que no esta en la vista no aporta tramo."""
+    out: list[dict] = []
+    for view_id, stages in (comp.get("stages") or {}).items():
+        known = sorted({orders.get(str(view_id), {}).get(str(s)): str(s) for s in stages or [] if str(s) in orders.get(str(view_id), {})}.items())
+        runs: list[list[tuple[int, str]]] = []
+        for order, stage in known:
+            if runs and order == runs[-1][-1][0] + 1:
+                runs[-1].append((order, stage))
+            else:
+                runs.append([(order, stage)])
+        out.extend(
+            {"view": str(view_id), "start_stage": run[0][1], "end_stage": run[-1][1],
+             "start_order": run[0][0], "end_order": run[-1][0]}
+            for run in runs
+        )
+    return out
+
+
+def _component_elements(components: Any, out: list[dict], orders: dict[str, dict[str, int]], depth: int = 1) -> list[dict]:
+    """Los componentes, anidados por `children` -> contains; cada fila lleva su `depth` (1 = nivel superior) y sus `spans`."""
     for comp in components or []:
         if not isinstance(comp, dict) or not comp.get("name"):
             continue
         children = [c for c in comp.get("children") or [] if isinstance(c, dict) and c.get("name")]
-        el = element(comp["name"], {k: v for k, v in comp.items() if k != "children"}, "components")
+        flags = {"depth": depth, "spans": _spans(comp, orders)}
+        el = element(comp["name"], {k: v for k, v in comp.items() if k != "children"}, "components", flags)
         el["contains"] = [str(c["name"]) for c in children]
         out.append(el)
-        _component_elements(children, out)
+        _component_elements(children, out, orders, depth + 1)
     return out
 
 
 def matrix_elements(data: dict) -> list[dict]:
-    """Componentes (anidados por `children` -> contains) y etapas por vista (`collection: stages`)."""
-    stages = _stage_elements(data)
-    return stages + _component_elements(data.get("components"), [])
+    """Componentes (anidados por `children` -> contains, con `depth` y `spans` por fila) y etapas por vista."""
+    return _stage_elements(data) + _component_elements(data.get("components"), [], _stage_orders(data))
 
 
 def _occupies(comp: dict) -> list[dict]:

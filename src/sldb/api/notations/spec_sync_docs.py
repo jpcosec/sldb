@@ -62,7 +62,9 @@ def _non_element_data(spec: dict) -> dict[str, Any]:
         return {}
     diagram_type = str(spec.get("type") or "")
     consumed = set(_ELEMENT_COLLECTIONS_SYNC.get(diagram_type, ()))
-    if diagram_type == "component_view_matrix":
+    if diagram_type == "activity":
+        consumed.add("groups")  # cada grupo es un SpecNodeDoc `groups` que contiene a sus pasos
+    elif diagram_type == "component_view_matrix":
         consumed |= {"views", "components"}
     elif entry := _EDGE_COLLECTIONS.get(diagram_type):
         consumed.add(entry[0])
