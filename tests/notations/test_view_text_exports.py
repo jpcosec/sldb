@@ -124,3 +124,18 @@ def test_font_of_style_kinds_is_validated_as_a_color(tmp_path):
     }), encoding="utf-8")
     with pytest.raises(InvalidColorError):
         validate_spec(load(path))
+
+
+def test_the_spec_direction_overrides_the_notation_layout_direction(tmp_path):
+    spec = {"id": "dir", "title": "Dir", "type": "class", "version": "1",
+            "data": {"direction": "LR", "classes": {"A": {"attributes": []}}}}
+    store = _project(tmp_path, spec, "demo-class")
+    assert resolve_view(store, "dir")["layout"]["direction"] == "LR"
+
+
+def test_without_a_spec_direction_the_layout_keeps_the_notation_one(tmp_path):
+    spec = {"id": "nodir", "title": "NoDir", "type": "class", "version": "1",
+            "data": {"classes": {"A": {"attributes": []}}}}
+    store = _project(tmp_path, spec, "demo-class")
+    layout = resolve_view(store, "nodir")["layout"]
+    assert layout.get("direction") != "LR"

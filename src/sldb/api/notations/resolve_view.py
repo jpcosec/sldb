@@ -9,6 +9,8 @@ from sldb.api.notations.resolve_documents import resolve_documents
 from sldb.api.notations.store_docs import load_docs
 from sldb.api.notations.view_error import ViewError
 
+_DIRECTIONS = ("TB", "LR", "BT", "RL")
+
 
 def _same_type(notation_ref: str, notation: dict, sp: dict, spec_ref: str) -> None:
     """ViewError if the notation draws another diagram type than the spec."""
@@ -32,7 +34,8 @@ def _notation_ref(docs: dict, sp: dict, spec_ref: str) -> str:
 def resolve_view(store: Path | str, spec_ref: str, pythonpath: str | None = None, strict: bool = False) -> dict[str, Any]:
     """The view of a spec according to its notation, ready to draw; ViewError if spec or notation is unusable.
 
-    Documents no glyph matches are listed in `gaps`; with `strict` they raise ViewError."""
+    Documents no glyph matches are listed in `gaps`; with `strict` they raise ViewError. The spec's
+    `data.direction` (TB, LR, BT or RL), when it declares one, overrides the notation layout's direction."""
     store_path = Path(store)
     if not spec_ref.startswith("SpecDoc:"):
         spec_ref = f"SpecDoc:{spec_ref}"
@@ -42,4 +45,8 @@ def resolve_view(store: Path | str, spec_ref: str, pythonpath: str | None = None
     sp = docs[spec_ref]["payload"]
     notation_ref = _notation_ref(docs, sp, spec_ref)
     view = resolve_documents(store_path, notation_ref, list(sp.get("nodes") or []), spec_style=sp.get("style"), docs=docs, strict=strict)
+    direction = (sp.get("data") or {}).get("direction")
+    if direction in _DIRECTIONS:
+        # La dirección que declara el spec manda sobre la del layout de la notación.
+        view["layout"] = {**dict(view.get("layout") or {}), "direction": direction}
     return {"spec": spec_ref, "title": sp.get("title", ""), "diagram_type": sp.get("diagram_type", ""), "style": sp.get("style"), **view}
