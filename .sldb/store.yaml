@@ -455,6 +455,7 @@ include:
   - desk/inbox/20261212-225956-suggestion-sldb-api-expone-los-tipos-de-relaci-n-builtin-builtin-relation-types-builtin-payload-para-declararlos-en-un-paquete.md
   - desk/inbox/20261213-002927-suggestion-resolver-una-selecci-n-archivo-y-rango-al-nodo-del-ast-que-la-contiene-para-c-digo-y-texto-y-anclar-sobre-ese-nodo.md
   - desk/inbox/20261213-004735-unclear-apply-batch-con-expected-source-hash-no-casa-con-la-revisi-n-de-bytes-que-ve-un-consumidor-y-faltan-nombres-en-sldb-api.md
+  - desk/inbox/20261213-010359-suggestion-la-vista-resuelta-de-un-spec-class-trae-la-direction-del-spec-no-solo-la-del-layout-de-la-notaci-n.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
