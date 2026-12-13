@@ -48,17 +48,18 @@ def applied(store_path: Path, proposal: Proposal, report: Any) -> dict[str, Any]
     return {"applied": True, "saved": list(report.saved), "documents": [written_row(store_path, c) for c in written], "deleted": deleted, "alerts": on_write_alerts(store_path, written), "edge_findings": edge_findings(store_path, edges), "pending": pending}
 
 
-def edge_rejection(store_path: Path, proposal: Proposal) -> dict[str, Any] | None:
-    """The refusal of a proposal whose edges violate their relation types (classes, cardinality,
-    condition), found by `plan_batch` before anything is written; None when the
-    edges hold (any other failure is left to the real apply to report)."""
-    try:
-        rejections = api.plan_batch(store_path, [c.batch_form() for c in proposal.changes]).rejections
-    except Exception:
-        return None
-    if not rejections:
-        return None
+def rejected_edges(rejections: list[dict[str, Any]]) -> dict[str, Any]:
+    """The refusal of a batch whose edges violate their relation types, from its violations as data."""
     return rejected("edges", f"{len(rejections)} edge violation(s): " + "; ".join(f"{r['relation']['source']} -[{r['relation']['type']}]-> {r['relation']['target']} ({r['code']})" for r in rejections), findings=rejections)
+
+
+def edge_rejection(store_path: Path, proposal: Proposal) -> dict[str, Any] | None:
+    """`propose_changes`' preview of the edges refusal: `plan_batch`'s violations, or None when
+    they hold. A failure to validate propagates —it is never permission to write. The real
+    enforcement is `apply_batch`'s own `EdgeRejection`, raised under the write lock (see
+    `run_batch`); this preview only saves sealing a proposal that cannot apply as it stands."""
+    rejections = api.plan_batch(store_path, [c.batch_form() for c in proposal.changes]).rejections
+    return rejected_edges(rejections) if rejections else None
 
 
 def run_batch(store_path: Path, proposal: Proposal, undo: UndoStack) -> dict[str, Any]:
@@ -66,6 +67,8 @@ def run_batch(store_path: Path, proposal: Proposal, undo: UndoStack) -> dict[str
     batch is recorded by `apply_batch` in the store's write journal, which `undo_changes` reads."""
     try:
         report = api.apply_batch(store_path, [c.batch_form() for c in proposal.changes], expected_store_hash=proposal.store_hash)
+    except api.EdgeRejection as error:
+        return rejected_edges(error.rejections)
     except api.ConflictError as error:
         return rejected("stale", f"the store changed after the proposal was made: {error} Read it again and propose anew.", document=error.ref)
     except Exception as error:

@@ -19,7 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
-from sldb.api.documents.batch_edges import batch_edge_violations
+from sldb.api.documents.batch_edges import EdgeRejection, batch_edge_violations
 from sldb.api.documents.batch_inverse import before, documents, inverse
 from sldb.api.documents.batch_prevalidate import prevalidate_changes
 from sldb.api.documents.batch_report import BatchReport
@@ -72,6 +72,9 @@ def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonp
         content hashes this one left (`apply_batch(store, report.inverse)` puts it back).
 
     Raises:
+        EdgeRejection: The edges the batch creates or changes violate their relation type
+            (classes, cardinality, condition); `rejections` carries each violation as data and
+            nothing was written, checked inside the same lock and transaction as the writes.
         SLDBValidationError: A malformed change, or a payload the model rejects (G4).
         ConflictError: A guard that does not match the document's current state, or
             `expected_store_hash` (a `StoreFingerprint.store_hash` read earlier) no
@@ -109,6 +112,9 @@ def _journaled(location: Any, report: BatchReport) -> BatchReport:
 
 def _run(location: Any, tx: Transaction, changes: list[dict[str, Any]], pythonpath: str | None, pins: dict[str, dict[str, Any]] | None = None) -> BatchReport:
     plan = _plan(location, changes, pythonpath)
+    rejections = batch_edge_violations(location, plan)  # under the same lock and transaction as the writes below
+    if rejections:
+        raise EdgeRejection(rejections)
     prior = before(location, plan, pythonpath)  # what each change replaces, read under the lock
     saved = [_applied(tx, change, (pins or {}).get(change["id"])) for change in plan]
     undo = inverse(location, prior)

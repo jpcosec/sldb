@@ -55,7 +55,8 @@ class WriteTools:
         findings = self._domain_findings(proposal.changes)
         if self._has_errors(findings):
             return self._domain_rejected(findings)
-        return self._with_alerts(apply.edge_rejection(self.store_path, proposal) or apply.run_batch(self.store_path, proposal, self.undo), findings)
+        # No edge preview here: `apply_batch` itself refuses invalid edges under the write lock.
+        return self._with_alerts(apply.run_batch(self.store_path, proposal, self.undo), findings)
 
     def _seal(self, changes: list[Change]) -> Proposal:
         """The sealed proposal: each change as a batch change against the store's current fingerprint."""

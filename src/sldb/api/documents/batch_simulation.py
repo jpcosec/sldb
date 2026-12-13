@@ -6,12 +6,12 @@ from typing import Any
 
 from sldb.store.edge_index.doc_kinds import relation_edge, relation_file_nodes, relation_type_contribution
 from sldb.store.edge_index.edge_index import EdgeIndex
-from sldb.store.edge_index.node_ids import RELATION_MODEL, RELATION_TYPE_MODEL, doc_node_id
+from sldb.store.edge_index.node_ids import RELATION_MODEL, RELATION_TYPE_MODEL, bare, doc_node_id, is_file_node_id
 from sldb.store.edge_index.resolve import resolve_authored
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
 
-def simulated(base: EdgeIndex, changes: list[dict[str, Any]]) -> tuple[EdgeIndex, dict[str, dict[str, Any]], list[str]]:
+def simulated(base: EdgeIndex, changes: list[dict[str, Any]]) -> tuple[EdgeIndex, dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """The index after the batch, the batch's live relations (doc name -> payload) and the
     problems composing them found."""
     nodes, relations, edges, added = dict(base.nodes), {}, list(base.edges), []
@@ -23,16 +23,28 @@ def simulated(base: EdgeIndex, changes: list[dict[str, Any]]) -> tuple[EdgeIndex
     return EdgeIndex(nodes=nodes, edges=edges), relations, problems
 
 
-def _compose(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord], relations: dict[str, Any]) -> tuple[list[EdgeRecord], list[str]]:
-    """`edges` plus the edges the batch's relations compose, and the problems composing them found."""
-    problems: list[str] = []
+def _compose(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord], relations: dict[str, Any]) -> tuple[list[EdgeRecord], list[dict[str, Any]]]:
+    """`edges` plus the edges the batch's relations compose, and the endpoint violations found
+    composing them (as entries ready to report, built from the relation's own ends)."""
+    problems: list[dict[str, Any]] = []
     for name, payload in relations.items():
         for node in relation_file_nodes(payload):
             nodes.setdefault(node.id, node)
-        composed, bad = resolve_authored(relation_edge(name, payload), nodes)
+        edge_record = relation_edge(name, payload)
+        problems += _endpoint_violations(name, payload, edge_record, nodes)
+        composed, _bad = resolve_authored(edge_record, nodes)
         edges += composed
-        problems += bad
     return edges, problems
+
+
+def _endpoint_violations(name: str, payload: dict[str, Any], edge_record: EdgeRecord, nodes: dict[str, EdgeNodeRecord]) -> list[dict[str, Any]]:
+    """The violation of a batch relation whose end is not a node, if any (a `file` end holds by
+    being named, mirroring `resolve._authored`)."""
+    for end, node_id in (("source", edge_record.source), ("target", edge_record.target)):
+        if node_id not in nodes and not is_file_node_id(node_id):
+            missing = node_id[len("sldb://document/"):] if node_id.startswith("sldb://document/") else bare(node_id)
+            return [{"code": "endpoint", "level": "error", "message": f"relation '{name}': {end} '{missing}' is not a tracked document", "relation_doc": name, "relation": {"source": str(payload.get("source_id", "")), "type": str(payload.get("relation_type", "")), "target": str(payload.get("target_id", ""))}}]
+    return []
 
 
 def _apply_changes(nodes: dict[str, EdgeNodeRecord], relations: dict[str, Any], edges: list[EdgeRecord], added: list[EdgeRecord], changes: list[dict[str, Any]]) -> set[str]:

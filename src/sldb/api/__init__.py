@@ -16,6 +16,7 @@ from sldb.api.anchors.anchor_ref import parse_anchor_ref
 from sldb.api.anchors.resolve_selection import record_anchor_from_selection, resolve_selection
 from sldb.models.code_ref import parse_code_ref
 from sldb.api.documents.apply_batch import apply_batch, plan_batch
+from sldb.api.documents.batch_edges import EdgeRejection
 from sldb.api.documents.undo_batches import undo_batches
 from sldb.api.documents.nothing_to_undo import NothingToUndo
 from sldb.api.documents.undo_report import UndoReport
@@ -202,7 +203,7 @@ __all__ = [
     "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_entries", "indexed_model_bases", "indexed_payload", "indexed_payloads", "resolve_indexed_document", "store_links",
     "WherePredicateError", "apply_effects", "take_transition", "TakenTransition", "state_history_check", "edges_blocked", "edges_holding", "refuse_unknown_family", "rules_check", "rules_explain", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
     "StructuredNLDoc", "UnresolvedReference", "unresolved_references",
-    "BatchReport", "ConflictError", "SLDBStoreError", "SLDBValidationError", "RelationDoc", "doc_version", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",
+    "BatchReport", "ConflictError", "EdgeRejection", "SLDBStoreError", "SLDBValidationError", "RelationDoc", "doc_version", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",
     "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store",
     "install_package", "PackageDeclaration", "PackageModel", "PackageInstallReport",
     "ProjectGraph", "ProjectGraphConfig", "project_graph",
