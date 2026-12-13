@@ -151,6 +151,7 @@ from sldb.api.stores.store_changes import store_changes
 from sldb.api.stores.recent_writes import recent_writes
 from sldb.api.stores.store_fingerprint import require_store_hash, store_fingerprint
 from sldb.api.stores.store_links import store_links
+from sldb.store.catalog import catalog_store
 from sldb.api.stores.store_location import StoreLocation
 from sldb.api.stores.apply_declaration import DeclaredStore
 from sldb.api.stores.merge_driver_install import install_merge_driver
@@ -200,7 +201,7 @@ __all__ = [
     "section_node_id", "serialize_document", "serialize_edge_node_records",
     "serialize_edge_records", "tag_node_id", "track_document_file", "untrack_document",
     "update_store_indexes", "validate_model_draft", "AmbiguousSelectionError", "Selector", "select_documents",
-    "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_entries", "indexed_model_bases", "indexed_payload", "indexed_payloads", "resolve_indexed_document", "store_links",
+    "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_entries", "indexed_model_bases", "indexed_payload", "indexed_payloads", "resolve_indexed_document", "store_links", "catalog_store",
     "WherePredicateError", "apply_effects", "take_transition", "TakenTransition", "state_history_check", "edges_blocked", "edges_holding", "refuse_unknown_family", "rules_check", "rules_explain", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
     "StructuredNLDoc", "UnresolvedReference", "unresolved_references",
     "BatchReport", "ConflictError", "EdgeRejection", "SLDBStoreError", "SLDBValidationError", "RelationDoc", "doc_version", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",

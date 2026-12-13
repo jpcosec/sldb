@@ -229,6 +229,7 @@ sección quedaría como `relation_types_*`.
 | stores_link | 2 | escribe | `link_store` | `stores add` | — | — | renombre (add, link) |
 | stores_unlink | 2 | escribe | `unlink_store` | `stores remove` | — | — | renombre (remove, unlink) |
 | stores_links_list | 2 | lee | `store_links` | `stores list` | `GET /stores` | — | |
+| stores_catalog_find | 2 | lee | `catalog_store` | — | — | — | El store que el catálogo de esta máquina conoce por nombre, o ninguno si no existe o es ambiguo |
 | stores_check | 2 | lee | `check_store` | `stores check` | `GET /stores/check` | `check_integrity` | escribe con `--apply` |
 | stores_changes | 2 | lee | `store_changes` | — | — | — | solo lectura: stale y data_mutation sin refrescar ni absorber, y las aristas entrantes de un documento stale; hueco: cli, serve, mcp |
 | stores_update | 2 | escribe | `update_store_indexes` | `stores update` | — | — | |

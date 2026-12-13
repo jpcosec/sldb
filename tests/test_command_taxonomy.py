@@ -128,3 +128,11 @@ def test_each_row_is_one_operation_with_a_ring_and_an_effect():
     assert [r[0] for r in rows if not re.fullmatch(r"[a-z]+(_[a-z]+)+|search", r[0])] == []
     assert [r[0] for r in rows if r[1] not in {"0a", "0b", "1", "2", "3", "caras"}] == []
     assert [r[0] for r in rows if r[2] not in {"lee", "escribe", "externo"}] == []
+
+
+def test_catalog_store_is_public():
+    import sldb.api as api
+    from sldb.store.catalog import catalog_store
+
+    assert api.catalog_store is catalog_store
+    assert "catalog_store" in api.__all__
