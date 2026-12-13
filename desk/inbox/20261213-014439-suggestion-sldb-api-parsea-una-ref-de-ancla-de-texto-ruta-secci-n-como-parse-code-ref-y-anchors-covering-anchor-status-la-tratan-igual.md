@@ -1,4 +1,9 @@
 ---
+sldb:
+  by: agent
+  at: '2026-12-13T04:47:34Z'
+  authority: generated
+  via: save_document_payload
 # unclear | suggestion | alert
 kind: suggestion
 # e.g., other_repo
@@ -8,11 +13,15 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-12-13T01:44:39'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-13T01:47:25'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Hecho en main 4921122c6: sldb.api.parse_anchor_ref da {kind, source,
+  node} para refs de código y de texto, y anchors_covering trae el source de cada
+  ancla. graph_ui puede retirar _text_ref_parts.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
