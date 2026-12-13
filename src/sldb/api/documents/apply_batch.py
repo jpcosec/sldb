@@ -64,11 +64,15 @@ def plan_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpa
         return BatchReport(saved=[], applied=False, planned=[c["id"] for c in plan], rejections=batch_edge_violations(location, plan))
 
 
-def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None, expected_store_hash: str | None = None) -> BatchReport:
+def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonpath: str | None = None, expected_store_hash: str | None = None, via: str | None = None, authority: str | None = None) -> BatchReport:
     """Prevalidate `changes` and apply them in one transaction (see the module for a change).
 
+    `via` and `authority` stamp the provenance of every document written (the defaults
+    stay `create_document`/`save_document_payload` and the model's authority).
+
     Returns:
-        The ids applied, in order, and `inverse`: the batch that undoes this one, guarded by the
+        The ids applied, in order, `alerts` with the `on_write` alerts of each document
+        written, and `inverse`: the batch that undoes this one, guarded by the
         content hashes this one left (`apply_batch(store, report.inverse)` puts it back).
 
     Raises:
@@ -86,12 +90,12 @@ def apply_batch(store: str | Path | None, changes: list[dict[str, Any]], pythonp
     location = open_store(store)
     with store_lock(location.store_path, wait=True):  # guards are checked and writes made under one lock
         require_store_hash(location.store_path, expected_store_hash)
-        with transaction(location.store_path, pythonpath) as tx:
+        with transaction(location.store_path, pythonpath, via=via, authority=authority) as tx:
             report = _run(location, tx, changes, pythonpath)
         return _journaled(location, report)
 
 
-def apply_batches(store: str | Path | None, batches: list[list[dict[str, Any]]], pythonpath: str | None = None, expected_store_hash: str | None = None) -> list[BatchReport]:
+def apply_batches(store: str | Path | None, batches: list[list[dict[str, Any]]], pythonpath: str | None = None, expected_store_hash: str | None = None, via: str | None = None, authority: str | None = None) -> list[BatchReport]:
     """Apply `batches` one after the other in one transaction under one lock: each batch is
     prevalidated against the state the previous one left, and if any raises, nothing of any
     of them stays written (the exception is `apply_batch`'s). One report per batch, in order.
@@ -99,7 +103,7 @@ def apply_batches(store: str | Path | None, batches: list[list[dict[str, Any]]],
     location = open_store(store)
     with store_lock(location.store_path, wait=True):
         require_store_hash(location.store_path, expected_store_hash)
-        with transaction(location.store_path, pythonpath) as tx:
+        with transaction(location.store_path, pythonpath, via=via, authority=authority) as tx:
             reports = [_run(location, tx, changes, pythonpath) for changes in batches]
         return [_journaled(location, report) for report in reports]
 
@@ -116,16 +120,21 @@ def _run(location: Any, tx: Transaction, changes: list[dict[str, Any]], pythonpa
     if rejections:
         raise EdgeRejection(rejections)
     prior = before(location, plan, pythonpath)  # what each change replaces, read under the lock
-    saved = [_applied(tx, change, (pins or {}).get(change["id"])) for change in plan]
+    saved: list[str] = []
+    alerts: list[dict[str, Any]] = []
+    for change in plan:
+        ref = _applied(tx, change, (pins or {}).get(change["id"]))
+        saved.append(change["id"])
+        if change["action"] in ("create", "update", "track"):
+            alerts.extend(getattr(ref, "alerts", []) or [])
     undo = inverse(location, prior)
-    return BatchReport(saved=saved, inverse=undo, documents=documents(prior, undo))
+    return BatchReport(saved=saved, inverse=undo, documents=documents(prior, undo), alerts=alerts)
 
 
 def _plan(location: Any, changes: list[dict[str, Any]], pythonpath: str | None) -> list[dict[str, Any]]:
     return sorted(prevalidate_changes(location, changes, pythonpath), key=lambda change: _ORDER[change["action"]])
 
 
-def _applied(tx: Transaction, change: dict[str, Any], pin: dict[str, Any] | None = None) -> str:
+def _applied(tx: Transaction, change: dict[str, Any], pin: dict[str, Any] | None = None) -> Any:
     with pinned_provenance(pin):
-        _APPLY[change["action"]](tx, change)
-    return change["id"]
+        return _APPLY[change["action"]](tx, change)

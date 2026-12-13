@@ -24,19 +24,19 @@ from sldb.store.io import load_store_index
 from sldb.store.source_guard import read_source_bytes, write_source_bytes
 
 
-def create(state: TransactionState, model: str, name: str, payload: dict[str, Any], path: str | Path | None) -> DocumentReference:
+def create(state: TransactionState, model: str, name: str, payload: dict[str, Any], path: str | Path | None, via: str | None = None, authority: str | None = None) -> DocumentReference:
     registered = load_registered_model(state.store_path, model, state.pythonpath).entry.name
     bare = _bare_name(registered, name)
     target = state.inside(path) if path is not None else default_document_path(state.store_path, state.root, registered, bare)
     _remember(state, registered, bare, target)
-    return create_document(state.store_path, model, target, payload, bare, state.pythonpath)
+    return create_document(state.store_path, model, target, payload, bare, state.pythonpath, via=via if via is not None else state.via, authority=authority if authority is not None else state.authority)
 
 
-def update(state: TransactionState, ref: str, payload: dict[str, Any], expected_source_hash: str | None, expected: Any) -> DocumentReference:
+def update(state: TransactionState, ref: str, payload: dict[str, Any], expected_source_hash: str | None, expected: Any, via: str | None = None, authority: str | None = None) -> DocumentReference:
     m_entry, doc = _found(state, ref)
     check_guards(state.location, m_entry, doc, expected_source_hash, expected, state.pythonpath)
     _remember(state, m_entry.name, doc.name, state.root / doc.path)
-    return save_document_payload(state.store_path, m_entry.name, doc.name, payload, state.pythonpath)
+    return save_document_payload(state.store_path, m_entry.name, doc.name, payload, state.pythonpath, via=via if via is not None else state.via, authority=authority if authority is not None else state.authority)
 
 
 def delete(state: TransactionState, ref: str) -> DocumentReference:

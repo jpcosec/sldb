@@ -16,7 +16,7 @@ from sldb.api.stores.store_fingerprint import require_store_hash
 from sldb.store.io import store_lock
 
 
-def save_document_payload(store: str | Path | None, model_name: str, document_name: str, payload: dict[str, Any], pythonpath: str | None = None, actor: str | None = None, expected_store_hash: str | None = None) -> DocumentReference:
+def save_document_payload(store: str | Path | None, model_name: str, document_name: str, payload: dict[str, Any], pythonpath: str | None = None, actor: str | None = None, expected_store_hash: str | None = None, via: str | None = None, authority: str | None = None) -> DocumentReference:
     """Replace a tracked document's content with the Markdown rendered from `payload`.
 
     Args:
@@ -27,6 +27,8 @@ def save_document_payload(store: str | Path | None, model_name: str, document_na
         pythonpath: Directory to import the model module from; the store's project root
             is tried next, since a linked store's models import from where it lives.
         actor: Optional caller label, stamped into the document's provenance block.
+        via: Optional provenance `via` label; `save_document_payload` when omitted.
+        authority: Optional provenance authority, replacing the previous block's or model's.
         expected_store_hash: Optional `StoreFingerprint.store_hash` precondition: the write
             proceeds only while the store root still matches, checked under the store lock
             (or, inside a `transaction`, within it) before anything is written; a mismatch
@@ -49,20 +51,20 @@ def save_document_payload(store: str | Path | None, model_name: str, document_na
     if expected_store_hash is not None and state is None:
         with store_lock(location.store_path, wait=True):
             require_store_hash(location.store_path, expected_store_hash)
-            return _saved(location, model_name, document_name, payload, pythonpath, actor, state)
+            return _saved(location, model_name, document_name, payload, pythonpath, actor, state, via, authority)
     require_store_hash(location.store_path, expected_store_hash)
-    return _saved(location, model_name, document_name, payload, pythonpath, actor, state)
+    return _saved(location, model_name, document_name, payload, pythonpath, actor, state, via, authority)
 
 
-def _saved(location: Any, model_name: str, document_name: str, payload: dict[str, Any], pythonpath: str | None, actor: str | None, state: Any) -> DocumentReference:
+def _saved(location: Any, model_name: str, document_name: str, payload: dict[str, Any], pythonpath: str | None, actor: str | None, state: Any, via: str | None = None, authority: str | None = None) -> DocumentReference:
     idx, m_entry, m_idx = load_model_indexes(location.store_path, location.project_root, model_name)
     doc_entry = load_document_entry(location.store_path, m_entry.name, document_name)
     model_type = model_class(m_entry.model_ref, pythonpath, location.project_root)
-    alerts = _save(location, idx, m_idx, m_entry, doc_entry, model_type, payload, pythonpath, actor, state)
+    alerts = _save(location, idx, m_idx, m_entry, doc_entry, model_type, payload, pythonpath, actor, state, via, authority)
     return DocumentReference(model=m_entry.name, name=doc_entry.name, path=location.project_root / doc_entry.path, alerts=alerts)
 
 
-def _save(location, idx, m_idx, m_entry, doc_entry, model_type, payload, pythonpath, actor, state=None) -> list[dict[str, Any]]:
+def _save(location, idx, m_idx, m_entry, doc_entry, model_type, payload, pythonpath, actor, state=None, via=None, authority=None) -> list[dict[str, Any]]:
     payload = pin_payload(location.store_path, model_type, payload)
     _refuse_state_change(location.project_root, doc_entry, model_type, f"{m_entry.name}:{doc_entry.name}", payload)
     deferred = state is not None and state.defer_reindex
@@ -75,7 +77,7 @@ def _save(location, idx, m_idx, m_entry, doc_entry, model_type, payload, pythonp
     rendered = render_checked(model_type, payload, location.project_root)
     refuse_lossy_overwrite(location.store_path, location.project_root, doc_entry, model_type, rendered)
     refuse_unknown_family(location.store_path, model_type, payload, pythonpath)
-    write_rendered_document(location.project_root, doc_entry, model_type, rendered, actor=actor, store_path=location.store_path)
+    write_rendered_document(location.project_root, doc_entry, model_type, rendered, via=via or "save_document_payload", actor=actor, store_path=location.store_path, authority=authority)
     save_document_indexes(location.store_path, location.project_root, idx, m_idx, m_entry, doc_entry, pythonpath, model_type, defer_derived=deferred)
     return alerts
 

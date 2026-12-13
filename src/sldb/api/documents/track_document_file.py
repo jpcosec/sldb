@@ -63,11 +63,11 @@ def track_document_file(store: str | Path | None, model_name: str, path: str | P
     if canonical:
         text, canonical_diff = _canonical_text(registered.model_type, registered.entry.name, text, doc_path)
     _refuse_unfit(registered.model_type, text, doc_name, location.store_path) if not force else None
-    check_entering_text(location.store_path, registered.model_type, registered.entry.name, doc_name, text, force)
+    alerts = check_entering_text(location.store_path, registered.model_type, registered.entry.name, doc_name, text, force)
     if canonical and canonical_diff:
         doc_path.write_text(text, encoding="utf-8")
     _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath, force or reindex)
-    return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path, canonical_diff=canonical_diff)
+    return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path, alerts=alerts, canonical_diff=canonical_diff)
 
 
 def _refuse_both(force: bool, reindex: bool) -> None:

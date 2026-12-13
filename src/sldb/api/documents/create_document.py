@@ -28,7 +28,7 @@ from sldb.store.source_guard import READ_CODES, read_source_bytes, write_source_
 from sldb.store.source_read import SYMLINK
 
 
-def create_document(store: str | Path | None, model_name: str, path: str | Path, payload: dict[str, Any], name: str | None = None, pythonpath: str | None = None, actor: str | None = None, expected_store_hash: str | None = None) -> DocumentReference:
+def create_document(store: str | Path | None, model_name: str, path: str | Path, payload: dict[str, Any], name: str | None = None, pythonpath: str | None = None, actor: str | None = None, expected_store_hash: str | None = None, via: str | None = None, authority: str | None = None) -> DocumentReference:
     """Write the Markdown a model renders from `payload` and start tracking it.
 
     Args:
@@ -40,6 +40,8 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
         name: Document name; defaults to the file stem.
         pythonpath: Directory to import the model module from.
         actor: Optional caller label, stamped into the document's provenance block.
+        via: Optional provenance `via` label; `create_document` when omitted.
+        authority: Optional provenance authority, replacing the model's default.
         expected_store_hash: Optional `StoreFingerprint.store_hash` precondition: checked
             under the store lock (or, inside a `transaction`, within it) before the file is
             written; a mismatch raises `ConflictError` and writes nothing.
@@ -64,12 +66,12 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
     if expected_store_hash is not None and state is None:
         with store_lock(location.store_path, wait=True):
             require_store_hash(location.store_path, expected_store_hash)
-            return _create(location, model_name, path, payload, name, pythonpath, actor, state)
+            return _create(location, model_name, path, payload, name, pythonpath, actor, state, via, authority)
     require_store_hash(location.store_path, expected_store_hash)
-    return _create(location, model_name, path, payload, name, pythonpath, actor, state)
+    return _create(location, model_name, path, payload, name, pythonpath, actor, state, via, authority)
 
 
-def _create(location: Any, model_name: str, path: str | Path, payload: dict[str, Any], name: str | None, pythonpath: str | None, actor: str | None, state: Any) -> DocumentReference:
+def _create(location: Any, model_name: str, path: str | Path, payload: dict[str, Any], name: str | None, pythonpath: str | None, actor: str | None, state: Any, via: str | None = None, authority: str | None = None) -> DocumentReference:
     registered = load_registered_model(location.store_path, model_name, pythonpath)
     payload = pin_payload(location.store_path, registered.model_type, payload)
     rendered = _rendered(location, registered.model_type, payload, pythonpath)
@@ -77,9 +79,9 @@ def _create(location: Any, model_name: str, path: str | Path, payload: dict[str,
     doc_name = name or doc_path.stem
     refuse_untaken_change(registered.model_type, f"{registered.entry.name}:{doc_name}", None, payload)
     deferred = state is not None and state.defer_reindex
-    _admit(location.store_path, registered, rendered, doc_name, payload, state if deferred else None)
+    alerts = _admit(location.store_path, registered, rendered, doc_name, payload, state if deferred else None)
     prior = read_source_bytes(doc_path) if doc_path.is_file() else None
-    _write(location.store_path, registered.model_type, rendered, doc_path, actor)
+    _write(location.store_path, registered.model_type, rendered, doc_path, actor, via, authority)
     try:
         _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath, defer_derived=deferred)
     except Exception:
@@ -88,7 +90,7 @@ def _create(location: Any, model_name: str, path: str | Path, payload: dict[str,
         else:
             write_source_bytes(doc_path, prior)
         raise
-    return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path)
+    return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path, alerts=alerts)
 
 
 def refuse_noise(model_type: type, markdown: str, name: str, store_path: Path | None = None) -> None:
@@ -109,10 +111,10 @@ def _resolve_path(raw: str | Path, root: Path) -> Path:
     return raw_path.resolve()
 
 
-def _write(sp: Path, model_type: type, rendered: str, doc_path: Path, actor: str | None) -> None:
+def _write(sp: Path, model_type: type, rendered: str, doc_path: Path, actor: str | None, via: str | None = None, authority: str | None = None) -> None:
     """Stamp the provenance, pin its `from:` anchors and write the file, parents created."""
     doc_path.parent.mkdir(parents=True, exist_ok=True)
-    write_source_text(doc_path, pin_provenance(sp, stamped(rendered + "\n", model_type, "create_document", actor)))
+    write_source_text(doc_path, pin_provenance(sp, stamped(rendered + "\n", model_type, via or "create_document", actor, authority=authority)))
 
 
 def _track(sp: Path, root: Path, registered, doc_path: Path, doc_name: str, pythonpath: str | None, *, defer_derived: bool = False) -> None:
@@ -140,11 +142,11 @@ def _render_roundtrip(model_type: type, payload: dict[str, Any], ref_root: Path)
     return rendered
 
 
-def _admit(sp: Path, registered, rendered: str, doc_name: str, payload: dict[str, Any], deferred_state: Any = None) -> None:
-    """Refuse a document the model's structure or an `on_write` rule (H4) does not admit."""
+def _admit(sp: Path, registered, rendered: str, doc_name: str, payload: dict[str, Any], deferred_state: Any = None) -> list[dict[str, Any]]:
+    """Refuse a document the model's structure or an `on_write` rule (H4) does not admit; return its alerts."""
     refuse_noise(registered.model_type, rendered, doc_name, sp)
     if deferred_state is not None:
         deferred_state.pending_writes.append((registered.model_type, f"{registered.entry.name}:{doc_name}", payload))
         deferred_state.pending_models[registered.entry.name] = (registered.entry, registered.model_type)
-        return
-    check_entering(sp, registered.model_type, registered.entry.name, doc_name, payload)
+        return []
+    return check_entering(sp, registered.model_type, registered.entry.name, doc_name, payload)

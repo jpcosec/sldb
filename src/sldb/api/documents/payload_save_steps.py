@@ -80,7 +80,7 @@ def check_rules_on_write(store_path: Path, model_type: type, node: str, payload:
     return check_on_write(store_path, model_type, node, payload)
 
 
-def write_rendered_document(root: Path, doc_entry: DocumentEntry, model_type: type, rendered: str, via: str = "save_document_payload", actor: str | None = None, store_path: Path | None = None) -> None:
+def write_rendered_document(root: Path, doc_entry: DocumentEntry, model_type: type, rendered: str, via: str = "save_document_payload", actor: str | None = None, store_path: Path | None = None, authority: str | None = None) -> None:
     """Write the rendered Markdown, signed with its provenance block (plus final newline), and
     record its source and content hashes. With `store_path`, the block's unpinned `from:`
     document anchors are pinned (GO07)."""
@@ -88,7 +88,7 @@ def write_rendered_document(root: Path, doc_entry: DocumentEntry, model_type: ty
     from sldb.api.documents.provenance_stamp import stamped_file
 
     refuse_unreadable(root, root / doc_entry.path)  # a symlink, or a path out of the root, is not written through
-    text = stamped_file(root / doc_entry.path, rendered + "\n", model_type, via, actor)
+    text = stamped_file(root / doc_entry.path, rendered + "\n", model_type, via, actor, authority)
     text = pin_provenance(store_path, text) if store_path is not None else text
     write_source_text(root / doc_entry.path, text)  # O_NOFOLLOW: a symlink swapped in after the check is not written through
     doc_entry.source_hash = hash_text(text)

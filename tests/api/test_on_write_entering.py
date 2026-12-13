@@ -68,6 +68,18 @@ def test_transaction_create_inherits_the_refusal_and_restores_the_tree(world: Wo
     assert not any((world.root / f"{name}.md").exists() or _tracked(world, name) for name in ("x3", "x4"))
 
 
+def test_apply_batch_report_carries_the_on_write_alerts_of_each_written_document(world: World) -> None:
+    world.rule("closed", moment="on_write", severity="alert")
+    report = api.apply_batch(world.store, [
+        {"id": "x3", "action": "create", "model": "X", "payload": OPEN},
+        {"id": "x1", "action": "update", "payload": {"title": "x1", "status": "review"}},
+    ], world.py)
+    assert [(a["level"], a["code"], a["subject"]) for a in report.alerts] == [
+        ("alert", "rules/closed", "X:x3"),
+        ("alert", "rules/closed", "X:x1"),
+    ]
+
+
 def test_a_store_without_on_write_rules_creates_as_before(world: World) -> None:
     world.rule("closed")
     world.doc("X", "x3", OPEN)

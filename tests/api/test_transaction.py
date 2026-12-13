@@ -84,6 +84,24 @@ def _failing_create(monkeypatch, at_call: int):
     monkeypatch.setattr(transaction_ops, "create_document", injected)
 
 
+def test_apply_batch_and_transaction_accept_via_and_authority(api_store):
+    api.apply_batch(api_store.store, [
+        {"id": "via1", "action": "create", "model": "TicketDoc", "payload": {**PAYLOAD, "title": "Via"}},
+        {"id": "login", "action": "update", "payload": {**PAYLOAD, "title": "Via login"}},
+    ], api_store.pythonpath, via="specir-write", authority="authored")
+    created = (api_store.root / "via1.md").read_text(encoding="utf-8")
+    updated = (api_store.root / "login.md").read_text(encoding="utf-8")
+    assert "via: specir-write" in created and "authority: authored" in created
+    assert "via: specir-write" in updated and "authority: authored" in updated
+    with api.transaction(api_store.store, api_store.pythonpath, via="tx-write", authority="theorem") as tx:
+        tx.create("TicketDoc", "via2", {**PAYLOAD, "title": "Via2"}, "via2.md")
+        tx.update("login", {**PAYLOAD, "title": "Via login 2"})
+    assert "via: tx-write" in (api_store.root / "via2.md").read_text(encoding="utf-8")
+    assert "authority: theorem" in (api_store.root / "via2.md").read_text(encoding="utf-8")
+    assert "via: tx-write" in (api_store.root / "login.md").read_text(encoding="utf-8")
+    assert "authority: theorem" in (api_store.root / "login.md").read_text(encoding="utf-8")
+
+
 def test_a_batch_whose_third_change_fails_leaves_bytes_entries_and_index_as_before(api_store, monkeypatch):
     before, edges_before = _files(api_store.root), _edges(api_store.store)
     assert api.check_store(api_store.store, api_store.root, api_store.pythonpath)["ok"]

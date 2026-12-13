@@ -17,3 +17,4 @@ class BatchReport(BaseModel):
     planned: list[str] = Field(default_factory=list, description="Only for `plan_batch`: the change ids in the order a real apply would write them.")
     documents: list[dict[str, Any]] = Field(default_factory=list, description="Per document the batch touched: id, action, `before` (model, path, payload it replaced; null when it created it) and `after_hash` (the content hash it left; null when it removed it). What the write journal keeps to revert the batch.")
     batch_id: str | None = Field(default=None, description="The id the write journal gave this batch (None for a dry run).")
+    alerts: list[dict[str, Any]] = Field(default_factory=list, description="The on_write alerts (Finding.as_dict()) of each document the batch wrote (create, update, track), in apply order; empty for a dry run and when no rule alerted.")

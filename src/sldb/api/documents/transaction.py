@@ -23,7 +23,7 @@ __all__ = ["RollbackError", "Transaction", "active_state", "transaction"]
 
 
 @contextmanager
-def transaction(store: str | Path | None = None, pythonpath: str | None = None, *, defer_reindex: bool = False, expected_store_hash: str | None = None) -> Iterator[Transaction]:
+def transaction(store: str | Path | None = None, pythonpath: str | None = None, *, defer_reindex: bool = False, expected_store_hash: str | None = None, via: str | None = None, authority: str | None = None) -> Iterator[Transaction]:
     """Open a transaction over a store; nested blocks over the same store join the open one.
 
     Every operation writes immediately and is visible to the next one. If the block raises,
@@ -32,8 +32,11 @@ def transaction(store: str | Path | None = None, pythonpath: str | None = None, 
     With `defer_reindex=True`, `on_write` rules and derived index rebuilds run once on commit.
     With `expected_store_hash` (a `StoreFingerprint.store_hash` read earlier), the outermost
     block refuses to open — `ConflictError`, nothing written — when the store root has moved.
+    `via` and `authority` stamp the provenance of the documents the transaction writes
+    (an operation's own `via`/`authority` wins over these); a nested block joining an
+    open transaction keeps the outermost block's labels.
     """
-    state = _join(store, pythonpath, defer_reindex)
+    state = _join(store, pythonpath, defer_reindex, via, authority)
     try:
         with stale_checked_once(state.store_path), index_transaction(state.store_path):
             if state.depth == 1:
@@ -47,14 +50,14 @@ def transaction(store: str | Path | None = None, pythonpath: str | None = None, 
     _leave(state, None)
 
 
-def _join(store: str | Path | None, pythonpath: str | None, defer_reindex: bool) -> TransactionState:
+def _join(store: str | Path | None, pythonpath: str | None, defer_reindex: bool, via: str | None = None, authority: str | None = None) -> TransactionState:
     state = active_state(store)
     if state is None:
         location = open_store(store)
         key = str(location.store_path.resolve())
         state = _OPEN.get(key)
         if state is None:
-            state = _OPEN[key] = TransactionState(location, pythonpath, defer_reindex=defer_reindex)
+            state = _OPEN[key] = TransactionState(location, pythonpath, defer_reindex=defer_reindex, via=via, authority=authority)
             hold_persistence(location.store_path)  # the composed index stays in memory while it is open
     state.depth += 1
     return state
@@ -91,14 +94,20 @@ class Transaction:
     def __init__(self, state: TransactionState) -> None:
         self._state = state
 
-    def create(self, model: str, name: str, payload: dict[str, Any], path: str | Path | None = None) -> DocumentReference:
-        """`create_document`; without `path`, beside the model's documents (`<root>/<model>/` for its first)."""
-        return ops.create(self._state, model, name, payload, path)
+    def create(self, model: str, name: str, payload: dict[str, Any], path: str | Path | None = None, via: str | None = None, authority: str | None = None) -> DocumentReference:
+        """`create_document`; without `path`, beside the model's documents (`<root>/<model>/` for its first).
+        `via`/`authority` override the transaction's provenance labels for this write."""
+        if via is None and authority is None:
+            return ops.create(self._state, model, name, payload, path)
+        return ops.create(self._state, model, name, payload, path, via=via, authority=authority)
 
-    def update(self, ref: str, payload: dict[str, Any], expected_source_hash: str | None = None, expected: Any = None) -> DocumentReference:
+    def update(self, ref: str, payload: dict[str, Any], expected_source_hash: str | None = None, expected: Any = None, via: str | None = None, authority: str | None = None) -> DocumentReference:
         """`save_document_payload`, guarded: `expected_source_hash` against the entry's source
-        hash, then `expected` against the current payload; a failed guard is a `ConflictError`."""
-        return ops.update(self._state, ref, payload, expected_source_hash, expected)
+        hash, then `expected` against the current payload; a failed guard is a `ConflictError`.
+        `via`/`authority` override the transaction's provenance labels for this write."""
+        if via is None and authority is None:
+            return ops.update(self._state, ref, payload, expected_source_hash, expected)
+        return ops.update(self._state, ref, payload, expected_source_hash, expected, via=via, authority=authority)
 
     def delete(self, ref: str) -> DocumentReference:
         """`delete_document`: untrack and remove the file."""

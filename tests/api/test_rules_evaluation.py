@@ -259,6 +259,16 @@ def test_an_on_check_rule_over_an_authored_edge_reaches_its_ends(world: World) -
     assert _codes(rules_on_check(world.store)) == [("error", "rules/edge-source", "RelationDoc:e-finish")]
 
 
+def test_rules_check_accepts_an_authored_edge_as_subject(world: World) -> None:
+    _machine(world)
+    world.rule("edge-source", subject="model <= RelationDoc", condition='any(source_id: title = "closed")')
+    expected = [("error", "rules/edge-source", "RelationDoc:e-finish")]
+    assert _codes(api.rules_check(world.store, "RelationDoc:e-finish", world.py)) == expected
+    assert _codes(api.rules_check(world.store, "RelationDoc/e-finish", world.py)) == expected
+    world.rule("edge-ends", subject="model <= RelationDoc", condition='any(source_id: title = "open")')
+    assert _codes(api.rules_check(world.store, "RelationDoc:e-finish", world.py)) == expected
+
+
 def test_edges_check_fails_on_a_condition_that_does_not_parse(world: World, capsys) -> None:
     _machine(world)
     assert api.check_edges(world.store).ok

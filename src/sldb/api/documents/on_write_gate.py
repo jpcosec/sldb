@@ -29,24 +29,25 @@ def deferring_errors() -> Iterator[list[Any]]:
         _DEFERRED.pop()
 
 
-def check_entering(store_path: Path, model_type: type, model_name: str, doc_name: str, payload: dict[str, Any]) -> None:
+def check_entering(store_path: Path, model_type: type, model_name: str, doc_name: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
     """Raise `SLDBRuleViolationError` when `payload` as `model_name:doc_name` breaks an `on_write`
-    rule (collected instead inside `deferring_errors`)."""
+    rule (collected instead inside `deferring_errors`). Returns the write's alerts."""
     try:
-        check_on_write(store_path, model_type, f"{model_name}:{doc_name}", payload)
+        return check_on_write(store_path, model_type, f"{model_name}:{doc_name}", payload)
     except SLDBRuleViolationError as exc:
         if not _DEFERRED:
             raise
         _DEFERRED[-1].extend(exc.findings)
+        return []
 
 
-def check_entering_text(store_path: Path, model_type: type, model_name: str, doc_name: str, text: str, force: bool = False) -> None:
+def check_entering_text(store_path: Path, model_type: type, model_name: str, doc_name: str, text: str, force: bool = False) -> list[dict[str, Any]]:
     """The same, for a file's text: its payload is what the model extracts from it. A file the
     model cannot extract (tracked with `force`) has no payload to read and is not evaluated."""
     try:
         payload = extract_model_data(model_type, text)
     except Exception:  # noqa: BLE001 - pydantic or extractor errors alike
         if force:
-            return
+            return []
         raise
-    check_entering(store_path, model_type, model_name, doc_name, payload)
+    return check_entering(store_path, model_type, model_name, doc_name, payload)

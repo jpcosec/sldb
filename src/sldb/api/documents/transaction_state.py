@@ -41,8 +41,9 @@ class TransactionState:
     moved without a snapshot. The rules dirty set and the persisted document dirty set are
     snapshotted on entry: any write of the transaction may rewrite them (GO08)."""
 
-    def __init__(self, location: StoreLocation, pythonpath: str | None, defer_reindex: bool = False) -> None:
+    def __init__(self, location: StoreLocation, pythonpath: str | None, defer_reindex: bool = False, via: str | None = None, authority: str | None = None) -> None:
         self.location, self.pythonpath, self.depth = location, pythonpath, 0
+        self.via, self.authority = via, authority
         self.defer_reindex = defer_reindex
         self.pending_writes: list[tuple[type, str, dict[str, Any]]] = []
         self.pending_models: dict[str, tuple[Any, type | None]] = {}

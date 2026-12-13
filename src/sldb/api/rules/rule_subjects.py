@@ -48,6 +48,9 @@ def resolve_subject(graph: RuleGraph, ref: str, pythonpath: str | None = None) -
     reference is sldb's `SLDBDocumentTargetError`."""
     if not ref.startswith("sldb://") and graph.semantics(ref):
         return ref
+    relation = _relation_subject(graph, ref)
+    if relation is not None:
+        return relation
     doc = runtime_document(graph.store_path, pythonpath, _relative(graph.store_path, ref))
     prefix = "" if doc.store_name in ("local", "", None) else f"{doc.store_name}:"
     return f"{prefix}{doc.model_name}:{doc.name}"
@@ -61,6 +64,24 @@ def subject_in(graph: RuleGraph, ref: str, pythonpath: str | None = None) -> tup
         graph = rule_graph(graph.store_path, True)
     node = resolve_subject(graph, ref, pythonpath)
     return reading(graph, node), node
+
+
+def _relation_subject(graph: RuleGraph, ref: str) -> str | None:
+    """The export id of the authored edge `ref` names (`RelationDoc:name` or `RelationDoc/name`),
+    which `check_on_write` accepts as a node though it is no document of the index; None when
+    `ref` names no authored edge. An unknown `RelationDoc` reference is the unknown-target
+    error, not a linked-store alias."""
+    node = ref if ref.startswith("RelationDoc:") else f"RelationDoc:{ref.split('/', 1)[1]}" if ref.startswith("RelationDoc/") else None
+    if node is None:
+        return ref if ref in graph.relations or _known_relation(graph, ref) else None
+    if node in graph.relations or _known_relation(graph, node):
+        return node
+    raise SLDBDocumentTargetError(f"Unknown document target: {ref}")
+
+
+def _known_relation(graph: RuleGraph, node: str) -> bool:
+    """Whether the graph's view carries an authored edge for `node` (a linked store's, say)."""
+    return node.rsplit(":", 2)[-2:-1] == ["RelationDoc"] and bool(graph.payload(node)) if ":" in node else False
 
 
 def resolve_rule(graph: RuleGraph, ref: str) -> dict[str, Any]:
