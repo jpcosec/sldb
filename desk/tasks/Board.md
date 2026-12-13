@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T05:50:01Z'
+  at: '2026-12-13T06:00:58Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -19,6 +19,10 @@ tasks:
 - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
 - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
+- desk/tasks/task-un-worktree-de-un-repo-con-sldb-fuera-de-git-resuelve-el-store-del-checkout-principal-por-la-api-y-l.md
+- desk/tasks/task-los-facts-de-django-resuelven-el-destino-simbolico-de-foreignkey-onetoone-y-manytomany-o-lo-marcan-n.md
+- desk/tasks/task-la-vista-resuelta-de-un-spec-trae-la-direction-que-declara-el-spec-por-encima-de-la-de-la-notacion.md
+- desk/tasks/task-docs-create-y-fields-update-no-dejan-marcadores-crudos-ni-filas-basura-con-campos-none-listas-vacias.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -73,3 +77,7 @@ _Generated from the task references above._
 - Rediseñar los comandos de sldb aplicando la metodología: primitivas con payload JSON, code mode, y operación y búsqueda aparte [draft] - Un catálogo de operaciones primitivas aprobado por JP, con su ficha de contrato cada una, válido para sldb y para kimun, más las listas de lo que sale de la CLI y las recetas de composición.
 - Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
+- Un worktree de un repo con .sldb fuera de git resuelve el store del checkout principal por la API y la CLI [draft] - Que sldb resuelva el store de un git worktree que no tiene .sldb propio (repos que ignoran .sldb, como MEPU), en vez de subir a buscar el de una carpeta superior o fallar.
+- Los facts de Django resuelven el destino simbólico de ForeignKey, OneToOne y ManyToMany o lo marcan no resuelto [draft] - Que el fact de un campo relacional de Django traiga el destino resuelto a una clase extraída cuando se pueda (texto app.Model, referencia directa, settings.AUTH_USER_MODEL con su valor literal en settings) o lo marque como no resuelto.
+- La vista resuelta de un spec trae la direction que declara el spec por encima de la de la notación [draft] - Que resolve_view lleve data.direction del spec cuando existe, por encima de la dirección del layout de la notación.
+- docs create y fields update no dejan marcadores crudos ni filas basura con campos None, listas vacías o dicts tipados [draft] - Que el render y la extracción de sldb manejen bien los casos de la wiki de negocio: rev en None, optrev en None que luego se vuelve a poner por dirección, tabla con lista vacía y dict cuyo tipo es un BaseModel.
