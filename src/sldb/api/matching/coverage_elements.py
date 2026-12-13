@@ -11,8 +11,8 @@ _SOURCE_FIELDS = {
     ("component", "edge", "why"): "semantics.relation",
     ("state", "state", "what"): "label",
     ("state", "transition", "how"): "semantics.action",
-    ("state", "transition", "when"): "semantics.on",
-    ("state", "transition", "why"): "semantics.guard",
+    ("state", "transition", "when"): "semantics.event",
+    ("state", "transition", "why"): "semantics.cond",
 }
 
 

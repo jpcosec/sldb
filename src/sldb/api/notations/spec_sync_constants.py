@@ -48,7 +48,7 @@ _ELEMENT_COLLECTIONS = {
 _ELEMENT_COLLECTIONS_SYNC: dict[str, tuple[str, ...]] = {**_ELEMENT_COLLECTIONS, "reflection": ("nodes",), "class": ("classes", "packages")}
 
 # campo que mejor describe una arista, para las notas del RelationDoc
-_EDGE_LABEL_FIELDS = ("label", "on", "message", "protocol")
+_EDGE_LABEL_FIELDS = ("label", "event", "on", "message", "protocol")
 
 # campos del elemento que ya tienen sitio propio en SpecNodeDoc; el resto va a `data`
 _ELEMENT_OWN_FIELDS = frozenset({"id", "label", "name", "kind", "type", "contains", "atoms", "refs", "description", "docstring"})
@@ -59,11 +59,15 @@ _ELEMENT_OWN_FIELDS = frozenset({"id", "label", "name", "kind", "type", "contain
 ACTIVITY_INITIAL = "__initial"
 ACTIVITY_FINAL = "__final"
 
-# campos de una arista que viajan en `RelationDoc.attributes`, por tipo (la guarda va
-# siempre a `attributes.guard` — ver `spec_edges._edge_guard`)
+# campos de una arista que viajan en `RelationDoc.attributes`, por tipo (en state el evento y la
+# guarda van con los nombres SCXML `event`/`cond` — ver `spec_edges._edge_guard`; en sequence la
+# guarda va a `attributes.guard`)
 _EDGE_ATTRIBUTE_FIELDS: dict[str, tuple[str, ...]] = {
     "class": ("from_multiplicity", "to_multiplicity", "label"),
-    "state": ("on", "action"),
+    # en state tambien el `type` SCXML (external/internal), el disparador y el decisor declarados
+    # (extensiones de sldb, no de SCXML), y los `refs`/`atoms` de la transicion: viajan en attributes
+    # y llegan asi a la vista resuelta; `event` entra tambien por su alias `on` (ver `spec_edges`)
+    "state": ("event", "action", "type", "trigger_type", "decider", "refs", "atoms"),
     "sequence": ("kind", "group", "message"),
     "deployment": ("protocol", "label", "kind"),
 }

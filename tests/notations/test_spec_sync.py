@@ -71,19 +71,61 @@ def test_pure_extraction_and_tokens():
         {"from": "cli", "to": "core", "relation": "uses", "label": "", "condition": "", "attributes": {}},
         {"from": "core", "to": "renderers", "relation": "loads_path", "label": "x", "condition": "", "attributes": {}},
     ]
-    assert spec_edges(FLOW) == [{"from": "a", "to": "b", "relation": "transitions_to", "label": "go", "condition": "", "attributes": {"on": "go"}}]
+    assert spec_edges(FLOW) == [{"from": "a", "to": "b", "relation": "transitions_to", "label": "go", "condition": "", "attributes": {"event": "go"}}]
     assert edge_name("arq", 1, 2, spec_edges(ARQ)[0]) == "arq.01-cli__uses__core" and edge_name("x", 7, 123, {"from": "a", "relation": "r", "to": "b"}) == "x.007-a__r__b"
     assert relation_token(" Depends-On ", "x") == "depends_on" and relation_token("", "uses") == "uses"
 
 
-def test_state_and_sequence_guards_land_in_the_same_guard_field():
+def test_state_scxml_fields_reach_the_resolved_view():
+    # estados: parallel/initial/final+donedata/history/onentry/onexit y x-* viajan en `data`,
+    # refs/atoms en sus listas; transiciones: todo eso (internal, sin evento incluida) en attributes
+    spec = {"type": "state", "data": {"entity": "Job", "initial": "p", "states": [
+        {"id": "p", "label": "P", "parallel": True, "contains": ["r1"], "x-origen": "test",
+         "refs": ["SpecDoc:flow"], "atoms": ["atom-p"]},
+        {"id": "r1", "label": "R1", "initial": "a", "contains": ["a", "h"], "onentry": ["enter()"], "onexit": ["exit()"]},
+        {"id": "a", "label": "A"},
+        {"id": "h", "label": "H", "history": "deep"},
+        {"id": "done", "label": "Done", "final": True, "donedata": {"outcome": "ready"}},
+    ], "transitions": [
+        {"from": "r1", "to": "h", "type": "internal", "refs": ["SpecDoc:flow"], "atoms": ["atom-t"],
+         "trigger_type": "timer", "decider": "rule", "x-peso": "3"},
+        {"from": "p", "to": "done", "guard": "both done"},
+    ]}}
+    els = {e["id"]: e for e in spec_elements(spec)}
+    assert els["p"]["contains"] == ["r1"] and els["p"]["data"]["parallel"] is True and els["p"]["data"]["x-origen"] == "test"
+    assert els["p"]["refs"] == ["SpecDoc:flow"] and els["p"]["atoms"] == ["atom-p"]
+    assert els["r1"]["data"]["initial"] == "a" and els["r1"]["data"]["onentry"] == ["enter()"] and els["r1"]["data"]["onexit"] == ["exit()"]
+    assert els["h"]["data"]["history"] == "deep"
+    assert els["done"]["data"] == {"final": True, "donedata": {"outcome": "ready"}}
+    internal, eventless = spec_edges(spec)
+    assert internal["to"] == "h" and internal["attributes"] == {
+        "type": "internal", "trigger_type": "timer", "decider": "rule",
+        "refs": ["SpecDoc:flow"], "atoms": ["atom-t"], "x-peso": "3"}
+    assert eventless["to"] == "done" and eventless["attributes"] == {"cond": "both done"}  # sin evento: sin event
+
+
+def test_state_event_cond_and_on_guard_give_the_same_resolved_view():
+    # sintetica: `event`/`cond` (SCXML) y `on`/`guard` (alias heredados) resuelven igual
+    base = {"entity": "Job", "initial": "a", "states": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}]}
+    scxml = {"type": "state", "data": {**base, "transitions": [
+        {"from": "a", "to": "b", "event": "go", "cond": "x > 1"}]}}
+    alias = {"type": "state", "data": {**base, "transitions": [
+        {"from": "a", "to": "b", "on": "go", "guard": "x > 1"}]}}
+    assert spec_edges(scxml) == spec_edges(alias)
+    (edge,) = spec_edges(scxml)
+    assert edge["attributes"] == {"event": "go", "cond": "x > 1"} and edge["label"] == "go [x > 1]"
+
+
+def test_state_cond_and_sequence_guard_land_in_their_own_fields():
     state = {"type": "state", "data": {"states": [], "transitions": [
         {"from": "a", "to": "b", "on": "go", "guard": "x > 1"}]}}
     sequence = {"type": "sequence", "data": {"participants": [], "messages": [
         {"from": "a", "to": "b", "message": "hi", "condition": "x > 1"}]}}
     (state_edge,) = spec_edges(state)
     (sequence_edge,) = spec_edges(sequence)
-    assert state_edge["attributes"]["guard"] == sequence_edge["attributes"]["guard"] == "x > 1"
+    # en state la guarda viaja con el nombre SCXML `cond` (y el evento en `event`); en sequence sigue en `guard`
+    assert state_edge["attributes"]["cond"] == sequence_edge["attributes"]["guard"] == "x > 1"
+    assert state_edge["attributes"]["event"] == "go" and "on" not in state_edge["attributes"] and "guard" not in state_edge["attributes"]
     assert state_edge["condition"] == sequence_edge["condition"] == ""
     assert "condition" not in state_edge["attributes"] and "condition" not in sequence_edge["attributes"]
     assert to_slash_ref("AtomDoc:atom-a") == "AtomDoc/atom-a" and to_slash_ref("desk:TaskDoc:t") == "desk:TaskDoc/t"
@@ -247,7 +289,7 @@ def test_spec_elements_keep_the_rest_of_the_element_in_data():
     assert spec_elements(guarded)[0]["data"] == {"initial": True}
     assert spec_edges(guarded)[0]["label"] == "tick [x > 1]"
     acted = {"type": "state", "data": {"initial": "a", "states": [{"id": "a", "label": "A"}], "transitions": [{"from": "a", "to": "a", "on": "tick", "action": "log()"}]}}
-    assert spec_edges(acted)[0]["label"] == "tick / log()" and spec_edges(acted)[0]["attributes"] == {"on": "tick", "action": "log()"}
+    assert spec_edges(acted)[0]["label"] == "tick / log()" and spec_edges(acted)[0]["attributes"] == {"event": "tick", "action": "log()"}
     classes = {"type": "class", "data": {"classes": {"A": {}, "B": {}}, "relations": [{"from": "A", "to": "B", "relation": "composition", "from_multiplicity": "1", "to_multiplicity": "0..*", "label": "parts"}]}}
     assert spec_edges(classes)[0]["attributes"] == {"from_multiplicity": "1", "to_multiplicity": "0..*", "label": "parts"}
 

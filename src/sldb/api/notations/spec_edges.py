@@ -24,29 +24,42 @@ _DERIVED = {"activity": activity_edges, "component_view_matrix": matrix_edges}
 def _edge_label(raw: dict) -> str:
     """`notes` del RelationDoc: etiqueta, `[guarda]` y `/ accion` como en un diagrama de estados."""
     label = next((str(raw[f]) for f in _EDGE_LABEL_FIELDS if raw.get(f)), "")
-    if raw.get("guard"):
-        label = f"{label} [{raw['guard']}]".strip()
+    guard = raw.get("guard") or raw.get("cond")
+    if guard:
+        label = f"{label} [{guard}]".strip()
     if raw.get("action"):
         label = f"{label} / {raw['action']}".strip(" /")
     return label
 
 
 def _edge_attributes(diagram_type: str, raw: dict) -> dict[str, Any]:
-    attributes = {f: plain(raw[f]) for f in _EDGE_ATTRIBUTE_FIELDS.get(diagram_type, ()) if raw.get(f) not in (None, "")}
+    attributes = {f: plain(raw[f]) for f in _EDGE_ATTRIBUTE_FIELDS.get(diagram_type, ()) if raw.get(f) not in (None, "", [])}
     guard = _edge_guard(diagram_type, raw)
     if guard:
-        attributes["guard"] = plain(guard)
+        # en state la guarda viaja con el nombre SCXML `cond`; en sequence sigue en `guard`
+        attributes["cond" if diagram_type == "state" else "guard"] = plain(guard)
+    if diagram_type == "state":
+        # el evento va con el nombre SCXML `event`; `on` se acepta como alias de entrada
+        event = raw.get("event") or raw.get("on")
+        if event not in (None, ""):
+            attributes["event"] = plain(event)
+        # anotaciones `x-*` de la transicion: tal cual en el YAML crudo, o ya movidas a
+        # `extensions` si el spec viene del modelo validado; en ambos casos planas en attributes
+        if isinstance(raw.get("extensions"), dict):
+            attributes.update({str(k): plain(v) for k, v in raw["extensions"].items()})
+        attributes.update({k: plain(v) for k, v in raw.items() if isinstance(k, str) and k.startswith("x-")})
     return attributes
 
 
 def _edge_guard(diagram_type: str, raw: dict) -> str:
-    """La guarda de la arista, siempre en `attributes.guard`: en state se llama `guard` y
-    en sequence `condition`. No va al `condition` del RelationDoc, que se parsea como
+    """La guarda de la arista va a `attributes`: en state con el nombre SCXML `cond`
+    (aceptando el alias de entrada `guard`) y en sequence en `attributes.guard`, desde
+    `condition`. No va al `condition` del RelationDoc, que se parsea como
     predicado de sldb y las guardas de un spec son rótulos (p. ej. «spec invalid»)."""
     if diagram_type == "sequence":
         return str(raw.get("condition") or "")
     if diagram_type == "state":
-        return str(raw.get("guard") or "")
+        return str(raw.get("cond") or raw.get("guard") or "")
     return ""
 
 

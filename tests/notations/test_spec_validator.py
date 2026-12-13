@@ -182,6 +182,63 @@ def test_state_nested_initial_raises():
         validate(nested)
 
 
+def test_state_scxml_constructions_pass():
+    # parallel con dos regiones (cada una con su initial), history shallow/deep contenidas,
+    # final con donedata alcanzable, una internal a un descendiente y una sin evento
+    diagram = _state([
+        StateModel(id="p", label="P", parallel=True, contains=["r1", "r2"]),
+        StateModel(id="r1", label="R1", initial="a", contains=["a", "h1"], onentry=["enter()"]),
+        StateModel(id="a", label="A"),
+        StateModel(id="h1", label="H1", history="shallow"),
+        StateModel(id="r2", label="R2", initial="b", contains=["b", "h2"], onexit=["exit()"]),
+        StateModel(id="b", label="B"),
+        StateModel(id="h2", label="H2", history="deep"),
+        StateModel(id="done", label="Done", final=True, donedata={"outcome": "ready"}),
+    ], [
+        TransitionModel(**{"from": "r1", "to": "h1", "type": "internal"}),
+        TransitionModel(**{"from": "p", "to": "done", "guard": "both done"}),  # sin evento ni on
+    ], initial="p")
+    validate(diagram)
+
+
+def test_state_scxml_malformed_raises():
+    parallels = [
+        # un parallel necesita al menos dos regiones, y no tiene initial unico
+        ([StateModel(id="a", label="A", parallel=True, contains=["b"]), StateModel(id="b", label="B")],
+         [], "a", "at least two regions"),
+        ([StateModel(id="a", label="A", parallel=True, initial="b", contains=["b", "c"]),
+          StateModel(id="b", label="B"), StateModel(id="c", label="C")], [], "a", "no single initial"),
+        # el initial por compuesto debe ser un hijo, y no un history
+        ([StateModel(id="a", label="A", initial="ghost", contains=["b"]), StateModel(id="b", label="B")],
+         [], "a", "not in its contains"),
+        ([StateModel(id="a", label="A", initial="h", contains=["b", "h"]), StateModel(id="b", label="B"),
+          StateModel(id="h", label="H", history="deep")],
+         [TransitionModel(**{"from": "a", "to": "b", "on": "go"})], "a", "history state"),
+        # donedata solo en un final; un final es hoja y sin salida
+        ([StateModel(id="a", label="A"), StateModel(id="b", label="B", donedata={"outcome": "x"})],
+         [TransitionModel(**{"from": "a", "to": "b", "on": "go"})], "a", "carries donedata but is not final"),
+        ([StateModel(id="a", label="A"), StateModel(id="b", label="B", final=True, contains=["c"]),
+          StateModel(id="c", label="C")],
+         [TransitionModel(**{"from": "a", "to": "b", "on": "go"})], "a", "must be a leaf"),
+        ([StateModel(id="a", label="A"), StateModel(id="b", label="B", final=True)],
+         [TransitionModel(**{"from": "a", "to": "b", "on": "go"}),
+          TransitionModel(**{"from": "b", "to": "a", "on": "back"})], "a", "outgoing transition"),
+        # un history vive contenido en su compuesto
+        ([StateModel(id="a", label="A"), StateModel(id="h", label="H", history="shallow")],
+         [TransitionModel(**{"from": "a", "to": "h", "on": "go"})], "a", "must be contained"),
+        # internal: fuente compuesta y destino descendiente estricto
+        ([StateModel(id="a", label="A"), StateModel(id="b", label="B")],
+         [TransitionModel(**{"from": "a", "to": "b", "type": "internal"})], "a", "requires a composite source"),
+        ([StateModel(id="a", label="A"), StateModel(id="p", label="P", contains=["b"]),
+          StateModel(id="b", label="B"), StateModel(id="z", label="Z")],
+         [TransitionModel(**{"from": "a", "to": "p", "on": "go"}),
+          TransitionModel(**{"from": "p", "to": "z", "type": "internal"})], "a", "must be a descendant"),
+    ]
+    for states, transitions, initial, pattern in parallels:
+        with pytest.raises(ValidationError, match=pattern):
+            validate(_state(states, transitions, initial=initial))
+
+
 def test_state_unreachable_final_raises():
     # `c` es hoja sin salida (final) y ninguna transición lo alcanza desde la inicial
     diagram = _state(
