@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T00:20:30Z'
+  at: '2026-12-13T03:33:12Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -20,6 +20,7 @@ tasks:
 - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
 - desk/tasks/task-disenar-el-modelo-semantico-del-grafo-ontologia-en-el-kernel-previa-a-los-plugins-y-como-se-implemen.md
 - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
+- desk/tasks/task-el-modelo-state-de-sldb-representa-statecharts-con-los-terminos-de-scxml-regiones-paralelas-inicial.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pill-keep-sldb-cli-output-tied-to-document-contracts.md
@@ -75,3 +76,4 @@ _Generated from the task references above._
 - Rediseñar los comandos de sldb aplicando la metodología: primitivas con payload JSON, code mode, y operación y búsqueda aparte [draft] - Un catálogo de operaciones primitivas aprobado por JP, con su ficha de contrato cada una, válido para sldb y para kimun, más las listas de lo que sale de la CLI y las recetas de composición.
 - Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
+- El modelo state de sldb representa statecharts con los términos de SCXML: regiones paralelas, inicial por compuesto, final con donedata, historia, entry y exit, transiciones internas y sin evento [draft] - La clase de spec del diagrama state declara, con los nombres de SCXML (W3C): parallel (regiones de un compuesto), initial por compuesto, final con donedata, history shallow y deep, onentry y onexit, y transiciones type=internal y sin event; acepta claves x-* en estados y transiciones; refs y atoms de estados y transiciones llegan a la vista resuelta; la transición puede llevar el tipo de disparador y el decisor como atributos declarados.
