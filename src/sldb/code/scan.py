@@ -57,7 +57,10 @@ def _scan_python(rel: str, root: Path, idgen: Ids, src: bytes | None = None) -> 
     items, owners, names, captured = _analysis(rootn, src)
     defs, ids = _definition_facts(items, owners, names, captured, src, module, mid, rel, digest, idgen)
     classes, class_names = _class_targets(items, names, ids)
-    settings = {**(_tree_settings(root) if from_root else {}), **settings_literals(rootn, src)}
+    # The tree's settings.py are read only when this file names `settings.<NAME>`: a file that
+    # never does (almost every one) pays no tree walk.
+    needs_tree = from_root and b"settings." in src
+    settings = {**(_tree_settings(root) if needs_tree else {}), **settings_literals(rootn, src)}
     ctx = {"src": src, "module": module, "rel": rel, "digest": digest, "settings": settings,
            "classes": classes, "class_names": class_names, "imports": import_aliases(rootn, src, module)}
     return [module_fact(mid, module, rel, rootn, src, digest)] + defs + statement_facts([(rootn, mid, "")] + class_owners(items, names, ids), ctx, idgen)
