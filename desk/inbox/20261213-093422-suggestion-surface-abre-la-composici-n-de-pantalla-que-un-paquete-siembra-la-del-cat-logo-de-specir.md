@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T12:34:33Z'
+  at: '2026-12-13T14:01:02Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # unclear | suggestion | alert
 kind: suggestion
 # e.g., other_repo
@@ -13,11 +13,14 @@ target_project: sldb
 # ISO 8601 timestamp
 created_at: '2026-12-13T09:34:22'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: sldb
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-13T11:00:52'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: Pasó a tarea en el desk de sldb; queda bloqueada hasta que JP libere el
+  contrato de editores (compositor de surface)
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
