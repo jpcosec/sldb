@@ -4,6 +4,7 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- `sldb.api.frontmatter_mapping` y `sldb.api.strip_frontmatter`, públicos: los consumidores leen el frontmatter de un texto crudo con sldb sin importar módulos internos.
 - Leer un store ya no escribe en `.sldb/` cuando el índice está stale solo por los mtimes (un clon recién hecho): el barrido que abre el store verificaba el hash y persistía el stat nuevo en `core/index.sqlite` (`set_file_states`); ahora ese stat verificado vive solo en `.sldb_cache/file_states.json` (con el `source_hash` contra el que se verificó), y de ahí lo consultan el propio barrido y `live_stale`, así que la siguiente lectura tampoco reabre el archivo. Un documento con el contenido cambiado sigue detectándose stale y se reindexa como antes. Tests: `tests/api/test_api_stores.py::test_anchors_check_with_only_the_mtime_moved_writes_nothing_in_the_store`, `tests/store/test_live_stale_security.py::test_a_touched_file_is_read_found_unchanged_and_not_stale`.
 - `sldb.api.catalog_store(name)`: el store que el catálogo de esta máquina conoce por ese nombre (o `None` si falta o es ambiguo), público para que los consumidores resuelvan stores por nombre sin importar `sldb.store.catalog`.
 - La vista de un spec de `state` ya no entrega `on` ni `guard` en los atributos de una transición: solo `event` y `cond` (SCXML). specIR los lee desde 0a1ad69. `on` y `guard` siguen aceptándose como alias de entrada en el YAML del spec.

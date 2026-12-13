@@ -136,3 +136,11 @@ def test_catalog_store_is_public():
 
     assert api.catalog_store is catalog_store
     assert "catalog_store" in api.__all__
+
+
+def test_frontmatter_readers_are_public():
+    import sldb.api as api
+
+    assert api.frontmatter_mapping("---\nid: a\n---\n\nbody\n") == {"id": "a"}
+    assert api.strip_frontmatter("---\nid: a\n---\n\nbody\n") == "body\n"
+    assert {"frontmatter_mapping", "strip_frontmatter"} <= set(api.__all__)
