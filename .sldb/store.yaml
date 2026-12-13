@@ -2617,7 +2617,6 @@ include:
   - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
   - desk/tasks/task-un-worktree-de-un-repo-con-sldb-fuera-de-git-resuelve-el-store-del-checkout-principal-por-la-api-y-l.md
   - desk/tasks/task-los-facts-de-django-resuelven-el-destino-simbolico-de-foreignkey-onetoone-y-manytomany-o-lo-marcan-n.md
-  - desk/tasks/task-la-vista-resuelta-de-un-spec-trae-la-direction-que-declara-el-spec-por-encima-de-la-de-la-notacion.md
   - desk/tasks/task-docs-create-y-fields-update-no-dejan-marcadores-crudos-ni-filas-basura-con-campos-none-listas-vacias.md
 - model: BoardDoc
   paths:
