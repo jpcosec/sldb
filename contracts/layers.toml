@@ -504,6 +504,7 @@ ring = "k3"
 paths = [
   "api/anchors/__init__.py",
   "api/anchors/anchor_docs.py",
+  "api/anchors/anchor_ref.py",
   "api/anchors/anchor_report.py",
   "api/anchors/check_anchors.py",
   "api/anchors/reconnect.py",
@@ -1425,6 +1426,8 @@ id = "paquetes"
 ring = "lib"
 libs = ["admin_del_store", "modelos", "notacion"]
 paths = [
+  "api/kimun_bridge.py",
+  "models/kimun_compiler.py",
   "api/packages/__init__.py",
   "api/packages/discovery.py",
   "api/packages/install_package.py",
@@ -1456,7 +1459,7 @@ does = "lo que un paquete consumidor declara (modelos, predicados, notaciones, s
 id = "puertos"
 axes = ["puertos"]
 needs = 1
-needed_by = 10
+needed_by = 11
 extractable_today = false
 why = "lo llaman diez módulos; lo que importa de grafo es deuda de anillos"
 
@@ -1464,7 +1467,7 @@ why = "lo llaman diez módulos; lo que importa de grafo es deuda de anillos"
 id = "errores"
 axes = ["errores"]
 needs = 0
-needed_by = 24
+needed_by = 25
 extractable_today = false
 why = "el vocabulario común: lo usan 24 módulos y no importa a ninguno (core/exceptions/store_error.py quedó en este eje en la etapa 3 del reparto)"
 
@@ -1528,7 +1531,7 @@ why = "un solo archivo (core/finding_route.py): el módulo casi no existe"
 id = "modelos_base"
 axes = ["modelos_base"]
 needs = 8
-needed_by = 14
+needed_by = 15
 extractable_today = false
 why = "el centro equivocado de hoy: 14 módulos dependen de él, kernel incluido"
 
@@ -1536,7 +1539,7 @@ why = "el centro equivocado de hoy: 14 módulos dependen de él, kernel incluido
 id = "documentos"
 axes = ["documentos"]
 needs = 18
-needed_by = 17
+needed_by = 18
 extractable_today = false
 why = "el más usado de las librerías y el que más usa"
 
@@ -1671,7 +1674,7 @@ why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"
 [[unit]]
 id = "paquetes"
 axes = ["paquetes"]
-needs = 3
+needs = 5
 needed_by = 1
 extractable_today = false
 why = "compone admin_del_store, modelos y notacion para instalar lo que un paquete declara; lo usan la API y el descubrimiento MCP"
