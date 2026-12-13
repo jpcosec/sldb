@@ -289,3 +289,4 @@
 {"task_id": "task-una-operacion-publica-de-solo-lectura-reporta-stale-y-data-mutation-sin-refrescar-el-indice-y-da-las", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-store-changes-conserva-una-arista-entrante-cuyo-origen-es-un-subtipo-del-modelo-permitido", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-vista-resuelta-trae-lo-que-los-exportes-de-texto-de-specir-necesitan-visibilidad-static-y-abstrac", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-resuelve-una-seleccion-archivo-y-rango-al-nodo-del-ast-que-la-contiene-ancla-sobre-ese-nodo-con", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

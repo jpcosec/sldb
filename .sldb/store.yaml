@@ -3679,7 +3679,6 @@ include:
   - desk/tasks/task-el-rechazo-de-aristas-invalidas-vive-en-apply-batch-real-bajo-el-mismo-lock-con-las-violaciones-como.md
   - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
   - desk/tasks/task-el-modelo-state-de-sldb-representa-statecharts-con-los-terminos-de-scxml-regiones-paralelas-inicial.md
-  - desk/tasks/task-sldb-resuelve-una-seleccion-archivo-y-rango-al-nodo-del-ast-que-la-contiene-ancla-sobre-ese-nodo-con.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
