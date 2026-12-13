@@ -120,6 +120,33 @@ def test_read_store_writes_nothing_on_a_prepared_store(api_store):
     assert _snapshot(api_store.root) == before
 
 
+def test_anchors_check_with_only_the_mtime_moved_writes_nothing_in_the_store(api_store):
+    """A fresh clone moves every mtime and keeps every hash: reading (`anchors check`,
+    `read_store`) leaves `.sldb/` byte for byte as it was (the WAL sidecars SQLite
+    manages are not the store's bytes), keeps the verified stat in `.sldb_cache/`, and a
+    document whose content actually moved is still detected as stale."""
+    from sldb.api.stores.stale_scan import stale_documents
+    from sldb.store.io import index_documents
+
+    def snapshot() -> dict[str, bytes]:
+        return {str(p.relative_to(api_store.store)): p.read_bytes() for p in sorted(api_store.store.rglob("*"))
+                if p.is_file() and not p.name.endswith(("-wal", "-shm"))}
+
+    doc = api_store.root / "login.md"
+    st = doc.stat()
+    os.utime(doc, ns=(st.st_atime_ns, st.st_mtime_ns + 5_000_000_000))
+    before, states_before = snapshot(), index_documents.document_states(api_store.store)
+    assert cli_main(["anchors", "check", "--store", str(api_store.store)]) == 0
+    assert snapshot() == before
+    assert index_documents.document_states(api_store.store) == states_before
+    assert (api_store.root / ".sldb_cache" / "file_states.json").is_file()
+    read_store(api_store.store)
+    assert snapshot() == before
+    assert index_documents.document_states(api_store.store) == states_before
+    api_store.write_document("login", {**PAYLOAD, "tags": ["autx"]})
+    assert stale_documents(api_store.store, api_store.root) == {"TicketDoc": ["login"]}
+
+
 def test_read_store_refuses_an_unprepared_store_and_leaves_it_unmigrated(tmp_path):
     store = _legacy_store(tmp_path)
     before = _snapshot(store.parent)

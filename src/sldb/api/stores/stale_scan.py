@@ -15,14 +15,19 @@ def stale_documents(store_path: Path, root: Path) -> dict[str, list[str]]:
     """{model: [names]} of tracked documents whose text moved since they were indexed. Only
     `lstat` runs for a file whose state matches; a symlink, a path that escapes the root or a
     missing file is never opened here (`stores check` names it). A file touched but with the
-    same text gets its new stat recorded, taken before the read."""
+    same text gets its new stat recorded, taken before the read — in `.sldb_cache/`, never in
+    the index: a read must not rewrite `.sldb/` for a change that is only the mtime (a fresh
+    clone), and the cached stat (keyed by the hash it was verified against) is what the next
+    read compares against instead of rehashing."""
     base = os.path.join(str(root), "")
-    found = [(m, n, Path(base + rel), h, st) for m, n, rel, h, t, z in index_documents.document_states(store_path) if (st := _stat_moved(base + rel, (t, z))) is not None]
-    checked = [(m, n, st, _same_text(path, h)) for m, n, path, h, st in found if unreadable_reason(root, path) is None]
-    if same := [(m, n, *st) for m, n, st, ok in checked if ok]:
-        index_documents.set_file_states(store_path, same)
+    cached = index_documents.cached_file_states(store_path)
+    found = [(m, n, Path(base + rel), h, st) for m, n, rel, h, t, z in index_documents.document_states(store_path)
+             if (st := _stat_moved(base + rel, (t, z))) is not None and cached.get((m, n)) != (*st, h)]
+    checked = [(m, n, h, st, _same_text(path, h)) for m, n, path, h, st in found if unreadable_reason(root, path) is None]
+    if same := [(m, n, *st, h) for m, n, h, st, ok in checked if ok]:
+        index_documents.record_cached_file_states(store_path, same)
     stale: dict[str, list[str]] = {}
-    for model, name, _st, ok in checked:
+    for model, name, _h, _st, ok in checked:
         if not ok:
             stale.setdefault(model, []).append(name)
     return stale

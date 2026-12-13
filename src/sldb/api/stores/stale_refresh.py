@@ -2,7 +2,8 @@
 
 Each document row of the SQLite index keeps the mtime and size of the file it was hashed from.
 `refresh_stale` stats every tracked file (no read): a file whose stat matches is current. One
-whose stat moved is read and hashed; if the text is the same only the stat is recorded,
+whose stat moved is read and hashed; if the text is the same only the stat is recorded — in
+`.sldb_cache/`, so a read never rewrites `.sldb/` for an mtime-only change (a fresh clone) —
 otherwise the document is rehashed and the derived indexes catch up, under the store lock, in
 one transaction, unless the store's declared policy says a hand edit of that document is an
 error or runs a hook, or the document is a raw source: then it stays stale for `stores check`. `open_store` calls it once per operation; a store whose lock another process

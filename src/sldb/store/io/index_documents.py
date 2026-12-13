@@ -5,12 +5,14 @@ section level of the Merkle tree (`sldb.store.section_merkle`)."""
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Iterable
 
 from sldb.store.edge_index.cache_keys import edge_shard_version
 from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.io.index_db import db_of, db_path_of
+from sldb.store.layout import cache_dir
 
 
 
@@ -29,10 +31,65 @@ def document_rows(store_path: Path) -> list[tuple[str, str, str, str, str, int, 
 
 
 def set_file_states(store_path: Path, states: Iterable[tuple[str, str, int, int]]) -> None:
-    """Record (model, name, mtime_ns, size) for documents whose text was found unchanged."""
+    """Record (model, name, mtime_ns, size) for documents whose text was found unchanged.
+
+    A write operation's tool (`stores update` saves fresh states itself); a read must not
+    call this: it would rewrite `core/index.sqlite` for a change that is only the file's
+    mtime (a fresh clone), and reading would write in `.sldb/`. The read path keeps the
+    stat it verified in `cached_file_states` instead.
+    """
     db = db_of(store_path, create=True)
     db.write_many("UPDATE documents SET mtime_ns=?, size=? WHERE scope=? AND model=? AND name=?",
                   [(m, s, Path(store_path).name, model, name) for model, name, m, s in states])
+
+
+FILE_STATES_CACHE_NAME = "file_states.json"
+
+
+def cached_file_states(store_path: Path) -> dict[tuple[str, str], tuple[int, int, str]]:
+    """{(model, name): (mtime_ns, size, source_hash)} a read verified unchanged, kept outside
+    the store in `.sldb_cache/file_states.json`.
+
+    The stat a document's text was last hashed at when that stat is newer than the index's:
+    a fresh clone keeps the content and moves every mtime, so the index row is stale by
+    stat alone. Recording the verified stat here (keyed by the `source_hash` it was
+    verified against, so a reindexed document never trusts another document's entry) lets
+    the next read skip rehashing without writing to `.sldb/`. Missing or corrupt reads as
+    empty: every such document is hashed again, as if the cache had never been written.
+    """
+    try:
+        data = json.loads((cache_dir(store_path) / FILE_STATES_CACHE_NAME).read_text(encoding="utf-8"))
+        entries = data["entries"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    if not isinstance(entries, dict):
+        return {}
+    out: dict[tuple[str, str], tuple[int, int, str]] = {}
+    for key, value in entries.items():
+        try:
+            model, name = str(key).split("/", 1)
+            mtime_ns, size, source_hash = value
+            out[(model, name)] = (int(mtime_ns), int(size), str(source_hash))
+        except (ValueError, TypeError):
+            continue
+    return out
+
+
+def record_cached_file_states(store_path: Path, states: Iterable[tuple[str, str, int, int, str]]) -> None:
+    """Merge (model, name, mtime_ns, size, source_hash) into the `.sldb_cache` file-states
+    cache, atomically (tmp + `os.replace`). Best effort: a read that cannot keep its
+    verified stats simply rehashes next time, so any failure is silent."""
+    try:
+        entries = {f"{model}/{name}": [mtime_ns, size, source_hash]
+                   for (model, name), (mtime_ns, size, source_hash) in cached_file_states(store_path).items()}
+        entries.update({f"{model}/{name}": [mtime_ns, size, source_hash] for model, name, mtime_ns, size, source_hash in states})
+        path = cache_dir(store_path) / FILE_STATES_CACHE_NAME
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"{FILE_STATES_CACHE_NAME}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps({"version": 1, "entries": entries}, sort_keys=True), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass
 
 
 def set_sections(store_path: Path, model: str, name: str, root_hash: str, sections: list[tuple[str, str]]) -> None:

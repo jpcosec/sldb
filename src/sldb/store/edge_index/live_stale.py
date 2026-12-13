@@ -46,6 +46,12 @@ def live_facts(store_path: Path) -> list[dict[str, Any]]:
 
     facts = []
     states = {(m, n): (h, t, z) for m, n, _, h, t, z in index_documents.document_states(store_path)}
+    # A read that found the text unchanged under a newer stat keeps that stat in
+    # `.sldb_cache/` (`stale_scan`), not in the index: prefer it when it was verified
+    # against the indexed hash, so this read does not open the file either.
+    for (m, n), (t, z, h) in index_documents.cached_file_states(store_path).items():
+        if (m, n) in states and states[(m, n)][0] == h:
+            states[(m, n)] = (h, t, z)
     for m in load_store_index(store_path).models:
         paths = {e.name: e.path for e in documents_hash.entries_of(store_path, m.name)}
         shards = [s for s in compose_edges_documents(store_path, m.name, copy=False) if s.doc_name in paths]
@@ -73,11 +79,14 @@ def stale_of_facts(store_path: Path, facts: list[dict[str, Any]], model_type_of:
 
 
 def _stale_of_facts(store_path: Path, facts: list[dict[str, Any]], model_type_of: ModelTypeOf | None) -> list[str]:
+    from sldb.store.io import index_documents
+
     root = project_root(store_path)
     probe, stale = FileProbe(root), []
+    cached = index_documents.cached_file_states(store_path)
     for fact in facts:
         signature = _signature(fact["model_ref"], root, model_type_of)
-        stale += [f"{fact['model']}:{d[0]}" for d in fact["docs"] if _moved(d, probe, signature)]
+        stale += [f"{fact['model']}:{d[0]}" for d in fact["docs"] if _moved(d, probe, signature, cached.get((fact["model"], d[0])))]
     return stale
 
 
@@ -87,10 +96,15 @@ def _signature(model_ref: str, root: Path, model_type_of: ModelTypeOf | None) ->
     return None if model_type_of is None else contract_signature(model_type_of(model_ref, root))
 
 
-def _moved(doc: list[Any], probe: FileProbe, signature: str | None) -> bool:
+def _moved(doc: list[Any], probe: FileProbe, signature: str | None, cached: tuple[int, int, str] | None = None) -> bool:
     name, rel, stat, source_hash, has_node, node_signature = doc
     path, current_stat, unreadable = probe.state(rel)
-    if unreadable or _text_moved(stat, source_hash, path, current_stat):
+    # The fact's stat can be older than the stat a read already verified unchanged and kept
+    # in `.sldb_cache/` (facts are also read back from the composed disk cache, written
+    # before that verification): when the file still has the cached stat and the cached
+    # hash is this fact's, the text is the one the shard was built from — do not open it.
+    verified = current_stat is not None and cached == (current_stat[0], current_stat[1], source_hash)
+    if unreadable or (not verified and _text_moved(stat, source_hash, path, current_stat)):
         return True
     return signature is not None and has_node and node_signature != signature
 
