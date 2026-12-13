@@ -458,6 +458,7 @@ include:
   - desk/inbox/20261213-011539-suggestion-record-anchor-from-selection-ancla-tambi-n-una-selecci-n-de-texto-secci-n-o-bloque-de-markdown-no-solo-c-digo.md
   - desk/inbox/20261213-014439-suggestion-sldb-api-parsea-una-ref-de-ancla-de-texto-ruta-secci-n-como-parse-code-ref-y-anchors-covering-anchor-status-la-tratan-igual.md
   - desk/inbox/20261213-085629-suggestion-una-lectura-sldb-anchors-check-no-reescribe-core-index-sqlite-cuando-el-ndice-est-stale.md
+  - desk/inbox/20261213-093422-suggestion-surface-abre-la-composici-n-de-pantalla-que-un-paquete-siembra-la-del-cat-logo-de-specir.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
