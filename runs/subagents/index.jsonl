@@ -301,3 +301,4 @@
 {"task_id": "task-una-lectura-de-sldb-no-reescribe-core-index-sqlite-cuando-solo-cambiaron-los-mtimes", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-apply-batch-aristas-validadas-antes-de-escribir-alertas-on-write-en-batchreport-rules-check-sobre-re", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-test-kimun-bridge-y-test-semantic-dag-walk-vuelven-a-pasar-en-main", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-tarea-0-del-spec-mapear-a-sldb-la-wiki-del-spec-de-producto-de-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
