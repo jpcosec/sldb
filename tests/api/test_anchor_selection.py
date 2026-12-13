@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import sldb.api as api
-from sldb.api.anchors import check_anchors, record_anchor_from_selection, resolve_selection, write_anchor
+from sldb.api.anchors import anchor_status, check_anchors, record_anchor, record_anchor_from_selection, resolve_selection, write_anchor
 from sldb.api.anchors.anchor_docs import anchor_documents
 from sldb.code.runtime import available
 from sldb.models.anchor_state import AnchorState
@@ -105,10 +105,47 @@ def test_anchoring_by_selection_keeps_the_quote_and_rerecording_after_edit_stays
     assert payload["selection"]["quote"] == "return x + 2"
 
 
-def test_a_markdown_selection_resolves_but_is_not_a_code_anchor(world):
-    root, _store = world
-    with pytest.raises(ValueError, match="not a code symbol"):
-        record_anchor_from_selection(root, "docs/page.md", {"start_line": 7, "end_line": 7})
+def test_a_markdown_selection_anchors_its_section_intact_changed_and_lost(world):
+    root, store = world
+    block = record_anchor_from_selection(root, "docs/page.md", {"start_line": 11, "start_column": 0, "end_line": 11, "end_column": 7})
+    assert block["ref"] == "docs/page.md#Beta"
+    assert block["kind"] == "section"
+    assert set(block["seen"]) == {"signature", "shape", "docstring", "body"}
+    assert block["seen"]["docstring"] is None and block["seen"]["body"].startswith("sha256:")
+    assert block["selection"]["quote"] == "Detalle"
+    assert block["annotation"]["target"]["selector"][0]["exact"] == "Detalle"
+    by_ref = record_anchor(root, "docs/page.md#Beta")
+    assert by_ref == {key: block[key] for key in ("ref", "kind", "seen", "normalization", "recorded_with")}
+    with pytest.raises(ValueError, match="no section 'Nope'"):
+        record_anchor(root, "docs/page.md#Nope")
+    path = root / "anchors" / "beta.md"
+    write_anchor(store, None, path, block, "beta es el detalle")
+    assert check_anchors(store)[0].state is AnchorState.INTACT
+    assert anchor_status(block, MARKDOWN).state is AnchorState.INTACT
+    page = root / "docs" / "page.md"
+    page.write_text(MARKDOWN.replace("Detalle beta aquí.", "Otro detalle."), encoding="utf-8")
+    [report] = check_anchors(store)
+    assert report.state is AnchorState.CHANGED and report.changed == ["body"]
+    assert anchor_status(block, page.read_text(encoding="utf-8")).state is AnchorState.CHANGED
+    page.write_text(MARKDOWN.replace("### Beta\n\nDetalle beta aquí.\n\n", ""), encoding="utf-8")
+    [report] = check_anchors(store)
+    assert report.state is AnchorState.LOST and report.candidates == []
+    assert anchor_status(block, page.read_text(encoding="utf-8")).state is AnchorState.LOST
+    page.unlink()
+    assert check_anchors(store)[0].state is AnchorState.LOST
+
+
+def test_a_renamed_markdown_section_with_the_same_body_reconnects(world):
+    root, store = world
+    block = record_anchor_from_selection(root, "docs/page.md", {"start_line": 11, "end_line": 11})
+    write_anchor(store, None, root / "anchors" / "beta.md", block, "beta es el detalle")
+    (root / "docs" / "page.md").write_text(MARKDOWN.replace("### Beta", "### Beta dos"), encoding="utf-8")
+    [report] = check_anchors(store)
+    assert (report.state, report.to) == (AnchorState.RECONNECTED, "docs/page.md#Beta dos")
+    [report] = check_anchors(store, record=True)
+    assert report.state is AnchorState.RECONNECTED
+    [report] = check_anchors(store)
+    assert report.state is AnchorState.INTACT and report.ref == "docs/page.md#Beta dos"
 
 
 def test_an_invalid_selection_is_refused(world):

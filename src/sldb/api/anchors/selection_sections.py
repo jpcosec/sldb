@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from typing import Any
 
 from sldb.api.anchors.selection_text import line_texts, span_of
+from sldb.models.code_ref import SUFFIXES
 
 _HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 
@@ -16,6 +18,57 @@ def resolve_text_selection(path: str, text: str, selection: dict[str, Any]) -> d
     node = max((s for s in sections if s["start_line"] <= selection["start_line"] <= s["end_line"]), key=lambda s: s["start_line"])
     return {"ref": f"{path}#{node['title']}", "kind": node["kind"], "type": node["kind"], "name": node["title"] or None,
             "level": node["level"], "span": span_of(text, node["start_line"], node["end_line"]), "containers": _chain(path, text, sections, node)}
+
+
+def parse_text_ref(ref: str) -> tuple[str, str] | None:
+    """`(path, title)` of a `<path>#<section>` text reference, or None when `ref` does not have the form.
+
+    An empty title names the document before the first heading. Code-suffixed paths are not text
+    references: a code symbol is named by its `code:` ref, never by a `#` fragment.
+    """
+    if not isinstance(ref, str) or ref.startswith("code:") or "#" not in ref:
+        return None
+    path, _, title = ref.partition("#")
+    if not path or path.startswith("/") or ".." in path.split("/") or path.endswith(SUFFIXES):
+        return None
+    return path, title.strip()
+
+
+def text_ref(path: str, title: str) -> str:
+    return f"{path}#{title}"
+
+
+def sections_of(text: str) -> list[dict[str, Any]]:
+    """Every section (or the heading-less document) of `text`, each with the fingerprints an
+    anchor keeps of it: `signature` is the heading line, `shape` is it without the title (the
+    heading marks alone), `docstring` is None and `body` is the section's own lines — up to the
+    next heading of any level, so a subsection never moves its parent's body."""
+    lines = line_texts(text)
+    raw = _sections(lines)
+    return [{**section, "fingerprints": _fingerprints(lines, raw, i)} for i, section in enumerate(raw)]
+
+
+def find_section(text: str, title: str) -> dict[str, Any] | None:
+    """The first section of `text` titled `title` (with fingerprints), or None."""
+    return next((s for s in sections_of(text) if s["title"] == title), None)
+
+
+def _fingerprints(lines: list[str], raw: list[dict[str, Any]], i: int) -> dict[str, Any]:
+    section = raw[i]
+    direct_end = raw[i + 1]["start_line"] - 1 if i + 1 < len(raw) else section["end_line"]
+    body_start = section["start_line"] + 1 if section["level"] else section["start_line"]
+    body = [line.rstrip() for line in lines[body_start - 1:direct_end]]
+    while body and not body[0]:
+        body.pop(0)
+    while body and not body[-1]:
+        body.pop()
+    signature = " ".join(lines[section["start_line"] - 1].split()) if section["level"] else "document"
+    shape = "#" * section["level"] if section["level"] else "document"
+    return {"signature": _sha(signature), "shape": _sha(shape), "docstring": None, "body": _sha("\n".join(body))}
+
+
+def _sha(value: str) -> str:
+    return "sha256:" + hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
 def _chain(path: str, text: str, sections: list[dict[str, Any]], node: dict[str, Any]) -> list[dict[str, Any]]:

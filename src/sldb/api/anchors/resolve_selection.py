@@ -22,7 +22,7 @@ from typing import Any
 from sldb.api.anchors.record_anchor import record_anchor
 from sldb.api.anchors.selection_sections import resolve_text_selection
 from sldb.api.anchors.selection_text import annotation, normalize, span_of
-from sldb.models.code_ref import SUFFIXES, code_ref, parse_code_ref
+from sldb.models.code_ref import SUFFIXES, code_ref
 
 _UNANCHORED = {"assignment", "call", "column", "constraint"}
 
@@ -39,11 +39,9 @@ def record_anchor_from_selection(root: Path, path: str, selection: dict[str, Any
     """The `record_anchor` block of the node `selection` resolves to, with the quote kept.
 
     Raises:
-        ValueError: The selection is invalid or does not resolve to a code symbol.
+        ValueError: The selection is invalid or resolves to no node.
     """
     resolved = resolve_selection(root, path, selection, **kw)
-    if parse_code_ref(resolved["ref"]) is None:
-        raise ValueError(f"selection resolves to {resolved['ref']!r} in {path}, not a code symbol")
     block = record_anchor(root, resolved["ref"])
     return {**block, "selection": resolved["selection"], "annotation": resolved["annotation"]}
 
