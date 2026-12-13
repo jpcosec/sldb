@@ -21,11 +21,12 @@ from sldb.code.lang_sql import scan_sql_file
 from sldb.code.lang_ts import scan_ts_file
 from sldb.code.py_calls import definition_extras
 from sldb.code.py_module import module_fact
-from sldb.code.py_statements import class_owners, statement_facts
+from sldb.code.py_statements import class_owners, import_aliases, settings_literals, statement_facts
 from sldb.code.runtime import TS_SUFFIXES, parse, runtime
 
 QUERY = "(class_definition) @class (function_definition) @function"
 _TRANSPARENT = {"block", "decorated_definition"}
+_SETTINGS_CACHE: dict[str, tuple[tuple[Any, ...], dict[str, str]]] = {}
 
 
 def scan_tree(root: Path) -> list[dict[str, Any]]:
@@ -48,14 +49,64 @@ def scan_file(rel: str, root: Path, idgen: Ids | None = None, src: bytes | None 
 
 
 def _scan_python(rel: str, root: Path, idgen: Ids, src: bytes | None = None) -> list[dict[str, Any]]:
-    src = (root / rel).read_bytes() if src is None else src
+    from_root = src is None
+    src = (root / rel).read_bytes() if from_root else src
     rootn, module = parse(src).root_node, py_module_name(rel)
     digest = "sha256:" + hashlib.sha256(src).hexdigest()
     mid = idgen.take(module or "__init__")
     items, owners, names, captured = _analysis(rootn, src)
     defs, ids = _definition_facts(items, owners, names, captured, src, module, mid, rel, digest, idgen)
-    ctx = {"src": src, "module": module, "rel": rel, "digest": digest}
+    classes, class_names = _class_targets(items, names, ids)
+    settings = {**(_tree_settings(root) if from_root else {}), **settings_literals(rootn, src)}
+    ctx = {"src": src, "module": module, "rel": rel, "digest": digest, "settings": settings,
+           "classes": classes, "class_names": class_names, "imports": import_aliases(rootn, src, module)}
     return [module_fact(mid, module, rel, rootn, src, digest)] + defs + statement_facts([(rootn, mid, "")] + class_owners(items, names, ids), ctx, idgen)
+
+
+def _class_targets(items: list, names: dict, ids: dict) -> tuple[dict[str, str], dict[str, str | None]]:
+    """The classes extracted from this file: qualified name -> fact id, and bare name -> fact id (None when two
+    extracted classes share the bare name, so a bare reference to it cannot be told apart)."""
+    classes: dict[str, str] = {}
+    class_names: dict[str, str | None] = {}
+    for cap, n in items:
+        k = key_of(n)
+        if cap != "class" or k not in ids or names.get(k) is None:
+            continue
+        classes[names[k]] = ids[k]
+        tail = names[k].rsplit(".", 1)[-1]
+        class_names[tail] = ids[k] if tail not in class_names or class_names[tail] == ids[k] else None
+    return classes, class_names
+
+
+def _tree_settings(root: Path) -> dict[str, str]:
+    """Literal strings assigned at the top level of every `settings.py` under `root`, in `find_files` order.
+
+    Cached per root by the fingerprint (path, mtime, size) of the `settings.py` files found, so a tree scan
+    parses each one once and re-walks the tree only when one of them changed.
+    """
+    def fingerprint(rels: list[str]) -> tuple[Any, ...]:
+        out = []
+        for r in rels:
+            try:
+                st = (root / r).stat()
+                out.append((r, st.st_mtime_ns, st.st_size))
+            except OSError:
+                out.append((r, None, None))
+        return tuple(out)
+
+    cached = _SETTINGS_CACHE.get(str(root))
+    if cached is not None and fingerprint([r for r, _m, _s in cached[0]]) == cached[0]:
+        return dict(cached[1])
+    rels = [r for r in find_files(root) if Path(r).name == "settings.py"]
+    out: dict[str, str] = {}
+    for r in rels:
+        try:
+            data = (root / r).read_bytes()
+        except OSError:
+            continue
+        out.update(settings_literals(parse(data).root_node, data))
+    _SETTINGS_CACHE[str(root)] = (fingerprint(rels), out)
+    return dict(out)
 
 
 def _analysis(rootn: Any, src: bytes) -> tuple[list, dict, dict, dict]:
