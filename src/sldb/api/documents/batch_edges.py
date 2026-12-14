@@ -18,10 +18,13 @@ from sldb.api.documents.document_lookup import find_doc
 from sldb.api.edges.edge_reading import load_edge_index
 from sldb.api.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBError, SLDBValidationError
-from sldb.store.io import load_store_index
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.node_ids import RELATION_MODEL, RELATION_TYPE_MODEL
-from sldb.store.edge_index.validation import EdgeViolation, validate_edge_index_structured
+from sldb.store.edge_index.validation import (
+    EdgeViolation,
+    validate_edge_index_structured,
+)
+from sldb.store.io import load_store_index
 
 _DOCUMENT = "sldb://document/"
 _EDGE_MODELS = (RELATION_MODEL, RELATION_TYPE_MODEL)

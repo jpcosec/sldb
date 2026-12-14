@@ -19,7 +19,6 @@ from sldb.models.provenance import Provenance
 from sldb.models.provenance_block import attach_block, read_block, strip_block
 from sldb.store.source_guard import read_source_bytes
 
-
 _PINNED: ContextVar[dict[str, Any] | None] = ContextVar("pinned_provenance", default=None)
 
 

@@ -7,24 +7,32 @@ from typing import Any
 
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.core.exceptions import SLDBModelError, SLDBPayloadSaveError
-from sldb.runtime.validation import render_model_markdown, validate_model_input_roundtrip
+from sldb.models.provenance_block import index_block
+from sldb.runtime.validation import (
+    render_model_markdown,
+    validate_model_input_roundtrip,
+)
 from sldb.store import documents_hash
+from sldb.store.edge_rebuild import rebuild_edges_indexes
 from sldb.store.hashing import hash_fields_with_map, hash_text
-from sldb.store.io import load_models_index, load_store_index, save_models_index, store_lock
+from sldb.store.io import (
+    load_models_index,
+    load_store_index,
+    save_models_index,
+    store_lock,
+)
 from sldb.store.io.shards import load_document_shard, save_document_shard
 from sldb.store.layout import documents_shard_path
+from sldb.store.model_node import stamp_model_node
 from sldb.store.models.document_entry import DocumentEntry
 from sldb.store.models.model_entry import ModelEntry
 from sldb.store.models.models_index import ModelsIndex
 from sldb.store.models.store_index import StoreIndex
-from sldb.store.model_node import stamp_model_node
 from sldb.store.ops import cascade_store_hash
-from sldb.store.edge_rebuild import rebuild_edges_indexes
 from sldb.store.section_rebuild import rebuild_sections_indexes
 from sldb.store.semantic import rebuild_semantic_indexes
-from sldb.store.source_read import refuse_unreadable
 from sldb.store.source_guard import write_source_text
-from sldb.models.provenance_block import index_block
+from sldb.store.source_read import refuse_unreadable
 
 
 def model_class(model_ref: str, pythonpath: str | None, root: Path) -> type:
@@ -105,12 +113,16 @@ def save_document_indexes(sp: Path, root: Path, idx: StoreIndex, m_idx: ModelsIn
     with store_lock(sp):
         save_document_shard(documents_shard_path(sp, m_entry.name, doc_entry.name), doc_entry)
         documents_hash.note(sp, m_entry.name, doc_entry)
-        if defer_derived:
-            return
-        stamp_model_node(m_idx, documents_hash.roster_hash_of(sp, m_entry.name), model_type)
-        m_idx.documents_count = documents_hash.count_of(sp, m_entry.name)
-        save_models_index(root / m_entry.models_index, m_idx)
-        rebuild_semantic_indexes(sp, root, resolve_model_ref, pythonpath)
-        rebuild_sections_indexes(sp, root, resolve_model_ref, pythonpath)
-        rebuild_edges_indexes(sp, root, resolve_model_ref, pythonpath)
-        cascade_store_hash(sp, root, idx)
+        if not defer_derived:
+            _save_model_and_derived(sp, root, idx, m_idx, m_entry, pythonpath, model_type)
+
+
+def _save_model_and_derived(sp: Path, root: Path, idx: StoreIndex, m_idx: ModelsIndex, m_entry: ModelEntry, pythonpath: str | None, model_type: type | None) -> None:
+    """Move the model's roster hash and count, rebuild the derived indexes, cascade the store hash."""
+    stamp_model_node(m_idx, documents_hash.roster_hash_of(sp, m_entry.name), model_type)
+    m_idx.documents_count = documents_hash.count_of(sp, m_entry.name)
+    save_models_index(root / m_entry.models_index, m_idx)
+    rebuild_semantic_indexes(sp, root, resolve_model_ref, pythonpath)
+    rebuild_sections_indexes(sp, root, resolve_model_ref, pythonpath)
+    rebuild_edges_indexes(sp, root, resolve_model_ref, pythonpath)
+    cascade_store_hash(sp, root, idx)

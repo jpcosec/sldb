@@ -143,7 +143,7 @@ def test_changing_an_edges_check_message_text_does_not_change_the_code(world: Wo
 
 
 def test_an_error_inside_validation_fails_the_write_and_writes_nothing(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    import sldb.api.documents.apply_batch as apply_batch_module
+    import sldb.api.documents.batch_run as apply_batch_module
 
     def boom(location, changes):
         raise RuntimeError("validation blew up")

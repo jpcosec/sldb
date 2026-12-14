@@ -6,17 +6,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Iterable
 
-from sldb.api.documents.transaction_paths import inside, store_signatures, unsnapshotted_drift
-from sldb.api.model_registry.model_files import forget_store_caches
+from sldb.api.documents.transaction_caches import forget_all_caches, unlink_quietly
+from sldb.api.documents.transaction_paths import (
+    inside,
+    store_signatures,
+    unsnapshotted_drift,
+)
 from sldb.api.rules.rule_cache import DIRTY, rules_dir
 from sldb.api.stores.store_location import StoreLocation
 from sldb.core.finding import Finding
 from sldb.store import documents_dirty, documents_dirty_persist
-from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
-from sldb.store.io import invalidate_index_cache
 from sldb.store.io.rollback import RollbackError, restore_all, snapshot
-from sldb.store.io.shards import invalidate_shard_cache
-
 
 _OPEN: dict[str, "TransactionState"] = {}
 
@@ -87,7 +87,7 @@ class TransactionState:
         back is raised as `RollbackError`, chained to `original`."""
         failed = restore_all(self.saved)
         new, changed = unsnapshotted_drift(self.signatures, self.store_path, self.saved)
-        failed += [path for path in new if not _unlink(path)] + changed
+        failed += [path for path in new if not unlink_quietly(path)] + changed
         self.forget_caches()
         failed += self._restore_dirty_file()
         if failed:
@@ -103,16 +103,4 @@ class TransactionState:
 
     def forget_caches(self) -> None:
         """The existing invalidation functions, so no in-memory copy outlives the restore."""
-        for model in sorted(self.models):
-            forget_store_caches(self.store_path, model)
-        invalidate_index_cache()
-        invalidate_shard_cache()
-        invalidate_composed_edge_indexes()
-
-
-def _unlink(path: Path) -> bool:
-    try:
-        path.unlink(missing_ok=True)
-        return True
-    except OSError:
-        return False
+        forget_all_caches(self.store_path, self.models)

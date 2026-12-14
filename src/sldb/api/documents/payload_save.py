@@ -5,10 +5,18 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.lossy_overwrite import refuse_lossy_overwrite
-from sldb.api.documents.document_reference import DocumentReference
 from sldb.api.documents.doc_anchor_pinning import pin_payload
-from sldb.api.documents.payload_save_steps import check_rules_on_write, load_document_entry, load_model_indexes, model_class, render_checked, save_document_indexes, write_rendered_document
+from sldb.api.documents.document_reference import DocumentReference
+from sldb.api.documents.lossy_overwrite import refuse_lossy_overwrite
+from sldb.api.documents.payload_save_steps import (
+    check_rules_on_write,
+    load_document_entry,
+    load_model_indexes,
+    model_class,
+    render_checked,
+    save_document_indexes,
+    write_rendered_document,
+)
 from sldb.api.documents.transaction_state import active_state
 from sldb.api.rules.rule_writes import refuse_unknown_family
 from sldb.api.stores.open_store import open_store
@@ -64,16 +72,21 @@ def _saved(location: Any, model_name: str, document_name: str, payload: dict[str
     return DocumentReference(model=m_entry.name, name=doc_entry.name, path=location.project_root / doc_entry.path, alerts=alerts)
 
 
+def _on_write(store_path: Path, state: Any, m_entry: Any, doc_entry: Any, model_type: Any, payload: dict[str, Any], deferred: bool) -> list[dict[str, Any]]:
+    """The `on_write` alerts now; or, in a deferred transaction, queue the write for its commit."""
+    node = f"{m_entry.name}:{doc_entry.name}"
+    if not deferred:
+        return check_rules_on_write(store_path, model_type, node, payload)
+    state.pending_writes.append((model_type, node, payload))
+    state.pending_models[m_entry.name] = (m_entry, model_type)
+    return []
+
+
 def _save(location, idx, m_idx, m_entry, doc_entry, model_type, payload, pythonpath, actor, state=None, via=None, authority=None) -> list[dict[str, Any]]:
     payload = pin_payload(location.store_path, model_type, payload)
     _refuse_state_change(location.project_root, doc_entry, model_type, f"{m_entry.name}:{doc_entry.name}", payload)
     deferred = state is not None and state.defer_reindex
-    if deferred:
-        state.pending_writes.append((model_type, f"{m_entry.name}:{doc_entry.name}", payload))
-        state.pending_models[m_entry.name] = (m_entry, model_type)
-        alerts: list[dict[str, Any]] = []
-    else:
-        alerts = check_rules_on_write(location.store_path, model_type, f"{m_entry.name}:{doc_entry.name}", payload)
+    alerts = _on_write(location.store_path, state, m_entry, doc_entry, model_type, payload, deferred)
     rendered = render_checked(model_type, payload, location.project_root)
     refuse_lossy_overwrite(location.store_path, location.project_root, doc_entry, model_type, rendered)
     refuse_unknown_family(location.store_path, model_type, payload, pythonpath)

@@ -10,7 +10,20 @@ from sldb.api.stores.store_declaration import declaration_path
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store import documents_hash
 from sldb.store.io.index_db import DB_NAME
-from sldb.store.layout import cache_dir, documents_shard_path, edges_model_shard_path, edges_shard_path, edges_store_shard_path, lock_path, models_index_relpath, sections_shard_path, semantic_dag_path, semantic_index_path, semantic_shard_path, store_index_path
+from sldb.store.layout import (
+    cache_dir,
+    documents_shard_path,
+    edges_model_shard_path,
+    edges_shard_path,
+    edges_store_shard_path,
+    lock_path,
+    models_index_relpath,
+    sections_shard_path,
+    semantic_dag_path,
+    semantic_index_path,
+    semantic_shard_path,
+    store_index_path,
+)
 
 
 def document_files(sp: Path, root: Path, model: str, name: str, doc_path: Path | None) -> list[Path]:

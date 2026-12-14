@@ -22,7 +22,7 @@ CHILD = r'''
 import sys, time
 from pathlib import Path
 import sldb.api as api
-import sldb.api.documents.apply_batch as ab
+import sldb.api.documents.batch_run as ab
 from sldb.core.exceptions import ConflictError
 
 store, pythonpath, hold, marks, title, source_hash = sys.argv[1:7]

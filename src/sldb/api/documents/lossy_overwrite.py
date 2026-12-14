@@ -5,8 +5,15 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
-from sldb.api.documents.frontmatter_keys import _frontmatter_keys, undeclared_frontmatter_keys
-from sldb.api.documents.heading_scan import format_heading, scan_heading_bodies, scan_headings
+from sldb.api.documents.frontmatter_keys import (
+    _frontmatter_keys,
+    undeclared_frontmatter_keys,
+)
+from sldb.api.documents.heading_scan import (
+    format_heading,
+    scan_heading_bodies,
+    scan_headings,
+)
 from sldb.api.documents.structural_noise import find_structural_noise
 from sldb.api.documents.structural_noise_report import StructuralNoiseReport
 from sldb.api.stores.policy import Policy

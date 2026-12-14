@@ -17,7 +17,8 @@ from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.transaction import Transaction, transaction as open_transaction
+from sldb.api.documents.transaction import Transaction
+from sldb.api.documents.transaction import transaction as open_transaction
 from sldb.api.documents.transaction_paths import inside
 from sldb.api.model_registry.load_registered_model import load_registered_model
 from sldb.api.rules.rules_on_write import check_on_write
@@ -27,8 +28,8 @@ from sldb.api.stores.open_store import open_store
 from sldb.api.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 from sldb.runtime.validation import validate_model_input_roundtrip
-from sldb.store.source_read import refuse_unreadable
 from sldb.store.source_guard import read_source_bytes
+from sldb.store.source_read import refuse_unreadable
 
 
 def replace_text(store: str | Path | None, ref: str, old: str, new: str, *, count: int = 1, transaction: Transaction | None = None, pythonpath: str | None = None) -> dict[str, Any]:

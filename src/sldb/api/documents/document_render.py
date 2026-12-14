@@ -60,10 +60,15 @@ def render_model_with_roundtrip(model: type | str, payload: dict[str, Any], *, s
     values (None when a side lacks the field). Nothing is written, so a caller can check a
     payload before deciding to save it.
     """
-    from sldb.runtime.validation import render_model_markdown, validate_model_input_roundtrip
-
     model_type = _resolve_model_type(model, store_path, pythonpath)
     root = ref_root if ref_root is not None else (project_root(store_path) if store_path is not None else None)
+    return _roundtrip_report(model_type, payload, root)
+
+
+def _roundtrip_report(model_type: type, payload: dict[str, Any], root: Path | None) -> dict[str, Any]:
+    """The render of `payload`, whether it reads back valid and identical, and what differs."""
+    from sldb.runtime.validation import render_model_markdown, validate_model_input_roundtrip
+
     rendered = render_model_markdown(model_type, payload, root)
     valid, details = validate_model_input_roundtrip(model_type, rendered)
     expected = model_type(**payload).model_dump(mode="json", exclude_none=True)

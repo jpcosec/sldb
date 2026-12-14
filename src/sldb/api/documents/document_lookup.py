@@ -33,21 +33,40 @@ def find_doc(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[Model
     Raises:
         SLDBError: When no model tracks a document with that name or path.
     """
+    # `Model/name` first; with no shard under that model, a tracked path whose first segment
+    # happens to name a model still resolves by name or by path below.
+    found = _by_scoped_name(sp, idx, doc_ref) or _by_name(sp, idx, doc_ref) or _by_path(sp, root, idx, doc_ref)
+    if found is None:
+        raise SLDBError(f"Doc '{doc_ref}' not found.")
+    m_entry, doc = found
+    return m_entry, load_models_index(root / m_entry.models_index), doc
+
+
+def _by_scoped_name(sp: Path, idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, DocumentEntry] | None:
+    """The document `Model/name` names, when it is written so and that model has it."""
     scoped = _model_scoped(idx, doc_ref)
-    if scoped is not None:
-        m_entry, bare = scoped
-        if (doc := load_document_shard(documents_shard_path(sp, m_entry.name, bare))) is not None:
-            return m_entry, load_models_index(root / m_entry.models_index), doc
-        # No shard under that model: fall through so a tracked path whose
-        # first segment happens to name a model still resolves by path.
+    if scoped is None:
+        return None
+    m_entry, bare = scoped
+    doc = load_document_shard(documents_shard_path(sp, m_entry.name, bare))
+    return (m_entry, doc) if doc is not None else None
+
+
+def _by_name(sp: Path, idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, DocumentEntry] | None:
+    """The first model holding a document named `doc_ref`."""
     for m_entry in idx.models:
         if (doc := load_document_shard(documents_shard_path(sp, m_entry.name, doc_ref))) is not None:
-            return m_entry, load_models_index(root / m_entry.models_index), doc
+            return m_entry, doc
+    return None
+
+
+def _by_path(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, DocumentEntry] | None:
+    """The document tracked at the path `doc_ref` names."""
     recorded = _as_recorded(root, doc_ref)
     for m_entry in idx.models:
         if doc := next((d for d in documents_hash.entries_of(sp, m_entry.name) if d.path == recorded), None):
-            return m_entry, load_models_index(root / m_entry.models_index), doc
-    raise SLDBError(f"Doc '{doc_ref}' not found.")
+            return m_entry, doc
+    return None
 
 
 def _model_scoped(idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, str] | None:

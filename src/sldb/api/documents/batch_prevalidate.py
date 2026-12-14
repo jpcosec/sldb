@@ -7,14 +7,19 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.documents.batch_guards import check_guards
+from sldb.api.documents.batch_roundtrip import check_roundtrip
 from sldb.api.documents.doc_hashes import doc_hashes
 from sldb.api.documents.document_lookup import find_doc
 from sldb.api.documents.payload_save_steps import model_class
 from sldb.api.documents.transaction_paths import default_document_path, inside
 from sldb.api.model_registry.load_registered_model import load_registered_model
 from sldb.api.stores.store_location import StoreLocation
-from sldb.core.exceptions import ConflictError, SLDBError, SLDBStoreError, SLDBValidationError
-from sldb.runtime.validation import render_model_markdown, validate_model_input_roundtrip
+from sldb.core.exceptions import (
+    ConflictError,
+    SLDBError,
+    SLDBStoreError,
+    SLDBValidationError,
+)
 from sldb.store.io import load_store_index
 from sldb.store.io.shards import load_document_shard
 from sldb.store.layout import documents_shard_path
@@ -85,14 +90,19 @@ def _check_new(location: StoreLocation, change: dict[str, Any], existing: tuple 
     check_roundtrip(registered.model_type, change, location.project_root)
 
 
+def _check_same_model(change: dict[str, Any], model: str) -> None:
+    """A change may not move a document to another model."""
+    if change.get("model") not in (None, model):
+        raise SLDBValidationError(f"{change['id']}: a document cannot change model.")
+
+
 def _check_tracked(location: StoreLocation, change: dict[str, Any], existing: tuple | None, pythonpath: str | None) -> None:
     if existing is None:
         raise SLDBStoreError(f"Doc '{change['id']}' not found.")
     m_entry, doc = existing
     check_guards(location, m_entry, doc, change.get("expected_source_hash"), change.get("expected"), pythonpath, change.get("expected_content_hash"))
     _check_version(location, m_entry.name, doc.name, change.get("expected_version"))
-    if change.get("model") not in (None, m_entry.name):
-        raise SLDBValidationError(f"{change['id']}: a document cannot change model.")
+    _check_same_model(change, m_entry.name)
     if change["action"] == "update":
         check_roundtrip(model_class(m_entry.model_ref, pythonpath, location.project_root), change, location.project_root)
     elif change["action"] == "move":
@@ -112,14 +122,3 @@ def _free(location: StoreLocation, change: dict[str, Any], default: Path | None)
         raise SLDBStoreError(f"{change['id']}: file {target} already exists.")
 
 
-def check_roundtrip(model_type: type, change: dict[str, Any], root: Path) -> None:
-    """The payload must be an object the model renders and reads back identically (G4)."""
-    payload = change.get("payload")
-    if not isinstance(payload, dict):
-        raise SLDBValidationError(f"{change['id']}: payload must be an object.")
-    try:
-        valid, details = validate_model_input_roundtrip(model_type, render_model_markdown(model_type, payload, root))
-    except Exception as exc:
-        raise SLDBValidationError(f"{change['id']}: {exc}") from exc
-    if not valid:
-        raise SLDBValidationError(f"{change['id']}: payload does not round-trip under {model_type.__name__}.", details)

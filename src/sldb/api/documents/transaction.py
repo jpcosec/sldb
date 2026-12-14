@@ -11,11 +11,13 @@ from typing import Any, Iterator
 
 from sldb.api.documents import transaction_ops as ops
 from sldb.api.documents.document_reference import DocumentReference
-from sldb.api.documents.transaction_state import _OPEN, TransactionState, active_state
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_fingerprint import require_store_hash
+from sldb.api.documents.transaction_lifecycle import (
+    join_transaction,
+    leave_transaction,
+    opened_block,
+)
+from sldb.api.documents.transaction_state import TransactionState, active_state
 from sldb.api.stores.stale_refresh import stale_checked_once
-from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 from sldb.store.io.lock import index_transaction
 from sldb.store.io.rollback import RollbackError
 
@@ -36,55 +38,14 @@ def transaction(store: str | Path | None = None, pythonpath: str | None = None, 
     (an operation's own `via`/`authority` wins over these); a nested block joining an
     open transaction keeps the outermost block's labels.
     """
-    state = _join(store, pythonpath, defer_reindex, via, authority)
+    state = join_transaction(store, pythonpath, defer_reindex, via, authority)
     try:
         with stale_checked_once(state.store_path), index_transaction(state.store_path):
-            if state.depth == 1:
-                require_store_hash(state.store_path, expected_store_hash)
-            yield Transaction(state)
-            if state.depth == 1 and state.defer_reindex:
-                _flush_deferred(state)
+            yield from opened_block(state, expected_store_hash)
     except BaseException as exc:
-        _leave(state, exc)
+        leave_transaction(state, exc)
         raise
-    _leave(state, None)
-
-
-def _join(store: str | Path | None, pythonpath: str | None, defer_reindex: bool, via: str | None = None, authority: str | None = None) -> TransactionState:
-    state = active_state(store)
-    if state is None:
-        location = open_store(store)
-        key = str(location.store_path.resolve())
-        state = _OPEN.get(key)
-        if state is None:
-            state = _OPEN[key] = TransactionState(location, pythonpath, defer_reindex=defer_reindex, via=via, authority=authority)
-            hold_persistence(location.store_path)  # the composed index stays in memory while it is open
-    state.depth += 1
-    return state
-
-
-def _flush_deferred(state: TransactionState) -> None:
-    if not state.pending_writes and not state.pending_models:
-        return
-    from sldb.api.model_registry.model_reference import resolve_model_ref
-    from sldb.api.rules.rules_on_write import check_on_write_batch
-    from sldb.store.ops import flush_deferred_indexes
-
-    sp, root = state.store_path, state.root
-    check_on_write_batch(sp, state.pending_writes)
-    flush_deferred_indexes(sp, root, state.pending_models.values(), resolve_model_ref, state.pythonpath)
-    state.pending_writes.clear()
-    state.pending_models.clear()
-
-
-def _leave(state: TransactionState, exc: BaseException | None) -> None:
-    state.depth -= 1
-    if state.depth:
-        return
-    _OPEN.pop(str(state.location.store_path.resolve()), None)
-    release_persistence(state.location.store_path)
-    if exc is not None:
-        state.rollback(exc)
+    leave_transaction(state, None)
 
 
 class Transaction:

@@ -1,23 +1,33 @@
 """Start tracking an existing Markdown file as a document of a registered model."""
 
 from __future__ import annotations
-from sldb.api.stores.declaration_sync import declare_tracked, project_relative
 
-import difflib
 from pathlib import Path
+from typing import Any
 
 from sldb.api.documents.document_reference import DocumentReference
-from sldb.api.model_registry.load_registered_model import load_registered_model
 from sldb.api.documents.on_write_gate import check_entering_text
-from sldb.api.documents.refuse_structural_noise import refuse_structural_noise
-from sldb.api.stores.policy import Policy
-from sldb.api.documents.frontmatter_keys import refuse_undeclared_frontmatter
+from sldb.api.model_registry.load_registered_model import load_registered_model
 from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.api.stores.declaration_sync import declare_tracked, project_relative
 from sldb.api.stores.open_store import open_store
-from sldb.core.exceptions import SLDBError, SLDBValidationError
-from sldb.runtime.validation import extract_model_data, render_model_markdown, validate_model_input_roundtrip
+from sldb.core.exceptions import SLDBError
 from sldb.store.ops import track_document
 from sldb.store.source_read import read_source_text, refuse_unreadable
+from sldb.api.documents.track_checks import canonical_text, refuse_unfit
+
+
+def _checked_entering(store_path: Path, registered: Any, doc_name: str, text: str, force: bool) -> list[dict[str, Any]]:
+    """Refuse a text its model does not fit (unless `force`); the alerts of the rules on entering."""
+    if not force:
+        refuse_unfit(registered.model_type, text, doc_name, store_path)
+    return check_entering_text(store_path, registered.model_type, registered.entry.name, doc_name, text, force)
+
+
+def _text_to_track(registered: Any, doc_path: Path, canonical: bool) -> tuple[str, str]:
+    """`(text, diff)`: the file's text, or with `canonical` its render and the diff to it."""
+    text = read_source_text(doc_path)
+    return canonical_text(registered.model_type, registered.entry.name, text, doc_path) if canonical else (text, "")
 
 
 def track_document_file(store: str | Path | None, model_name: str, path: str | Path, name: str | None = None, pythonpath: str | None = None, force: bool = False, actor: str | None = None, reindex: bool = False, canonical: bool = False) -> DocumentReference:
@@ -57,14 +67,9 @@ def track_document_file(store: str | Path | None, model_name: str, path: str | P
     location = open_store(store)
     registered = load_registered_model(location.store_path, model_name, pythonpath)
     doc_path = _resolve_path(path, location.project_root)
-    doc_name = name or doc_path.stem
-    text = read_source_text(doc_path)
-    canonical_diff = ""
-    if canonical:
-        text, canonical_diff = _canonical_text(registered.model_type, registered.entry.name, text, doc_path)
-    _refuse_unfit(registered.model_type, text, doc_name, location.store_path) if not force else None
-    alerts = check_entering_text(location.store_path, registered.model_type, registered.entry.name, doc_name, text, force)
-    if canonical and canonical_diff:
+    doc_name, text, canonical_diff = name or doc_path.stem, *_text_to_track(registered, doc_path, canonical)
+    alerts = _checked_entering(location.store_path, registered, doc_name, text, force)
+    if canonical_diff:
         doc_path.write_text(text, encoding="utf-8")
     _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath, force or reindex)
     return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path, alerts=alerts, canonical_diff=canonical_diff)
@@ -87,31 +92,3 @@ def _track(sp: Path, root: Path, registered, doc_path: Path, doc_name: str, pyth
     declare_tracked(sp, root, registered.entry.name, project_relative(root, doc_path), doc_name)
 
 
-def _canonical_text(model_type: type, model_name: str, text: str, doc_path: Path) -> tuple[str, str]:
-    """The canonical render of the payload extracted from `text`, and the unified diff against it.
-
-    Extraction runs on the original hand-written text; an unextractable payload refuses here,
-    before anything is written. Validation of the render happens in `_refuse_unfit`, also before
-    the caller rewrites the file.
-    """
-    try:
-        payload = extract_model_data(model_type, text)
-    except Exception as exc:  # noqa: BLE001 - the CLI reports the extraction failure as the refusal
-        raise SLDBValidationError(f"error: cannot extract {doc_path} as {model_name}: {exc}") from exc
-    rendered = render_model_markdown(model_type, payload)
-    diff = "".join(difflib.unified_diff(text.splitlines(keepends=True), rendered.splitlines(keepends=True), fromfile=str(doc_path), tofile=f"{doc_path} (canonical)"))
-    return rendered, diff
-
-
-def _refuse_unfit(model_type: type, text: str, doc_name: str, store_path: Path) -> None:
-    """Refuse a text that does not round-trip, or carries noise or frontmatter the model does not declare."""
-    _check_roundtrip(model_type, text)
-    refuse_structural_noise(model_type, text, doc_name, Policy.of_store(store_path))
-    refuse_undeclared_frontmatter(model_type, text, doc_name)
-
-
-def _check_roundtrip(model_type: type, text: str) -> None:
-    """Refuse a file that does not extract and re-render identically under the model."""
-    valid, details = validate_model_input_roundtrip(model_type, text)
-    if not valid:
-        raise SLDBValidationError("Idempotency fail", details)

@@ -1,27 +1,27 @@
 """Stop tracking a document: drop it from the store indexes, leaving its Markdown file alone."""
 
 from __future__ import annotations
-from sldb.api.stores.declaration_sync import forget_tracked
 
 from pathlib import Path
 
 from sldb.api.documents.document_lookup import find_doc
 from sldb.api.documents.document_reference import DocumentReference
+from sldb.api.model_registry.model_files import forget_store_caches
 from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.api.stores.declaration_sync import forget_tracked
 from sldb.api.stores.open_store import open_store
 from sldb.store import documents_hash
+from sldb.store.edge_rebuild import rebuild_edges_indexes
 from sldb.store.io import load_store_index, save_models_index, store_lock
-from sldb.store.io.shards import delete_shard
 from sldb.store.io.rollback import rollback_on_error
+from sldb.store.io.shards import delete_shard
 from sldb.store.layout import documents_shard_path, store_index_path
-from sldb.api.model_registry.model_files import forget_store_caches
+from sldb.store.model_node import stamp_model_node
 from sldb.store.models.document_entry import DocumentEntry
 from sldb.store.models.model_entry import ModelEntry
 from sldb.store.models.models_index import ModelsIndex
 from sldb.store.models.store_index import StoreIndex
-from sldb.store.model_node import stamp_model_node
 from sldb.store.ops import cascade_store_hash
-from sldb.store.edge_rebuild import rebuild_edges_indexes
 from sldb.store.section_rebuild import rebuild_sections_indexes
 from sldb.store.semantic import rebuild_semantic_indexes
 

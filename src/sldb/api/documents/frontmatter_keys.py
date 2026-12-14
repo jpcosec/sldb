@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import re
 
-
 from sldb.core.ast import AST_Handler
 from sldb.core.exceptions import SLDBValidationError
 from sldb.core.yaml_text import safe_load_text

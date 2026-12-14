@@ -6,11 +6,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.apply_batch import _run
-from sldb.api.documents.transaction import transaction
-from sldb.api.stores.open_store import open_store
+from sldb.api.documents.batch_run import run_batch
 from sldb.api.documents.nothing_to_undo import NothingToUndo
+from sldb.api.documents.transaction import transaction
 from sldb.api.documents.undo_report import UndoReport
+from sldb.api.stores.open_store import open_store
 from sldb.store import write_journal
 from sldb.store.io import store_lock
 
@@ -25,7 +25,7 @@ def undo_batches(store: str | Path | None, steps: int = 1, batch_id: str | None 
     with store_lock(location.store_path, wait=True):
         chosen, left = _chosen(location.store_path, steps, batch_id)
         with transaction(location.store_path, pythonpath) as tx:
-            reports = [_run(location, tx, entry["inverse"], pythonpath, _pins(entry)) for entry in chosen]
+            reports = [run_batch(location, tx, entry["inverse"], pythonpath, _pins(entry)) for entry in chosen]
         write_journal.mark_reverted(location.store_path, [e["batch_id"] for e in chosen])
         return UndoReport(undone=[e["batch_id"] for e in chosen], saved=[list(r.saved) for r in reports], changes=[e["inverse"] for e in chosen], remaining=left - len(chosen))
 

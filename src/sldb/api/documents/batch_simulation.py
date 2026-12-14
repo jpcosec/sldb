@@ -4,9 +4,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.store.edge_index.doc_kinds import relation_edge, relation_file_nodes, relation_type_contribution
+from sldb.store.edge_index.doc_kinds import (
+    relation_edge,
+    relation_file_nodes,
+    relation_type_contribution,
+)
 from sldb.store.edge_index.edge_index import EdgeIndex
-from sldb.store.edge_index.node_ids import RELATION_MODEL, RELATION_TYPE_MODEL, bare, doc_node_id, is_file_node_id
+from sldb.store.edge_index.node_ids import (
+    RELATION_MODEL,
+    RELATION_TYPE_MODEL,
+    bare,
+    doc_node_id,
+    is_file_node_id,
+)
 from sldb.store.edge_index.resolve import resolve_authored
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
