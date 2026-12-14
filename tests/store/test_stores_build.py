@@ -319,7 +319,7 @@ def test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_
     missing, and `stores add` can repair it (task: un vínculo declarado cuyo destino falta)."""
     import logging
 
-    from sldb.api.stores.apply_declaration import apply_models
+    from sldb.api.stores.apply_declared_models import apply_models
     from sldb.api.stores.store_links import store_links
     from sldb.ports.sqlite import forget
     from sldb.store.io import index_db

@@ -24,15 +24,8 @@ def apply_findings(findings: list[Finding], store_path: Path, pythonpath: str | 
     """What ran, as `{finding, response, ok}`; a reindex is listed once."""
     from sldb.api.stores.scan_absolute_refs import CODE
 
-    policy, ran, reindex, absolute = Policy.of_store(store_path), [], False, set()
-    for finding in findings:
-        if finding.code == CODE:
-            absolute.add(finding.subject)
-            continue
-        response = policy.response(finding.code, split_subject(finding.subject)[0])
-        if response.startswith("hook:"):
-            ran.append({"finding": finding.code, "subject": finding.subject, "response": response, "ok": _hook(response[5:].strip(), finding, store_path)})
-        reindex = reindex or response == "reindex"
+    absolute = {finding.subject for finding in findings if finding.code == CODE}
+    ran, reindex = _responses([f for f in findings if f.code != CODE], store_path)
     if absolute:
         ran.extend(_rewrite_absolute(absolute, store_path, pythonpath))
     if reindex:
@@ -42,7 +35,8 @@ def apply_findings(findings: list[Finding], store_path: Path, pythonpath: str | 
 
 def _rewrite_absolute(subjects: set[str], store_path: Path, pythonpath: str | None) -> list[dict[str, Any]]:
     """The built-in answer to an absolute-path finding: rewrite its reference fields."""
-    from sldb.api.stores.scan_absolute_refs import CODE, rewrite_absolute_refs
+    from sldb.api.stores.scan_absolute_refs import CODE
+    from sldb.api.stores.rewrite_absolute_refs import rewrite_absolute_refs
     from sldb.store.layout import project_root
 
     try:
@@ -68,3 +62,14 @@ def _reindex(store_path: Path, pythonpath: str | None) -> bool:
     except Exception:  # noqa: BLE001 - reported as a failed response, not a crash of the check
         return False
     return True
+
+
+def _responses(findings: list[Finding], store_path: Path) -> tuple[list[dict[str, Any]], bool]:
+    """`(hooks run, reindex wanted)`: each finding's response under the store's policy."""
+    policy, ran, reindex = Policy.of_store(store_path), [], False
+    for finding in findings:
+        response = policy.response(finding.code, split_subject(finding.subject)[0])
+        if response.startswith("hook:"):
+            ran.append({"finding": finding.code, "subject": finding.subject, "response": response, "ok": _hook(response[5:].strip(), finding, store_path)})
+        reindex = reindex or response == "reindex"
+    return ran, reindex

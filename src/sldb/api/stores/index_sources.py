@@ -3,6 +3,8 @@ before SQLite that has none (its YAML index, read for names and paths, never for
 
 from __future__ import annotations
 
+from typing import Any
+
 from pathlib import Path
 
 from sldb.store.io import index_db, load_store_index, save_models_index, save_store_index
@@ -12,15 +14,26 @@ from sldb.store.layout import documents_index_relpath, documents_shard_path, mod
 from sldb.store.models import DocumentEntry, ModelsIndex
 
 
-def from_declaration(store_path: Path, root: Path, _legacy=None) -> None:
-    """Links, models and predicates as `stores build` applies them; then a row per declared file."""
-    from sldb.api.stores.apply_declaration import apply_links, apply_models, apply_predicates
-    from sldb.api.stores.declared_files import declared_files
-    from sldb.api.stores.include_resolution import store_bases
+def _applied_declaration(store_path: Path, root: Path) -> Any:
+    """The store's declaration, its links, models and predicates applied as `stores build` does."""
+    from sldb.api.stores.apply_declaration import apply_links
+    from sldb.api.stores.apply_declared_models import apply_models
+    from sldb.api.stores.apply_declared_predicates import apply_predicates
     from sldb.api.stores.store_declaration import load_declaration
 
     declaration = load_declaration(store_path)
-    apply_links(store_path, root, declaration), apply_models(store_path, root, declaration), apply_predicates(store_path, declaration)
+    apply_links(store_path, root, declaration)
+    apply_models(store_path, root, declaration)
+    apply_predicates(store_path, declaration)
+    return declaration
+
+
+def from_declaration(store_path: Path, root: Path, _legacy=None) -> None:
+    """Links, models and predicates as `stores build` applies them; then a row per declared file."""
+    from sldb.api.stores.declared_files import declared_files
+    from sldb.api.stores.include_resolution import store_bases
+
+    declaration = _applied_declaration(store_path, root)
     registered = {m.name for m in load_store_index(store_path).models}
     files = declared_files(root, declaration, store_bases(store_path))
     _write_rows(store_path, [(m, p, n) for m, p, n in files if m in registered and (root / p).is_file()])

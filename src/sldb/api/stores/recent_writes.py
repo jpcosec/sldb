@@ -49,37 +49,43 @@ def recent_writes(store: str | Path | None, limit: int | None = None, since: str
 def _journal_events(store_path: Path, current: dict[tuple[str, str], Any], events: list[dict[str, Any]]) -> None:
     for entry in write_journal.entries(store_path):
         for doc in entry["documents"]:
-            key = (doc.get("model"), doc["id"])
-            held = current.get(key)
-            before = doc.get("before") or {}
-            events.append({
-                "model": doc.get("model"), "name": doc["id"],
-                "path": held.path if held is not None else before.get("path"),
-                "action": doc["action"], "at": entry["at"], "by": entry["actor"],
-                "via": "apply_batch", "authority": None, "batch_id": entry["batch_id"],
-                "source": "write_journal", "after_hash": doc["after_hash"],
-                "reverted_at": entry.get("reverted_at"),
-                "_seq": len(events),
-            })
+            events.append(_journal_event(entry, doc, current.get((doc.get("model"), doc["id"])), len(events)))
+
+
+def _journal_event(entry: dict[str, Any], doc: dict[str, Any], held: Any, seq: int) -> dict[str, Any]:
+    """One document of a journal entry as a write event; its path is the current one, else the one it had."""
+    return {
+        "model": doc.get("model"), "name": doc["id"],
+        "path": held.path if held is not None else (doc.get("before") or {}).get("path"),
+        "action": doc["action"], "at": entry["at"], "by": entry["actor"],
+        "via": "apply_batch", "authority": None, "batch_id": entry["batch_id"],
+        "source": "write_journal", "after_hash": doc["after_hash"],
+        "reverted_at": entry.get("reverted_at"), "_seq": seq,
+    }
 
 
 def _provenance_events(current: dict[tuple[str, str], Any], events: list[dict[str, Any]]) -> None:
-    journaled_at = {}
-    for event in events:
-        journaled_at[(event["model"], event["name"])] = event["at"]  # oldest first: the last wins
+    journaled_at = {(event["model"], event["name"]): event["at"] for event in events}  # oldest first: the last wins
     for (model, name), doc in current.items():
         stamp = doc.provenance
-        if not stamp or not stamp.get("at") or stamp["at"] in (0, "0"):
-            continue
-        if stamp["at"] <= journaled_at.get((model, name), ""):
-            continue  # the batch that stamped it already reported this write
-        events.append({
-            "model": model, "name": name, "path": doc.path, "action": None,
-            "at": stamp["at"], "by": stamp.get("by"), "via": stamp.get("via"),
-            "authority": stamp.get("authority"), "batch_id": None,
-            "source": "provenance", "after_hash": doc.content_hash,
-            "reverted_at": None, "_seq": len(events),
-        })
+        if _stamped_after(stamp, journaled_at.get((model, name), "")):
+            events.append(_provenance_event(model, name, doc, stamp, len(events)))
+
+
+def _stamped_after(stamp: dict[str, Any] | None, journaled: str) -> bool:
+    """A real provenance stamp newer than the last journaled write (that batch already reported it)."""
+    return bool(stamp and stamp.get("at") and stamp["at"] not in (0, "0") and stamp["at"] > journaled)
+
+
+def _provenance_event(model: str, name: str, doc: Any, stamp: dict[str, Any], seq: int) -> dict[str, Any]:
+    """A write known only by the document's provenance stamp, as a write event."""
+    return {
+        "model": model, "name": name, "path": doc.path, "action": None,
+        "at": stamp["at"], "by": stamp.get("by"), "via": stamp.get("via"),
+        "authority": stamp.get("authority"), "batch_id": None,
+        "source": "provenance", "after_hash": doc.content_hash,
+        "reverted_at": None, "_seq": seq,
+    }
 
 
 def _current_documents(store_path: Path) -> dict[tuple[str, str], Any]:

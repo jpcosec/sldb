@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Iterable
 from pathlib import Path
 
 from sldb.store.hashing import hash_text
@@ -26,11 +27,7 @@ def stale_documents(store_path: Path, root: Path) -> dict[str, list[str]]:
     checked = [(m, n, h, st, _same_text(path, h)) for m, n, path, h, st in found if unreadable_reason(root, path) is None]
     if same := [(m, n, *st, h) for m, n, h, st, ok in checked if ok]:
         index_documents.record_cached_file_states(store_path, same)
-    stale: dict[str, list[str]] = {}
-    for model, name, _h, _st, ok in checked:
-        if not ok:
-            stale.setdefault(model, []).append(name)
-    return stale
+    return _by_model((model, name) for model, name, _h, _st, ok in checked if not ok)
 
 
 def document_is_stale(store_path: Path, root: Path, model: str, name: str) -> bool:
@@ -77,3 +74,11 @@ def _same_text(path: Path, source_hash: str) -> bool:
         return bool(source_hash) and hash_text(read_source_text(path)) == source_hash
     except (OSError, UnicodeDecodeError):
         return True  # unreadable here: left to `stores check`, not re-indexed on a read
+
+
+def _by_model(pairs: Iterable[tuple[str, str]]) -> dict[str, list[str]]:
+    """`{model: [names]}` of `(model, name)` pairs, in order."""
+    grouped: dict[str, list[str]] = {}
+    for model, name in pairs:
+        grouped.setdefault(model, []).append(name)
+    return grouped

@@ -11,7 +11,8 @@ from sldb.api.documents.transaction import Transaction, transaction
 from sldb.api.stores.scaffold_report import ScaffoldReport
 from sldb.api.stores.scaffold_sources import seed_bytes
 from sldb.api.stores.seed import Seed
-from sldb.api.stores.store_declaration import StoreDeclaration, declared_store, load_declaration
+from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration
+from sldb.api.stores.declared_store import declared_store
 from sldb.core.exceptions import SLDBStoreError
 
 

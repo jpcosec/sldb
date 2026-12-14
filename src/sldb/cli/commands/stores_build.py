@@ -16,7 +16,8 @@ from typing import Any
 from sldb.api.stores.build_store import build_store as api_build_store
 from sldb.api.stores.ensure_merge_driver import ensure_merge_driver
 from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.store_declaration import declared_store, save_declaration
+from sldb.api.stores.store_declaration import save_declaration
+from sldb.api.stores.declared_store import declared_store
 from sldb.cli.commands.stores_build_generators import run_generators
 from sldb.cli.commands.stores_link_alert import link_missing_what
 from sldb.cli.output_format import emit

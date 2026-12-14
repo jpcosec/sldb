@@ -57,15 +57,12 @@ def unprepare_store(store: str | Path | None = None) -> StoreLocation:
         SLDBStoreError: "store not found: <path>" when no store is there.
     """
     from sldb.store.io import index_db
-    from sldb.store.io.shards import invalidate_shard_cache
 
     store_path = _resolve_store_arg(str(store)) if store else _find_default_store("default")
     if not _layout_store_exists(store_path) and not index_db.db_path_of(store_path).is_file():
         raise SLDBStoreError(f"{NOT_FOUND}: {store_path}")
     index_db.unprepare(store_path)
-    invalidate_shard_cache()
-    new_operation(store_path)
-    new_documents_hash_operation(store_path)
+    _forget_operation_caches(store_path)
     return StoreLocation(store_path=store_path, project_root=project_root(store_path))
 
 
@@ -98,3 +95,12 @@ def read_store(store: str | Path | None = None) -> StoreLocation:
     new_operation(store_path)
     new_documents_hash_operation(store_path)
     return StoreLocation(store_path=store_path, project_root=root)
+
+
+def _forget_operation_caches(store_path: Path) -> None:
+    """Drop the shard cache and start a new operation: nothing read before survives."""
+    from sldb.store.io.shards import invalidate_shard_cache
+
+    invalidate_shard_cache()
+    new_operation(store_path)
+    new_documents_hash_operation(store_path)

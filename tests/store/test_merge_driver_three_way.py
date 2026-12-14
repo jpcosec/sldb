@@ -7,7 +7,8 @@ import pytest
 import yaml
 
 from sldb.api.stores.merge_driver import merge_driver
-from sldb.api.stores.store_file_merge import merge_declaration_data, merge_includes
+from sldb.api.stores.store_file_merge import merge_declaration_data
+from sldb.api.stores.include_merge import merge_includes
 
 BASE = {
     "version": 1,

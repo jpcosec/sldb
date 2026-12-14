@@ -7,31 +7,27 @@ removed: a declaration is not a license to delete authored state.
 
 from __future__ import annotations
 
-import logging
 from pathlib import Path
 
-from sldb.api.model_registry.add_model import add_model
-from sldb.api.model_registry.inherit_model import inherit_model
-from sldb.api.model_registry.model_reference import resolve_model_ref
-from sldb.core.exceptions import SLDBModelError
+from sldb.api.documents.track_document_file import track_document_file
+from sldb.api.stores.declare_store import declare_store
 from sldb.api.stores.declared_files import declared_files, rule_rows
 from sldb.api.stores.declared_includes import tracked_rows
 from sldb.api.stores.include_resolution import include_conflicts, store_bases
 from sldb.api.stores.link_store import record_store_link
-from sldb.api.stores.unlink_store import drop_link
-from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.store_declaration import StoreDeclaration, declaration_path, load_declaration, save_declaration
+from sldb.api.stores.store_declaration import (
+    StoreDeclaration,
+    declaration_path,
+    load_declaration,
+    save_declaration,
+)
 from sldb.api.stores.store_location import StoreLocation
-from sldb.api.documents.track_document_file import track_document_file
-from sldb.store.io import load_store_index, save_store_index
-from sldb.store.model_import_root import import_root
+from sldb.api.stores.unlink_store import drop_link
+from sldb.api.stores.unread_documents import warn_unread
+from sldb.store.io import load_store_index
 from sldb.store.layout import store_exists
 from sldb.store.link_path import resolve_link, resolve_link_path
-from sldb.store.models import PredicateEntry
-from sldb.store.model_origin import linked_store
-from sldb.api.stores.unread_documents import warn_unread
 
-logger = logging.getLogger(__name__)
 
 
 def apply_links(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
@@ -58,74 +54,6 @@ def _record_declared(store_path: Path, root: Path, link: dict[str, str], known: 
     if known:
         drop_link(store_path, link["name"])
     record_store_link(store_path, root, resolve_link_path(root, link["path"]), link["name"], raw=link["path"])
-
-
-def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
-    """Register the declared models that are missing: local ones first, then the inherited.
-
-    An inherited model whose origin store is not linked here (its declared link is
-    absent on this machine, as `apply_links` already tolerates) is skipped with a
-    `build/link-missing` warning naming the model and the alias, and the rest are
-    applied: opening the store to repair the link (`stores list`/`stores add`) must
-    not die building the index from the declaration. A local model whose declared
-    `model_ref` no longer imports (its class was retired) is likewise skipped with a
-    `build/model-missing` warning, so the store still opens with the rest and
-    `models remove` can drop it from the declaration. Returns only the models applied.
-    """
-    registered = {m.name for m in load_store_index(store_path).models}
-    missing = sorted((m for m in declaration.models if m["name"] not in registered), key=lambda m: bool(m.get("origin")))
-    applied: list[str] = []
-    for model in missing:
-        if model.get("origin"):
-            if linked_store(store_path, model["origin"]) is None:
-                logger.warning("build/link-missing: skipping inherited model '%s': no store is linked as '%s' on this machine (see `sldb stores add`)", model["name"], model["origin"])
-                continue
-            inherit_model(store_path, f"{model['origin']}:{model['name']}")
-        else:
-            pythonpath = str(import_root(root, model["model_ref"], model.get("path", "")))
-            try:
-                add_model(store_path, model["model_ref"], pythonpath, canonical=bool(model.get("canonical")))
-            except SLDBModelError as exc:
-                logger.warning("build/model-missing: skipping model '%s': declared model_ref '%s' cannot be imported (%s); remove it from the declaration or restore the model class", model["name"], model["model_ref"], exc)
-                continue
-        applied.append(model["name"])
-    return applied
-
-
-def missing_models(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[dict[str, str]]:
-    """Declared local models not registered whose `model_ref` cannot be imported, as
-    `{name, model_ref}`: an alert, not an error (the `build/model-missing` skip above)."""
-    registered = {m.name for m in load_store_index(store_path).models} if store_exists(store_path) else set()
-    missing = []
-    for model in declaration.models:
-        if model.get("origin") or model["name"] in registered:
-            continue
-        pythonpath = str(import_root(root, model["model_ref"], model.get("path", "")))
-        try:
-            resolve_model_ref(model["model_ref"], pythonpath)
-        except SLDBModelError:
-            missing.append({"name": model["name"], "model_ref": model["model_ref"]})
-    return missing
-
-
-def apply_predicates(store_path: Path, declaration: StoreDeclaration) -> bool:
-    """Set the store's predicates to the declared ones plus sldb's own; True when they changed.
-
-    sldb's own predicates (``init``'s defaults and one per builtin relation type) are not
-    declared: a declaration that names none of them keeps them as the store has them, and one
-    that names one of them sets it as declared.
-    """
-    from sldb.models.builtin_relation_types import BUILTIN_RELATION_TYPES
-    from sldb.store.predicates import default_predicates
-
-    index = load_store_index(store_path)
-    own = {entry.name for entry in default_predicates()} | {spec["name"] for spec in BUILTIN_RELATION_TYPES}
-    declared = [PredicateEntry(name=n, axis=v["axis"], description=v.get("description", "")) for n, v in declaration.predicates.items()]
-    wanted = [entry for entry in index.predicates if entry.name in own and entry.name not in declaration.predicates] + declared
-    if sorted(index.predicates, key=lambda p: p.name) == sorted(wanted, key=lambda p: p.name):
-        return False
-    save_store_index(store_path, index.model_copy(update={"predicates": wanted}))
-    return True
 
 
 def apply_includes(store_path: Path, root: Path, declaration: StoreDeclaration, *, defer_index: bool = False) -> list[str]:

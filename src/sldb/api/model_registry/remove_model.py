@@ -9,7 +9,8 @@ from sldb.api.model_registry.model_files import drop_model_files, forget_store_c
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.model_registry.model_registration import ModelRegistration
 from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_declaration import declaration_path, undeclare_model
+from sldb.api.stores.store_declaration import declaration_path
+from sldb.api.stores.undeclare_model import undeclare_model
 from sldb.core.exceptions import SLDBModelError
 from sldb.store import documents_hash
 from sldb.store.derived_rebuild import rebuild_derived_indexes

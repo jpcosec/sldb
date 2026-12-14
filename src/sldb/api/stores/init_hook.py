@@ -18,9 +18,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from sldb.api.stores.indexed_documents import indexed_entries
-from sldb.ports.git import git_stdout, run_git, toplevel
-from sldb.store.hashing import hash_text
+from sldb.ports.git import git_stdout, toplevel
 
 MARKER = "# sldb-store-init-hook"
 BACKUP_NAME = "pre-commit.sldb-backup"
@@ -44,51 +42,20 @@ def install_init_hook(store_path: Path) -> Path | None:
     """Write `.git/hooks/pre-commit` (or `core.hooksPath`'s) for this store. None outside git,
     or when the store is not under the repository root."""
     top = toplevel(store_path)
-    if top is None:
-        return None
-    rel = _relative(store_path, top)
+    rel = relative_store(store_path, top) if top is not None else None
     if rel is None:
         return None
-    hooks = _hooks_dir(top)
+    return _write_hook(_hooks_dir(top), rel)
+
+
+def _write_hook(hooks: Path, rel: str) -> Path:
+    """Write the pre-commit hook into `hooks`, keeping a foreign hook that was there as the backup."""
     hooks.mkdir(parents=True, exist_ok=True)
-    hook, backup = hooks / "pre-commit", hooks / BACKUP_NAME
-    _preserve_foreign(hook, backup)
+    hook = hooks / "pre-commit"
+    _preserve_foreign(hook, hooks / BACKUP_NAME)
     hook.write_text(_script(rel), encoding="utf-8")
     hook.chmod(0o755)
     return hook
-
-
-def staged_hand_edits(store_path: Path) -> list[str]:
-    """Staged tracked documents whose staged content the store index has not hashed.
-
-    That is the fingerprint of a hand edit: the file moved, `source_hash` did not. A deletion
-    still listed in the index has the same shape (a removal through sldb takes the entry with
-    it). Without a readable local index there is nothing to compare against, and the check
-    passes nothing on — fail open rather than lock anyone out of their own repository.
-    """
-    store_path = Path(store_path)
-    top = toplevel(store_path)
-    rel = _relative(store_path, top) if top is not None else None
-    if top is None or rel is None:
-        return []
-    # Document paths are relative to the project root (the store's parent), staged ones to toplevel.
-    root_rel = _relative(store_path.parent, top)
-    prefix = "" if root_rel in (None, ".", "") else f"{root_rel}/"
-    try:
-        tracked = {f"{prefix}{e['path']}": e["source_hash"] for e in indexed_entries(store_path)}
-    except Exception:
-        return []
-    return [path for status, path in _staged(top) if path in tracked and _moved(top, status, path, tracked[path])]
-
-
-def hand_edit_message(paths: list[str]) -> str:
-    """The refusal: one line per document, naming the sldb commands that make the change instead."""
-    return "\n".join(
-        f"sldb: {path} is tracked by this store but was changed without sldb; redo the change through "
-        "sldb (`sldb docs replace`, `sldb docs update` or `sldb fields save`), or reindex it with "
-        "`sldb stores update`, and stage it together with the updated .sldb/ index"
-        for path in paths
-    )
 
 
 def _script(rel_store: str) -> str:
@@ -119,38 +86,10 @@ def _hooks_dir(top: Path) -> Path:
     return out if out.is_absolute() else top / out
 
 
-def _relative(store_path: Path, top: Path) -> str | None:
+def relative_store(store_path: Path, top: Path) -> str | None:
     try:
         return store_path.resolve().relative_to(top.resolve()).as_posix()
     except ValueError:
         return None
 
 
-def _staged(top: Path) -> list[tuple[str, str]]:
-    """(status letter, path) of every staged change; a rename/copy reports its destination."""
-    done = run_git("diff", "--cached", "--name-status", "-z", "--diff-filter=ACMDR", cwd=top, text=False)
-    if done.returncode != 0:
-        return []
-    tokens = [t.decode("utf-8", "surrogateescape") for t in done.stdout.split(b"\0") if t]
-    staged, i = [], 0
-    while i < len(tokens):
-        status, i = tokens[i][0], i + 1
-        if status in "RC" and i + 1 < len(tokens):
-            i += 1  # the origin path: the destination is the one being committed
-        if i < len(tokens):
-            staged.append((status, tokens[i]))
-            i += 1
-    return staged
-
-
-def _moved(top: Path, status: str, path: str, source_hash: str) -> bool:
-    if status == "D":
-        return True
-    done = run_git("show", f":{path}", cwd=top, text=False)
-    if done.returncode != 0:
-        return False
-    try:
-        text = done.stdout.decode("utf-8")
-    except UnicodeDecodeError:
-        return False
-    return hash_text(text.replace("\r\n", "\n").replace("\r", "\n")) != source_hash

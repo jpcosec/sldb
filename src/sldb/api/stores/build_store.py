@@ -15,13 +15,17 @@ from sldb.api.stores.index_build import building
 from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 from sldb.store.io import index_db
 from sldb.api.stores.include_resolution import conflict_finding, include_conflicts
-from sldb.api.stores.apply_declaration import apply_includes, apply_links, apply_models, apply_predicates, missing_declared, missing_links, missing_models, undeclared
+from sldb.api.stores.apply_declaration import apply_includes, apply_links, missing_declared, missing_links, undeclared
+from sldb.api.stores.apply_declared_predicates import apply_predicates
+from sldb.api.stores.apply_declared_models import apply_models, missing_models
 from sldb.api.stores.scaffold_store import scaffold_store
-from sldb.api.stores.store_declaration import StoreDeclaration, declared_store, load_declaration
+from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration
+from sldb.api.stores.declared_store import declared_store
 from sldb.api.stores.store_skeleton import write_empty_store
 from sldb.api.stores.update_store_indexes import update_store_indexes
 from sldb.store.disk_caches import drop_disk_caches
 from sldb.store.layout import store_exists
+from sldb.api.stores.build_rule_errors import new_rule_errors
 
 Generate = Callable[[Path, Path, StoreDeclaration], list[str]]
 
@@ -64,53 +68,25 @@ def _built(store_path: Path, root: Path, declaration: StoreDeclaration, generate
             release_persistence(store_path)
 
 
+def _tracked_into(report: dict[str, Any], tracked_info: dict[str, Any]) -> list[str]:
+    """Merge what tracking reported into `report`; the paths it tracked for the first time."""
+    new_paths = tracked_info.pop("_new_paths", [])
+    tracked_info.pop("rule_errors", None)
+    report.update(tracked_info)
+    return new_paths
+
+
 def _build_steps(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, Any]:
     if not index_db.has_store(store_path):
         write_empty_store(store_path, built=False)
     report = {"links": apply_links(store_path, root, declaration), "models": apply_models(store_path, root, declaration),
               "predicates_changed": apply_predicates(store_path, declaration)}
-    tracked_info = _track(store_path, root, declaration, generate)
-    new_paths = tracked_info.pop("_new_paths", [])
-    tracked_info.pop("rule_errors", None)
-    report.update(tracked_info)
+    new_paths = _tracked_into(report, _track(store_path, root, declaration, generate))
     update_store_indexes(store_path, str(root))
     drop_disk_caches(store_path)  # the build leaves the disk caches coherent: they are rebuilt from what it wrote
     report.update(_pending(store_path, root, declaration, apply=True))
-    report["rule_errors"] = _new_rule_errors(store_path, root, new_paths)
+    report["rule_errors"] = new_rule_errors(store_path, root, new_paths)
     return report
-
-
-def _new_rule_errors(store_path: Path, root: Path, new_paths: list[str]) -> list[dict[str, Any]]:
-    """Run `on_write` rules once over newly tracked files after the index is whole."""
-    if not new_paths:
-        return []
-    from sldb.api.model_registry.load_registered_model import load_registered_model
-    from sldb.api.rules.builtin_tag_rules import tag_rules
-    from sldb.api.rules.rules_on_transition import has_rules
-    from sldb.api.rules.rules_on_write import check_on_write_batch
-    from sldb.api.stores.declared_includes import tracked_rows
-    from sldb.core.exceptions import SLDBRuleViolationError
-    from sldb.runtime.validation import extract_model_data
-    from sldb.store.source_read import read_source_text
-
-    if not has_rules(store_path) and not tag_rules(store_path):
-        return []
-    wanted = set(new_paths)
-    items = []
-    for model, rel_path, name in tracked_rows(store_path, root):
-        if rel_path not in wanted:
-            continue
-        m_type = load_registered_model(store_path, model, str(root)).model_type
-        try:
-            payload = extract_model_data(m_type, read_source_text(root / rel_path))
-        except Exception:
-            continue
-        items.append((m_type, f"{model}:{name}", payload))
-    try:
-        check_on_write_batch(store_path, items)
-    except SLDBRuleViolationError as exc:
-        return [f.as_dict() for f in exc.findings]
-    return []
 
 
 def _track(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, list]:

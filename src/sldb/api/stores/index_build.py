@@ -44,19 +44,26 @@ def ensure_index(store_path: Path, root: Path) -> bool:
 def building(store_path: Path) -> Iterator[None]:
     """While the block runs, opening the store builds nothing (the block is the build); the
     index counts as built when it ends without raising."""
-    key = str(Path(store_path).resolve())
-    nested = key in _BUILDING
-    _BUILDING.add(key)
-    if not nested:  # nested opens of this store reuse this location (`open_store`)
-        register_building_location(StoreLocation.at(Path(store_path).resolve()))
+    if str(Path(store_path).resolve()) in _BUILDING:  # a nested build: the outer one marks and forgets
+        yield
+        return
+    _start_building(store_path)
     try:
         yield
-        if not nested:
-            index_db.mark_built(store_path)
+        index_db.mark_built(store_path)
     finally:
-        if not nested:
-            _BUILDING.discard(key)
-            unregister_building_location(store_path)
+        _stop_building(store_path)
+
+
+def _start_building(store_path: Path) -> None:
+    """Record the build; nested opens of this store reuse its location (`open_store`)."""
+    _BUILDING.add(str(Path(store_path).resolve()))
+    register_building_location(StoreLocation.at(Path(store_path).resolve()))
+
+
+def _stop_building(store_path: Path) -> None:
+    _BUILDING.discard(str(Path(store_path).resolve()))
+    unregister_building_location(store_path)
 
 
 def build_index(store_path: Path, root: Path) -> None:
