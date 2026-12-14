@@ -1,13 +1,6 @@
 """A Markdown file edited behind sldb's back is re-indexed on the next read of its store.
 
-Each document row of the SQLite index keeps the mtime and size of the file it was hashed from.
-`refresh_stale` stats every tracked file (no read): a file whose stat matches is current. One
-whose stat moved is read and hashed; if the text is the same only the stat is recorded — in
-`.sldb_cache/`, so a read never rewrites `.sldb/` for an mtime-only change (a fresh clone) —
-otherwise the document is rehashed and the derived indexes catch up, under the store lock, in
-one transaction, unless the store's declared policy says a hand edit of that document is an
-error or runs a hook, or the document is a raw source: then it stays stale for `stores check`. `open_store` calls it once per operation; a store whose lock another process
-holds is left for that writer, and a nested call inside a write is skipped.
+Each document row keeps the mtime/size it was hashed from. `refresh_stale` stats every tracked file (no read); a moved stat is read and hashed — same text only records the stat in `.sldb_cache/` (a read never rewrites `.sldb/` for an mtime-only change), otherwise the document is rehashed under the store lock, unless declared policy or a raw source leaves it stale for `stores check`. `refresh_one` does the same for one document. `open_store` calls `refresh_on_open` once per operation; a lock held elsewhere, or nested inside a write, skips the refresh.
 """
 
 from __future__ import annotations
@@ -16,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from sldb.api.stores.stale_scan import stale_documents
+from sldb.api.stores.stale_scan import document_is_stale, stale_documents
 
 _SESSION_CHECKED: dict[str, list[bool]] = {}
 
@@ -49,16 +42,41 @@ def refresh_stale(store_path: Path, root: Path, pythonpath: str | None = None) -
     return [f"{model}/{name}" for model, names in sorted(stale.items()) for name in names]
 
 
+def refresh_one(store_path: Path, root: Path, model: str, name: str, pythonpath: str | None = None) -> bool:
+    """Re-index one hand-edited document if policy absorbs it (`refresh_stale`'s rules, one document): True when re-indexed; one stat when nothing moved."""
+    if _refresh_blocked(store_path) or not document_is_stale(store_path, root, model, name):
+        return False
+    stale = _absorbable(store_path, {model: [name]}, pythonpath)
+    return bool(stale) and _reindex(store_path, root, stale, pythonpath)
+
+
+def _refresh_blocked(store_path: Path) -> bool:
+    """Whether a read must not re-index now: trusted chain, index being built, or a write lock this process holds."""
+    from sldb.api.stores.index_build import _BUILDING
+    from sldb.store.io.lock import _HELD
+    from sldb.store.runtime_cache_signature import trust_chain
+
+    return trust_chain() or _BUILDING or bool(_HELD.get(str(Path(store_path).resolve())))
+
+
+def _reindex(store_path: Path, root: Path, stale: dict[str, list[str]], pythonpath: str | None) -> bool:
+    from sldb.api.stores.update_store_indexes import refresh_documents
+    from sldb.store.exceptions import SLDBStoreError
+
+    try:
+        refresh_documents(store_path, root, stale, pythonpath)
+    except SLDBStoreError:
+        return False
+    return True
+
+
 #: What a store's declared policy may answer to a hand edit for a read to absorb it; `error`
 #: and `hook:` leave the document stale for `stores check` to judge.
 _ABSORBED = frozenset({"alert", "allow", "ignore", "reindex"})
 
 
 def _absorbable(store_path: Path, stale: dict[str, list[str]], pythonpath: str | None) -> dict[str, list[str]]:
-    """The stale documents a read re-indexes: those whose hand edit the store's declared policy
-    lets through, or, with nothing declared, any but a raw source (`authority: source_raw`).
-    sldb's default reads a hand edit of a `generated` document as an error; a read absorbs it
-    all the same (2026-12-07: editing a Markdown file by hand needs no update command)."""
+    """Stale documents a read re-indexes: those the declared policy lets through, or, with nothing declared, any but a raw source (`authority: source_raw`). A read absorbs a hand edit all the same (2026-12-07: editing Markdown by hand needs no update command), even though sldb's default calls a hand edit of a `generated` document an error."""
     if not stale:
         return stale
     from sldb.api.stores.judge_findings import SubjectIndex
@@ -75,16 +93,10 @@ def _absorbed(policy, subjects, model: str, name: str) -> bool:
 
 
 def refresh_on_open(store_path: Path, root: Path) -> None:
-    """`refresh_stale` as `open_store` runs it: a stat per tracked file, never inside a write
-    this process holds, never while the index is being built."""
-    from sldb.api.stores.index_build import _BUILDING
-    from sldb.store.io.lock import _HELD
-    from sldb.store.runtime_cache_signature import trust_chain
-
-    key = str(Path(store_path).resolve())
-    if trust_chain() or _BUILDING or _HELD.get(key):
+    """`refresh_stale` as `open_store` runs it: a stat per tracked file, never inside a write this process holds, never while the index is being built."""
+    if _refresh_blocked(store_path):
         return
-    stack = _SESSION_CHECKED.get(key)
+    stack = _SESSION_CHECKED.get(str(Path(store_path).resolve()))
     if stack is not None:
         if stack[-1]:
             return

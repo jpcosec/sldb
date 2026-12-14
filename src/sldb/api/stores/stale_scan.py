@@ -33,6 +33,34 @@ def stale_documents(store_path: Path, root: Path) -> dict[str, list[str]]:
     return stale
 
 
+def document_is_stale(store_path: Path, root: Path, model: str, name: str) -> bool:
+    """Whether one tracked document's text moved since it was indexed: the `stale_documents`
+    verdict for a single document, with one stat (and, only when it moved and no cached stat
+    covers it, one read) instead of sweeping the store."""
+    found = _moved_document(store_path, root, model, name)
+    if found is None or unreadable_reason(root, found[0]) is not None:
+        return False
+    path, source_hash, stat = found
+    if _same_text(path, source_hash):
+        index_documents.record_cached_file_states(store_path, [(model, name, *stat, source_hash)])
+        return False
+    return True
+
+
+def _moved_document(store_path: Path, root: Path, model: str, name: str) -> tuple[Path, str, tuple[int, int]] | None:
+    """(path, source_hash, stat) when the file's stat moved beyond the recorded and cached
+    ones, else None (untracked, stat matches, or a cached stat already verified this text)."""
+    state = index_documents.document_state(store_path, model, name)
+    if state is None:
+        return None
+    rel, source_hash, mtime_ns, size = state
+    base = os.path.join(str(root), "")
+    stat = _stat_moved(base + rel, (mtime_ns, size))
+    if stat is None or index_documents.cached_file_states(store_path).get((model, name)) == (*stat, source_hash):
+        return None
+    return Path(base + rel), source_hash, stat
+
+
 def _stat_moved(path: str, recorded: tuple[int, int]) -> tuple[int, int] | None:
     """The file's (mtime_ns, size) when it differs from the recorded one; None when it matches
     or the path is gone. One `lstat` on a string: this runs for every tracked file on each read."""

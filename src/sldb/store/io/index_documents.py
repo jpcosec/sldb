@@ -21,6 +21,14 @@ def document_states(store_path: Path) -> list[tuple[str, str, str, str, int, int
     return db_of(store_path).rows("SELECT model, name, path, source_hash, mtime_ns, size FROM documents WHERE scope=?", (Path(store_path).name,))
 
 
+def document_state(store_path: Path, model: str, name: str) -> tuple[str, str, int, int] | None:
+    """(path, source_hash, mtime_ns, size) of one tracked document, or None when untracked."""
+    if not db_path_of(store_path).is_file():
+        return None
+    row = db_of(store_path).one("SELECT path, source_hash, mtime_ns, size FROM documents WHERE scope=? AND model=? AND name=?", (Path(store_path).name, model, name))
+    return None if row is None else (row[0], row[1], row[2], row[3])
+
+
 def document_rows(store_path: Path) -> list[tuple[str, str, str, str, str, int, int]]:
     """(model, name, path, source_hash, content_hash, mtime_ns, size) of every tracked document
     of the store, by model and name: one query."""

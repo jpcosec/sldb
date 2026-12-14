@@ -44,6 +44,39 @@ def test_a_bare_name_two_models_track_is_refused_and_model_slash_name_resolves(a
         sys.modules.pop(SECOND, None)
 
 
+def _doc(api_store):
+    return SimpleNamespace(store_path=api_store.store, model_name="TicketDoc", name="login")
+
+
+def test_doc_version_refreshes_a_document_edited_outside_the_api(api_store):
+    before = api.doc_version(_doc(api_store))
+    api_store.write_document("login", {**PAYLOAD, "status": "closed"})
+    version = api.doc_version(_doc(api_store))
+    assert version and version != before
+    api.apply_batch(api_store.store, [{"id": "login", "action": "update", "payload": {**PAYLOAD, "title": "After the hand edit"}, "expected_version": version}], api_store.pythonpath)
+
+
+def test_doc_version_of_an_unchanged_document_reads_and_reindexes_nothing(api_store, monkeypatch):
+    import sldb.api.stores.stale_scan as stale_scan
+    import sldb.api.stores.update_store_indexes as update_indexes
+
+    calls = {"reads": 0, "refreshes": 0}
+    real_read = stale_scan.read_source_text
+
+    def counting_read(path):
+        calls["reads"] += 1
+        return real_read(path)
+
+    def counting_refresh(*args, **kwargs):
+        calls["refreshes"] += 1
+        raise AssertionError("an unchanged document must not be re-indexed")
+
+    monkeypatch.setattr(stale_scan, "read_source_text", counting_read)
+    monkeypatch.setattr(update_indexes, "refresh_documents", counting_refresh)
+    assert api.doc_version(_doc(api_store))
+    assert calls == {"reads": 0, "refreshes": 0}
+
+
 def test_sldb_api_exports_what_graph_ui_imported_from_internals():
     from sldb.core.exceptions import SLDBStoreError, SLDBValidationError
     from sldb.models.relation_doc import RelationDoc

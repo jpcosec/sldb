@@ -28,6 +28,16 @@ def doc_version(doc: Any) -> str | None:
     """The document's field hash (`content_hash`): the version token a client echoes back on save.
 
     `content_hash` is a pure function of the extracted payload, so it matches the payload
-    equality the optimistic lock in /save uses, and rotates on every field write.
+    equality the optimistic lock in /save uses, and rotates on every field write. A document
+    edited outside the API is re-indexed first (that one document only: one stat when its
+    file did not move), so the version handed back is the one `apply_batch` contrasts
+    `expected_version` against, not the stale shard's.
     """
-    return doc_hashes(doc.store_path, doc.model_name, doc.name)[1]
+    from pathlib import Path
+
+    from sldb.api.stores.stale_refresh import refresh_one
+    from sldb.store.layout import project_root
+
+    store_path = Path(doc.store_path)
+    refresh_one(store_path, project_root(store_path), doc.model_name, doc.name)
+    return doc_hashes(store_path, doc.model_name, doc.name)[1]
