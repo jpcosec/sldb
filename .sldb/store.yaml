@@ -2619,7 +2619,6 @@ include:
   - desk/tasks/task-sldb-serve-expone-get-events-y-events-stream-con-sse-fase-3.md
   - desk/tasks/task-la-cli-nueva-de-sldb-es-un-cliente-fino-del-servidor-de-primitivas.md
   - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
-  - desk/tasks/task-surface-muestra-por-item-de-la-composicion-la-descripcion-notas-etiquetas-rotulo-y-atomos-con-filtro.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
