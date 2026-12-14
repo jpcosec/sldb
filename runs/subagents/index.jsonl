@@ -323,3 +323,4 @@
 {"task_id": "task-surface-muestra-por-item-de-la-composicion-la-descripcion-notas-etiquetas-rotulo-y-atomos-con-filtro", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-stores-build-del-store-de-sldb-tarda-41-minutos-aunque-materializar-simbolos-ya-es-lineal", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-cli-nueva-de-sldb-es-un-cliente-fino-del-servidor-de-primitivas", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-serve-expone-get-events-y-events-stream-con-sse-fase-3", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

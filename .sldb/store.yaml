@@ -2626,7 +2626,6 @@ include:
     name: plan-bootstrap-model-set
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-sldb-serve-expone-get-events-y-events-stream-con-sse-fase-3.md
   - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
   - desk/tasks/task-export-static-site-acepta-una-composicion-como-portada-y-un-renderizador-por-item-que-pone-el-diagra.md
   - desk/tasks/task-docs-untrack-tambien-retira-el-shard-del-documento.md
