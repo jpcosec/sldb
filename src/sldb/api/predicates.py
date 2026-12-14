@@ -66,17 +66,28 @@ def export_predicates(store: str | Path | None) -> dict[str, dict[str, str]]:
 def sync_predicates(store: str | Path | None, mapping: dict[str, Any], prune: bool = False) -> dict[str, list[str]]:
     """Make the store's predicates match `mapping` (name -> {axis, description}): create and
     update, and with `prune` remove the rest. The names per kind of change."""
-    if not isinstance(mapping, dict):
-        raise SLDBStoreError("The predicates file must map name -> {axis, description}.")
-    wanted = [PredicateEntry(name=n, axis=str((v or {}).get("axis", "")).upper(), description=str((v or {}).get("description", ""))) for n, v in mapping.items()]
-    if errors := validate_predicates(wanted):
-        raise SLDBStoreError(" ".join(errors))
+    wanted = _validated_predicates(mapping)
     sp = open_store(store).store_path
     idx = load_store_index(sp)
     idx.predicates, report = _plan(idx.predicates, wanted, prune)
     if any(report.values()):
         _save(sp, idx)
     return report
+
+
+def _validated_predicates(mapping: dict) -> list[PredicateEntry]:
+    """Las predicates del archivo, válidas: SLDBStoreError si el archivo no es un mapa o si alguna no valida."""
+    if not isinstance(mapping, dict):
+        raise SLDBStoreError("The predicates file must map name -> {axis, description}.")
+    wanted = _wanted_predicates(mapping)
+    if errors := validate_predicates(wanted):
+        raise SLDBStoreError(" ".join(errors))
+    return wanted
+
+
+def _wanted_predicates(mapping: dict) -> list[PredicateEntry]:
+    """Las `PredicateEntry` que el archivo de predicados declara, con el eje en mayúsculas."""
+    return [PredicateEntry(name=n, axis=str((v or {}).get("axis", "")).upper(), description=str((v or {}).get("description", ""))) for n, v in mapping.items()]
 
 
 def _plan(current: list[PredicateEntry], wanted: list[PredicateEntry], prune: bool) -> tuple[list[PredicateEntry], dict[str, list[str]]]:

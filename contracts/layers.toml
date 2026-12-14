@@ -1494,6 +1494,7 @@ ring = "lib"
 libs = ["admin_del_store", "modelos", "notacion"]
 paths = [
   "api/kimun_bridge.py",
+  "api/kimun_lock.py",
   "models/kimun_compiler.py",
   "api/packages/__init__.py",
   "api/packages/discovery.py",
