@@ -238,7 +238,7 @@ sección quedaría como `relation_types_*`.
 | stores_rebuild_index | 2 | escribe | — | `stores rebuild-index` | — | — | hueco: api; solapa con stores_update (todo contra lo que cambió) |
 | stores_fingerprint | 2 | lee | `store_fingerprint` | — | — | — | hueco: cli |
 | stores_recent_writes | 2 | lee | `recent_writes` | — | — | — | hueco: cli |
-| stores_events | 2 | lee | `events` | — | — | — | stream de eventos de escritura con cursor (write-event-stream.md, fases 1 y 2); hueco: cli, serve, mcp |
+| stores_events | 2 | lee | `events` | — | `GET /events`, `GET /events/stream` | — | stream de eventos de escritura con cursor (write-event-stream.md, fases 1 a 3); hueco: cli, mcp |
 | stores_require_hash | 2 | lee | `require_store_hash` | — | — | — | hueco: cli |
 | stores_declare | 2 | lee | — | `stores declare` | — | — | hueco: api |
 | stores_build | 2 | escribe | `build_store` | `stores build` | — | — | |

@@ -1678,3 +1678,68 @@ def test_documented_path_param_route_is_served(tmp_path: Path) -> None:
         _stop(server, thread)
     assert status == 404
     assert "Unknown route" not in body["error"]
+
+
+# ── /events y /events/stream (write-event-stream fase 3) ─────────────────────
+
+
+def _next_sse_frame(response: Any) -> dict[str, str]:
+    frame: dict[str, str] = {}
+    while True:
+        line = response.readline().decode("utf-8").strip()
+        if not line:
+            if frame:
+                return frame
+            continue
+        key, _, value = line.partition(": ")
+        frame[key] = value
+
+
+def test_events_poll_exposes_a_write_and_resumes_from_cursor(tmp_path: Path) -> None:
+    store = _build_store(tmp_path)
+    server, thread, base = _serve(store)
+    try:
+        status, baseline = _request_json(f"{base}/events")
+        assert status == 200 and baseline["cursor"]
+        _request_json(f"{base}/save", method="POST", payload={"doc": "book", "payload": {"title": "Streamed"}})
+        status, body = _request_json(f"{base}/events?desde={quote(baseline['cursor'], safe='')}")
+        assert status == 200
+        assert [e["subject"] for e in body["events"]] == ["SimpleBook:book"]
+        assert body["events"][0]["type"].startswith("sldb.document.")
+        status, again = _request_json(f"{base}/events?desde={quote(body['cursor'], safe='')}")
+        assert status == 200 and again["events"] == []
+        status, bad = _request_json(f"{base}/events?desde=no-es-un-cursor", expected_error=400)
+        assert status == 400 and bad["ok"] is False
+    finally:
+        _stop(server, thread)
+
+
+def test_events_stream_pushes_a_write_and_last_event_id_does_not_repeat(tmp_path: Path) -> None:
+    store = _build_store(tmp_path)
+    handler = build_handler(str(store), _PY_ARGS[1], cors=False)
+    handler.events_poll_interval = 0.05  # type: ignore[attr-defined]
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    cursor = ""
+    try:
+        _, baseline = _request_json(f"{base}/events")
+        request = Request(f"{base}/events/stream?desde={quote(baseline['cursor'], safe='')}")
+        with urlopen(request, timeout=10) as stream:
+            assert stream.headers.get_content_type() == "text/event-stream"
+            _request_json(f"{base}/save", method="POST", payload={"doc": "book", "payload": {"title": "Pushed"}})
+            frame: dict[str, str] = {}
+            while "data" not in frame:
+                frame = _next_sse_frame(stream)  # heartbeats (comment frames) pass by
+            event = json.loads(frame["data"])
+            assert event["subject"] == "SimpleBook:book" and event["type"].startswith("sldb.document.")
+            cursor = frame["id"]  # the SSE id is the cursor to resume from
+            assert cursor
+        # Reconnecting with that Last-Event-ID must not repeat the event: only heartbeats arrive.
+        request = Request(f"{base}/events/stream", headers={"Last-Event-ID": cursor})
+        with urlopen(request, timeout=10) as stream:
+            for _ in range(5):
+                assert "data" not in _next_sse_frame(stream)
+    finally:
+        _stop(server, thread)

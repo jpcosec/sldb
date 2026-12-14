@@ -12,6 +12,7 @@ from sldb.cli.serve.edges_documents_routes import dispatch_edges
 from sldb.cli.serve.edges_rewrite_routes import dispatch_edges_rewrite
 from sldb.cli.serve.document_routes import DOCUMENT_ROUTES, dispatch_document
 from sldb.cli.serve.corpus_routes import corpus_rank
+from sldb.cli.serve.events_routes import dispatch_events
 from sldb.cli.serve.find_routes import dispatch_find
 from sldb.cli.serve.graph_routes import dispatch_graph
 from sldb.cli.serve.lint_routes import dispatch_lint
@@ -34,6 +35,10 @@ from sldb.cli.serve.anchor_routes import dispatch_anchor
 from sldb.cli.serve.anchor_selection_routes import dispatch_anchor_resolve, dispatch_anchor_resolve_query
 from sldb.cli.serve.anchors_routes import dispatch_anchor_write, dispatch_anchors
 from sldb.store.export import export_semantic_payload
+
+
+def is_events_stream_route(route: str) -> bool:
+    return route == "/events/stream"
 
 
 def dispatch_get(
@@ -90,6 +95,15 @@ def _dispatch_reader(route: str, handler: BaseHTTPRequestHandler, store_path: Pa
     if route == "/find": return dispatch_find(handler, store_path, project_root, pythonpath)
     if route == "/extract" or route == "/render": return dispatch_render(handler, route, store_path, project_root, pythonpath)
     if route.startswith("/anchors"): return _anchors_get(handler, route, store_path, project_root, pythonpath)
+    return _events_get(handler, route, store_path) or _unknown_route(route)
+
+
+def _events_get(handler: BaseHTTPRequestHandler, route: str, store_path: Path) -> tuple[dict[str, Any], int] | None:
+    if route == "/events": return dispatch_events(handler, store_path)
+    return None
+
+
+def _unknown_route(route: str) -> tuple[dict[str, Any], int]:
     return {"ok": False, "error": f"Unknown route: {route}"}, 404
 
 

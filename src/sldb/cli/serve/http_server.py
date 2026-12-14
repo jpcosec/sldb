@@ -12,11 +12,14 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from sldb.api.stores.store_context import get_store_context
 from sldb.cli.serve.auth import is_authorized
 from sldb.cli.serve.responses import send_json
 from sldb.cli.serve.dispatch_entry import dispatch, handle_options
+from sldb.cli.serve.events_routes import stream_events
+from sldb.cli.serve.routes import is_events_stream_route
 
 
 def build_handler(store_arg: str | None, pythonpath: str | None, cors: bool, token: str | None = None) -> type[BaseHTTPRequestHandler]:
@@ -59,6 +62,9 @@ def _handler_attrs(store_path: Path, project_root: Path, pythonpath: str, cors: 
 def _handle(handler: SLDBHTTPRequestHandler, method: str) -> None:
     if not is_authorized(handler, handler.auth_token):
         send_json(handler, 401, {"ok": False, "error": "unauthorized"}, handler.cors)
+        return
+    if method == "GET" and is_events_stream_route(urlparse(handler.path).path):
+        stream_events(handler, handler.store_path)  # SSE: a long-lived stream, not one payload
         return
     _dispatch_and_send(handler, method)
 

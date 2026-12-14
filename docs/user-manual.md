@@ -719,6 +719,8 @@ tabla con las rutas del código, en las dos direcciones.
 | `GET /anchors/resolve-selection` | `path` y `start_offset`/`end_offset` o `start_line`/`end_line`/`start_column`/`end_column` | `{ok, ref, kind, type, name, path, span, selection, quote, containers, annotation}`: el nodo más interno que contiene la selección (símbolo de código o sección Markdown), su cadena de contenedores, la cita exacta y la anotación W3C |
 | `POST /anchors/resolve-selection` | body `{path, selection}` | lo mismo que el GET, con la selección en el body; 400 si la selección es inválida o la ruta se escapa |
 | `GET /find` | `q`, `in`, `type`, `where`, `select`, `limit`, `regex`, `fuzzy`, `global` | los resultados de `sldb find` |
+| `GET /events` | `desde` (cursor), `suscripcion` | `{events, cursor}`: el stream de eventos de escritura (`sldb.api.events`) desde el cursor —sin cursor, desde el principio—; un cursor inválido es 400 |
+| `GET /events/stream` | `desde` (cursor) o cabecera `Last-Event-ID`, `suscripcion` | `text/event-stream`: cada evento nuevo como marco SSE con `id:` = cursor para reanudar y `: heartbeat` cuando no hay nada nuevo; reconectar con `Last-Event-ID` no repite eventos |
 | `GET /extract` | `doc`, `format` (`json`\|`yaml`) | `{doc, payload}` |
 | `GET /render` | `doc`, `format` (`md`\|`html`); o `model` | `{doc, format, markdown}`, o `{model, template}` |
 | `POST /edges/rewrite` | body `{target, replacement, dry_run}` | el reporte de `sldb edges rewrite --format json` |
