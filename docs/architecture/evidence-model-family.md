@@ -435,7 +435,7 @@ Para goldens, un `GoldensDoc(ProofDoc)`; para children, una RuleDoc sin document
 ## 6. Decisión del dueño
 
 JP aprobó el documento el 2026-12-14 (plannotator, sin anotaciones): en cada pregunta con
-recomendación (*) se adopta esa opción. La pregunta 6 no trae recomendación y sigue abierta.
+recomendación (*) se adopta esa opción. La pregunta 6 no traía recomendación; la decidió Claude el 2026-12-14 con delegación explícita de JP: (c), por la regla de que lo general va a sldb y lo específico a la configuración de deskops (2026-11-05).
 
 Preguntas cerradas a contestar (marcar una opción en cada una; la recomendación del redactor
 va marcada con *):
@@ -461,7 +461,7 @@ va marcada con *):
 6. **Dónde viven los modelos de evidencia.**
    - [ ] (a) en deskops (`deskops/models/`), como los demás modelos del desk
    - [ ] (b) en sldb, como modelos genéricos que otros heredan
-   - [ ] (c) en sldb solo la raíz; los submodelos en deskops
+   - [x] (c) en sldb solo la raíz; los submodelos en deskops
 7. **Forma de la evidencia goldens/children (§4.5).**
    - [x] (a)* `GoldensDoc` submodelo; children como RuleDoc sin documento
    - [ ] (b) `GoldensDoc` y `ChildrenDoc` submodelos

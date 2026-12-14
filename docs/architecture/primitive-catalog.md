@@ -1,11 +1,6 @@
 # Catálogo de operaciones primitivas: propuesta para JP
 
-Estado: **propuesta para que JP la apruebe**. No se implementa nada en esta corrida: ni servidor
-fastmcp, ni CLI nueva, ni borrado de lo viejo (eso son tareas posteriores a la aprobación, según
-el paso 9 de la metodología). El catálogo como datos declarados está en
-[`contracts/primitive_catalog.json`](../../contracts/primitive_catalog.json); este documento es su
-lectura humana y su justificación. No nombra a ningún consumidor desde el código de sldb: los
-consumidores aparecen solo como evidencia de uso (§6).
+Estado: **decidida el 2026-12-14** por Claude con delegación explícita de JP ("dale, confío en tu criterio"): se adopta la recomendación de cada punto de §9. Sin implementar; destraba la CLI por la taxonomía y E2 de deskops.
 
 Bases verificadas: sldb `origin/main@288413160`; kimun en solo lectura, `~/proyectos/kimun`
 `@e77f39a1`. El diseño del modelo semántico está aprobado por JP el 2026-12-14
@@ -404,3 +399,15 @@ kimun (`~/proyectos/kimun@e77f39a1`, solo lectura): `kimun/src/kimun/ops/sdk.clj
 
 Consumidores (solo lectura, para §5 y §6; no se nombran desde el código de sldb): grep de
 `api.<nombre>`, `sldb.api` y `sldb find` en las fuentes de los consumidores del workspace.
+
+## Decisión (2026-12-14)
+
+Delegada por JP. En cada punto de §9 se adopta la recomendación:
+
+1. Dialecto de `query_execute`: **(c)** SPARQL afuera como superficie portable, Datalog adentro.
+2. `documents_write` y `documents_patch`: **(a)** dos primitivas, un resultado cada una.
+3. `search_text`: **(a)** primitiva de Anillo 3 servida por una librería, condicionada a la medición del paso 6 (§5) antes de implementar el servidor.
+4. Fuente de la declaración de un modelo: **(c) ahora, (a) como destino**: la clase de código sigue declarando y un adaptador la compila al JSON canónico.
+5. Granularidad de `facts_assert`: **(a) adentro, (b) generado**: la proposición triple en el kernel y el azúcar por clase generado desde la forma declarada.
+
+El concilio del paso 8 (§10) no bloquea la implementación: se hace sobre la primera versión servida del catálogo, con su muestra de usos reales.

@@ -1,10 +1,6 @@
 # Escuchar el store: suscripciones y stream de eventos de escritura
 
-Estado: **propuesta — Pendiente de JP.** No hay código detrás de este documento; es la
-respuesta a `task-sldb-escucha-suscripciones-y-stream-de-eventos-de-escritura-inbox-20261114-115028`
-(idea de JP, 2026-11-14: que sldb pueda estar escuchando mensajes; hoy nadie reacciona a una
-nota hasta que una sesión la lee). Donde este texto dice «archivos» son los que habría que
-tocar si JP aprueba la opción, no un cambio hecho.
+Estado: **decidida el 2026-12-14** por Claude con delegación explícita de JP ("dale, confío en tu criterio"): opción C por fases (§5). Sin código todavía; la fase 1 es la primera tarea de implementación.
 
 ## 0. Paso previo: qué ya existe (y qué parte de la tarea ya quedó vieja)
 
@@ -231,3 +227,13 @@ entrega más allá de lo derivable de la evidencia guardada/commiteada: una edic
 nunca commiteada ni sellada por la API no genera evento reconstruible, y se dice así en el
 `source` del que sí lo hace observable (`store_changes` al abrir el store la reindexa, no la
 inventa).
+
+## Decisión (2026-12-14)
+
+Delegada por JP. **Opción C, por fases**, tal como §5:
+
+1. `sldb.api.events(store, desde=<cursor>)` deriva el stream del write journal, el sello de procedencia y el rango de git, con sobre CloudEvents y cursor compuesto opaco.
+2. `SubscriptionDoc` genérico en sldb y filtro por suscripción al derivar, con el selector `where` de las vistas.
+3. `sldb serve`: `GET /events` y `GET /events/stream` (SSE con reanudación por `Last-Event-ID`).
+
+Un solo sobre y un solo transporte para journal, señales y notas, con fuentes separadas por `source` (§4). sldb emite eventos; no ejecuta agentes.

@@ -55,7 +55,7 @@ code or JSON field without reserialising. ProseMirror only highlights ranges in 
 
 ## Draft of the contract
 
-Proposed in the session, not yet decided. An editor:
+Decided on 2026-12-14 as written (Claude, with the owner's explicit delegation: "dale, confío en tu criterio"). An editor:
 
 1. mounts with one call into a foreign container and receives the API client and the theme;
 2. reads and writes only through the single client of the SLDB API;
@@ -74,6 +74,10 @@ Proposed in the session, not yet decided. An editor:
 - The two graph drawings inside `surface/` are replaced by the graph editor. ProseMirror leaves.
 - The compositor that assigns components to backend operations needs the command taxonomy
   ([One Command Taxonomy, Served By FastMCP](one-command-taxonomy-served-by-fastmcp.md)).
+- A screen composition is a document of a model that a package registers and seeds (as
+  6b0cb0e95 allows): the compositor reads it through the API and mounts the editors it names.
+  It is data in the store, not a file of the interface (decided 2026-12-14, released for the
+  specIR catalog screen).
 - The node panel (document, atoms, references) is the text case, not graph_ui.
 
 ## Not verified

@@ -1,8 +1,6 @@
 # ¿Es un enlace del texto una arista del grafo? Propuesta para JP
 
-Estado: **propuesta, pendiente de aprobación de JP.** Este documento no cambia
-código ni el índice. Solo deja la decisión lista para firmar: qué entra al
-índice de aristas, con qué predicado, y qué se rompe en cada camino.
+Estado: **decidida el 2026-12-14** por Claude con delegación explícita de JP ("dale, confío en tu criterio"): opción A, con los cinco puntos resueltos al final.
 
 Base verificada contra `origin/main` (`fd810e895`): los archivos y líneas
 citados existen y el problema se reproduce tal cual lo describe la tarea
@@ -266,3 +264,15 @@ caso análogo al que ya prueba para referencias declaradas.
 consumidores en solo lectura: `deskops/deskops/lifecycle.py:319-328`,
 `deskops/deskops/cli/commands/view.py:296-303`,
 `specir/src/specir/impact.py`, `UIs/graph_ui/frontends/mindmap/workspace_routes.py:640-643`.
+
+## Decisión (2026-12-14)
+
+Delegada por JP. **Opción A**: cada enlace del texto es una arista derivada del cuerpo, con `origin: "text"`, emitida en el shard y resuelta al componer el índice, como las referencias declaradas.
+
+1. Afirmativa: **A**.
+2. El predicado: `[pred:: [[x]]]` es `relation: "references"` con `metadata.predicate = "pred"`; no exige `RelationTypeDoc`. Los vocabularios no se unifican en este corte.
+3. La transclusión `![[doc]]` es `composes`, distinguida de la composición declarada por `origin: "text"`; no se agrega una relación nueva.
+4. Alcance del escaneo: el cuerpo de todo documento salvo los especiales que ya se saltan las referencias declaradas (`RelationDoc`, `RelationTypeDoc`, anclas; `doc_contribution.py`). Un destino en otro store (`alias:doc`) queda fuera de este corte: el parser no lo expresa y se reporta como no resuelto.
+5. Lo no resuelto va con motivo propio en `EdgeIndex.unresolved_references`, como las referencias declaradas.
+
+Cierre: el `Done When` de la tarea (`edges-of` devuelve un enlace escrito a mano y `tests/store/test_edges_follow_the_contract.py` suma el caso).
