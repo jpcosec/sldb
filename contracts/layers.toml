@@ -1366,6 +1366,7 @@ paths = [
   "api/stores/document_field_hashes.py",
   "api/stores/include_losers.py",
   "api/stores/include_resolution.py",
+  "api/stores/prune_missing_includes.py",
   "api/stores/index_commit.py",
   "api/stores/index_refresh.py",
   "api/stores/unmoved_documents.py",

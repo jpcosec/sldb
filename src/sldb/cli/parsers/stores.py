@@ -8,7 +8,7 @@ def add_stores_group(s: argparse._SubParsersAction) -> None:
     sub = p.add_subparsers(dest="stores_command", required=True)
     _init(sub); _add(sub); _remove(sub); _check(sub); _update(sub); _reconcile(sub)
     add_semantic_parsers(sub); _list(sub); _migrate_hashes(sub)
-    _migrate_layout(sub); _declare(sub); _build(sub); _scaffold(sub); _install_package(sub); _init_hook_check(sub); add_merge_parsers(sub)
+    _migrate_layout(sub); _declare(sub); _build(sub); _scaffold(sub); _prune_missing(sub); _install_package(sub); _init_hook_check(sub); add_merge_parsers(sub)
 
 def _install_package(s):
     b = s.add_parser("install-package", help="Install a consumer package's declaration (models, predicates, notations, seeds) into the store; without --apply, report what would change.")
@@ -87,6 +87,12 @@ def _build(s):
     b.add_argument("--store", help="Store path")
     b.add_argument("--check", action="store_true", help="Rebuild a scratch copy of the sources and compare, writing nothing here")
     b.add_argument("--keep", metavar="DIR", help="With --check: build the copy in DIR (new or empty) and leave it there, pass or fail, for a later step to read (sldb selfdoc check) without a second build")
+    b.add_argument("--format", choices=("text", "json", "yaml"), default="text")
+
+def _prune_missing(s):
+    b = s.add_parser("prune-missing", help="Take the include.paths entries of .sldb/store.yaml whose file is gone out of the declaration; without --apply, report what would go.")
+    b.add_argument("--store", help="Store path")
+    b.add_argument("--apply", action="store_true", help="Write the declaration without them (default: report only)")
     b.add_argument("--format", choices=("text", "json", "yaml"), default="text")
 
 def _scaffold(s):

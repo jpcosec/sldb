@@ -14,6 +14,7 @@ import yaml
 
 from sldb.api import Seed
 from sldb.api import build_store as api_build_store
+from sldb.api import prune_missing_includes
 from sldb.api.stores.apply_declaration import undeclared
 from sldb.api.stores.declare_store import declare_store
 from sldb.api.stores.declared_includes import tracked_rows
@@ -242,6 +243,32 @@ def test_a_declared_file_that_is_gone_is_reported_not_raised(tmp_path, capsys):
     report = check_build(store, root, tmp_path / "scratch")
     assert report["ok"] is False and report["missing"] == ["gone.md"]
     assert report["integrity_exit"] == 0
+
+
+def test_prune_missing_takes_gone_paths_out_of_the_declaration_and_nothing_else(tmp_path, capsys):
+    """A file deleted outside sldb is in no index (`docs untrack` cannot find it), so only the
+    declaration names it: prune drops just that entry (and a rule left empty), report-only by
+    default, and a rebuilt store then reports no `missing`."""
+    store, root = _declared(tmp_path, capsys)
+    declaration = load_declaration(store)
+    declaration.include[0]["paths"].append("gone.md")
+    declaration.include.append({"model": "TaskDoc", "paths": [{"path": "also-gone.md", "name": "also-gone"}]})
+    declaration.include.append({"model": "TaskDoc", "glob": "drawer/*.md"})
+    save_declaration(store, declaration)
+    before = load_declaration(store)
+
+    assert prune_missing_includes(store) == {"pruned": ["also-gone.md", "gone.md"], "applied": False}
+    assert load_declaration(store) == before
+    capsys.readouterr()
+    assert cli_main(["stores", "prune-missing", "--store", str(store), "--format", "json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"pruned": ["also-gone.md", "gone.md"], "applied": False}
+
+    assert prune_missing_includes(store, apply=True) == {"pruned": ["also-gone.md", "gone.md"], "applied": True}
+    after = load_declaration(store)
+    assert after.include == [{"model": "TaskDoc", "paths": ["task.md"]}, {"model": "TaskDoc", "glob": "drawer/*.md"}]
+    assert after.models == before.models and after.links == before.links and after.predicates == before.predicates
+    assert prune_missing_includes(store, apply=True) == {"pruned": [], "applied": True}
+    assert api_build_store(store, apply=False)["missing"] == []
 
 
 def test_a_document_outside_the_project_does_not_break_the_declaration(tmp_path, capsys):

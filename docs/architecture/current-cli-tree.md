@@ -9,7 +9,7 @@ sldb
 ├── extract / render / validate
 ├── init / example
 ├── stores
-│   └── init / add / check / update / semantic-map / semantic-export / list / build / declare / merge-driver / migrate-hashes / migrate-layout / rebuild-index / reconcile / remove / scaffold / install-package
+│   └── init / add / check / update / semantic-map / semantic-export / list / build / declare / merge-driver / migrate-hashes / migrate-layout / rebuild-index / reconcile / remove / scaffold / prune-missing / install-package
 ├── models
 │   ├── add / update / list / show / validate / create / check / inherit / remove
 │   ├── metadata edit

@@ -131,6 +131,7 @@ from sldb.api.packages.package_declaration import PackageDeclaration
 from sldb.api.packages.package_model import PackageModel
 from sldb.api.packages.package_install_report import PackageInstallReport
 from sldb.api.stores.build_store import build_store
+from sldb.api.stores.prune_missing_includes import prune_missing_includes
 from sldb.api.stores.scaffold_report import ScaffoldReport
 from sldb.api.stores.scaffold_store import scaffold_store
 from sldb.api.stores.seed import Seed
@@ -211,7 +212,7 @@ __all__ = [
     "WherePredicateError", "apply_effects", "take_transition", "TakenTransition", "state_history_check", "edges_blocked", "edges_holding", "refuse_unknown_family", "rules_check", "rules_explain", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
     "StructuredNLDoc", "UnresolvedReference", "unresolved_references",
     "BatchReport", "ConflictError", "EdgeRejection", "SLDBStoreError", "SLDBValidationError", "RelationDoc", "doc_version", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",
-    "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store",
+    "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store", "prune_missing_includes",
     "install_package", "PackageDeclaration", "PackageModel", "PackageInstallReport",
     "ProjectGraph", "ProjectGraphConfig", "project_graph",
     "Referrer", "RewriteReport", "referrers", "rewrite_references",
