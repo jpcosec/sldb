@@ -6,7 +6,8 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 from sldb.api import evaluate_projection_view, list_projection_views, save_projection_view
-from sldb.cli.serve.notations_payloads import JsonDict, attempt, views_with_coverage
+from sldb.cli.serve.view_atom_coverage import views_with_coverage
+from sldb.cli.serve.notations_payloads import JsonDict, attempt
 from sldb.cli.serve.params import query_params
 from sldb.cli.serve.responses import read_json_body
 

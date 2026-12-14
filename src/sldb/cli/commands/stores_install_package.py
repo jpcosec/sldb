@@ -28,20 +28,21 @@ def install_package_command(args: Any) -> int:
     return 1 if report.seeds_conflicts else 0
 
 
+#: (label, report attribute) of each count the summary line reports.
+_COUNT_FIELDS = (
+    ("models added", "models_added"),
+    ("models present", "models_present"),
+    ("predicates added", "predicates_added"),
+    ("predicates present", "predicates_present"),
+    ("seeds added", "seeds_added"),
+    ("seeds updated", "seeds_updated"),
+    ("seeds present", "seeds_present"),
+    ("notations synced", "notations_synced"),
+)
+
+
 def _summary(report: Any) -> str:
     verb = "installed" if report.applied else "install pending"
-    counts = ", ".join(
-        f"{label}: {len(values)}"
-        for label, values in (
-            ("models added", report.models_added),
-            ("models present", report.models_present),
-            ("predicates added", report.predicates_added),
-            ("predicates present", report.predicates_present),
-            ("seeds added", report.seeds_added),
-            ("seeds updated", report.seeds_updated),
-            ("seeds present", report.seeds_present),
-            ("notations synced", report.notations_synced),
-        )
-    )
+    counts = ", ".join(f"{label}: {len(getattr(report, attr))}" for label, attr in _COUNT_FIELDS)
     conflicts = f"\nconflicts: {', '.join(report.seeds_conflicts)}" if report.seeds_conflicts else ""
     return f"{verb} {report.package}: {counts}{conflicts}"

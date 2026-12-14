@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import difflib
 import json
 import sys
 from pathlib import Path
@@ -9,6 +8,7 @@ from typing import Any
 import yaml
 
 from sldb.api.stores.store_context import get_store_context
+from sldb.cli.commands.compose_checks import check_composed, flag_error
 from sldb.cli.commands.links_all import batch_requested, recover_all
 from sldb.cli.utils import write_text
 from sldb.links import project_document, recover_links, resolve_document_input
@@ -54,44 +54,23 @@ class LinkCLI:
 
     def compose(self, args: Any) -> int:
         section = getattr(args, "section", None)
-        check = getattr(args, "check", False)
-        gen_header = getattr(args, "generated_header", False)
-        if check and (args.output == "-" or args.format != "markdown"):
-            print("docs compose --check requires -o <file> with --format markdown", file=sys.stderr)
-            return 2
-        if gen_header and args.format != "markdown":
-            print("docs compose --generated-header requires --format markdown", file=sys.stderr)
-            return 2
+        if (error := flag_error(args)) is not None:
+            return error
         sp, root = get_store_context(args.store)
         doc = resolve_document_input(args.doc, sp)
-        res = project_document(doc, sp, section=section, links_base=self._links_base(args, doc), generated_header=gen_header)
+        res = project_document(doc, sp, section=section, links_base=self._links_base(args, doc), generated_header=getattr(args, "generated_header", False))
         if res.get("missing_section"):
-            print(f"docs compose: no section {section!r} in {doc}", file=sys.stderr)
-            return 1
+            print(f"docs compose: no section {section!r} in {doc}", file=sys.stderr); return 1
+        return self._emit_composed(args, res)
+
+    def _emit_composed(self, args: Any, res: dict) -> int:
         if args.format != "markdown":
-            self._write_composed(args, res)
-            return 0 if not res["unresolved"] else 1
+            self._write_composed(args, res); return 0 if not res["unresolved"] else 1
         expected = res["markdown"] + "\n"
-        if check:
-            return self._check(args, expected, res)
+        if getattr(args, "check", False):
+            return check_composed(args, expected, res)
         write_text(args.output, expected)
         return 0 if not res["unresolved"] else 1
-
-    @staticmethod
-    def _check(args: Any, expected: str, res: dict) -> int:
-        out = Path(args.output)
-        if res["unresolved"]:
-            print(f"docs compose --check: unresolved transclusions: {', '.join(res['unresolved'])}", file=sys.stderr)
-            return 1
-        if not out.exists():
-            print(f"docs compose --check: {out} does not exist; the projected document differs", file=sys.stderr)
-            return 1
-        actual = out.read_text(encoding="utf-8")
-        if actual == expected:
-            return 0
-        print(f"docs compose --check: {out} differs from the composed document", file=sys.stderr)
-        sys.stderr.writelines(difflib.unified_diff(actual.splitlines(keepends=True), expected.splitlines(keepends=True), fromfile=str(out), tofile="composed"))
-        return 1
 
     @staticmethod
     def _links_base(args: Any, doc: Path) -> Path | None:

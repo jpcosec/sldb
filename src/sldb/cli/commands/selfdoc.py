@@ -42,12 +42,7 @@ class SelfdocCLI:
         if not source.is_relative_to(root):
             raise ValueError("Python source root must stay within the store project")
         if args.selfdoc_command == "python-scan":
-            records = PythonScanner().scan(source, args.package, include_modules=True)
-            selfdoc_python.print_python_records(source, root, records)
-            if getattr(args, "graph_output", None):  # scan only: write the graph, track nothing
-                graph, graph_output = selfdoc_python.python_graph(args, store, root, validate=False)
-                selfdoc_python.write_python_graph(graph, graph_output)
-            return 0
+            return selfdoc_python.scan_and_maybe_write_graph(args, store, root, source)
         records = PythonScanner().scan(source, args.package)
         report = self._sync_python_documents(args, root, records)
         return 0 if report.ok else 1

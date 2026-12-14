@@ -3,7 +3,6 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
 from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.health import health_payload
@@ -21,7 +20,7 @@ from sldb.cli.serve.ast_routes import dispatch_ast
 from sldb.cli.serve.fields_routes import dispatch_fields
 from sldb.cli.serve.project_graph_routes import dispatch_project_graph
 from sldb.cli.serve.render_routes import dispatch_render
-from sldb.cli.serve.responses import read_json_body, send_json, send_common_headers
+from sldb.cli.serve.responses import read_json_body
 from sldb.cli.serve.save_routes import save_request
 from sldb.cli.serve.schema import store_schema
 from sldb.cli.serve.sections_routes import dispatch_sections
@@ -34,31 +33,7 @@ from sldb.cli.serve.views_routes import dispatch_views
 from sldb.cli.serve.anchor_routes import dispatch_anchor
 from sldb.cli.serve.anchor_selection_routes import dispatch_anchor_resolve, dispatch_anchor_resolve_query
 from sldb.cli.serve.anchors_routes import dispatch_anchor_write, dispatch_anchors
-from sldb.store.documents_hash import new_operation as new_documents_hash_operation
 from sldb.store.export import export_semantic_payload
-from sldb.store.runtime_cache_signature import new_operation as new_runtime_operation
-
-
-def dispatch(
-    handler: BaseHTTPRequestHandler,
-    method: str,
-    store_path: Path,
-    project_root: Path,
-    pythonpath: str,
-) -> tuple[dict[str, Any], int]:
-    # Each HTTP request is one operation over the store, as each CLI command is: starting a
-    # fresh operation forces the runtime signature to re-sweep the document leaves and the
-    # roster cache to re-validate against the index, so a document added, changed or
-    # removed by another process since the last request is seen without restarting. Writes
-    # still open their own operation through the API, as before.
-    new_runtime_operation(store_path)
-    new_documents_hash_operation(store_path)
-    route = urlparse(handler.path).path
-    if method == "GET":
-        return dispatch_get(handler, route, store_path, project_root, pythonpath)
-    if method == "POST":
-        return dispatch_post(handler, route, store_path, project_root, pythonpath)
-    return {"ok": False, "error": "Method not allowed"}, 405
 
 
 def dispatch_get(
@@ -145,11 +120,3 @@ def dispatch_post(
     if route != "/save": return {"ok": False, "error": f"Unknown route: {route}"}, 404
     return save_request(read_json_body(handler), store_path, project_root, pythonpath)
 
-
-def handle_options(handler: BaseHTTPRequestHandler, cors: bool) -> None:
-    if not cors:
-        send_json(handler, 404, {"ok": False, "error": "CORS disabled"}, cors)
-        return
-    handler.send_response(204)
-    send_common_headers(handler, 0, cors)
-    handler.end_headers()

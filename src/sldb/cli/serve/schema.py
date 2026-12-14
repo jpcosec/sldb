@@ -50,6 +50,13 @@ def schema_model(entry: Any, pythonpath: str) -> dict[str, Any]:
         "id": entry.name,
         "model_ref": entry.model_ref,
         "fields": field_descriptors(model_type),
+        **_declared_metadata(model_type),
+    }
+
+
+def _declared_metadata(model_type: type) -> dict[str, Any]:
+    """The model-level dunders declared by the class (``StructuredNLDoc`` defaults when absent)."""
+    return {
         "containment": dunder(model_type, "__containment__", StructuredNLDoc.__containment__),
         "references": dunder(model_type, "__references__", StructuredNLDoc.__references__),
         "semantics": dunder(model_type, "__semantics__", StructuredNLDoc.__semantics__),

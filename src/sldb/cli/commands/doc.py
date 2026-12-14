@@ -51,15 +51,18 @@ class DocCLI:
     def update(self, args: Any) -> int:
         sp, root = get_store_context(args.store)
         m_entry, _m_idx, doc = find_doc(sp, root, load_store_index(sp), args.doc)
-        payload = self._parse_payload(args.payload)
-        if getattr(args, "merge", False):
-            # First level only: the given keys replace theirs whole; the rest of the
-            # current payload is kept, then saved with the usual validation and rules.
-            current = runtime_document(sp, args.pythonpath, f"{m_entry.name}/{doc.name}").payload
-            payload = {**current, **payload}
+        payload = self._merged_payload(args, sp, m_entry, doc, self._parse_payload(args.payload))
         save_document_payload(sp, m_entry.name, doc.name, payload, args.pythonpath)
         emit({"updated": doc.name, "model": m_entry.name, "path": doc.path}, getattr(args, "format", "text"), f"Updated '{doc.name}'")
         return 0
+
+    def _merged_payload(self, args: Any, sp: Any, m_entry: Any, doc: Any, payload: dict[str, Any]) -> dict[str, Any]:
+        """With `--merge`, first level only: the given keys replace theirs whole; the rest of the
+        current payload is kept, then saved with the usual validation and rules."""
+        if not getattr(args, "merge", False):
+            return payload
+        current = runtime_document(sp, args.pythonpath, f"{m_entry.name}/{doc.name}").payload
+        return {**current, **payload}
 
     def untrack(self, args: Any) -> int:
         untracked = untrack_document(args.store, args.doc, args.pythonpath)

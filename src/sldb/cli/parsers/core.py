@@ -12,19 +12,28 @@ from .selfdoc import add_selfdoc_commands
 from .hidden import add_hidden_compat_commands
 
 def build_parser(extensions=None) -> argparse.ArgumentParser:
+    p = _root_parser()
+    s = p.add_subparsers(dest="command", required=True)
+    _add_commands(s)
+    _apply_extensions(s, extensions)
+    return p
+
+
+def _root_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="sldb", description="SLDB: structured Markdown models plus an optional store.",
         formatter_class=argparse.RawTextHelpFormatter,
     )
     p.add_argument("--version", action=_VersionAction, help="print the version and the git revision, then exit")
-    s = p.add_subparsers(dest="command", required=True)
-    _add_commands(s)
+    return p
+
+
+def _apply_extensions(s: argparse._SubParsersAction, extensions) -> None:
+    """The CLI extension point (`sldb --extension`): the registry's verbs join the parser so
+    `--help` lists them and their own arguments parse."""
     if extensions:
-        # The CLI extension point (`sldb --extension`): the registry's verbs
-        # join the parser so `--help` lists them and their own arguments parse.
         from sldb.cli.extension import coerce_registry
         coerce_registry(extensions).apply(s)
-    return p
 
 
 class _VersionAction(argparse.Action):

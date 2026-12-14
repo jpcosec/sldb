@@ -1,12 +1,13 @@
 from __future__ import annotations
 import argparse
 from sldb.cli.parsers.stores_merge import add_merge_parsers
+from sldb.cli.parsers.stores_semantic import add_semantic_parsers
 
 def add_stores_group(s: argparse._SubParsersAction) -> None:
     p = s.add_parser("stores", help="Store lifecycle and federation.")
     sub = p.add_subparsers(dest="stores_command", required=True)
     _init(sub); _add(sub); _remove(sub); _check(sub); _update(sub); _reconcile(sub)
-    _semantic_map(sub); _semantic_export(sub); _list(sub); _migrate_hashes(sub)
+    add_semantic_parsers(sub); _list(sub); _migrate_hashes(sub)
     _migrate_layout(sub); _declare(sub); _build(sub); _scaffold(sub); _install_package(sub); _init_hook_check(sub); add_merge_parsers(sub)
 
 def _install_package(s):
@@ -70,21 +71,6 @@ def _reconcile(s):
     r.add_argument("--catalog", help="Catalog store path; defaults to ~/.sldb")
     r.add_argument("--apply", action="store_true", help="Replace catalog entries with discovered stores")
     r.add_argument("--format", choices=("text", "json", "yaml"), default="text")
-
-def _semantic_map(s):
-    m = s.add_parser("semantic-map", help="Map equivalent semantic concepts.")
-    m.add_argument("concept_a", help="First concept")
-    m.add_argument("concept_b", help="Second concept")
-    m.add_argument("--store", help="Store path")
-
-def _semantic_export(s):
-    e = s.add_parser("semantic-export", help="Export semantic payloads.")
-    e.add_argument("--store", help="Store path")
-    e.add_argument("--pythonpath", help="Project path")
-    e.add_argument("--format", choices=("sldb",), default="sldb", help="Payload contract: sldb_kgdb_semantic_export v1")
-    e.add_argument("--encoding", choices=("json", "yaml"), default="json")
-    e.add_argument("--output", "-o", default="-", help="Output path or -")
-    e.add_argument("--rebuild", action="store_true", help="Refresh semantic and section indexes")
 
 def _list(s):
     l = s.add_parser("list", help="List federated stores.")

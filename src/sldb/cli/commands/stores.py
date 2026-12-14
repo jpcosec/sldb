@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -112,16 +111,9 @@ def _install_package(args: Any) -> int:
 
 
 def _init_hook_check(args: Any) -> int:
-    """`sldb stores init-hook-check`: what the pre-commit hook installed by `stores init` runs.
+    from sldb.cli.commands.stores_init_hook_check import init_hook_check_command
 
-    1 (and the refusal on stderr) when a staged tracked document changed without sldb; 0 otherwise."""
-    from sldb.api.stores.staged_hand_edits import hand_edit_message, staged_hand_edits
-
-    edited = staged_hand_edits(Path(args.store).resolve() if args.store else Path.cwd() / ".sldb")
-    if edited:
-        print(hand_edit_message(edited), file=sys.stderr)
-        return 1
-    return 0
+    return init_hook_check_command(args)
 
 
 def _merge(args: Any) -> int:

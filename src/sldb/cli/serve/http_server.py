@@ -16,7 +16,7 @@ from typing import Any
 from sldb.api.stores.store_context import get_store_context
 from sldb.cli.serve.auth import is_authorized
 from sldb.cli.serve.responses import send_json
-from sldb.cli.serve.routes import dispatch, handle_options
+from sldb.cli.serve.dispatch_entry import dispatch, handle_options
 
 
 def build_handler(store_arg: str | None, pythonpath: str | None, cors: bool, token: str | None = None) -> type[BaseHTTPRequestHandler]:

@@ -24,15 +24,17 @@ def _query(s):
 def _cruds(s):
     cmds = [("create", "Create"), ("update", "Update"), ("remove", "Remove"), ("append", "Append")]
     for n, h in cmds:
-        cmd = s.add_parser(n, help=h)
-        cmd.add_argument("target", help="docs/<Doc>/<field> or docs/<Model>/<Doc>/<field>")
-        if n != "remove":
-            cmd.add_argument("value", help="Inline YAML/JSON value")
-        cmd.add_argument("--store", help="Store path")
-        cmd.add_argument("--pythonpath", help="Project path")
-        if n in ("update", "append"):
-            cmd.add_argument("--string", action="store_true", help="Take the value as literal text, without JSON/YAML parsing")
-            cmd.add_argument("--format", choices=("text", "json", "yaml"), default="text")
+        _crud_arguments(s.add_parser(n, help=h), n)
+
+def _crud_arguments(cmd, n):
+    cmd.add_argument("target", help="docs/<Doc>/<field> or docs/<Model>/<Doc>/<field>")
+    if n != "remove":
+        cmd.add_argument("value", help="Inline YAML/JSON value")
+    cmd.add_argument("--store", help="Store path")
+    cmd.add_argument("--pythonpath", help="Project path")
+    if n in ("update", "append"):
+        cmd.add_argument("--string", action="store_true", help="Take the value as literal text, without JSON/YAML parsing")
+        cmd.add_argument("--format", choices=("text", "json", "yaml"), default="text")
 
 def _clean(s):
     c = s.add_parser("clean", help="Clean a list field.")

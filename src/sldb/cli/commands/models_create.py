@@ -21,22 +21,33 @@ _PLAIN = ("family", "authority")
 
 class ModelsCreateCLI:
     def create(self, args: Any) -> int:
-        spec = yaml.safe_load(Path(args.fields).read_text(encoding="utf-8")) or {}
-        fields = spec.get("fields", spec if isinstance(spec, list) else [])
-        if not isinstance(fields, list) or not fields:
-            raise SystemExit("Field spec must define a non-empty 'fields' list.")
-        spec = spec if isinstance(spec, dict) else {}
-        base = spec.get("base")
-        declaration = ModelDeclaration(
-            name=spec.get("name", args.name), fields=fields, template=Path(args.template).read_text(encoding="utf-8"),
-            base=None if base in (None, "StructuredNLDoc") else base, **{name: _value(name, spec, args) for name in _ATTRIBUTES})
-        content = render_model_module(declaration, getattr(args, "store", None), getattr(args, "pythonpath", None))
-        if args.stdout:
-            print(content, end="")
-            return 0
-        write_text(args.output, content)
-        print(f"Wrote {args.output}")
+        spec, fields = _field_spec(args)
+        content = render_model_module(_declaration(args, spec, fields), getattr(args, "store", None), getattr(args, "pythonpath", None))
+        return _emit(args, content)
+
+
+def _field_spec(args: Any) -> tuple[dict[str, Any], list]:
+    spec = yaml.safe_load(Path(args.fields).read_text(encoding="utf-8")) or {}
+    fields = spec.get("fields", spec if isinstance(spec, list) else [])
+    if not isinstance(fields, list) or not fields:
+        raise SystemExit("Field spec must define a non-empty 'fields' list.")
+    return (spec if isinstance(spec, dict) else {}), fields
+
+
+def _declaration(args: Any, spec: dict[str, Any], fields: list) -> ModelDeclaration:
+    base = spec.get("base")
+    return ModelDeclaration(
+        name=spec.get("name", args.name), fields=fields, template=Path(args.template).read_text(encoding="utf-8"),
+        base=None if base in (None, "StructuredNLDoc") else base, **{name: _value(name, spec, args) for name in _ATTRIBUTES})
+
+
+def _emit(args: Any, content: str) -> int:
+    if args.stdout:
+        print(content, end="")
         return 0
+    write_text(args.output, content)
+    print(f"Wrote {args.output}")
+    return 0
 
 
 def _value(name: str, spec: dict[str, Any], args: Any) -> Any:
