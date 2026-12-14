@@ -51,12 +51,12 @@ def _relation_links(docs: dict, node_refs: list[str], links: tuple, wanted: set[
 REFERENCES_RELATION = "references"
 
 
-def _reference_links(reference_edges: list[tuple[str, str, str]], by_relation: dict, palette, drawn: set[tuple[str, str, str]]) -> list:
-    """One link per declared-reference edge, when the notation declares a link for `references`.
+def _reference_links(reference_edges: list[tuple[str, str, str]], by_relation: dict, wildcard: dict | None, palette, drawn: set[tuple[str, str, str]]) -> list:
+    """One link per declared-reference edge, when the notation declares a link for `references` or the wildcard `*`.
 
     `reference_edges` are `(source, target, field)` plain refs from the edge index; an edge a
     RelationDoc already drew (same endpoints and relation) is not drawn twice."""
-    link = by_relation.get(REFERENCES_RELATION)
+    link = by_relation.get(REFERENCES_RELATION) or wildcard
     if link is None:
         return []
     out: list[dict[str, Any]] = []
@@ -84,13 +84,13 @@ def collect_links(docs: dict, node_refs: list[str], links: list[dict], relation_
     wanted = set(relation_refs) if relation_refs is not None else None
     relation_links = _relation_links(docs, node_refs, (by_relation, wildcard), wanted, notation_ref, palette, skipped)
     out.extend(relation_links)
-    out.extend(_undeclared_reference_links(wanted, reference_edges, by_relation, palette, relation_links))
+    out.extend(_undeclared_reference_links(wanted, reference_edges, by_relation, wildcard, palette, relation_links))
     return out, skipped
 
 
-def _undeclared_reference_links(wanted, reference_edges, by_relation, palette, relation_links) -> list:
+def _undeclared_reference_links(wanted, reference_edges, by_relation, wildcard, palette, relation_links) -> list:
     """Los enlaces de referencias declaradas, salvo que la vista pidió relaciones puntuales."""
     if wanted is not None or not reference_edges:
         return []
     drawn = {(l["source"], l["target"], l["relation"]) for l in relation_links}
-    return _reference_links(reference_edges, by_relation, palette, drawn)
+    return _reference_links(reference_edges, by_relation, wildcard, palette, drawn)

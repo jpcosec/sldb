@@ -120,6 +120,25 @@ def test_la_vista_resuelta_incluye_la_arista_del_campo_de_referencia_con_su_link
     ] == [("Holder:h1", "Target:t1", "references", "LinkDoc:refs-view.about", None)]
 
 
+def test_con_comodin_la_arista_de_referencia_recibe_el_estilo_del_link(tmp_path: Path) -> None:
+    (tmp_path / f"{MODULE}.py").write_text(MODELS, encoding="utf-8")
+    sys.path.insert(0, str(tmp_path))
+    try:
+        other = World(tmp_path, link_relation="*")
+        result = api.evaluate_projection_view(other.store, other.view(), pythonpath=other.py)
+    finally:
+        sys.path.remove(str(tmp_path))
+        sys.modules.pop(MODULE, None)
+    edge = _ref_edge(result)
+    [look] = [
+        style for e, style in zip(result["edges"], result["notation"]["edges"], strict=True)
+        if (e["source"], e["target"], e["relation_type"]) == (edge["source"], edge["target"], edge["relation_type"])
+    ]
+    assert look is not None, result["notation"]
+    assert look["link"] == "LinkDoc:refs-view.about"
+    assert look["line"] == "dotted"
+
+
 def test_sin_link_para_references_la_arista_de_referencia_no_se_dibuja(tmp_path: Path) -> None:
     (tmp_path / f"{MODULE}.py").write_text(MODELS, encoding="utf-8")
     sys.path.insert(0, str(tmp_path))

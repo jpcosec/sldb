@@ -5,6 +5,9 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 ## Unreleased
 
 - `sldb notations validate <nombre>` sin `--store` encuentra las `NotationDoc`/`PaletteDoc` del `.sldb` del proyecto (el descubierto desde el directorio actual, igual que `notations list`) y las valida; antes respondía «unknown notation, palette or spec» para notaciones que solo viven en el store.
+- En una vista de proyección, las aristas de referencia declarada (`references`) reciben el estilo del LinkDoc de la notación también cuando ese link usa el comodín `*` (antes solo con un link explícito para `references` salían con estilo; con `*` salían `None`). Test: `tests/notations/test_view_reference_edges.py::test_con_comodin_la_arista_de_referencia_recibe_el_estilo_del_link`.
+
+- `sldb notations view --projection` (y `list`, `sync`, `resolve`, `validate`) sin `--store` usa el `.sldb` del proyecto: ya no crea `core/index.sqlite` en el directorio actual ni se bloquea a sí mismo con «database is locked».
 
 - `sldb notations view --projection` (y `list`, `sync`, `resolve`, `validate`) sin `--store` usa el `.sldb` del proyecto: ya no crea `core/index.sqlite` en el directorio actual ni se bloquea a sí mismo con «database is locked».
 - `sldb.api.export_static_site` acepta una composición como portada (`cover_document=REF`, o un `cover_view` que no nombra una vista sino ese documento): las `categories` del documento dan el índice por categoría y cada ítem (`ref`/`document`/`export_id`, o `model`+`name`/`id`, o `id`/`name`/`key`) su página, sin declarar el catálogo dos veces. Nuevo `item_renderer`: callable que recibe el documento (payload más `export_id`/`model`/`name`, también por atributo) y devuelve el HTML/SVG que se incrusta en su página; sin él, la página queda con la ficha y el JSON como antes. Tests: `tests/api/test_static_site_export.py`.

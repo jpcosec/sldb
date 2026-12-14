@@ -12,6 +12,7 @@ from sldb.api.notations.node_view import node_view, pick_glyph
 from sldb.api.notations.notation_context import notation_context
 from sldb.api.notations.store_docs import load_docs
 from sldb.api.notations.view_links import REFERENCES_RELATION, collect_links
+from sldb.notations.notation import ANY_RELATION
 
 def _plain(ref: str) -> str:
     """The `Model:name` of an edge-index document id; anything else stays as it is."""
@@ -21,9 +22,10 @@ def _plain(ref: str) -> str:
 def _reference_edges(store_path: Path, node_refs: list[str], links: list) -> list[tuple[str, str, str]]:
     """`(source, target, field)` declared-reference edges of the edge index inside the view.
 
-    Only read when the notation declares a link for `references`: those edges are the ones a
-    field the model declared in `__references__` contributes (they carry the field name)."""
-    if not any(link["payload"].get("relation") == REFERENCES_RELATION for link in links):
+    Only read when the notation declares a link for `references` or the wildcard `*`: those
+    edges are the ones a field the model declared in `__references__` contributes (they carry
+    the field name)."""
+    if not any(link["payload"].get("relation") in (REFERENCES_RELATION, ANY_RELATION) for link in links):
         return []
     import sldb.api as api
 
