@@ -1,5 +1,6 @@
 from __future__ import annotations
 import argparse
+from sldb.cli.parsers.stores_declaration import add_declaration_parsers
 from sldb.cli.parsers.stores_merge import add_merge_parsers
 from sldb.cli.parsers.stores_semantic import add_semantic_parsers
 
@@ -8,14 +9,7 @@ def add_stores_group(s: argparse._SubParsersAction) -> None:
     sub = p.add_subparsers(dest="stores_command", required=True)
     _init(sub); _add(sub); _remove(sub); _check(sub); _update(sub); _reconcile(sub)
     add_semantic_parsers(sub); _list(sub); _migrate_hashes(sub)
-    _migrate_layout(sub); _declare(sub); _build(sub); _scaffold(sub); _prune_missing(sub); _install_package(sub); _init_hook_check(sub); add_merge_parsers(sub)
-
-def _install_package(s):
-    b = s.add_parser("install-package", help="Install a consumer package's declaration (models, predicates, notations, seeds) into the store; without --apply, report what would change.")
-    b.add_argument("package", help="Installed `sldb.plugins` package name, a module:function spec, or a YAML/JSON declaration file")
-    b.add_argument("--store", help="Store path (its project root or .sldb directory); created when absent and --apply")
-    b.add_argument("--apply", action="store_true", help="Write the install (default: report only)")
-    b.add_argument("--format", choices=("text", "json", "yaml"), default="text")
+    _migrate_layout(sub); add_declaration_parsers(sub); _init_hook_check(sub); add_merge_parsers(sub)
 
 def _init_hook_check(s):
     # Hidden on purpose: only the pre-commit hook installed by `stores init` calls this.
@@ -77,26 +71,3 @@ def _list(s):
     l.add_argument("--store", help="Store path")
     l.add_argument("--format", choices=("text", "json", "yaml"), default="text")
 
-def _declare(s):
-    d = s.add_parser("declare", help="Print the store.yaml declaration the current index implies.")
-    d.add_argument("--store", help="Store path")
-    d.add_argument("--write", action="store_true", help="Write it to .sldb/store.yaml")
-
-def _build(s):
-    b = s.add_parser("build", help="Rebuild the store from .sldb/store.yaml, the tracked Markdown and the models.")
-    b.add_argument("--store", help="Store path")
-    b.add_argument("--check", action="store_true", help="Rebuild a scratch copy of the sources and compare, writing nothing here")
-    b.add_argument("--keep", metavar="DIR", help="With --check: build the copy in DIR (new or empty) and leave it there, pass or fail, for a later step to read (sldb selfdoc check) without a second build")
-    b.add_argument("--format", choices=("text", "json", "yaml"), default="text")
-
-def _prune_missing(s):
-    b = s.add_parser("prune-missing", help="Take the include.paths entries of .sldb/store.yaml whose file is gone out of the declaration; without --apply, report what would go.")
-    b.add_argument("--store", help="Store path")
-    b.add_argument("--apply", action="store_true", help="Write the declaration without them (default: report only)")
-    b.add_argument("--format", choices=("text", "json", "yaml"), default="text")
-
-def _scaffold(s):
-    b = s.add_parser("scaffold", help="Create the folders and seed files .sldb/store.yaml declares; without --apply, report what is pending.")
-    b.add_argument("--store", help="Store path")
-    b.add_argument("--apply", action="store_true", help="Write them (default: report only)")
-    b.add_argument("--format", choices=("text", "json", "yaml"), default="text")
