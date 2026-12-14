@@ -2622,7 +2622,6 @@ include:
   - desk/tasks/task-render-y-fields-de-sldb-sin-fricciones-none-en-rev-y-optrev-tablas-vacias-dict-de-basemodel-y-rutas.md
   - desk/tasks/task-agregar-un-campo-con-default-a-un-modelo-no-invalida-los-documentos-existentes-y-fields-update-los-p.md
   - desk/tasks/task-la-puerta-identidad-de-tools-check-sh-clasifica-workbench-demo-store-demo-del-workbench-de-surface-e.md
-  - desk/tasks/task-subscriptiondoc-y-filtro-por-suscripcion-del-stream-de-eventos-fase-2.md
   - desk/tasks/task-sldb-serve-expone-get-events-y-events-stream-con-sse-fase-3.md
   - desk/tasks/task-una-ruta-de-include-paths-cuyo-archivo-se-borro-sale-del-store-yaml-con-una-operacion-de-sldb.md
   - desk/tasks/task-sldb-sirve-las-24-primitivas-del-catalogo-por-fastmcp-con-code-mode.md
