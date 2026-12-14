@@ -69,7 +69,11 @@ def save_shard(path: Path, value: Any, file_state: tuple[int, int] | None = None
 
 
 def delete_shard(path: Path) -> None:
+    """Drop the shard's row and, in a pre-SQLite store where the shard is still the YAML
+    file at `path`, the file too: `stores rebuild-index` reads a legacy roster from those
+    files, so one left behind resurrects the document it named."""
     key = index_db.key_of(path)
     if key is not None:
         index_db.delete(key)
     _SHARDS.pop(str(path), None)
+    path.unlink(missing_ok=True)

@@ -88,6 +88,30 @@ def test_opening_a_built_legacy_store_again_builds_nothing(tmp_path: Path):
     assert index_db.generation(store) == generation
 
 
+def test_untrack_removes_the_legacy_shard_file_and_rebuild_index_does_not_resurrect_it(tmp_path: Path):
+    """`docs untrack` takes the document's shard with it even when the shard is still the
+    YAML file of a pre-SQLite store: `stores rebuild-index` reads its roster from those
+    files, so a file left behind resurrects the document (and, once its Markdown is gone,
+    reports it `store/missing`)."""
+    from sldb.api.stores.rebuild_index import rebuild_index
+    from sldb.cli import main as cli_main
+    from sldb.store.layout import documents_shard_path
+
+    store, root, _ = _legacy_store(tmp_path)
+    open_store(str(store))  # builds the SQLite index from the YAML shards; the files stay
+    shard = documents_shard_path(store, "Note", "note-1")
+    assert shard.is_file()
+
+    assert cli_main(["docs", "untrack", "note-1", "--store", str(store), "--pythonpath", str(root)]) == 0
+    assert not shard.is_file()
+    (root / "note-1.md").unlink()  # retired for good once untracked
+
+    rebuild_index(store)
+
+    assert "note-1" not in {doc.name for doc in _documents(root, store)}
+    assert cli_main(["stores", "check", "--store", str(store), "--pythonpath", str(root)]) == 0
+
+
 def test_legacy_documents_are_readable_with_hashes_from_the_markdown(tmp_path: Path):
     store, root, before = _legacy_store(tmp_path)
 
