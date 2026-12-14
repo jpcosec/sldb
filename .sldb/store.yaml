@@ -2625,6 +2625,7 @@ include:
   - desk/tasks/task-sldb-api-events-deriva-el-stream-de-eventos-de-escritura-con-cursor-fase-1.md
   - desk/tasks/task-subscriptiondoc-y-filtro-por-suscripcion-del-stream-de-eventos-fase-2.md
   - desk/tasks/task-sldb-serve-expone-get-events-y-events-stream-con-sse-fase-3.md
+  - desk/tasks/task-una-ruta-de-include-paths-cuyo-archivo-se-borro-sale-del-store-yaml-con-una-operacion-de-sldb.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
@@ -2649,6 +2650,9 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-stores-build-del-store-de-sldb-tarda-41-minutos-aunque-materializar-simbolos-ya-es-lineal.md
 graph_backend: networkx
 policy: {}
 seeds:
