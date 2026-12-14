@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 from sldb.api import (
@@ -14,9 +15,15 @@ from sldb.api import (
     sync_palette,
 )
 from sldb.api.notations.notation_listing import list_notations
+from sldb.api.stores.open_store import open_store
 from sldb.cli.commands.notations_from_graph import from_graph
 from sldb.cli.commands.notations_spec_sync import is_spec_sync, spec_sync
 from sldb.cli.commands.notations_validate import validate
+
+
+def _store_of(args: Any) -> Path:
+    """The `.sldb` directory `--store` names, or the one discovered from the working directory."""
+    return open_store(args.store or None, mode="readonly").store_path
 
 
 class NotationsCLI:
@@ -33,7 +40,7 @@ class NotationsCLI:
         return 0
 
     def _list(self, args: Any) -> int:
-        store_path = args.store or "."
+        store_path = _store_of(args)
         if args.views:
             return self._dump(list_projection_views(store_path, args.pythonpath))
         return self._dump(list_notations(store_path, args.pythonpath))
@@ -43,7 +50,7 @@ class NotationsCLI:
         return spec_sync(args) if is_spec_sync(args) else self._sync_notation(args)
 
     def _sync_notation(self, args: Any) -> int:
-        store_path = args.store or "."
+        store_path = _store_of(args)
         if not args.notation and not args.palette:
             raise SystemExit("Specify --spec, --catalog, --notation <name|path> or --palette <name|path> to sync")
         reports = []
@@ -54,12 +61,12 @@ class NotationsCLI:
         return self._dump(reports[0] if len(reports) == 1 else {"reports": reports})
 
     def _view(self, args: Any) -> int:
-        store_path = args.store or "."
+        store_path = _store_of(args)
         resolver = evaluate_projection_view if args.projection else resolve_view
         return self._dump(resolver(store_path, args.spec, pythonpath=args.pythonpath))
 
     def _resolve(self, args: Any) -> int:
-        store_path = args.store or "."
+        store_path = _store_of(args)
         result = resolve_documents(store_path, args.notation, args.docs, relation_refs=args.relations, pythonpath=args.pythonpath)
         return self._dump(result)
 
