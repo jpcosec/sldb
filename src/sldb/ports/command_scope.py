@@ -1,5 +1,6 @@
 """One command of a long-lived process (the resident, `sldb.resident`), for the checks a read
-repeats against the files on disk.
+repeats against the files on disk. Pure in-process state (stdlib only, it knows nothing of
+sldb), so it lives in the lowest layer (`ports`) and every layer above can use it directly.
 
 A read of the edge index compares every tracked file's stat with its shard (`live_stale`), on
 every call: a command that reads the index five times stats every file five times. Inside a

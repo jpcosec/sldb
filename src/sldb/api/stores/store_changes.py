@@ -19,7 +19,7 @@ from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.read_store import read_store
 from sldb.api.stores.resolve_indexed_document import indexed_model_bases
 from sldb.api.stores.store_check import derived_prefixes
-from sldb.core.command_scope import command_scope
+from sldb.ports.command_scope import command_scope
 from sldb.store.diagnostics import diagnose_store
 from sldb.store.diagnostics_models.diagnosis_note import DiagnosisNote
 from sldb.store.edge_index.compose import compose_edge_index

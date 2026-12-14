@@ -15,7 +15,7 @@ import pytest
 
 from sldb import api
 from sldb.api.edges.edge_reading import model_type_of
-from sldb.core.command_scope import command_scope
+from sldb.ports.command_scope import command_scope
 from sldb.core.exceptions import SLDBModelError
 from sldb.store import documents_hash
 from sldb.store.edge_index.compose import compose_edge_index, compose_from_scratch, invalidate_composed_edge_indexes

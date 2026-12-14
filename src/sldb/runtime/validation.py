@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import get_args, Any, Literal
 from sldb.core.ast import AST_Handler
-from sldb.core.command_scope import memo
+from sldb.ports.command_scope import memo
 from sldb.core.renderer_engine.config import get_config
 from sldb.core.data_extractor import DataExtractor
 from sldb.core.renderer import SLDBRenderer
@@ -56,7 +56,7 @@ class Validator:
         return isinstance(value, str) and value.strip() == "null" and field is not None and type(None) in get_args(field.annotation)
 
     def render(self, data: dict[str, Any], ref_root: Path | None = None) -> str:
-        """The model's Markdown for `data`. Inside a command scope (`sldb.core.command_scope`)
+        """The model's Markdown for `data`. Inside a command scope (`sldb.ports.command_scope`)
         the same payload of the same model is rendered once per command (a write renders its
         document to check it, then again to check its round trip); a render that reads other
         files (`ref_root`) is never kept."""

@@ -5,7 +5,7 @@ import sys
 from functools import partial
 from pathlib import Path
 
-from sldb.core.exceptions import SLDBModelError
+from sldb.store.exceptions import SLDBModelError
 from sldb.store.query_engine.accepted_load import load_accepted
 from sldb.store.codec import StoreCodec, default_codec
 from sldb.store.layout import project_root, store_exists

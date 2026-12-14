@@ -16,7 +16,7 @@ from typing import Any, Callable
 
 
 def run_command(entry: Callable[[], Any], header: dict, fds: list[int]) -> int:
-    from sldb.core.command_scope import command_scope
+    from sldb.ports.command_scope import command_scope
 
     saved = _enter(header, fds)
     try:

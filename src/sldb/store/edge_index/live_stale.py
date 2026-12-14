@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
-from sldb.core.command_scope import remembered
+from sldb.ports.command_scope import remembered
 from sldb.store import documents_hash
 from sldb.store.edge_index.file_probe import FileProbe
 from sldb.store.edge_index.node_ids import doc_node_id
@@ -71,7 +71,7 @@ def _doc_fact(model: str, shard: DocEdges, path: str, indexed: tuple[str, int, i
 
 def stale_of_facts(store_path: Path, facts: list[dict[str, Any]], model_type_of: ModelTypeOf | None) -> list[str]:
     """`live_stale` over facts: the files' stats now, and the models' contracts now; inside a
-    command scope (`sldb.core.command_scope`), once per command and index generation."""
+    command scope (`sldb.ports.command_scope`), once per command and index generation."""
     from sldb.store.io import index_db
 
     key = (str(store_path), id(facts), model_type_of, index_db.generation(store_path))

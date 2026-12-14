@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable
 
-from sldb.core.command_scope import memo, remembered
+from sldb.ports.command_scope import memo, remembered
 from sldb.store.io.index_schema import SCHEMA_VERSION, db_of, db_path_of, next_rev
 
 
@@ -37,7 +37,7 @@ def mark_built(store_path: Path) -> None:
 
 def has_store(store_path: Path) -> bool:
     """Whether the index holds a store root for this store (`store_exists`, without a file).
-    Inside a command scope (`sldb.core.command_scope`) a store found once is not asked again."""
+    Inside a command scope (`sldb.ports.command_scope`) a store found once is not asked again."""
     return remembered("has_store", str(store_path), lambda: _has_store(store_path), keep=bool)
 
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable
 
-from sldb.core.command_scope import current
+from sldb.ports.command_scope import current
 from sldb.store.edge_index.compose_lock import compose_lock
 from sldb.store.edge_index.composed_reading import read_from_disk, save_to_disk, with_live_stale
 from sldb.store.edge_index import doc_anchor_states as anchors
