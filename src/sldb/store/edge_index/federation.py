@@ -15,12 +15,12 @@ _QUALIFIED_KINDS = ("sldb://document/", "sldb://section/")
 def federated_stores(store_path: Path, include_linked: bool) -> list[tuple[Path, str | None]]:
     """(store path, link name) of the store itself (name None) and, breadth first and once
     each, of every store reachable through links."""
-    from sldb.store.query import _linked_stores
+    from sldb.store.federated_documents import linked_stores
 
     found: list[tuple[Path, str | None]] = [(store_path.resolve(), None)]
     for current, _ in found if include_linked else []:
         known = {path for path, _ in found}
-        found += [(path, name) for path, name in _linked_stores(current) if path not in known]
+        found += [(path, name) for path, name in linked_stores(current) if path not in known]
     return found
 
 

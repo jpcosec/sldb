@@ -17,18 +17,26 @@ def _work_tree(current: Path) -> tuple[Path, Path | None] | None:
         if marker.is_dir():
             return directory, None
         if marker.is_file():
-            text = marker.read_text(encoding="utf-8", errors="replace").strip()
-            if not text.startswith("gitdir:"):
-                return directory, None
-            gitdir = Path(text.split(":", 1)[1].strip())
-            gitdir = gitdir if gitdir.is_absolute() else (directory / gitdir)
-            commondir = gitdir / "commondir"
-            if not commondir.is_file():
-                return directory, None  # a submodule, not a linked work tree
-            common = Path(commondir.read_text(encoding="utf-8").strip())
-            common = common if common.is_absolute() else (gitdir / common)
-            return directory, common.resolve().parent
+            return directory, _linked_main_root(marker, directory)
     return None
+
+
+def _linked_main_root(marker: Path, directory: Path) -> Path | None:
+    """The main checkout root of the linked work tree `marker` names, or None for a plain
+    `.git` file or a submodule (whose `gitdir` has no `commondir`)."""
+    text = marker.read_text(encoding="utf-8", errors="replace").strip()
+    if not text.startswith("gitdir:"):
+        return None
+    gitdir = _under(Path(text.split(":", 1)[1].strip()), directory)
+    commondir = gitdir / "commondir"
+    if not commondir.is_file():
+        return None
+    common = _under(Path(commondir.read_text(encoding="utf-8").strip()), gitdir)
+    return common.resolve().parent
+
+
+def _under(path: Path, base: Path) -> Path:
+    return path if path.is_absolute() else (base / path)
 
 
 def find_local_store(start: Path | None = None) -> Path | None:
@@ -65,15 +73,25 @@ def ancestor_stores(start: Path | None = None) -> list[Path]:
     if tree is None:
         return [candidate for directory in chain if store_exists(candidate := directory / ".sldb")]
     toplevel, main_root = tree
-    stores: list[Path] = []
+    stores = _stores_within(chain, toplevel)
+    _append_main_store(stores, toplevel, main_root)
+    return stores
+
+
+def _stores_within(chain: list[Path], toplevel: Path) -> list[Path]:
+    stores = []
     for directory in chain:
         candidate = directory / ".sldb"
         if store_exists(candidate):
             stores.append(candidate)
         if directory == toplevel:
             break
-    if main_root is not None and main_root != toplevel:
-        candidate = main_root / ".sldb"
-        if candidate not in stores and store_exists(candidate):
-            stores.append(candidate)
     return stores
+
+
+def _append_main_store(stores: list[Path], toplevel: Path, main_root: Path | None) -> None:
+    if main_root is None or main_root == toplevel:
+        return
+    candidate = main_root / ".sldb"
+    if candidate not in stores and store_exists(candidate):
+        stores.append(candidate)

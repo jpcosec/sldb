@@ -4,24 +4,20 @@ names inherit through `base_models`), and cardinality holds.
 
 Each violation is data (`EdgeViolation`: `code` —`types`, `cardinality` or `condition`—, the
 edge or node it is about, and the human `message`); `validate_edge_index_by_store` is the same
-report as the messages alone, for `check_edges`. Nobody classifies a violation by reading its
-message.
+report as the messages alone, for `check_edges`.
 
-In a store that ran `edges init`, an edge sldb derives itself (structural, schema, alias)
-whose builtin type the store has not tracked is checked against the definition sldb ships: a
-builtin added after that init must not fail every existing store, and a type authored under a
-builtin's name does not retype the edges sldb derives. A store that never ran
-`edges init` still fails, as before. `untracked_builtins` names those types so
-the gap is reported, not hidden; authored edges still need a tracked type. Every edge
-condition (its own or its type's) must parse as a predicate of the language (GO08)."""
+In a store that ran `edges init`, a derived edge (structural, schema, alias) whose builtin
+type is not tracked is checked against the definition sldb ships (a builtin added after that
+init must not fail every existing store); `untracked_builtins` names those types. A store that
+never ran `edges init` still fails, as before. Every edge condition must parse (GO08)."""
 
 from __future__ import annotations
 
-from collections import Counter
-from dataclasses import dataclass
 from typing import Any
 
+from sldb.store.edge_index.edge_cardinality import cardinality_violations
 from sldb.store.edge_index.edge_index import EdgeIndex
+from sldb.store.edge_index.edge_violation import EdgeViolation  # noqa: F401 - re-exported
 from sldb.store.edge_index.node_ids import FILE_NODE_TYPE, is_file_node_id
 from sldb.store.edge_index.resolve import relation_types_of
 from sldb.store.graph.language.predicate_parser import parse_predicate
@@ -30,22 +26,6 @@ from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
 _BUILTIN_ORIGINS = ("structural", "schema", "alias")
 _SHIPPED = {spec["name"]: builtin_payload(spec) for spec in BUILTIN_RELATION_TYPES}
-
-
-@dataclass(frozen=True)
-class EdgeViolation:
-    """One edge-index violation as data: its `code` (`types`, `cardinality` or `condition`),
-    the `message` `check_edges` shows, and what it is about — the edge (`source`, `relation`,
-    `target` node ids) or, for a cardinality violation, the `node` with too many on `side`
-    (`targets` or `sources`) of `relation`."""
-
-    code: str
-    message: str
-    source: str = ""
-    relation: str = ""
-    target: str = ""
-    node: str = ""
-    side: str = ""
 
 
 def validate_edge_index_by_store(index: EdgeIndex) -> tuple[list[str], list[str]]:
@@ -59,15 +39,21 @@ def validate_edge_index_structured(index: EdgeIndex) -> tuple[list[EdgeViolation
     tracked = relation_types_of(index.nodes)
     effective = _effective_types(tracked)
     own_keys = {_key(e) for e in index.edges if "from_store" not in e.metadata}
-    own: list[EdgeViolation] = []
-    linked: list[EdgeViolation] = []
-    for e in index.edges:
-        (own if _key(e) in own_keys else linked).extend(_edge_violations(index.nodes, e, (effective if _derived(e) else tracked).get(e.relation)) + _condition_violations(e))
-    cardinality = _cardinality_violations([e for e in index.edges if _derived(e)], effective, own_keys) + _cardinality_violations([e for e in index.edges if not _derived(e)], {**_SHIPPED, **tracked}, own_keys)
+    own, linked, cardinality = _all_violations(index, tracked, effective, own_keys)
     own_final = list(dict.fromkeys(own + [v for v, mine in cardinality if mine]))
     own_messages = {v.message for v in own_final}
     return own_final, list(dict.fromkeys(linked + [v for v, mine in cardinality if not mine and v.message not in own_messages]))
 
+
+
+def _all_violations(index: EdgeIndex, tracked: dict, effective: dict, own_keys: set) -> tuple[list[EdgeViolation], list[EdgeViolation], list]:
+    """Every edge's violations (own and linked) and the cardinality ones, as `(own, linked, cardinality)`."""
+    own: list[EdgeViolation] = []
+    linked: list[EdgeViolation] = []
+    for e in index.edges:
+        (own if _key(e) in own_keys else linked).extend(_edge_violations(index.nodes, e, (effective if _derived(e) else tracked).get(e.relation)) + _condition_violations(e))
+    cardinality = cardinality_violations([e for e in index.edges if _derived(e)], effective, own_keys) + cardinality_violations([e for e in index.edges if not _derived(e)], {**_SHIPPED, **tracked}, own_keys)
+    return own, linked, cardinality
 
 def _key(e: EdgeRecord) -> tuple[str, str, str]:
     return (e.source, e.relation, e.target)
@@ -134,18 +120,3 @@ def _class_ok(nodes: dict[str, EdgeNodeRecord], node: EdgeNodeRecord, allowed: l
         return True
     lineage = [node.node_type] + list(model.semantics.get("base_models", []) if model else [])
     return any(cls in allowed for cls in lineage)
-
-
-def _cardinality_violations(edges: list[EdgeRecord], relation_types: dict[str, dict[str, Any]], own_keys: set) -> list[tuple[EdgeViolation, bool]]:
-    """(violation, whether an edge of this store is behind it)."""
-    unique = {_key(e) for e in edges}  # one fact two stores both emit (a shared model's fields) is one edge
-    out_count = Counter((src, rel) for src, rel, _ in unique)
-    in_count = Counter((tgt, rel) for _, rel, tgt in unique)
-    out_own = {(s_, r) for s_, r, t in unique if (s_, r, t) in own_keys}
-    in_own = {(t, r) for s_, r, t in unique if (s_, r, t) in own_keys}
-    errors = [(EdgeViolation(code="cardinality", message=f"{src} has {n} '{rel}' targets but cardinality is {_card(relation_types, rel)}", relation=rel, node=src, side="targets"), (src, rel) in out_own) for (src, rel), n in out_count.items() if n > 1 and _card(relation_types, rel) in ("one_to_one", "many_to_one")]
-    return errors + [(EdgeViolation(code="cardinality", message=f"{tgt} has {n} '{rel}' sources but cardinality is {_card(relation_types, rel)}", relation=rel, node=tgt, side="sources"), (tgt, rel) in in_own) for (tgt, rel), n in in_count.items() if n > 1 and _card(relation_types, rel) in ("one_to_one", "one_to_many")]
-
-
-def _card(relation_types: dict[str, dict[str, Any]], relation: str) -> str:
-    return relation_types.get(relation, {}).get("cardinality", "many_to_many")

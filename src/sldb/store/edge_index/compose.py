@@ -22,10 +22,10 @@ from sldb.store.edge_index.inherited_fields import inheriting, with_inherited
 from sldb.store.edge_index.layered_compose import LayeredComposition, OuterRules, forget_layers
 from sldb.store.edge_index.live_stale import ModelTypeOf
 from sldb.store.edge_index.resolve import resolve_edges_reporting
-from sldb.store.edge_index.shard_reading import read_store_contributions
+from sldb.store.edge_index.shard_merging import merge_store_contributions
 from sldb.store.edge_index.shard_signature import shards_signature
 from sldb.store.io.shard_cache import on_invalidate
-from sldb.store.models import EdgeContribution, EdgeNodeRecord, EdgeRecord, ModelEdges
+from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
 _COMPOSED: dict[tuple, tuple[tuple, EdgeIndex, list]] = {}
 _LAYERED: dict[tuple, LayeredComposition] = {}
@@ -46,9 +46,7 @@ def compose_edge_index(store_path: Path, include_linked: bool = True, exclude_ta
             `__doc_anchors__` (GO07: on copies, never in a shard; without it, none), and
             `<field>__effective` for each field its model's `__inherits__` names (`inherited_fields`).
 
-    Returns:
-        The composed index; shared between callers, so treat it as read-only. Its `stale` is
-        checked on every call against the files on disk (`live_stale`), not only the shards.
+    Returns: the composed index (shared, read-only); `stale` is checked on every call.
     """
     stores = federated_stores(Path(store_path), include_linked)
     key = (str(stores[0][0]), include_linked, frozenset(exclude_tags), model_type_of)
@@ -102,39 +100,20 @@ def compose_from_scratch(stores: list[tuple[Path, str | None]], exclude_tags: fr
     return _compose(stores, exclude_tags, model_type_of)
 
 
-def _compose(stores: list[tuple[Path, str | None]], exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None) -> EdgeIndex:
+def _merged_stores(stores: list[tuple[Path, str | None]], exclude_tags: frozenset[str]) -> tuple[dict, list, list, dict]:
+    """Every store's contributions merged: nodes (first contributor wins), edges, stale, fields."""
     nodes: dict[str, EdgeNodeRecord] = {}
     edges: list[EdgeRecord] = []
     stale: list[str] = []
     fields: dict[str, list[str]] = {}
     for path, name in stores:
-        stale += _merge_store(path, name, exclude_tags, nodes, edges, fields)
+        stale += merge_store_contributions(path, name, exclude_tags, nodes, edges, fields, qualify)
+    return nodes, edges, stale, fields
+
+def _compose(stores: list[tuple[Path, str | None]], exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None) -> EdgeIndex:
+    nodes, edges, stale, fields = _merged_stores(stores, exclude_tags)
     nodes = with_anchor_states(nodes, [path for path, _ in stores], model_type_of, fields)
     if model_type_of is not None:
         nodes = with_inherited(nodes, inheriting(nodes, anchors.store_classes([path for path, _ in stores], model_type_of), anchors.class_key), fields)
     kept, problems, unresolved = resolve_edges_reporting(nodes, resolve_composition_edges(nodes, edges))
     return EdgeIndex(nodes=nodes, edges=kept, problems=problems, stale=stale, unresolved_references=unresolved, payload_fields=fields)
-
-
-def _merge_store(path: Path, name: str | None, exclude_tags: frozenset[str], nodes: dict, edges: list[EdgeRecord], fields: dict[str, list[str]]) -> list[str]:
-    parts, stale_here = read_store_contributions(path, exclude_tags)
-    for part in parts:
-        if isinstance(part, ModelEdges):
-            fields.setdefault(part.model_name, part.projected_fields)
-    _merge((qualify(p, name) for p in parts), nodes, edges, _source(path))
-    return [f"{name}:{export_id}" if name else export_id for export_id in stale_here]
-
-
-def _merge(parts: Iterable[EdgeContribution], nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRecord], source: dict) -> None:
-    for part in parts:
-        edges += part.edges
-        for node in part.nodes:
-            nodes.setdefault(node.id, _stamped(node, source))
-
-
-def _stamped(node: EdgeNodeRecord, source: dict) -> EdgeNodeRecord:
-    return node.model_copy(update={"facets": {**node.facets, "source": source}})
-
-
-def _source(store_path: Path) -> dict:
-    return {"generated_from": "sldb.store.edge_index", "store_path": str(store_path)}

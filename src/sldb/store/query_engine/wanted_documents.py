@@ -14,7 +14,9 @@ from sldb.store.codec import default_codec
 from sldb.store.io import load_store_index
 from sldb.store.io.shards import load_document_shard
 from sldb.store.layout import documents_shard_path, project_root, store_exists
-from sldb.store.query import _linked_stores, _load_doc, _resolve_model_type
+from sldb.store.federated_documents import linked_stores as _linked_stores
+from sldb.store.model_resolution import resolve_model_type as _resolve_model_type
+from sldb.store.query import _load_doc
 from sldb.store.query_engine.models import RuntimeDocument
 from sldb.store.source_read import guarded_text
 

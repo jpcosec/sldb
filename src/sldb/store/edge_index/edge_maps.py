@@ -9,28 +9,7 @@ from __future__ import annotations
 from itertools import chain
 from typing import Any
 
-from sldb.store.models import EdgeRecord
-
-Adjacency = dict[str, list[EdgeRecord]]
-
-
-def adjacency(edges: list[EdgeRecord]) -> tuple[Adjacency, Adjacency]:
-    """(outgoing, incoming) of every node of `edges`, each list in the order of `edges`."""
-    out: Adjacency = {}
-    into: Adjacency = {}
-    for e in edges:
-        found = out.get(e.source)
-        if found is None:
-            out[e.source] = [e]
-        else:
-            found.append(e)
-        found = into.get(e.target)
-        if found is None:
-            into[e.target] = [e]
-        else:
-            found.append(e)
-    return out, into
-
+from sldb.store.edge_index.edge_adjacency import Adjacency, adjacency  # noqa: F401 - adjacency re-exported
 
 class EdgeMaps:
     """`out` and `into` over finalized contributions (`layered_compose.Finalized`, whose `out`
@@ -68,16 +47,26 @@ class EdgeMaps:
     def _joined(self, maps: Adjacency, holders: dict[str, set], moved: list[tuple], finals: dict[tuple, Any], position: dict[tuple, int], side: str) -> Adjacency:
         maps, touched = dict(maps), set()
         for key in moved:
-            for f, add in ((self.finals.get(key), False), (finals.get(key), True)):
-                for node in (getattr(f, side) if f is not None else ()):
-                    touched.add(node)
-                    (holders.setdefault(node, set()).add if add else holders.get(node, set()).discard)(key)
+            _touch_key(key, self.finals.get(key), finals.get(key), holders, touched, side)
         for node in touched:
-            keys = sorted((k for k in holders.get(node, ()) if k in finals), key=position.__getitem__)
-            joined = list(chain.from_iterable(getattr(finals[k], side)[node] for k in keys))
-            if joined:
-                maps[node] = joined
-            else:
-                maps.pop(node, None)
-                holders.pop(node, None)
+            _place_node(maps, holders, node, finals, position, side)
         return maps
+
+
+def _touch_key(key: tuple, before: Any, after: Any, holders: dict[str, set], touched: set, side: str) -> None:
+    """Every node `key`'s old or new contribution holds on `side`, marking and (un)holding it."""
+    for f, add in ((before, False), (after, True)):
+        for node in (getattr(f, side) if f is not None else ()):
+            touched.add(node)
+            (holders.setdefault(node, set()).add if add else holders.get(node, set()).discard)(key)
+
+
+def _place_node(maps: Adjacency, holders: dict[str, set], node: str, finals: dict[tuple, Any], position: dict[tuple, int], side: str) -> None:
+    """`node`'s joined list in `maps` (in contribution order), or its removal when none hold it."""
+    keys = sorted((k for k in holders.get(node, ()) if k in finals), key=position.__getitem__)
+    joined = list(chain.from_iterable(getattr(finals[k], side)[node] for k in keys))
+    if joined:
+        maps[node] = joined
+    else:
+        maps.pop(node, None)
+        holders.pop(node, None)

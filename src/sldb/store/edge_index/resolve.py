@@ -61,18 +61,24 @@ def resolve_authored(e: EdgeRecord, nodes: dict[str, EdgeNodeRecord]) -> tuple[l
 
 
 def _authored(e: EdgeRecord, nodes: Any, rt: dict[str, Any], problems: list[str]) -> list[EdgeRecord]:
-    for end, node_id in (("source", e.source), ("target", e.target)):
-        # A `file` end holds by being named (its node rides in the relation's shard); it is not
-        # a tracked document, so it is never the missing end this reports.
-        if node_id not in nodes and not is_file_node_id(node_id):
-            export_id = node_id[len("sldb://document/"):] if node_id.startswith("sldb://document/") else bare(node_id)
-            problems.append(f"relation '{e.metadata.get('relation_doc')}': {end} '{export_id}' is not a tracked document")
-            return []
+    if _missing_end(e, nodes, problems):
+        return []
     meta = {**e.metadata, "condition": e.metadata.get("condition") or rt.get("condition", ""), "axis": rt.get("axis", "")}
     forward = EdgeRecord(source=e.source, target=e.target, relation=e.relation, metadata=meta)
     if rt.get("direction") != "undirected":
         return [forward]
     return [forward, EdgeRecord(source=e.target, target=e.source, relation=e.relation, metadata={**meta, "reverse": True})]
+
+
+def _missing_end(e: EdgeRecord, nodes: Any, problems: list[str]) -> bool:
+    """Name the first end `e` has that is not a tracked document (`file` ends hold by being
+    named); True when one is missing, so the edge is refused."""
+    for end, node_id in (("source", e.source), ("target", e.target)):
+        if node_id not in nodes and not is_file_node_id(node_id):
+            export_id = node_id[len("sldb://document/"):] if node_id.startswith("sldb://document/") else bare(node_id)
+            problems.append(f"relation '{e.metadata.get('relation_doc')}': {end} '{export_id}' is not a tracked document")
+            return True
+    return False
 
 
 def _onto_relation_type_nodes(moved: dict[str, str], edges: list[EdgeRecord]) -> list[EdgeRecord]:

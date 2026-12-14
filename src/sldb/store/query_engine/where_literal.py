@@ -42,24 +42,36 @@ def brace_text(value: Any) -> str:
     datetimes en ISO 8601 y cadenas tal cual. Un `Decimal` no finito es
     `ValueError`; cualquier otro tipo, `TypeError`.
     """
+    plain = _plain_text(value)
+    if plain is not None:
+        return plain
+    if isinstance(value, (int, Decimal, float)):
+        return _numeric_text(value)
+    raise TypeError(f"cannot write {type(value).__name__} into braces")
+
+
+def _plain_text(value: Any) -> str | None:
+    """Booleans, strings and dates as brace text; None for anything else."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, str):
         return value
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, (datetime.datetime, datetime.date)):
         return value.isoformat()
-    if isinstance(value, datetime.date):
-        return value.isoformat()
+    return None
+
+
+def _numeric_text(value: int | Decimal | float) -> str:
+    """An int or `Decimal` without exponent (a non-finite `Decimal` is `ValueError`),
+    or a `float` by its shortest `repr`, expanded when it carries an exponent."""
     if isinstance(value, int):
         return str(value)
     if isinstance(value, Decimal):
         if not value.is_finite():
             raise ValueError(f"cannot write {value} into braces")
         return format(value, "f")
-    if isinstance(value, float):
-        text = repr(value)
-        return format(Decimal(text), "f") if "e" in text else text
-    raise TypeError(f"cannot write {type(value).__name__} into braces")
+    text = repr(value)
+    return format(Decimal(text), "f") if "e" in text else text
 
 
 def scalar_literal(value: Any) -> str | None:

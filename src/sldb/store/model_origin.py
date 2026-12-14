@@ -50,17 +50,22 @@ def owner_import_roots(store_path: Path) -> list[Path]:
 
     roots, owner_of, here = [], Owners(store_path), project_root(store_path)
     for entry in load_store_index(store_path, copy=False).models:
-        found = owner_of(entry)
-        if found:
-            root = import_root(project_root(found[0]), found[1].model_ref, found[1].path)
-        elif not entry.origin and entry.path:
-            root = import_root(here, entry.model_ref, entry.path)
-            root = None if root == here else root
-        else:
-            root = None
+        root = _entry_root(entry, owner_of, here)
         if root is not None and root not in roots:
             roots.append(root)
     return roots
+
+
+def _entry_root(entry: Any, owner_of: Any, here: Path) -> Path | None:
+    """The import root one entry contributes: its owner's when inherited, its own (unless that
+    is the project root itself), or None when it contributes none."""
+    found = owner_of(entry)
+    if found:
+        return import_root(project_root(found[0]), found[1].model_ref, found[1].path)
+    if not entry.origin and entry.path:
+        root = import_root(here, entry.model_ref, entry.path)
+        return None if root == here else root
+    return None
 
 
 def add_owner_import_roots(store_path: Path) -> None:

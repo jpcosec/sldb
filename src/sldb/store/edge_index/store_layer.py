@@ -15,29 +15,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from sldb.store.edge_index.layer_part import Part  # noqa: F401 - re-exported
 from sldb.store.edge_index.layer_reading import LayerRows, documents_state, live_facts_of, stale_of
 from sldb.store.edge_index.resolve_context import is_special
 from sldb.store.io import load_store_index
-from sldb.store.models import DocEdges, EdgeContribution, EdgeNodeRecord, EdgeRecord, ModelEdges
+from sldb.store.models import DocEdges, EdgeContribution, ModelEdges
 
 STORE_KIND, MODEL_KIND, DOC_KIND = "edges_store", "edges_model", "edges"
 DOCUMENT = "sldb://document/"
-
-
-@dataclass(frozen=True)
-class Part:
-    """One contribution. `raw` are its nodes as read (one object per record rev, so the same
-    object while the record does not move); `nodes` the same stamped; `special` the stamped
-    nodes a `ResolveContext` reads."""
-
-    key: tuple[str, str, str]
-    rev: int
-    shard: EdgeContribution
-    raw: list[EdgeNodeRecord]
-    nodes: list[EdgeNodeRecord]
-    edges: list[EdgeRecord]
-    special: list[EdgeNodeRecord]
-    documents: list[EdgeNodeRecord]
 
 
 @dataclass
@@ -62,17 +47,20 @@ class StoreLayer:
         which moves each time the layer is read again (it may be shared by compositions)."""
         if signature == self.signature:
             return self.version
-        index = load_store_index(self.path, copy=False)
-        self.models = tuple((m.name, m.model_ref) for m in index.models)
+        self.models = tuple((m.name, m.model_ref) for m in load_store_index(self.path, copy=False).models)
         # No `hash_a` here: every write moves the store's root, and a root stamped on each node
         # made every write restamp every node of the store (the root is the store node's).
         self.source = {"generated_from": "sldb.store.edge_index", "store_path": str(self.path)}
+        self._refresh_parts()
+        self.signature, self.version = signature, self.version + 1
+        return self.version
+
+    def _refresh_parts(self) -> None:
+        """The parts at their current revs (known ones kept), and what derives from them."""
         rows = LayerRows(self.path)
         known = {p.key: p for p in self.parts}
         self.parts = [self._part(key, rev, rows, known.get(key)) for key, rev in rows.wanted(sorted(n for n, _ in self.models))]
         self._derive()
-        self.signature, self.version = signature, self.version + 1
-        return self.version
 
     def _part(self, key: tuple[str, str, str], rev: int, rows: LayerRows, known: Part | None) -> Part:
         """The part at `rev`: the known one restamped when only the store's hash moved, else read."""

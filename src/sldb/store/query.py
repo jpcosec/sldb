@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-import os
-import sys
 from functools import partial
 from pathlib import Path
 
 from sldb.store.exceptions import SLDBModelError
 from sldb.store.query_engine.accepted_load import load_accepted
 from sldb.store.codec import StoreCodec, default_codec
-from sldb.store.layout import project_root, store_exists
+from sldb.store.layout import project_root
 from sldb.store.io import (
     load_documents_index,
     load_models_index,
@@ -16,7 +14,12 @@ from sldb.store.io import (
 )
 from sldb.store.query_engine.models import RuntimeDocument
 from sldb.store.source_read import guarded_text
+from sldb.store.federated_documents import linked_stores, load_federated_documents as _load_federated_documents
+from sldb.store.model_resolution import resolve_model_type as _resolve_model_type
 from sldb.store.runtime_cache import cached_document, cached_store, invalidate_runtime_cache
+
+
+_linked_stores = linked_stores  # nombre privado con el que api y tests lo importaban
 
 
 def _resolve_path(base: Path, maybe_relative: str) -> Path:
@@ -36,55 +39,6 @@ def _load_doc(doc, root, model_type, m_entry, s_name, s_path, codec: StoreCodec 
     if codec is not default_codec:
         return _extract_doc(doc, root, model_type, m_entry, s_name, s_path, codec)
     return cached_document(doc, root, s_path, s_name, m_entry.name, model_type, lambda: _extract_doc(doc, root, model_type, m_entry, s_name, s_path, codec))
-
-
-def _expected_module_file(candidate, module_name: str) -> Path | None:
-    """Where `module_name` would load from under `candidate` (repo root or its `src/`), if there."""
-    parts = module_name.split(".")
-    for base in (Path(candidate), Path(candidate) / "src"):
-        module_file = base.joinpath(*parts[:-1], f"{parts[-1]}.py")
-        if module_file.is_file():
-            return module_file.resolve()
-        package_file = base.joinpath(*parts, "__init__.py")
-        if package_file.is_file():
-            return package_file.resolve()
-    return None
-
-
-def _clashing_module(model_ref: str, candidate) -> SLDBModelError | None:
-    """`module <m> already imported from <file>` when the module (or its nearest loaded parent)
-    already in `sys.modules` comes from a different file than the one under `candidate` would
-    load: a second store's same-named package is shadowed by the first import. Detection only;
-    the import strategy is unchanged. No module file under `candidate` means no clash to name."""
-    if not candidate or ":" not in model_ref:
-        return None
-    parts = model_ref.split(":", 1)[0].split(".")
-    for i in range(len(parts), 0, -1):
-        name = ".".join(parts[:i])
-        loaded = sys.modules.get(name)
-        if loaded is None:
-            continue
-        file = getattr(loaded, "__file__", None)
-        expected = _expected_module_file(candidate, name) if file else None
-        if file and expected is not None and Path(file).resolve() != expected:
-            return SLDBModelError(f"module {name} already imported from {Path(file).resolve()}")
-        return None  # the nearest loaded module is the right one; no clash behind it
-    return None
-
-
-def _resolve_model_type(resolver, model_ref: str, p_path, store_root: Path, errors: list | None = None):
-    """Resolve a model from the caller path, then the store's project root (linked stores'
-    model_refs resolve relative to their own repo). Append each exception to `errors` when
-    given and return None if neither works, so one bad model neither aborts nor vanishes."""
-    for candidate in (p_path, str(store_root)):
-        try:
-            resolved = resolver(model_ref, candidate)
-        except Exception as exc:  # noqa: BLE001 - graceful degradation across repos
-            if errors is not None: errors.append(_clashing_module(model_ref, candidate) or exc)
-            continue
-        if resolved is not None:  # a resolver may decline by returning None (model_type_of does)
-            return resolved
-    return None
 
 
 def _note_unresolved(unresolved, m, s_name: str, s_path: Path, errors: list) -> None:
@@ -129,33 +83,6 @@ def load_runtime_documents(store_path: Path, resolve_model_ref, pythonpath: str 
         return _load_store_docs(path, name, resolve_model_ref, pythonpath, codec, accepted_only, rejected, unresolved)
 
     return _load_federated_documents(store_path, one) if include_linked else list(one(store_path, store_name))
-
-
-def _load_federated_documents(store_path: Path, load_one) -> list[RuntimeDocument]:
-    """Traverse explicit links once per canonical store, safely across cycles."""
-    documents: list[RuntimeDocument] = []
-    pending: list[tuple[Path, str]] = [(store_path.resolve(), "local")]
-    visited: set[Path] = set()
-    while pending:
-        _visit_federated_store(pending.pop(0), pending, visited, documents, load_one)
-    return documents
-
-
-def _visit_federated_store(item, pending, visited, documents, load_one) -> None:
-    current, name = item
-    if current in visited or not store_exists(current):
-        return
-    visited.add(current)
-    documents.extend(load_one(current, name))
-    pending.extend(_linked_stores(current))
-
-
-def _linked_stores(store_path: Path) -> list[tuple[Path, str]]:
-    from sldb.store.link_path import resolve_link
-
-    root = project_root(store_path)
-    found = [(resolve_link(root, entry.name, entry.path), entry.name) for entry in load_store_index(store_path).stores]
-    return [(path, name) for path, name in found if store_exists(path)]
 
 
 from sldb.store.query_engine.structural import (  # noqa: E402

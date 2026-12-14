@@ -16,15 +16,11 @@ from pathlib import Path
 from typing import Any, Callable
 
 from sldb.ports.command_scope import remembered
-from sldb.store import documents_hash
 from sldb.store.edge_index.file_probe import FileProbe
-from sldb.store.edge_index.node_ids import doc_node_id
+from sldb.store.edge_index.live_facts import live_facts  # noqa: F401 - re-exported
 from sldb.store.hashing import hash_text
 from sldb.store.source_read import read_source_text
-from sldb.store.io import load_store_index
-from sldb.store.io.shard_compose import compose_edges_documents
 from sldb.store.layout import project_root
-from sldb.store.models import DocEdges
 
 #: (model_ref, the store's project root) -> the model class, or None when it cannot be loaded.
 ModelTypeOf = Callable[[str, Path], Any]
@@ -35,38 +31,6 @@ def live_stale(store_path: Path, model_type_of: ModelTypeOf | None) -> list[str]
     """Export ids whose file or model contract moved since their shard was built. Without
     `model_type_of` the contract is not compared (the store alone cannot import a class)."""
     return stale_of_facts(store_path, live_facts(store_path), model_type_of)
-
-
-def live_facts(store_path: Path) -> list[dict[str, Any]]:
-    """What `stale_of_facts` needs of the shards, per model: `{model, model_ref, docs: [[name,
-    path, source_stat, source_hash, has_node, contract_signature]]}`. Plain data, so the
-    composed index keeps it beside itself and a later process never re-reads the shards."""
-    from sldb.store.io import index_db
-    from sldb.store.io import index_documents
-
-    facts = []
-    states = {(m, n): (h, t, z) for m, n, _, h, t, z in index_documents.document_states(store_path)}
-    # A read that found the text unchanged under a newer stat keeps that stat in
-    # `.sldb_cache/` (`stale_scan`), not in the index: prefer it when it was verified
-    # against the indexed hash, so this read does not open the file either.
-    for (m, n), (t, z, h) in index_documents.cached_file_states(store_path).items():
-        if (m, n) in states and states[(m, n)][0] == h:
-            states[(m, n)] = (h, t, z)
-    for m in load_store_index(store_path).models:
-        paths = {e.name: e.path for e in documents_hash.entries_of(store_path, m.name)}
-        shards = [s for s in compose_edges_documents(store_path, m.name, copy=False) if s.doc_name in paths]
-        facts.append({"model": m.name, "model_ref": m.model_ref, "docs": [_doc_fact(m.name, s, paths[s.doc_name], states.get((m.name, s.doc_name))) for s in shards]})
-    return facts
-
-
-def _doc_fact(model: str, shard: DocEdges, path: str, indexed: tuple[str, int, int] | None = None) -> list[Any]:
-    """`indexed`: (source_hash, mtime_ns, size) the document's index row holds; when it signs the
-    same text as the shard, its stat (kept current by the stale sweep) is the one compared."""
-    node = next((n for n in shard.nodes if n.id == doc_node_id(f"{model}:{shard.doc_name}")), None)
-    stat = None if shard.source_stat is None else list(shard.source_stat)
-    if indexed is not None and indexed[0] == shard.source_hash and indexed[2] >= 0:
-        stat = [indexed[1], indexed[2]]
-    return [shard.doc_name, path, stat, shard.source_hash, node is not None, node.contract_signature if node else None]
 
 
 def stale_of_facts(store_path: Path, facts: list[dict[str, Any]], model_type_of: ModelTypeOf | None) -> list[str]:

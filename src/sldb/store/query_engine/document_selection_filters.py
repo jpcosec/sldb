@@ -29,9 +29,14 @@ def keep_matching(
     if model is not None:
         rows = [row for row in rows if row["model"] == model or model in row["bases"]]
     if where is not None:
-        held = holding(store_path, where, any(row["store"] for row in rows), model_type_of)
-        rows = [row for row in rows if row["export_id"] in held]
+        rows = _by_where(store_path, rows, where, model_type_of)
     return rows
+
+
+def _by_where(store_path: Path, rows: list[dict[str, Any]], where: str, model_type_of: Callable[..., Any] | None) -> list[dict[str, Any]]:
+    """The rows the `where` predicate holds on (evaluated over the edge index)."""
+    held = holding(store_path, where, any(row["store"] for row in rows), model_type_of)
+    return [row for row in rows if row["export_id"] in held]
 
 
 def names_document(reference: str, row: dict[str, Any]) -> bool:

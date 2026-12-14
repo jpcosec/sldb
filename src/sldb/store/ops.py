@@ -4,7 +4,8 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from sldb.store import documents_hash
-from sldb.store.hashing import hash_fields_with_map, hash_models_layer, hash_text
+from sldb.store.hashing import hash_models_layer, hash_text
+from sldb.store.safe_document_hashes import safe_hashes
 from sldb.store.model_node import stamp_model_node
 from sldb.store.io import (
     load_models_index, save_models_index, save_store_index, store_lock,
@@ -44,17 +45,22 @@ class StoreOperations:
 
     @staticmethod
     def _do_track(store_path, root, st_idx, m_type, m_entry, d_name, rel_path, text, res_ref, py_path, defer_derived: bool = False):
-        content_hash, field_hashes = _safe_hashes(m_type, text)
+        content_hash, field_hashes = safe_hashes(m_type, text)
         entry = DocumentEntry(name=d_name, path=rel_path, hash_c=hash_text(text), hash_d=content_hash, field_hashes=field_hashes, provenance=index_block(text))
         save_document_shard(documents_shard_path(store_path, m_entry.name, d_name), entry)
         documents_hash.note(store_path, m_entry.name, entry)
         if defer_derived:
             return
         _update_model_summary(store_path, root, m_entry, m_type)
-        rebuild_semantic_indexes(store_path, root, res_ref, py_path)
-        rebuild_sections_indexes(store_path, root, res_ref, py_path)
-        rebuild_edges_indexes(store_path, root, res_ref, py_path)
-        cascade_store_hash(store_path, root, st_idx)
+        _rebuild_derived(store_path, root, res_ref, py_path, st_idx)
+
+
+def _rebuild_derived(store_path: Path, root: Path, res_ref: Callable, py_path: str | None, store_index: StoreIndex) -> None:
+    """The semantic, sections and edges indexes, then the store hash over every model."""
+    rebuild_semantic_indexes(store_path, root, res_ref, py_path)
+    rebuild_sections_indexes(store_path, root, res_ref, py_path)
+    rebuild_edges_indexes(store_path, root, res_ref, py_path)
+    cascade_store_hash(store_path, root, store_index)
 
 
 def _update_model_summary(store_path: Path, root: Path, m_entry: Any, model_type: Any = None) -> None:
@@ -79,10 +85,7 @@ def flush_deferred_indexes(
     with store_lock(store_path):
         for m_entry, m_type in models:
             _update_model_summary(store_path, root, m_entry, m_type)
-        rebuild_semantic_indexes(store_path, root, resolve_model_ref, pythonpath)
-        rebuild_sections_indexes(store_path, root, resolve_model_ref, pythonpath)
-        rebuild_edges_indexes(store_path, root, resolve_model_ref, pythonpath)
-        cascade_store_hash(store_path, root, load_store_index(store_path))
+        _rebuild_derived(store_path, root, resolve_model_ref, pythonpath, load_store_index(store_path))
 
 
 def track_document(store_path: Path, project_root: Path, store_index: StoreIndex, model_type: type, model_entry: Any, doc_path: Path, doc_name: str, resolve_model_ref: Callable, pythonpath: str | None = None, force: bool = False, defer_derived: bool = False) -> None:
@@ -103,18 +106,3 @@ def _get_rel(path: Path, root: Path) -> str:
         return str(path.relative_to(root))
     except ValueError:
         return str(path)
-
-def _safe_hash(model_type: type, text: str) -> str:
-    return _safe_hashes(model_type, text)[0]
-
-
-def _safe_hashes(model_type: type, text: str) -> tuple[str, dict[str, str]]:
-    """A document's `content_hash` and per-field map, or empties when it no longer extracts.
-
-    An empty map means "could not be computed", never "no fields": a consumer comparing
-    against it has to fall back to the whole document.
-    """
-    try:
-        return hash_fields_with_map(model_type, text)
-    except Exception:
-        return "", {}

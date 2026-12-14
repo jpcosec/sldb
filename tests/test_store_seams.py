@@ -16,7 +16,7 @@ import ast
 from pathlib import Path
 
 STORE = Path(__file__).resolve().parents[1] / "src" / "sldb" / "store"
-SEAMS = {"exceptions.py", "runtime_codec.py", "model_contract.py", "query_engine/where_literal.py"} | {
+SEAMS = {"exceptions.py", "runtime_codec.py", "unvalidated_runtime_codec.py", "model_contract.py", "query_engine/where_literal.py"} | {
     f"graph/language/{name}.py"
     for name in (
         "predicate_ast", "predicate_atoms", "predicate_cursor", "predicate_parser",

@@ -9,7 +9,7 @@ from typing import Any
 
 from sldb.store import documents_dirty
 from sldb.store.edge_index.cache_keys import edge_shard_version
-from sldb.store.edge_index.live_stale import _doc_fact
+from sldb.store.edge_index.live_facts import doc_fact
 from sldb.store.io import index_db
 from sldb.store.io.index_documents import document_rows
 from sldb.store.io.shard_cache import cached
@@ -103,5 +103,5 @@ def live_facts_of(models: tuple[tuple[str, str], ...], docs: DocShards, state: D
     for model, model_ref in models:
         rows = {name: (path, (source, mtime, size)) for name, path, source, _, mtime, size in state.get(model, [])}
         shards = [s for s in docs.get(model, []) if s.doc_name in rows]
-        facts.append({"model": model, "model_ref": model_ref, "docs": [_doc_fact(model, s, rows[s.doc_name][0], rows[s.doc_name][1]) for s in shards]})
+        facts.append({"model": model, "model_ref": model_ref, "docs": [doc_fact(model, s, rows[s.doc_name][0], rows[s.doc_name][1]) for s in shards]})
     return facts

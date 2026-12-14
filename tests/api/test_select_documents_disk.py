@@ -33,9 +33,9 @@ def test_the_rows_are_the_same_with_and_without_the_file(store: Path) -> None:
 
 def test_the_view_style_selection_reads_the_file_not_the_shards(store: Path, monkeypatch) -> None:
     first = _rows(store)
-    from sldb.store.query_engine import document_selection
+    from sldb.store.query_engine import document_candidates
 
-    monkeypatch.setattr(document_selection, "store_rows", lambda *a, **k: (_ for _ in ()).throw(AssertionError("shards read")))
+    monkeypatch.setattr(document_candidates, "store_rows", lambda *a, **k: (_ for _ in ()).throw(AssertionError("shards read")))
     assert _rows(store) == first
 
 
