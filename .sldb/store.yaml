@@ -473,6 +473,7 @@ include:
   - desk/inbox/20261212-052128-unclear-docs-update-corre-los-encabezados-de-secci-n-al-re-renderizar-una-p-gina.md
   - desk/inbox/20261212-052230-unclear-docs-update-no-registra-una-p-gina-que-existe-en-disco-y-no-estaba-registrada.md
   - desk/inbox/20261213-092717-alert-el-checkout-de-sldb-en-robocop2-est-276-commits-atr-s-0-1-15-rompe-el-hook-de-scion-para-sldb-1.md
+  - desk/inbox/20261214-175519-alert-notations-view-projection-se-bloquea-a-s-mismo-crea-core-index-sqlite-relativo-al-cwd-y-lo-abre-otra-vez-por-ruta-absoluta.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
