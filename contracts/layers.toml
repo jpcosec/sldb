@@ -620,6 +620,7 @@ paths = [
   "models/__init__.py",
   "models/anchor_doc.py",
   "models/evidence_doc.py",
+  "models/subscription_doc.py",
   "models/field_schema",
   "models/provenance.py",
   "models/structured_doc.py",
@@ -1376,6 +1377,7 @@ paths = [
   "api/stores/events.py",
   "api/stores/events_cursor.py",
   "api/stores/events_git.py",
+  "api/stores/events_subscription.py",
   "api/stores/events_writes.py",
   "api/stores/scaffold_report.py",
   "api/stores/scaffold_sources.py",
@@ -1585,7 +1587,7 @@ why = "el centro: 23 módulos lo usan"
 id = "consulta"
 axes = ["consulta"]
 needs = 6  # medido 2026-11-30 (borrar y unificar): se borró store/query_engine/where_subject.py (reemplazado por payload_holds) y la fachada store/query_engine/rules.py; antes 7.
-needed_by = 8
+needed_by = 10
 extractable_today = false
 why = "el lenguaje de preguntas sobre el grafo"
 
@@ -1632,7 +1634,7 @@ why = "un solo archivo (core/finding_route.py): el módulo casi no existe"
 [[unit]]
 id = "modelos_base"
 axes = ["modelos_base"]
-needs = 8
+needs = 9
 needed_by = 15
 extractable_today = false
 why = "el centro equivocado de hoy: 14 módulos dependen de él, kernel incluido"
@@ -1760,7 +1762,7 @@ why = "lo que se hace con git por encima del puerto"
 [[unit]]
 id = "admin_del_store"
 axes = ["admin_del_store"]
-needs = 15
+needs = 16
 needed_by = 15
 extractable_today = false
 why = "punta: compone casi todo lo demás"

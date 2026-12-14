@@ -10,7 +10,9 @@ import subprocess
 import pytest
 
 import sldb.api as api
-from sldb.core.exceptions import SLDBValidationError
+from pydantic import ValidationError
+
+from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 
 from .conftest import PAYLOAD
 
@@ -95,3 +97,52 @@ def test_events_without_cursor_replays_journal_and_provenance_but_not_git(git_st
 def test_events_rejects_a_malformed_cursor(git_store):
     with pytest.raises(SLDBValidationError):
         api.events(git_store.store, desde="no-es-un-cursor")
+
+
+def _declare_subscription(git_store, name: str, **fields) -> None:
+    """Register `SubscriptionDoc` (once) and declare one subscription document in the store."""
+    if not getattr(git_store, "_subscription_registered", False):
+        api.add_model(git_store.store, "sldb.models.subscription_doc:SubscriptionDoc", git_store.pythonpath)
+        git_store._subscription_registered = True
+    payload = {"title": name, "name": name, "model": "", "where": "", "event_types": [], "listener": "", **fields}
+    api.create_document(git_store.store, "SubscriptionDoc", git_store.root / f"{name}.md", payload, name, git_store.pythonpath)
+
+
+def test_a_declared_subscription_filters_by_model_and_action(git_store):
+    baseline = api.events(git_store.store)
+    _declare_subscription(git_store, "tickets-create", model="TicketDoc", event_types=["sldb.document.create"], listener="qa:turno")
+    api.apply_batch(git_store.store, [{"id": "batched", "action": "create", "model": "TicketDoc",
+                                       "payload": {**PAYLOAD, "title": "Batched"}}], git_store.pythonpath)
+    api.apply_batch(git_store.store, [{"id": "batched", "action": "update", "model": "TicketDoc",
+                                       "payload": {**PAYLOAD, "title": "Editado"}}], git_store.pythonpath)
+    api.save_document_payload(git_store.store, "TicketDoc", "login", {**PAYLOAD, "title": "Firmado"},
+                              git_store.pythonpath, actor="human:jp")
+    result = api.events(git_store.store, desde=baseline["cursor"], suscripcion="tickets-create")
+    assert [(e["subject"], e["data"]["action"]) for e in result["events"]] == [("TicketDoc:batched", "create")]
+    assert api.events(git_store.store, desde=result["cursor"], suscripcion="tickets-create")["events"] == []
+    by_ref = api.events(git_store.store, desde=baseline["cursor"], suscripcion="SubscriptionDoc:tickets-create")
+    assert by_ref["events"] == result["events"]
+
+
+def test_subscription_instance_where_and_unknown_name(git_store):
+    baseline = api.events(git_store.store)
+    api.apply_batch(git_store.store, [
+        {"id": "opened", "action": "create", "model": "TicketDoc", "payload": PAYLOAD},
+        {"id": "closed", "action": "create", "model": "TicketDoc", "payload": {**PAYLOAD, "status": "closed"}},
+    ], git_store.pythonpath)
+    sub = api.SubscriptionDoc(title="open", name="open-tickets", model="TicketDoc", where='status = "open"', listener="qa:turno")
+    result = api.events(git_store.store, desde=baseline["cursor"], suscripcion=sub)
+    assert [e["subject"] for e in result["events"]] == ["TicketDoc:opened"]
+    by_action = api.events(git_store.store, desde=baseline["cursor"],
+                           suscripcion={"model": "TicketDoc", "event_types": ["create"], "where": 'action = "create"'})
+    assert [e["subject"] for e in by_action["events"]] == ["TicketDoc:opened", "TicketDoc:closed"]
+    with pytest.raises(SLDBDocumentTargetError):
+        api.events(git_store.store, desde=baseline["cursor"], suscripcion="no-declarada")
+
+
+def test_subscription_doc_validates_where_and_event_types():
+    with pytest.raises(ValidationError):
+        api.SubscriptionDoc(title="x", name="x", where="status =")
+    with pytest.raises(ValidationError):
+        api.SubscriptionDoc(title="x", name="x", event_types=["explode"])
+    assert api.SubscriptionDoc(title="x", name="x", event_types=["sldb.document.move"]).event_types == ["move"]
