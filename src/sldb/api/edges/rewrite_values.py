@@ -16,7 +16,7 @@ from sldb.api.edges.referrer import Referrer
 from sldb.models.doc_anchor_value import parse_doc_anchor
 
 if TYPE_CHECKING:
-    from sldb.api.edges.referrers import Target
+    from sldb.api.edges.reference_target import Target
 
 _DOC = "sldb://document/"
 

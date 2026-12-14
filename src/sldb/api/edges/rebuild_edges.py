@@ -35,12 +35,7 @@ def mark_document_stale(store: str | Path | None, model_name: str, doc_name: str
     Raises:
         SLDBStoreError: When neither a model and a name nor an export id is given.
     """
-    if doc_name is None:
-        model_name, separator, doc_name = model_name.partition(":")
-        if not separator:
-            raise SLDBStoreError(f"mark_document_stale needs a model and a document name, or Model:name: {model_name!r}")
-    elif not model_name:
-        raise SLDBStoreError("mark_document_stale needs a model name")
+    model_name, doc_name = _stale_target(model_name, doc_name)
     from sldb.store.io.shards import delete_shard
     from sldb.store.layout import edges_shard_path
 
@@ -72,3 +67,18 @@ def rebuild_edges(store: str | Path | None, pythonpath: str | None = None, wait:
         rebuild_sections_indexes(location.store_path, location.project_root, resolve_model_ref, pythonpath)
         full = bool(compose_edge_index(location.store_path, include_linked=False, model_type_of=model_type_of).stale)
         return rebuild_edges_indexes(location.store_path, location.project_root, resolve_model_ref, pythonpath, full=full)
+
+
+def _stale_target(model_name: str, doc_name: str | None) -> tuple[str, str]:
+    """`(model, name)` from a model and a name, or from one `Model:name`.
+
+    Raises:
+        SLDBStoreError: neither form is given.
+    """
+    if doc_name is None:
+        model_name, separator, doc_name = model_name.partition(":")
+        if not separator:
+            raise SLDBStoreError(f"mark_document_stale needs a model and a document name, or Model:name: {model_name!r}")
+    elif not model_name:
+        raise SLDBStoreError("mark_document_stale needs a model name")
+    return model_name, doc_name

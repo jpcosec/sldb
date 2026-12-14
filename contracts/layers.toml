@@ -554,6 +554,7 @@ id = "sosten"
 ring = "k5"
 paths = [
   "api/edges/referrers.py",
+  "api/edges/reference_target.py",
 ]
 external = []
 does = "qué depende de qué; impacto de un cambio"
@@ -816,6 +817,7 @@ paths = [
   "api/edges/rewrite_mentions.py",
   "api/edges/rewrite_plan.py",
   "api/edges/rewrite_references.py",
+  "api/edges/rewrite_write.py",
   "api/edges/rewrite_report.py",
   "api/edges/rewrite_values.py",
   "api/edges/storeless_references.py",

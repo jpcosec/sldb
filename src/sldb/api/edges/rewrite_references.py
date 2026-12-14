@@ -15,17 +15,18 @@ the declared one; the documents named in `excluded_sources` are left untouched, 
 
 from __future__ import annotations
 
-from contextlib import nullcontext
+from typing import Any
+
 from collections.abc import Iterable
 from pathlib import Path
 
-from sldb.api.documents.replace_text import replace_text
-from sldb.api.documents.transaction import Transaction, transaction as open_transaction
-from sldb.api.documents.transaction_state import active_state
+from sldb.api.documents.transaction import Transaction
 from sldb.api.edges.project_graph.project_graph import ProjectGraph
-from sldb.api.edges.referrers import Hit, Target, document_paths, find_hits, graph_store, is_storeless, optional_graph, resolve_target
-from sldb.api.edges.rewrite_plan import Plan, planned_payload, planned_text, preexisting_findings
+from sldb.api.edges.reference_target import Target, resolve_target
+from sldb.api.edges.referrers import Hit, document_paths, find_hits, graph_store, is_storeless, optional_graph
+from sldb.api.edges.rewrite_plan import planned_payload, planned_text
 from sldb.api.edges.rewrite_report import RewriteReport
+from sldb.api.edges.rewrite_write import write_planned
 from sldb.api.edges.storeless_references import rewrite_mentions_only
 from sldb.api.stores.open_store import open_store
 from sldb.api.stores.store_location import StoreLocation
@@ -46,16 +47,13 @@ def rewrite_references(store: str | Path | None, target: str, replacement: str |
     """
     if is_storeless(store, graph):
         return rewrite_mentions_only(graph, target, replacement, dry_run=dry_run, excluded_sources=tuple(excluded_sources))
-    location = open_store(graph_store(store, graph), mode="readonly" if dry_run else "default")
-    graph = graph if graph is not None else optional_graph(location.store_path)
+    location, graph = _opened(store, graph, dry_run)
     found = resolve_target(location, graph, target)
     new = None if replacement is None else replacement_target(location, graph, replacement)
     fields, mentions = _included_hits(location, graph, found, excluded_sources)
-    plans = [planned_payload(location, pythonpath, export_id, hits, found, new) for export_id, hits in fields.items()]
-    texts = [planned_text(location, graph, pythonpath, path, hits, found, new) for path, hits in mentions.items()]
+    plans, texts = _planned(location, graph, pythonpath, (found, new), fields, mentions)
     if not dry_run:
-        tolerated = preexisting_findings(location, pythonpath, list(fields), list(mentions) if new is not None else [])
-        _write(location, pythonpath, transaction, plans, [(path, hits) for path, hits in mentions.items() if new is not None], graph, found, new, tolerated)
+        write_planned(location, pythonpath, transaction, graph, (found, new), plans, fields, mentions)
     return RewriteReport(changed=[c for plan in plans for c in plan[2]] + [c for text in texts for c in text[3]], skipped=[s for text in texts for s in text[4]])
 
 
@@ -98,19 +96,15 @@ def _grouped(hits: list[Hit]) -> tuple[dict[str, list[Hit]], dict[str, list[Hit]
     return fields, mentions
 
 
-def _write(location: StoreLocation, pythonpath: str | None, transaction: Transaction | None, plans: list[Plan], mentions: list[tuple[str, list[Hit]]], graph: ProjectGraph | None, target: Target, replacement: Target | None, tolerated: dict[str, list] | None = None) -> None:
-    """Payloads first, then each mentioning file re-read (a document may be both) and rewritten through `replace_text`.
+def _opened(store: str | Path | None, graph: ProjectGraph | None, dry_run: bool) -> tuple[Any, ProjectGraph | None]:
+    """The store (read-only for a dry run) and the project graph: the given one, else the declared one."""
+    location = open_store(graph_store(store, graph), mode="readonly" if dry_run else "default")
+    return location, graph if graph is not None else optional_graph(location.store_path)
 
-    `tolerated` (per node, the pre-existing `on_write` errors) is registered in the transaction
-    before any write, so every write path of the rewrite — payload save, deferred flush and
-    text replacement alike — refuses only errors the rewrite introduces."""
-    with nullcontext(transaction) if transaction is not None else open_transaction(location.store_path, pythonpath) as tx:
-        if tolerated and (state := active_state(location.store_path)) is not None:
-            for node, findings in tolerated.items():
-                state.tolerate_findings(node, findings)
-        for path, payload, _ in plans:
-            tx.update(path, payload)
-        for path, hits in mentions:
-            _, text, new_text, _, _ = planned_text(location, graph, pythonpath, path, hits, target, replacement)
-            if new_text != text:
-                replace_text(location.store_path, path, text, new_text, count=1, transaction=tx, pythonpath=pythonpath)
+
+def _planned(location: Any, graph: Any, pythonpath: str | None, targets: tuple[Any, Any], fields: dict, mentions: dict) -> tuple[list, list]:
+    """`(plans, texts)`: the planned payload of every referring document and the planned text
+    of every mentioning file, nothing written."""
+    found, new = targets
+    plans = [planned_payload(location, pythonpath, export_id, hits, found, new) for export_id, hits in fields.items()]
+    return plans, [planned_text(location, graph, pythonpath, path, hits, found, new) for path, hits in mentions.items()]

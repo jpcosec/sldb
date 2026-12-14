@@ -11,7 +11,8 @@ from typing import Any
 
 from sldb.api.documents.document_payload import runtime_document
 from sldb.api.edges.project_graph.project_graph import ProjectGraph
-from sldb.api.edges.referrers import Hit, Target, matching_documents
+from sldb.api.edges.reference_target import Target, matching_documents
+from sldb.api.edges.referrers import Hit
 from sldb.api.edges.rewrite_mentions import rewritten_text
 from sldb.api.edges.rewrite_values import rewritten_payload
 from sldb.api.model_registry.load_registered_model import load_registered_model
@@ -52,17 +53,15 @@ def preexisting_findings(location: StoreLocation, pythonpath: str | None, export
     if not has_rules(location.store_path) and not tag_rules(location.store_path):
         return {}
     nodes: dict[str, Any] = {}
-    for export_id in export_ids:
-        _load(nodes, location, pythonpath, export_id)
-    for path in mention_paths:
-        for document in matching_documents(location.store_path, path):
-            _load(nodes, location, pythonpath, f"{document['model']}:{document['name']}")
-    tolerated: dict[str, list[Any]] = {}
-    for node, doc in nodes.items():
-        errors = on_write_errors(location.store_path, _model_type(location, pythonpath, doc.model_name), node, dict(doc.payload))
-        if errors:
-            tolerated[node] = errors
-    return tolerated
+    for node in export_ids + _mentioning_nodes(location, mention_paths):
+        _load(nodes, location, pythonpath, node)
+    found = {node: on_write_errors(location.store_path, _model_type(location, pythonpath, doc.model_name), node, dict(doc.payload)) for node, doc in nodes.items()}
+    return {node: errors for node, errors in found.items() if errors}
+
+
+def _mentioning_nodes(location: StoreLocation, mention_paths: list[str]) -> list[str]:
+    """The `Model:name` of every tracked document in the mentioning files."""
+    return [f"{d['model']}:{d['name']}" for path in mention_paths for d in matching_documents(location.store_path, path)]
 
 
 def _load(nodes: dict[str, Any], location: StoreLocation, pythonpath: str | None, node: str) -> None:

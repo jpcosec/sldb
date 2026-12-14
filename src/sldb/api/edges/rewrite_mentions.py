@@ -21,7 +21,7 @@ from sldb.api.edges.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.api.edges.referrer import Referrer
 
 if TYPE_CHECKING:
-    from sldb.api.edges.referrers import Target
+    from sldb.api.edges.reference_target import Target
 
 TOKEN = r"[A-Za-z0-9_:./-]"
 #: What may follow a whole token: sentence-ending dots then a space or the line's end, or a non-token character.
