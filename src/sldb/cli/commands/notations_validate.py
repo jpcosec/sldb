@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from sldb.cli.commands.notations_validate_store import _STORE_MODELS, _check_store_document, _store_has
+from sldb.cli.commands.notations_validate_store import _STORE_MODELS, _check_store_document, _resolved_store, _store_has
 from sldb.cli.commands.notations_validate_checks import _CHECKS, _ambiguity, _kinds_of_file
 from sldb.core.finding import Finding, error
 
@@ -25,7 +25,7 @@ def _kinds_of_name(name: str, store: str | None) -> list[str]:
 def _run_check(kind: str, target: str, store: str | None = None) -> Finding | None:
     try:
         if kind in _STORE_MODELS and _store_has(store, kind, target) and not _file_or_builtin_palette(kind, target):
-            _check_store_document(kind, target, str(store))
+            _check_store_document(kind, target, str(_resolved_store(store)))
         else:
             _CHECKS[kind](target)
     except Exception as exc:  # every loader raises its own typed error; each one is a finding

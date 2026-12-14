@@ -136,7 +136,16 @@ def test_names_that_exist_only_in_the_store_are_valid(tmp_path, capsys):
     assert main(["notations", "validate", "only-in-store-notation", "--store", str(store)]) == 0
     assert main(["notations", "validate", "only-in-store-palette", "--store", str(store)]) == 0
     assert "error" not in capsys.readouterr().out
-    assert main(["notations", "validate", "only-in-store-palette"]) == 2  # without --store it is unknown
+    assert main(["notations", "validate", "only-in-store-palette"]) == 2  # from another directory it is unknown
+
+
+def test_store_names_are_valid_without_store_from_the_project_dir(tmp_path, monkeypatch, capsys):
+    _store_with(tmp_path, "only-in-store-notation", "only-in-store-palette")
+    monkeypatch.chdir(tmp_path)
+    capsys.readouterr()
+    assert main(["notations", "validate", "only-in-store-notation"]) == 0
+    assert main(["notations", "validate", "only-in-store-palette"]) == 0
+    assert "error" not in capsys.readouterr().out
 
 
 def test_invalid_store_palette_is_an_error(tmp_path, capsys):
