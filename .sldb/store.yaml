@@ -2626,6 +2626,9 @@ include:
   - desk/tasks/task-subscriptiondoc-y-filtro-por-suscripcion-del-stream-de-eventos-fase-2.md
   - desk/tasks/task-sldb-serve-expone-get-events-y-events-stream-con-sse-fase-3.md
   - desk/tasks/task-una-ruta-de-include-paths-cuyo-archivo-se-borro-sale-del-store-yaml-con-una-operacion-de-sldb.md
+  - desk/tasks/task-sldb-sirve-las-24-primitivas-del-catalogo-por-fastmcp-con-code-mode.md
+  - desk/tasks/task-la-cli-nueva-de-sldb-es-un-cliente-fino-del-servidor-de-primitivas.md
+  - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
