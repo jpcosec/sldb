@@ -60,6 +60,20 @@ def test_docs_update_merge_mixes_a_partial_payload_with_the_current_one(api_stor
     assert payload["tags"] == ["billing"]  # a given key replaces its value whole
 
 
+def test_docs_update_on_an_unregistered_page_on_disk_names_docs_track(api_store):
+    """A page that exists on disk but was never tracked: `docs update` fails naming
+    `docs track` (with the path), not a bare 'Doc not found'."""
+    from sldb.cli import main as cli_main
+
+    page = api_store.root / "pagina-suelta.md"
+    page.write_text("# Suelta\n\n## Body\n\nSuelta.\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit, match=r"pagina-suelta\.md.*docs track"):
+        cli_main(["docs", "update", str(page), '{"status": "closed"}', "--store", str(api_store.store), "--pythonpath", api_store.pythonpath])
+    with pytest.raises(SystemExit, match=r"pagina-suelta\.md.*docs track"):
+        cli_main(["docs", "update", "pagina-suelta", '{"status": "closed"}', "--store", str(api_store.store), "--pythonpath", api_store.pythonpath])
+
+
 def test_cli_save_payload_still_exits_with_the_message(api_store):
     doc = SimpleNamespace(model_name="TicketDoc", name="ghost")
     with pytest.raises(SystemExit, match="Doc 'ghost' not registered."):

@@ -50,7 +50,17 @@ class DocCLI:
 
     def update(self, args: Any) -> int:
         sp, root = get_store_context(args.store)
-        m_entry, _m_idx, doc = find_doc(sp, root, load_store_index(sp), args.doc)
+        try:
+            m_entry, _m_idx, doc = find_doc(sp, root, load_store_index(sp), args.doc)
+        except SLDBError:
+            page = next((c for c in (Path(args.doc), root / args.doc, root / f"{args.doc}.md") if c.is_file()), None)
+            if page is None:
+                raise
+            shown = page.relative_to(root).as_posix() if page.is_relative_to(root) else str(page)
+            raise SLDBError(
+                f"Doc '{args.doc}' not found: '{shown}' exists on disk but is not tracked; "
+                f"register it first with 'sldb docs track {shown} --model <Model>', then update."
+            ) from None
         payload = self._merged_payload(args, sp, m_entry, doc, self._parse_payload(args.payload))
         save_document_payload(sp, m_entry.name, doc.name, payload, args.pythonpath)
         emit({"updated": doc.name, "model": m_entry.name, "path": doc.path}, getattr(args, "format", "text"), f"Updated '{doc.name}'")
