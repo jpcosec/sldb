@@ -459,6 +459,7 @@ include:
   - desk/inbox/20261213-014439-suggestion-sldb-api-parsea-una-ref-de-ancla-de-texto-ruta-secci-n-como-parse-code-ref-y-anchors-covering-anchor-status-la-tratan-igual.md
   - desk/inbox/20261213-085629-suggestion-una-lectura-sldb-anchors-check-no-reescribe-core-index-sqlite-cuando-el-ndice-est-stale.md
   - desk/inbox/20261213-093422-suggestion-surface-abre-la-composici-n-de-pantalla-que-un-paquete-siembra-la-del-cat-logo-de-specir.md
+  - desk/inbox/20261213-214930-unclear-doc-version-lee-el-shard-viejo-mientras-apply-batch-barre-antes-de-contrastar-expected-version.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
