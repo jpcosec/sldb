@@ -177,6 +177,23 @@ documents (0.3 s under profile) and the view itself.
   unknown view, 400 for a projection view or a param the view rejects. `/views/projection*`
   (SV02) keeps answering as before.
 
+## Static site export
+
+`sldb.api.export_static_site(store, output, cover_view=NAME, page_views=..., pythonpath=...)`
+exports a composition as a static HTML site (the static reader mode of the editor contract,
+`docs/architecture/surface-is-an-editor-contract.md` point 6): it evaluates the cover view once
+and writes `index.html` linking one page per distinct document of its sections, in cover order.
+A page view is a view declaring exactly one parameter, run with it set to the document name;
+`page_views` names which view serves which model (`{model: view}`), lists candidates tried in
+order, or is discovered as every view besides the cover with one required parameter. Each page
+carries the document's payload sheet and rendered Markdown body, its page view's result embedded
+as JSON, links to the exported documents its payload references and to the exported referrers
+that reference it, and the site carries `search-index.json` with a `search.html` over it and a
+`manifest.json` of what was written. No timestamps or paths enter the files: regenerating an
+unchanged store gives the same bytes, and pages a previous export listed in the manifest that
+this one no longer generates are removed. The report is a `StaticSiteReport` (`cover`, `pages`,
+`files`). Test: `tests/api/test_static_site_export.py`.
+
 ## Reading cost
 
 One evaluation loads the edge index once, builds the rule graph once (only when a section has

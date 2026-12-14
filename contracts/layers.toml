@@ -1131,6 +1131,9 @@ paths = [
   "api/views/view_revision.py",
   "api/views/view_rows.py",
   "api/views/view_source.py",
+  "api/views/export_static_site.py",
+  "api/views/static_site_html.py",
+  "api/views/static_site_report.py",
   "models/notation/__init__.py",
   "models/notation/diagram_specs",
   "models/notation/glyph_doc.py",
@@ -1620,7 +1623,7 @@ why = "render y escritura; todavía depende de los modelos (etapa 3)"
 id = "sosten"
 axes = ["sosten"]
 needs = 5
-needed_by = 1
+needed_by = 2
 extractable_today = false
 why = "un solo archivo (api/edges/referrers.py), con duda en contracts/modulos_por_revisar.toml: el módulo casi no existe"
 
@@ -1723,7 +1726,7 @@ why = "punta: enlaces en el texto"
 [[unit]]
 id = "notacion"
 axes = ["notacion"]
-needs = 12
+needs = 13
 needed_by = 5
 extractable_today = false
 why = "la librería más grande; contenido que va a specIR"
