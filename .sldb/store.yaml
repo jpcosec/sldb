@@ -2654,6 +2654,9 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-stores-build-materializa-los-simbolos-de-python-en-tiempo-lineal.md
 graph_backend: networkx
 policy: {}
 seeds:
