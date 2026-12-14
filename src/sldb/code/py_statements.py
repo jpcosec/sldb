@@ -24,11 +24,11 @@ from typing import Any
 
 from sldb.code.facts import fact, key_of, rels
 from sldb.code.ids import Ids
-from sldb.code.py_calls import call_parts, py_arg
+from sldb.code.py_calls import call_parts
+from sldb.code.py_django_relation import django_relation
 from sldb.code.readers import field_text, first_statement, py_end_line, py_norm, text
 
 _SEQUENCES = {"list", "tuple", "expression_list"}
-_RELATIONAL_FIELDS = {"ForeignKey", "OneToOneField", "ManyToManyField"}
 _ASSIGNMENTS = {"assignment", "augmented_assignment"}
 
 
@@ -89,99 +89,6 @@ def _fact(kind: str, name: str, attrs: dict, stmt: Any, owner: tuple[str, str], 
                 span={"start_line": stmt.start_point[0] + 1, "end_line": py_end_line(stmt)}, source_hash=ctx["digest"], relations=rels(owner[0]),
                 attrs=full,
                 fingerprints={"signature": _sha(normalized), "shape": _sha(normalized.replace(name, "_", 1)), "docstring": None, "body": _sha(normalized)}))
-
-
-def django_relation(call: dict[str, Any] | None, owner_q: str, ctx: dict[str, Any]) -> dict[str, Any] | None:
-    """`{kind, target, status, via, source}` of a relational Django field call, or None for any other call.
-
-    The destination is the call's first positional argument (or its `to=` keyword): a literal `'app.Model'`
-    or `'self'`, a direct reference to a class extracted from the same file or through one of its imports,
-    or `settings.<NAME>` whose literal string value a scanned `settings.py` declares (`ctx["settings"]`).
-    Anything else stays `{"target": None, "status": "unresolved", "via": None}` with `source` the written
-    argument, so a destination is never guessed.
-    """
-    if call is None:
-        return None
-    kind = call["func"].rsplit(".", 1)[-1]
-    if kind not in _RELATIONAL_FIELDS:
-        return None
-    arg = call["args"][0] if call["args"] else call["kwargs"].get("to")
-    out: dict[str, Any] = {"kind": kind, "target": None, "status": "unresolved", "via": None,
-                           "source": arg["text"] if arg is not None else None}
-    if arg is None:
-        return out
-    module = ctx["module"]
-    owner_id = f"{module}.{owner_q}" if module and owner_q else owner_q or None
-    if isinstance(arg.get("value"), str):
-        value = arg["value"]
-        if value == "self" and owner_id:
-            return {**out, "target": owner_id, "status": "resolved", "via": "self"}
-        if "." in value:
-            return {**out, "target": value, "status": "resolved", "via": "literal"}
-        return out
-    written = ".".join(part.strip() for part in arg["text"].split("."))
-    if written == "self" and owner_id:
-        return {**out, "target": owner_id, "status": "resolved", "via": "self"}
-    parts = written.split(".")
-    if parts[0] == "settings" and len(parts) == 2:
-        value = ctx.get("settings", {}).get(parts[1])
-        if isinstance(value, str) and value:
-            return {**out, "target": value, "status": "resolved", "via": "settings"}
-        return out
-    target = ctx.get("classes", {}).get(written) or ctx.get("class_names", {}).get(parts[-1])
-    if target is None and parts[0] in ctx.get("imports", {}):
-        target = ".".join([ctx["imports"][parts[0]], *parts[1:]])
-    if target:
-        return {**out, "target": target, "status": "resolved", "via": "reference"}
-    return out
-
-
-def settings_literals(rootn: Any, src: bytes) -> dict[str, str]:
-    """The literal strings a module's top level assigns (`AUTH_USER_MODEL = 'app.Model'`), last one wins."""
-    out: dict[str, str] = {}
-    for stmt in rootn.named_children:
-        expr = first_statement(stmt)
-        if expr is None or expr.type != "assignment":
-            continue
-        left, right = expr.child_by_field_name("left"), expr.child_by_field_name("right")
-        if left is None or right is None or left.type != "identifier":
-            continue
-        value = py_arg(right, src).get("value")
-        if isinstance(value, str):
-            out[text(left, src)] = value
-    return out
-
-
-def import_aliases(rootn: Any, src: bytes, module: str) -> dict[str, str]:
-    """Top-level import bindings: local name -> dotted path it was imported from (relative `from`s resolved
-    against `module`). Only what the file itself declares; a name absent here is not guessed."""
-    out: dict[str, str] = {}
-    package = module.rsplit(".", 1)[0] if "." in module else ""
-    for stmt in rootn.named_children:
-        if stmt.type == "import_statement":
-            for node in stmt.children_by_field_name("name"):
-                if node.type == "aliased_import":
-                    out[field_text(node, src, "alias") or ""] = ".".join(p.strip() for p in field_text(node, src, "name").split("."))
-                else:
-                    out[text(node, src).split(".")[0]] = text(node, src).split(".")[0]
-        elif stmt.type == "import_from_statement":
-            base = _from_base(field_text(stmt, src, "module_name").strip(), package)
-            for node in stmt.children_by_field_name("name"):
-                local = field_text(node, src, "alias") if node.type == "aliased_import" else text(node, src)
-                imported = field_text(node, src, "name") if node.type == "aliased_import" else text(node, src)
-                if local and imported:
-                    out[local] = f"{base}.{imported}" if base else imported
-    return {k: v for k, v in out.items() if k and v}
-
-
-def _from_base(module_name: str, package: str) -> str:
-    if not module_name.startswith("."):
-        return module_name
-    level = len(module_name) - len(module_name.lstrip("."))
-    parts = package.split(".") if package else []
-    base = parts[:len(parts) - (level - 1)] if level > 1 else parts
-    rest = module_name.lstrip(".")
-    return ".".join([*base, rest] if rest else base)
 
 
 def _sha(value: str) -> str:

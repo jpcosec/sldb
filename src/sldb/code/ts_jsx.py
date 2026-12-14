@@ -28,8 +28,6 @@ from sldb.code.ts_calls import body_nodes, callee
 
 _FUNCTIONS = {"arrow_function", "function_expression", "function"}
 _STATIC = {"data-testid", "aria-label", "role", "name", "type", "id", "title"}
-_LINKS = {"Link", "NavLink"}
-_JSX_ELEMENTS = {"jsx_element", "jsx_self_closing_element"}
 
 
 def jsx_handlers(nodes: list[Any], src: bytes) -> list[dict[str, Any]]:
@@ -45,47 +43,6 @@ def jsx_handlers(nodes: list[Any], src: bytes) -> list[dict[str, Any]]:
     return out
 
 
-def jsx_routes_links(nodes: list[Any], src: bytes) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """`(routes, links)`: `{path, component, line}` of each `Route` element and `{element, to, line}` of each
-    `Link`/`NavLink` among `nodes`, in source order (see the module docstring)."""
-    routes, links = [], []
-    for n in nodes:
-        if n.type not in _JSX_ELEMENTS:
-            continue
-        opening = n.named_children[0] if n.type == "jsx_element" and n.named_children else n
-        name = field_text(opening, src, "name")
-        if name == "Route":
-            routes.append({"path": _literal_of(opening, "path", src),
-                           "component": _component_of(_attribute(opening, "element", src), src), "line": n.start_point[0] + 1})
-        elif name in _LINKS:
-            links.append({"element": name, "to": _literal_of(opening, "to", src), "line": n.start_point[0] + 1})
-    return routes, links
-
-
-def _attribute(opening: Any, name: str, src: bytes) -> Any:
-    """The value node of `opening`'s attribute `name`, or None when absent or valueless."""
-    for child in opening.named_children:
-        if child.type == "jsx_attribute" and child.named_child_count == 2 and text(child.named_children[0], src) == name:
-            return child.named_children[-1]
-    return None
-
-
-def _literal_of(opening: Any, name: str, src: bytes) -> str | None:
-    value = _attribute(opening, name, src)
-    return _literal(value, src) if value is not None else None
-
-
-def _component_of(value: Any, src: bytes) -> str | None:
-    """The component an `element` attribute serves: the tag name of its JSX value, or an identifier/member as written."""
-    expr = first_statement(value) if value is not None and value.type == "jsx_expression" else value
-    if expr is None:
-        return None
-    if expr.type in _JSX_ELEMENTS:
-        opening = expr.named_children[0] if expr.type == "jsx_element" and expr.named_children else expr
-        return field_text(opening, src, "name")
-    return " ".join(text(expr, src).split()) if expr.type in ("identifier", "member_expression") else None
-
-
 def _attributes(element: Any, src: bytes) -> dict[str, str]:
     """The string-literal values of `element`'s static attributes; the rest is omitted."""
     out = {}
@@ -93,13 +50,13 @@ def _attributes(element: Any, src: bytes) -> dict[str, str]:
         if child.type != "jsx_attribute" or child.named_child_count != 2:
             continue
         name = text(child.named_children[0], src)
-        value = _literal(child.named_children[-1], src) if name in _STATIC else None
+        value = literal_value(child.named_children[-1], src) if name in _STATIC else None
         if value is not None:
             out[name] = value
     return out
 
 
-def _literal(value: Any, src: bytes) -> str | None:
+def literal_value(value: Any, src: bytes) -> str | None:
     node = first_statement(value) if value.type == "jsx_expression" else value
     if node is None or node.type != "string":
         return None
@@ -118,13 +75,23 @@ def _handler(value: Any, src: bytes) -> tuple[str, list[str]] | None:
     """
     expr = first_statement(value) if value.type == "jsx_expression" else None
     if expr is not None and expr.type in _FUNCTIONS:
-        inner = _inner_call(expr.child_by_field_name("body"))
-        if inner is None:
-            return None
-        handler = callee(inner, src)[0]
-        calls = [callee(n, src)[0] for n in body_nodes(expr) if n.type == "call_expression"]
-        return handler, calls or [handler]
-    if expr is None or expr.type not in ("identifier", "call_expression"):
+        return _function_handler(expr, src)
+    return _direct_handler(expr, src) if expr is not None else None
+
+
+def _function_handler(expr: Any, src: bytes) -> tuple[str, list[str]] | None:
+    """El handler de una función inline: su primera llamada, y todas las llamadas de su cuerpo."""
+    inner = _inner_call(expr.child_by_field_name("body"))
+    if inner is None:
+        return None
+    handler = callee(inner, src)[0]
+    calls = [callee(n, src)[0] for n in body_nodes(expr) if n.type == "call_expression"]
+    return handler, calls or [handler]
+
+
+def _direct_handler(expr: Any, src: bytes) -> tuple[str, list[str]] | None:
+    """El handler de un identificador o una llamada directa: ese nombre, como única llamada suya."""
+    if expr.type not in ("identifier", "call_expression"):
         return None
     handler = text(expr, src) if expr.type == "identifier" else callee(expr, src)[0]
     return handler, [handler]

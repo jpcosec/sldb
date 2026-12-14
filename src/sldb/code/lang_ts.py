@@ -20,7 +20,8 @@ from sldb.code.imports import py_module_name
 from sldb.code.runtime import parse
 from sldb.code.ts_calls import body_calls, body_nodes
 from sldb.code.ts_fingerprints import ts_fingerprints
-from sldb.code.ts_jsx import jsx_handlers, jsx_routes_links
+from sldb.code.ts_jsx import jsx_handlers
+from sldb.code.ts_routes import jsx_routes_links
 from sldb.code.ts_readers import declarations, jsdoc, kind_of, ts_import_sites, ts_imports, ts_signature
 
 

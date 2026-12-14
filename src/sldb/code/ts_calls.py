@@ -69,13 +69,16 @@ def options(call: Any, src: bytes) -> dict[str, str]:
         return {}
     out: dict[str, str] = {}
     for pair in args[1].named_children:
-        if pair.type != "pair":
-            continue
-        key, value = pair.child_by_field_name("key"), _string_literal(pair.child_by_field_name("value"), src)
-        name = text(key, src) if key is not None and key.type == "property_identifier" else _string_literal(key, src)
-        if name is not None and value is not None:
-            out[name] = value
+        if pair.type == "pair" and (entry := _pair_entry(pair, src)) is not None:
+            out[entry[0]] = entry[1]
     return out
+
+
+def _pair_entry(pair: Any, src: bytes) -> tuple[str, str] | None:
+    """`(key, value)` literales de un par de objeto, o None si la clave o el valor no son un string literal."""
+    key, value = pair.child_by_field_name("key"), _string_literal(pair.child_by_field_name("value"), src)
+    name = text(key, src) if key is not None and key.type == "property_identifier" else _string_literal(key, src)
+    return (name, value) if name is not None and value is not None else None
 
 
 def body_calls(nodes: list[Any], src: bytes) -> list[dict[str, Any]]:
