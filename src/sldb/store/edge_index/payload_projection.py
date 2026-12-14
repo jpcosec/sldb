@@ -1,8 +1,8 @@
-"""A document node's projection (GO04): its payload's scalar fields, its index entry's hashes and
+"""A document node's projection (GO04): its payload's JSON-plain fields, its index entry's hashes and
 the model's contract signature, stored on the node so a query reads them without re-extracting.
 
-What is left out: a field holding a dict, or a list with any non-scalar item (a table, a nested
-model), and every field outside the model's `__indexed__` when it declares one. A field the
+Dicts and lists of objects project too. What is left out: every field outside the model's
+`__indexed__` when it declares one, and any value that is not JSON-plain. A field the
 extracted payload does not carry (null, so dropped by the extraction) is absent too.
 """
 
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 def project_payload(payload: dict[str, Any] | None, indexed: list[str] | None) -> dict[str, Any]:
-    """The flat map field -> scalar / list of scalars; `indexed` (when given) picks the names."""
+    """The map field -> JSON-plain value; `indexed` (when given) picks the names."""
     if not payload:
         return {}
     names = sorted(payload) if indexed is None else indexed

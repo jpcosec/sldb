@@ -7,6 +7,7 @@ from sldb.api.model_registry.load_registered_model import registered_model
 from sldb.cli.commands.fields_target import parse_model_target, resolve_doc_target
 from sldb.api.records import query_field_records
 from sldb.cli.warning_output import warn_rejected_documents
+from sldb.models.field_schema.kinds import annotation_name
 
 def show_field(args: Any) -> int:
     target = args.target.strip("/")
@@ -30,7 +31,8 @@ def _build_model_payload_all(model_name: str, model_type: Any) -> dict[str, Any]
         fields.append({
             "name": name,
             "description": field.description or "",
-            "annotation": getattr(field.annotation, "__name__", repr(field.annotation)),
+            "annotation": annotation_name(field.annotation),
+            "required": field.is_required(),
         })
     return {"model": model_name, "fields": fields}
 
@@ -40,7 +42,8 @@ def _build_model_payload_field(model_name: str, model_type: Any, field_path: str
         "model": model_name,
         "field": field_path,
         "description": field.description or "",
-        "annotation": getattr(field.annotation, "__name__", repr(field.annotation)),
+        "annotation": annotation_name(field.annotation),
+        "required": field.is_required(),
     }
 
 def _show_doc(target: str, args: Any) -> int:

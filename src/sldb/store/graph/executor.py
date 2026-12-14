@@ -30,7 +30,7 @@ def _check_payload_fields(index, filters) -> None:
         facet_predicate(facet_filter.where)
     missing = unprojected_fields(getattr(index, "payload_fields", {}), filters)
     if missing:
-        raise SLDBGraphArgumentError(f"payload filter on {', '.join(repr(f) for f in missing)}: not projected into the graph (a dict or a list of non-scalars, outside the model's __indexed__, or not a field of any model).")
+        raise SLDBGraphArgumentError(f"payload filter on {', '.join(repr(f) for f in missing)}: not projected into the graph (outside the model's __indexed__, or not a field of any model).")
 
 
 def candidate_ids(index, scope) -> list[str]:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 from sldb.api.model_registry.model_document_summary import ModelDocumentSummary
@@ -12,6 +14,7 @@ class ModelDescription(BaseModel):
     """Everything the store knows about one model; `model_dump()` equals the `models show` AST entry."""
 
     name: str = Field(description="Registered model name.")
+    docstring: str = Field(default="", description="The model class docstring; empty when it has none.")
     model_ref: str = Field(description="`module:ClassName` reference the model class is imported from.")
     path: str = Field(description="Model source file as recorded in the store index.")
     version: int = Field(description="Contract version; bumped each time a draft is promoted.")
@@ -23,6 +26,8 @@ class ModelDescription(BaseModel):
     documents: list[ModelDocumentSummary] = Field(description="Tracked documents of the model, sorted by name.")
     containment: dict[str, list[str]] = Field(default_factory=dict, description="Visual containment mapping field to allowed target models.")
     references: list[str] = Field(default_factory=list, description="Fields holding doc ids that are not containment.")
+    reference_models: dict[str, list[str]] = Field(default_factory=dict, description="Declared __reference_models__: field to the models its references may target.")
+    class_attributes: dict[str, Any] = Field(default_factory=dict, description="JSON-plain dunder class attributes the model declares anywhere in its hierarchy (e.g. __indexed__, __reference_models__, or a consumer's own), nearest declaration first.")
     compositions: dict[str, dict] = Field(default_factory=dict, description="Composition specifications for fields.")
     semantics_map: dict[str, list[str]] = Field(default_factory=dict, description="Declared __semantics__ mapping.")
     authority: str = Field(default="generated", description="The authority a document of this model has.")

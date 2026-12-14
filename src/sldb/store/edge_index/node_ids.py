@@ -13,7 +13,9 @@ from __future__ import annotations
 # names nothing and dropped the edge.
 # 7: a document's text links (`[[destino]]`, `[predicado:: [[destino]]]`, `![[doc]]`) contribute
 # `references`/`composes` edges with `origin: "text"`, so shards built under 6 lack them.
-EDGE_INDEX_VERSION = "7"
+# 8: the payload projection keeps dicts and lists of objects too, so shards built
+# under 7 lack those fields and read as stale.
+EDGE_INDEX_VERSION = "8"
 STORE_NODE_ID = "sldb://store"
 RELATION_TYPE_MODEL = "RelationTypeDoc"
 RELATION_MODEL = "RelationDoc"

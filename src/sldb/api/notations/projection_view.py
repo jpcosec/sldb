@@ -9,6 +9,7 @@ from sldb.api.notations.projection_constants import DIRECTIONS, DOCUMENT_PREFIX,
 from sldb.api.notations.projection_edges import collect_edges
 from sldb.api.notations.projection_filters import doc_title, is_selected, plan
 from sldb.api.notations.projection_save import save_projection_view
+from sldb.api.notations.projection_spec import projection_spec
 from sldb.api.notations.projection_style import style_with_notation, view_layout
 from sldb.api.notations.resolve_documents import resolve_documents
 from sldb.api.notations.view_error import ViewError
@@ -25,8 +26,8 @@ def _view_of(view_or_ref: dict[str, Any] | str, documents: list[Any]) -> dict[st
     return dict(found.payload or {})
 
 
-def _result(view: dict[str, Any], selected: dict[str, Any], seen: set, documents: list[Any]) -> dict[str, Any]:
-    """Nodes, edges and layout of the evaluated view."""
+def _result(view: dict[str, Any], selected: dict[str, Any], seen: set, documents: list[Any], relations: list[str]) -> dict[str, Any]:
+    """Nodes, edges, layout and renderable spec of the evaluated view."""
     return {
         "view": view,
         "nodes": [
@@ -35,6 +36,7 @@ def _result(view: dict[str, Any], selected: dict[str, Any], seen: set, documents
         ],
         "edges": [{"source": s, "target": t, "relation_type": r} for s, t, r in sorted(seen)],
         "layout": view_layout(view, documents),
+        "spec": projection_spec(view, selected, sorted(seen), relations),
     }
 
 
@@ -53,7 +55,10 @@ def evaluate_projection_view(
     pythonpath: str | None = None,
     strict: bool = False,
 ) -> dict[str, Any]:
-    """Evaluates a view (dict or ViewDoc ref) over `store`: `{view, nodes, edges, layout, gaps, [notation]}`.
+    """Evaluates a view (dict or ViewDoc ref) over `store`: `{view, nodes, edges, layout, spec, gaps, [notation]}`.
+
+    `spec` is a component spec (the same shape `notations from-graph` writes) built from this
+    view's own selection, `where` entries included, ready to hand to a diagram renderer.
 
     `gaps` lists `{id, model}` of the documents no glyph of the notation matches; with `strict` such a
     document makes the notation block an `{error}` as before."""
@@ -63,7 +68,7 @@ def evaluate_projection_view(
     view = _view_of(view_or_ref, documents)
     entries, relations, direction = plan(view)
     selected = {node_id(d.model_name, d.name): d for d in documents if is_selected(d, entries)}
-    result = _result(view, selected, collect_edges(store_path, selected, relations, direction), documents)
+    result = _result(view, selected, collect_edges(store_path, selected, relations, direction), documents, relations)
     return _with_notation(store_path, view, result, documents, (pythonpath, strict))
 
 

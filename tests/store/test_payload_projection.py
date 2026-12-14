@@ -100,14 +100,14 @@ def _status_is(value: str) -> StructuredQuery:
     return StructuredQuery(filters=[FacetFilter(facet="payload", where=f'status = "{value}"')])
 
 
-def test_the_index_version_is_7():
-    assert EDGE_INDEX_VERSION == "7"
+def test_the_index_version_is_8():
+    assert EDGE_INDEX_VERSION == "8"
 
 
-def test_a_written_document_node_exposes_its_projection_and_omits_nested_fields(world):
+def test_a_written_document_node_exposes_its_projection_including_nested_fields(world):
     _, _, sp, _ = world
     node = api.edge_node(sp, "Ticket:a")
-    assert node.payload == {"labels": ["x", "y"], "priority": 2, "status": "open", "title": "a"}
+    assert node.payload == {"labels": ["x", "y"], "meta": {"k": "v"}, "priority": 2, "status": "open", "steps": [{"name": "s1", "state": "done"}], "title": "a"}
     entry = next(e for e in documents_hash.entries_of(sp, "Ticket") if e.name == "a")
     assert node.field_hashes == entry.field_hashes and set(node.field_hashes) >= {"meta", "steps"}
     assert node.source_hash == entry.source_hash != ""
@@ -147,7 +147,7 @@ def test_existing_facets_answer_as_before_and_nodes_show_no_new_keys(world):
 
 def test_a_filter_on_a_field_not_projected_is_a_query_error_naming_it(world):
     _, _, sp, _ = world
-    for field in ("meta", "steps", "nonexistent"):
+    for field in ("nonexistent",):
         query = StructuredQuery(filters=[FacetFilter(facet="payload", where=f"has({field})")])
         with pytest.raises(SLDBGraphArgumentError, match=repr(field)):
             api_execute_query(sp, query)
@@ -249,7 +249,7 @@ def test_indexed_restricts_the_projection(world):
         api_execute_query(sp, query)
 
 
-@pytest.mark.parametrize(("indexed", "field"), [('["meta"]', "meta"), ('["steps"]', "steps"), ('["ghost"]', "ghost")])
+@pytest.mark.parametrize(("indexed", "field"), [('["ghost"]', "ghost")])
 def test_an_indexed_name_that_cannot_be_projected_fails_when_the_model_loads(tmp_path, indexed, field):
     _write_models(tmp_path, extra=f"__indexed__ = {indexed}")
     sys.path.insert(0, str(tmp_path))
@@ -267,7 +267,7 @@ def test_projected_fields_and_the_signature_follow_the_class(tmp_path):
     try:
         ticket = api.resolve_model_ref(f"{MODULE}:Ticket", str(tmp_path))
         assert indexed_fields(ticket) is None
-        assert projected_fields(ticket) == ["labels", "priority", "status", "title"]
+        assert projected_fields(ticket) == ["labels", "meta", "priority", "status", "steps", "title"]
         signatures = [contract_signature(ticket)]
         for attr, value in (("__containment__", {"steps": ["Ticket"]}), ("__indexed__", ["status"]), ("__doc_anchors__", ["title"]), ("__contract__", ["title"])):
             setattr(ticket, attr, value)

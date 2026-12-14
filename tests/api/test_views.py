@@ -315,8 +315,8 @@ def test_transitions_qualify_a_bare_node_follow_several_relations_and_list_the_e
 
 
 def test_a_view_row_brings_a_declared_list_of_nested_models(world: World) -> None:
-    """A field the view names that the index projection leaves out (a list of nested models)
-    reaches the row serialized; the index's own projection does not change."""
+    """A named list of nested models reaches the row serialized, from the index projection
+    itself, which keeps dicts and lists of objects."""
     phases = [{"name": "design", "state": "done"}, {"name": "build", "state": "open"}]
     world.doc("Board", "b1", {"title": "B1", "phases": phases})
     world.doc("Board", "b2", {"title": "B2", "phases": []})
@@ -325,15 +325,14 @@ def test_a_view_row_brings_a_declared_list_of_nested_models(world: World) -> Non
     rows = {row["name"]: row for row in api.run_view(world.store, "board-phases")["sections"]["boards"]["rows"]}
     assert rows["b1"]["fields"] == {"title": "B1", "phases": phases}
     assert rows["b2"]["fields"] == {"title": "B2", "phases": []}
-    assert api.edge_node(world.store, "Board:b1").payload == {"title": "B1"}
+    assert api.edge_node(world.store, "Board:b1").payload == {"phases": phases, "title": "B1"}
     world.save("Board", "b1", {"title": "B1", "phases": [{"name": "design", "state": "open"}]})
     rows = {row["name"]: row for row in api.run_view(world.store, "board-phases")["sections"]["boards"]["rows"]}
     assert rows["b1"]["fields"]["phases"] == [{"name": "design", "state": "open"}]
 
 
-def test_a_view_with_a_nested_field_loads_only_its_rows_documents(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The complete payloads are read for the section's rows alone (by model and name/path):
-    a store with other documents never loads them for a nested field."""
+def test_a_view_with_a_nested_field_reads_it_from_the_index(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The projection now carries the nested field, so no document is loaded for it."""
     from sldb.api.views import view_reading
 
     phases = [{"name": "design", "state": "done"}]
@@ -351,4 +350,4 @@ def test_a_view_with_a_nested_field_loads_only_its_rows_documents(world: World, 
     monkeypatch.setattr(view_reading, "load_runtime_documents_for", spy)
     [row] = api.run_view(world.store, "one-board")["sections"]["boards"]["rows"]
     assert row["fields"] == {"title": "B1", "phases": phases}
-    assert wanted_seen == [("local", "Board", "b1", "board/b1.md")]
+    assert wanted_seen == []

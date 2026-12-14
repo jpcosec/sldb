@@ -40,7 +40,7 @@ def indexed_fields(model_type: Any) -> list[str] | None:
 
     Raises:
         SLDBModelError: A name is not a field of the model (own or inherited), or the field's
-            declared type is neither a scalar nor a list of scalars.
+            declared type cannot hold a JSON-plain value.
     """
     names = getattr(model_type, "__indexed__", None)
     if names is None:
@@ -75,7 +75,7 @@ def doc_anchor(value: Any) -> tuple[str, str | None] | None:
 
 def projected_fields(model_type: Any) -> list[str]:
     """Fields a payload filter may name: `__indexed__`, else every field whose declared type can
-    hold a scalar or a list of scalars (`Any` included: known per value). [] without a class."""
+    hold a JSON-plain value (dicts and lists of objects included). [] without a class."""
     from sldb.store.edge_index.payload_types import opaque_annotation, projectable_annotation
 
     if model_type is None:
@@ -112,4 +112,4 @@ def _check_indexed(model_type: Any, name: str) -> None:
     if field is None:
         raise SLDBModelError(f"Model '{model_type.__name__}': __indexed__ names '{name}', which is not one of its fields.")
     if not projectable_annotation(field.annotation):
-        raise SLDBModelError(f"Model '{model_type.__name__}': __indexed__ field '{name}' is declared {field.annotation!r}, not a scalar or a list of scalars.")
+        raise SLDBModelError(f"Model '{model_type.__name__}': __indexed__ field '{name}' is declared {field.annotation!r}, cannot hold a JSON-plain value.")

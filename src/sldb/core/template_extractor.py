@@ -3,6 +3,7 @@ from typing import Any
 from sldb.core.exceptions import SLDBASTError
 from sldb.core.node import SLDBNode
 from sldb.core.node_handler import SharedNodeHandler
+from sldb.core.template_invariants import validate_template_recipes
 
 class TemplateExtractor:
     """Extracts deterministic search recipes from template block nodes."""
@@ -16,7 +17,7 @@ class TemplateExtractor:
             state = {"found": False, "recipes": extracted_recipes, "idx": outer_index, "node": block_node}
             self._dive(block_node, [], state)
             if not state["found"]: self._add_anchor_recipe(state)
-        self._validate_invariants(extracted_recipes)
+        validate_template_recipes(extracted_recipes)
         return extracted_recipes
 
     def _dive(self, node: SLDBNode, current_path: list[int], state: dict[str, Any]) -> None:
@@ -82,17 +83,3 @@ class TemplateExtractor:
             "inner_path": [], "props": [], "regex": f"^{re.escape(content)}$" if content else "^$",
             "handler": "text", "anchor": True,
         })
-
-    def _validate_invariants(self, recipes: list[dict[str, Any]]) -> None:
-        rev_counts = {}
-        for recipe in recipes:
-            for marker in self._extract_markers(recipe):
-                if marker.is_reversible: rev_counts[marker.name] = rev_counts.get(marker.name, 0) + 1
-        for name, count in rev_counts.items():
-            if count > 1: raise SLDBASTError(f"Multiple canonical 'rev' markers found for field '{name}'.")
-
-    def _extract_markers(self, recipe: dict[str, Any]) -> list[Any]:
-        if "props_info" in recipe: return recipe["props_info"]
-        if "marker" in recipe: return [recipe["marker"]]
-        if "markers" in recipe: return [item["marker"] for item in recipe["markers"]]
-        return []

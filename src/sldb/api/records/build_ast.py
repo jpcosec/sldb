@@ -39,7 +39,7 @@ def _fields_of(entry, root, pythonpath) -> tuple[list[dict[str, Any]], dict[str,
         model_type = resolve_model_ref(entry.model_ref, pythonpath)
     except SLDBModelError as exc:
         return [], {}, str(exc)
-    fields = [{"name": fname, "annotation": _annotation_name(f.annotation), "description": f.description or ""} for fname, f in model_type.model_fields.items()]
+    fields = [{"name": fname, "annotation": _annotation_name(f.annotation), "required": f.is_required(), "description": f.description or ""} for fname, f in model_type.model_fields.items()]
     meta = {**model_class_attrs(model_type), **draft_status(root / ".sldb", entry.name, pythonpath)}
     return fields, meta, None
 

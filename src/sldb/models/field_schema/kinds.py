@@ -12,12 +12,24 @@ from typing import Any, Literal, Union, get_args, get_origin
 
 
 def annotation_name(annotation: Any) -> str:
-    """Readable name of a type annotation ("Any" when absent)."""
+    """Full readable name of a type annotation ("Any" when absent): `list[Sub]`, `dict[str, Sub]`, `str | None`."""
     if annotation is None:
         return "Any"
-    if isinstance(annotation, str):
-        return annotation
-    return getattr(annotation, "__name__", repr(annotation))
+    if isinstance(annotation, str) or annotation is type(None):
+        return "None" if annotation is type(None) else annotation
+    if hasattr(annotation, "__metadata__"):
+        return annotation_name(get_args(annotation)[0])
+    return _generic_name(annotation) if get_origin(annotation) is not None else getattr(annotation, "__name__", repr(annotation))
+
+
+def _generic_name(annotation: Any) -> str:
+    """The full name of a parameterized annotation: its origin with every argument named."""
+    origin, args = get_origin(annotation), get_args(annotation)
+    if origin in (UnionType, Union):
+        return " | ".join(annotation_name(arg) for arg in args)
+    if origin is Literal:
+        return f"Literal[{', '.join(repr(arg) for arg in args)}]"
+    return f"{annotation_name(origin)}[{', '.join(annotation_name(arg) for arg in args)}]"
 
 
 def unwrap_annotation(annotation: Any) -> Any:

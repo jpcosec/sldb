@@ -75,7 +75,7 @@ def _content_fields(root: Path, m_idx: ModelsIndex, model_type: type[StructuredN
 
 def _field_summaries(model_type: type[StructuredNLDoc]) -> list[ModelFieldSummary]:
     """Name, annotation and description of every field, in declaration order."""
-    return [ModelFieldSummary(name=name, annotation=annotation_name(info.annotation), description=info.description or "") for name, info in model_type.model_fields.items()]
+    return [ModelFieldSummary(name=name, annotation=annotation_name(info.annotation), required=info.is_required(), description=info.description or "") for name, info in model_type.model_fields.items()]
 
 
 def _document_summaries(root: Path, m_idx: ModelsIndex) -> list[ModelDocumentSummary]:
