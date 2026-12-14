@@ -1,6 +1,8 @@
 # Modelo semántico del grafo (ontología en el kernel): propuesta para JP
 
-Estado: **propuesta, sin aprobar, sin implementar** (2026-12-14, esta corrida).
+Estado: **aprobada por JP el 2026-12-14** (revisión en plannotator, sin anotaciones): se adopta la
+recomendación de cada punto «Pendiente de JP». Sin implementar todavía; destraba el rediseño de
+comandos de sldb.
 Base verificada: sldb `origin/main@fd810e895`; kimun (solo lectura, congelado)
 en `~/proyectos/kimun @ e77f39a1`. No se cambia ningún modelo ni código.
 
@@ -40,7 +42,7 @@ sha256 de la fuente y `:how :observed` en la cabecera del `ns` (p. ej.
 |---|---|---|---|
 | Vocabulario = contenido compilado y versionado, no lectura en cada carga | `sources.edn` (url + sha256 por vocabulario) + `vocab/*.clj` compilados; manual `kimun/docs/v2/17-estandares.md` §1 y §6 | Que el kernel de sldb declare cuál subconjunto es «de base» obligatorio y cuál es opt-in por plugin | El sha256 por fuente hace detectable que el estándar cambió, sin pagar una lectura Turtle por arranque. |
 
-**Pendiente de JP — qué entra como base obligatoria.**
+**Decidido por JP (2026-12-14), se adopta la recomendación — qué entra como base obligatoria.**
 Opciones: (a) mínimo RDF/RDFS/OWL/SKOS/SHACL/PROV-O; (b) mínimo + Dublin Core
 Terms y OWL-Time; (c) los 22 compilados.
 Recomendación: (b) — es lo que ya usan identidad, procedencia, etiquetas y
@@ -67,7 +69,7 @@ Los 22 vocabularios ya traen los términos con sus nombres estándar
 | Contexto = prefijo = espacio de nombres con un IRI | Cabecera `:iri` de cada `vocab/*.clj`; `lib/rdf/iri.cljc` en kimun (`17-estandares.md` §3) | Que un plugin declare su IRI base una vez (sldb hoy no tiene ese campo) | `prov/wasAttributedTo` y `prov:wasAttributedTo` son el mismo nombre: sin dialecto propio. |
 | Derivar: subclase/subpropiedad transitivas, inversa, `sameAs` como equivalencia | Datalog interno `kernel/query/datalog.cljc`; OWL 2 razonado con `owlrl` en `lib/rdf/reason.cljc` (`17-estandares.md` §1–2) | Acotar qué axiomas OWL entran en el Anillo 0 (Datalog) y cuáles solo en el adaptador Python | Lo derivado es `:calculated`, sin autoridad: se puede rehacer y no crea hechos. |
 
-**Pendiente de JP — alcance OWL/SHACL que el kernel entiende.**
+**Decidido por JP (2026-12-14), se adopta la recomendación — alcance OWL/SHACL que el kernel entiende.**
 Opciones: (a) subconjunto mínimo tipo «once relaciones» del diseño de spec,
 ampliable por caso real; (b) todo lo que los vocabularios traen, con nodos
 anónimos y colecciones; (c) intermedio: se *conserva y exporta* todo, el kernel
@@ -77,7 +79,7 @@ comprobable), pero derivar/comprobar con todo OWL antes de medir el costo es
 exactamente el riesgo que el subconjunto evita. Contrastar con la decisión
 equivalente ya tomada en la comparación de spec §4.
 
-**Pendiente de JP — `rdfs:domain`/`rdfs:range`: ¿deducen o solo comprueban?**
+**Decidido por JP (2026-12-14), se adopta la recomendación — `rdfs:domain`/`rdfs:range`: ¿deducen o solo comprueban?**
 Opciones: (a) deducen la clase del que usa la relación (semántica RDFS;
 `schema.org` lo dice como «puede»: `domainIncludes`); (b) solo comprueban y el
 incumplimiento es un hallazgo (SHACL); (c) ambos, distinguiendo `domain`
@@ -94,7 +96,7 @@ donde el estándar manda. Es la diferencia real nº 1 de la comparación de spec
 | Lo que SHACL Core no expresa: restricciones entre campos/nodos, unicidad, agregaciones | SHACL-SPARQL y SHACL-AF, ya encendidos con `pyshacl.validate(..., advanced=True)` en el adaptador (`17-estandares.md` §2); en sldb, `RuleDoc` (`docs/architecture/rules.md` §1: `subject`/`where`/`condition`/`severity`/`moment`) | El mapeo explícito `RuleDoc` → forma SHACL-AF/SPARQL o a vista con condición, caso por caso | `RuleDoc` ya tiene hallazgos, severidad y momento de evaluación: el estándar cubre el predicado, no hay que tirar esa maquinaria (§9 lo detalla). |
 | Comprobar devuelve hallazgos; bloquear la escritura lo decide la operación | sldb: `rules check`/`rules explain` con `Finding` (`rules.md` §4–5); kimun: hooks `def-hook` para rechazar en caliente (`17-estandares.md` §2) | Unificar el punto único: ¿el hallazgo SHACL nace como `Finding` de sldb o como resultado de validación del adaptador? | El kernel comprueba; qué se hace con el hallazgo es de la operación, no del modelo. |
 
-**Pendiente de JP — dónde vive la comprobación.**
+**Decidido por JP (2026-12-14), se adopta la recomendación — dónde vive la comprobación.**
 Opciones: (a) namespace propio del kernel de grafo (diseño de spec §5);
 (b) evaluar la forma es una consulta, y rechazar es un hook de Acción (diseño
 de kimun); (c) en sldb: familia de reglas builtin como las de
@@ -111,7 +113,7 @@ implementar sobre kimun, no antes.
 | Modelo de documento = proyección de una clase: separar anclaje (lectura) de generación (escritura) | kimun `kimun/docs/v2/16-modelos-como-subgrafos.md` §2 (anclaje vs generación, autoridad `source` vs `generado`), §3.4 (descriptor con `:anchoring`/`:generation`), §4 (herencia `:base` DAG con `isa?`); M1a implementada (`kimun.surface.models.subgraph`), resto Etapa A | El puente clase→campos de documento en sldb: cada propiedad `sh/property` de la forma ya sale como campo (`fields-from-shape`), pero falta la regla de qué propiedad es sección, campo o relación | Una misma clase admite varias generaciones sin tocar el anclaje: ese es el desacople que el `:template` único v1 no tenía. |
 | Dos jerarquías que no se mezclan: tipo por la forma del texto vs clase por lo que algo es | sldb: `def-type` análogo actual es el modelo de documento (plantilla y campos); kimun spec 16 §4: herencia de clase por `:base` | Decidir si se unen con una relación (`projects-as` del diseño de spec) o si la forma SHACL es una sola con dos clases de forma | Un patrón sobre un texto y una cardinalidad sobre una relación son restricciones de cosas distintas, aunque compartan lenguaje. |
 
-**Pendiente de JP — una forma o dos.**
+**Decidido por JP (2026-12-14), se adopta la recomendación — una forma o dos.**
 Opciones: (a) una sola forma SHACL: `def-type` se reescribe como forma (diseño
 de kimun); (b) dos jerarquías unidas por `projects-as` (diseño de spec §4);
 (c) un solo lenguaje de formas, dos clases de forma con nombre distinto: una
@@ -120,7 +122,7 @@ Recomendación: (c) — conserva el desacople semántico de (b) con el lenguaje
 único de (a) que `projection.cljc` ya implementa. Es la diferencia real nº 2 de
 la comparación de spec.
 
-**Pendiente de JP — relaciones de más de dos extremos.**
+**Decidido por JP (2026-12-14), se adopta la recomendación — relaciones de más de dos extremos.**
 kimun tiene exactamente dos argumentos; RDF lo resuelve con nodo intermedio y
 una proposición puede ser nodo (`prop:<id>`). Recomendación: nodo intermedio
 con clase propia, y no abrir el tema hasta que un caso real lo exija (ya era la
@@ -153,7 +155,7 @@ de lenguaje, no un formato).
 |---|---|---|---|
 | Sugerir entra como propuesta `:proposed` con autor, probabilidad y tramo anclado (OA); nunca como hecho declarado | Mecanismo `:proposed` reservado en kimun; anclas OA de §7 | El productor (niveles Choice/Noul del diseño de spec §9) y los umbrales, a fijar con datos | Una sugerencia es un juicio sobre lenguaje: tiene que poder descartarla una persona sin sostén que se caiga. |
 
-**Pendiente de JP — alcance de la sugerencia en el primer corte.**
+**Decidido por JP (2026-12-14), se adopta la recomendación — alcance de la sugerencia en el primer corte.**
 Opciones: (a) solo término→tramo; (b) término→tramo y «dos tramos dicen lo
 mismo» (etapa de juntar); (c) ninguno hasta que el kernel compruebe.
 Recomendación: (a) — el explorador de referencia demuestra ese paso andando; el
