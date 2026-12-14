@@ -20,7 +20,7 @@ from typing import Any
 
 from sldb.api.stores.events_cursor import _decode, _encode, _next
 from sldb.api.stores.events_git import _git_events, _resolve
-from sldb.api.stores.events_subscription import _filter, _subscription
+from sldb.api.stores.events_subscription import _subscribed
 from sldb.api.stores.events_writes import _write_events
 from sldb.api.stores.open_store import open_store
 from sldb.api.stores.recent_writes import recent_writes
@@ -46,6 +46,5 @@ def events(store: str | Path | None, desde: str | None = None, hasta: str | None
     head = _resolve(location.project_root, hasta or "HEAD")
     found += _git_events(location, cursor["git"], head, writes) if cursor["git"] and head else []
     found.sort(key=lambda e: (e["time"] or "", _PRIORITY[e["source"]]))  # stable: keeps each source's order
-    if suscripcion is not None:
-        found = _filter(found, _subscription(location.store_path, suscripcion), location.store_path)
+    found = _subscribed(found, suscripcion, location.store_path)
     return {"events": found, "cursor": _encode(_next(cursor, writes, orders, head))}

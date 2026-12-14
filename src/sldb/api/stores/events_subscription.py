@@ -54,6 +54,13 @@ def _normalized(data: Mapping[str, Any]) -> dict[str, Any]:
     return SubscriptionDoc(**picked).model_dump()
 
 
+def _subscribed(found: list[dict[str, Any]], suscripcion: Any, store_path: Path) -> list[dict[str, Any]]:
+    """`found` kept by the subscription `suscripcion`, or all of it when there is none."""
+    if suscripcion is None:
+        return found
+    return _filter(found, _subscription(store_path, suscripcion), store_path)
+
+
 def _filter(found: list[dict[str, Any]], sub: dict[str, Any], store_path: Path) -> list[dict[str, Any]]:
     """The events of `found` the subscription `sub` takes, in the same order."""
     payloads = _payloads(found, store_path) if sub["where"] else {}
