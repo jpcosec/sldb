@@ -12,9 +12,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from sldb.api.stores.declaration_tracked_batch import append_declared_path, declare_tracked_many
 from sldb.api.stores.declared_files import declared_files
 from sldb.api.stores.include_resolution import store_bases
 from sldb.api.stores.store_declaration import declaration_path, load_declaration, save_declaration
+
+__all__ = ["declare_tracked_many"]
 
 
 def model_declaration(entry, root: Path) -> dict:
@@ -67,35 +70,8 @@ def declare_tracked(store_path: Path, root: Path, model: str, path: str | None, 
     declaration = load_declaration(store_path)
     if (model, path, name) in declared_files(root, declaration, store_bases(store_path)):
         return
-    _path_rule(declaration, model)["paths"].append(path if Path(path).stem == name else {"path": path, "name": name})
+    append_declared_path(declaration, model, path, name)
     save_declaration(store_path, declaration)
-
-
-def declare_tracked_many(store_path: Path, root: Path, rows: list[tuple[str, str | None, str]]) -> None:
-    """`declare_tracked` for a whole batch: one load of the declaration, one expansion of its
-    rules and one save, instead of all three per document (a declaration that names thousands
-    of files made a per-document declaration quadratic in the batch)."""
-    if not declaration_path(store_path).is_file():
-        return
-    pending = [(model, path, name) for model, path, name in rows if path is not None]
-    if not pending:
-        return
-    declaration = load_declaration(store_path)
-    declared = set(declared_files(root, declaration, store_bases(store_path)))
-    fresh = [(model, path, name) for model, path, name in pending if (model, path, name) not in declared]
-    if not fresh:
-        return
-    for model, path, name in fresh:
-        _path_rule(declaration, model)["paths"].append(path if Path(path).stem == name else {"path": path, "name": name})
-    save_declaration(store_path, declaration)
-
-
-def _path_rule(declaration, model: str) -> dict:
-    """The model's path-list rule, created at the end when it has none."""
-    rule = next((r for r in declaration.include if r.get("model") == model and "paths" in r), None)
-    if rule is None:
-        declaration.include.append(rule := {"model": model, "paths": []})
-    return rule
 
 
 def project_relative(root: Path, doc_path: Path) -> str | None:
