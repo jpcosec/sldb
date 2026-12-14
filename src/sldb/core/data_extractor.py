@@ -78,15 +78,19 @@ class DataExtractor:
         return find_boundary_idx(lambda recipe, start: self._find_next_matching_block(data_blocks, recipe, start), recipes, r_idx, search_index, len(data_blocks))
 
     def _process_recipe_blocks(self, data_blocks: list[SLDBNode], recipes: list[dict[str, Any]], r_idx: int, state: dict[str, Any]) -> None:
-        block_range = self._get_block_range(data_blocks, recipes[r_idx], state["search"])
+        block_range = self._get_block_range(data_blocks, recipes, r_idx, state["search"])
         for b_idx in block_range:
             if state["curr_block"] != -1 and b_idx != state["curr_block"]: break
             if data_blocks[b_idx].type != recipes[r_idx]["outer_type"]: continue
             if self._apply_recipe_to_block(data_blocks, recipes, r_idx, b_idx, state): break
 
-    def _get_block_range(self, data_blocks: list[SLDBNode], recipe: dict[str, Any], search_index: int) -> range:
-        if recipe.get("optional_block"): return range(search_index, min(search_index + 1, len(data_blocks)))
-        return range(search_index, len(data_blocks))
+    def _get_block_range(self, data_blocks: list[SLDBNode], recipes: list[dict[str, Any]], r_idx: int, search_index: int) -> range:
+        # A non-anchor recipe only searches its own section: past the next heading
+        # it would steal that section's block (an empty inline value or a missing
+        # list did exactly that, shifting every later section by one).
+        end = len(data_blocks) if recipes[r_idx].get("anchor") else self._find_boundary_idx(data_blocks, recipes, r_idx, search_index)
+        if recipes[r_idx].get("optional_block"): return range(search_index, min(search_index + 1, end))
+        return range(search_index, end)
 
     def _apply_recipe_to_block(self, data_blocks: list[SLDBNode], recipes: list[dict[str, Any]], r_idx: int, b_idx: int, state: dict[str, Any]) -> bool:
         matched, values = self.matcher.match_recipe_at_block(data_blocks[b_idx], recipes[r_idx])

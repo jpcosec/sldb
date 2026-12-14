@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pydantic import Field
 from sldb import StructuredNLDoc
-from sldb.runtime.validation import extract_model_data
+from sldb.runtime.validation import extract_model_data, render_model_markdown
 
 
 class SectionedDoc(StructuredNLDoc):
@@ -91,3 +91,85 @@ def test_repeated_extraction_is_stable_with_an_empty_section():
 
     assert first == second
     assert first["beta"] == "B-BODY"
+
+
+class LabelledDoc(StructuredNLDoc):
+    """Sections whose value is an inline labelled scalar, not a lone marker.
+
+    An empty value renders as `Valor:` with nothing after it, which the
+    stripped text does not match against `Valor: (.*?)` -- so the recipe used
+    to hunt past its own heading and take the next section's paragraph,
+    shifting every later section by one on the next render.
+    """
+
+    __template__ = """# ⸢rev•title⸥
+
+## Alpha
+
+Valor: ⸢rev•alpha⸥
+
+## Beta
+
+Valor: ⸢rev•beta⸥
+
+## Gamma
+
+Valor: ⸢rev•gamma⸥"""
+
+    title: str = Field(description="Doc title.")
+    alpha: str = Field(default="", description="Alpha value.")
+    beta: str = Field(default="", description="Beta value.")
+    gamma: str = Field(default="", description="Gamma value.")
+
+
+def test_empty_inline_section_does_not_shift_and_renders_back_identical():
+    """Show then update with the same payload leaves the page byte-identical."""
+    payload = {"title": "T", "alpha": "", "beta": "B-VALUE", "gamma": "G-VALUE"}
+    markdown = render_model_markdown(LabelledDoc, payload)
+
+    extracted = extract_model_data(LabelledDoc, markdown)
+
+    assert extracted == payload
+    assert render_model_markdown(LabelledDoc, extracted) == markdown
+
+
+class MixedDoc(StructuredNLDoc):
+    """A list section, a prose section and another list section, in that order."""
+
+    __template__ = """# ⸢rev•title⸥
+
+## Entities
+
+- ⸢rev,list•entities⸥
+
+## Events
+
+⸢rev,markdown•events⸥
+
+## Views
+
+- ⸢rev,list•views⸥
+
+## How
+
+⸢rev,markdown•how⸥"""
+
+    title: str = Field(description="Doc title.")
+    entities: list[str] = Field(default_factory=list, description="Entity names.")
+    events: str = Field(default="", description="Events received.")
+    views: list[str] = Field(default_factory=list, description="Views provided.")
+    how: str = Field(default="", description="How it is tested.")
+
+
+def test_a_missing_list_block_does_not_steal_the_next_sections_list():
+    """A hand-written page with an empty list section (heading only, no bullet):
+    the list recipe must stay in its section instead of taking the next list,
+    which shifted each following section under the previous heading."""
+    markdown = "# T\n\n## Entities\n\n## Events\n\nEV-BODY\n\n## Views\n\n- V1\n\n## How\n\nH-BODY\n"
+
+    data = extract_model_data(MixedDoc, markdown)
+
+    assert data["entities"] == []
+    assert data["events"] == "EV-BODY"
+    assert data["views"] == ["V1"]
+    assert data["how"] == "H-BODY"
