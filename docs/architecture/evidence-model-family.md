@@ -434,27 +434,28 @@ Para goldens, un `GoldensDoc(ProofDoc)`; para children, una RuleDoc sin document
 
 ## 6. Decisión del dueño
 
-PENDIENTE: decide el dueño
+JP aprobó el documento el 2026-12-14 (plannotator, sin anotaciones): en cada pregunta con
+recomendación (*) se adopta esa opción. La pregunta 6 no trae recomendación y sigue abierta.
 
 Preguntas cerradas a contestar (marcar una opción en cada una; la recomendación del redactor
 va marcada con *):
 
 1. **Mecanismo de la familia de evidencia.**
-   - [ ] (a)* herencia de clases con `base_models`
+   - [x] (a)* herencia de clases con `base_models`
    - [ ] (b) `__family__ = "evidence"` sin jerarquía
    - [ ] (c) herencia más `__family__` como etiqueta (el redactor no la recomienda, §2.3)
 2. **Raíz y lugar de `RunDoc`.**
    - [ ] (a) `ProofDoc` es la raíz y `RunDoc(ProofDoc)`
-   - [ ] (b)* `EvidenceDoc` mínimo como raíz; `ProofDoc` y `RunDoc` hermanos
+   - [x] (b)* `EvidenceDoc` mínimo como raíz; `ProofDoc` y `RunDoc` hermanos
    - [ ] (c) `RunDoc` queda fuera de la familia
 3. **Registro de la raíz con cero documentos.**
-   - [ ] (a)* se registra (necesario para RuleDoc con `model <= raíz`)
+   - [x] (a)* se registra (necesario para RuleDoc con `model <= raíz`)
    - [ ] (b) no se registra; las reglas nombran modelos concretos
 4. **¿La raíz admite documentos propios?**
    - [ ] (a) no: un validador rechaza instancias directas de la raíz
-   - [ ] (b)* sí: un `ProofDoc` sirve tal cual para un comando suelto
+   - [x] (b)* sí: un `ProofDoc` sirve tal cual para un comando suelto
 5. **Nombres de campos hasheados (§4.4).**
-   - [ ] (a)* `<qué>_sha256` en el payload y `head_commit` para git
+   - [x] (a)* `<qué>_sha256` en el payload y `head_commit` para git
    - [ ] (b) `<qué>_sha256` y `head_sha`
    - [ ] (c) otra convención (indicar)
 6. **Dónde viven los modelos de evidencia.**
@@ -462,7 +463,7 @@ va marcada con *):
    - [ ] (b) en sldb, como modelos genéricos que otros heredan
    - [ ] (c) en sldb solo la raíz; los submodelos en deskops
 7. **Forma de la evidencia goldens/children (§4.5).**
-   - [ ] (a)* `GoldensDoc` submodelo; children como RuleDoc sin documento
+   - [x] (a)* `GoldensDoc` submodelo; children como RuleDoc sin documento
    - [ ] (b) `GoldensDoc` y `ChildrenDoc` submodelos
    - [ ] (c) campos `kind`/`phase` en `ProofDoc`, sin modelos nuevos
 

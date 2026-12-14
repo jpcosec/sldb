@@ -2,7 +2,8 @@
 
 Estado (2026-11-07): documento de diseño de la tarea
 `task-diseño-set-bootstrap-de-modelos-tras-la-convergencia-átomo-field`. Evalúa la propuesta punto
-por punto y recomienda; **no decide**. Cada punto termina con una línea de decisión que marca el
+por punto y recomienda. **JP lo aprobó el 2026-12-14** (plannotator, sin anotaciones): en cada punto
+se sigue la recomendación del redactor. Cada punto termina con una línea de decisión que marca el
 dueño. No cambia código ni modelos y no crea ninguno de los siete modelos.
 
 Las citas `archivo:línea` son de sldb en `c59db0c5` y de deskops en `f0a4a476`. Las rutas sin
@@ -114,7 +115,7 @@ validadores; la inmutabilidad ya la hace la política. El ancla a un tramo de te
 trabajo (la superficie del Lector, `PROPUESTA-SUPERFICIE.md` §6.1) y no se resuelve con este
 modelo.
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **adoptar con cambios**.
 
 ### 3.2 Átomo
 
@@ -157,7 +158,7 @@ cero documentos, para que una `RuleDoc` pueda decir «todo `model <= GroundedDoc
 anclas intactas» (`any(grounds: anchor_state = "intact")` es una regla entre documentos). El
 estado es de lectura (`anchor_state`), nunca un campo escrito.
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **adoptar con cambios**.
 
 ### 3.3 Relación + TipoDeRelación
 
@@ -189,7 +190,7 @@ cardinalidad.
 `source_id`/`target_id` a anclas pinneadas es posible pero no lo pide la propuesta ni lo
 necesita el set; si el dueño lo quiere, es una tarea aparte.
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **adoptar**.
 
 ### 3.4 Grupo
 
@@ -220,7 +221,7 @@ ya hacen una lista contenida (cuando el grupo es de alguien), una etiqueta (cuan
 clasificación) o una `ViewDoc` (cuando es una consulta con nombre y portable). Si el dueño
 quiere un grupo con nombre propio y sin dueño, `ViewDoc` es ese documento.
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **no adoptar**.
 
 ### 3.5 Composición
 
@@ -251,7 +252,7 @@ propia, es lo que un contrato dice de uno de sus fields. Si el dueño adopta 3.7
 `ModelDoc` lleva sus composiciones; si no, `__compositions__` sigue siendo la forma y no hace
 falta nada nuevo.
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **adoptar con cambios**.
 
 ### 3.6 Publicación
 
@@ -285,7 +286,7 @@ tiene el modelo. sldb pone el mecanismo (render, compose, `ViewDoc`, anclas). Me
 fuera de este set y del lado de deskops: declarar `source_atoms` en `__doc_anchors__`, para que
 una `RuleDoc` diga «toda materialización con un átomo `changed` está atrasada».
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **no adoptar**.
 
 ### 3.7 Modelo
 
@@ -332,7 +333,7 @@ los validadores) y el `ModelDoc` queda como su procedencia, con autoridad `theor
 alerta `verify`. Hacer del `ModelDoc` la fuente de verdad partiría el contrato en dos (datos en
 el documento, validadores en Python), y eso no lo recomiendo.
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **adoptar con cambios**.
 
 ### 3.8 La regla átomo/field
 
@@ -377,7 +378,7 @@ tipado pasa a ser un documento de un modelo, `typed_as`; la promoción a field d
 es la que falta)». Así formulada, la regla es una invariante entre documentos
 (`RuleDoc`), no de un documento, salvo la forma del ancla, que ya es validador.
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **adoptar con cambios**.
 
 ### 3.9 La pregunta abierta: ¿sobre el set se modela el dominio o SLDB mismo?
 
@@ -409,7 +410,7 @@ de Levira o MEPU los autoran sus consumidores encima, como dice G_BOUNDARY; (3) 
 de esos dominios en el workspace para fundar una decisión sobre ellos. No es una exclusión: es
 un orden.
 
-Decisión del dueño: PENDIENTE (adoptado / rechazado)
+Decisión del dueño (JP, 2026-12-14): se sigue la recomendación — **adoptar con cambios**.
 
 ## 4. Tabla resumen
 
