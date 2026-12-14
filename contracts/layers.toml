@@ -806,6 +806,7 @@ paths = [
   "api/model_create/__init__.py",
   "api/model_create/create_model.py",
   "api/model_create/field_decl.py",
+  "api/model_create/field_type_parsing.py",
   "api/model_create/model_check.py",
   "api/model_create/model_declaration.py",
   "api/model_create/model_generation.py",

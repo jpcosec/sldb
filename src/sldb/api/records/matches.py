@@ -53,15 +53,23 @@ def _score_record(record, term, search_in, regex, fuzzy) -> float:
     return max((_score_value(value, term, regex, fuzzy) for value in _haystacks(record, search_in)), default=0.0)
 
 
+def _regex_score(value: str, term: str) -> float:
+    """El puntaje de un regex: donde matcheó (total 1.0, al inicio 0.8, en otro lado 0.6), menos la décima de posición."""
+    match = re.search(term, value)
+    if match is None: return 0.0
+    base = 1.0 if match.span() == (0, len(value)) else 0.8 if match.start() == 0 else 0.6
+    return base - 0.1 * (match.start() / len(value) if value else 0.0)
+
+
+def _fuzzy_score(value: str, term: str) -> float:
+    """El puntaje difuso: el ratio de `difflib`, con piso 0.75 si el término está contenido."""
+    ratio = difflib.SequenceMatcher(a=term.lower(), b=value.lower()).ratio()
+    return max(ratio, 0.75) if term.lower() in value.lower() else ratio
+
+
 def _score_value(value: str, term: str, regex: bool, fuzzy: bool) -> float:
-    if regex:
-        match = re.search(term, value)
-        if match is None: return 0.0
-        base = 1.0 if match.span() == (0, len(value)) else 0.8 if match.start() == 0 else 0.6
-        return base - 0.1 * (match.start() / len(value) if value else 0.0)
-    if fuzzy:
-        ratio = difflib.SequenceMatcher(a=term.lower(), b=value.lower()).ratio()
-        return max(ratio, 0.75) if term.lower() in value.lower() else ratio
+    if regex: return _regex_score(value, term)
+    if fuzzy: return _fuzzy_score(value, term)
     if value == term: return 1.0
     if value.startswith(term): return 0.85
     if re.search(rf"(?<![A-Za-z0-9_]){re.escape(term)}(?![A-Za-z0-9_])", value): return 0.7
