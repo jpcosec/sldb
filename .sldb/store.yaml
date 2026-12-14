@@ -2631,7 +2631,6 @@ include:
   - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
   - desk/tasks/task-huecos-de-sldb-vistos-al-construir-la-wiki-del-spec-de-antonia-lab.md
   - desk/tasks/task-un-viewdoc-x-escrito-en-el-texto-de-un-campo-se-expande-a-un-segmento-con-su-proyeccion.md
-  - desk/tasks/task-store-yaml-declara-una-raiz-de-codigo-para-anclar-codigo-fuera-de-la-carpeta-del-store.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
