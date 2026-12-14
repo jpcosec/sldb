@@ -29,6 +29,10 @@ class UndoStack:
         transaction: whole or nothing (`written: False` when refused)."""
         require(self.level, CONTENT, "undo_changes")
         require(self.level, self._needed(steps, batch_id), "undo_changes of a batch that wrote the store's rules")
+        return self._attempt(steps, batch_id)
+
+    def _attempt(self, steps: int, batch_id: str | None) -> dict[str, Any]:
+        """Undo, or the refusal-shaped answer when there is nothing (or something stale) to undo."""
         try:
             report = api.undo_batches(self.store_path, steps=steps, batch_id=batch_id)
         except api.NothingToUndo as error:
@@ -59,6 +63,10 @@ class UndoStack:
         model = document.get("model") or (document.get("before") or {}).get("model")
         if model:
             return model
+        return self._indexed_model(document)
+
+    def _indexed_model(self, document: dict[str, Any]) -> str | None:
+        """The model a journaled document has in the store index, or `None` when it is not there."""
         from sldb.api.documents.document_lookup import find_doc
         from sldb.core.exceptions import SLDBError
         from sldb.store.io import load_store_index
