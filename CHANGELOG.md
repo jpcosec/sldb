@@ -4,6 +4,8 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- `test_sldb_builtin_models_package_and_workspace_bridge` ya no lee los repos vecinos junto al checkout: arma en `tmp_path` paquetes kimun sintéticos de un consumidor inventado (`bitacora/onto` + `bitacora/readers`, `cartografia/onto` + `cartografia/views`, Ring 1 compilados y Ring 3 escritos a mano) con la misma forma que ejercía el puente, así pasa desde cualquier worktree sin repos vecinos. Test: `tests/store/test_kimun_bridge.py::test_sldb_builtin_models_package_and_workspace_bridge`.
+
 - Diseño del modelo semántico del grafo como propuesta para JP (`docs/architecture/semantic-model-design.md`): re-verifica el diseño ya existente en `docs/spec/mecanismos/modelo-semantico.md` y su comparación contra las bases actuales (vocabularios compilados de kimun, proyección SHACL en `kimun/src/kimun/lib/models/projection.cljc`, manual de estándares), con cada decisión abierta marcada «Pendiente de JP». Sin código ni modelos nuevos.
 
 - `sldb.api.doc_version` refresca el documento (solo ese: un stat de su archivo, y si cambió fuera de la API, re-indexarlo con la política y el lock de siempre) antes de devolver su versión, igual que lo que `apply_batch` contrasta con `expected_version`; reaplicar con la versión leída ya no da 409 por el shard viejo. Sin cambios no relee el archivo ni re-indexa. Tests: `tests/api/test_apply_batch_revision_and_homonyms.py::test_doc_version_refreshes_a_document_edited_outside_the_api`, `::test_doc_version_of_an_unchanged_document_reads_and_reindexes_nothing`.

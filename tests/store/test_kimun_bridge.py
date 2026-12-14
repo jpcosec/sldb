@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 from pathlib import Path
@@ -125,6 +126,101 @@ def test_resident_client_loads_compiled_pydantic_package_in_shm(tmp_path: Path) 
         shutil.rmtree(rdir, ignore_errors=True)
 
 
+def _write_ring3_package(root: Path, pkg_id: str, context: str, clj_text: str, *, requires_id: str, view_name: str) -> Path:
+    """Escribe un paquete Ring 3 sintetico (pkg.edn + entrada .clj) bajo `<root>/kimun/packages/<pkg_id>`."""
+    entry_rel = "src/" + "/".join(context.split(".")) + ".clj"
+    sha = hashlib.sha256(clj_text.encode("utf-8")).hexdigest()
+    prefix = pkg_id.split("/", 1)[0]
+    pkg_edn = (
+        f"{{:id {pkg_id}, :ring 3, :version \"0.1.0\", "
+        f':requires {{{requires_id} "0.1.0", vocab/rdf "1.0.0", vocab/rdfs "1.0.0"}}, '
+        f":provides {{:views [{prefix}/{view_name}]}}, "
+        f':entry "{entry_rel}", :sha256 "{sha}"}}\n'
+    )
+    pkg_dir = root / "kimun" / "packages" / Path(*pkg_id.split("/"))
+    entry_path = pkg_dir / entry_rel
+    entry_path.parent.mkdir(parents=True, exist_ok=True)
+    entry_path.write_text(clj_text, encoding="utf-8")
+    (pkg_dir / "pkg.edn").write_text(pkg_edn, encoding="utf-8")
+    return pkg_dir
+
+
+def _synthetic_consumer_roots(base: Path) -> list[Path]:
+    """Raices con paquetes kimun sinteticos de un consumidor inventado, con la forma Ring 1 + Ring 3 habitual.
+
+    Cada consumidor aporta un paquete `onto` Ring 1 compilado desde modelos sinteticos
+    mas un paquete Ring 3 (`readers` o `views`) escrito a mano. Nada sale del checkout.
+    """
+
+    class TaskLedgerDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "---\nid: ⸢rev•id⸥\nstatus: ⸢rev•status⸥\n---\n# ⸢rev•title⸥\n"
+        __references__: ClassVar[list[str]] = ["depends_on"]
+        __semantics__: ClassVar[dict[str, list[str]]] = {"type": ["synthetic", "task"]}
+
+        id: str = Field(description="Synthetic task identifier.")
+        title: str = Field(description="Synthetic task title.")
+        status: str = Field(default="open", description="Lifecycle state of the synthetic task.")
+        depends_on: list[str] = Field(default_factory=list, description="Synthetic task ids this task depends on.")
+
+    class FeatureDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "---\nid: ⸢rev•id⸥\naccepted_by: ⸢rev•accepted_by⸥\n---\n# ⸢rev•title⸥\n"
+        __references__: ClassVar[list[str]] = ["accepted_by"]
+        __semantics__: ClassVar[dict[str, list[str]]] = {"type": ["synthetic", "feature"]}
+
+        id: str = Field(description="Synthetic feature identifier.")
+        title: str = Field(description="Synthetic feature title.")
+        accepted_by: str = Field(description="Synthetic task that accredits this feature.")
+
+    bitacora_root = base / "bitacora"
+    write_compiled_package(
+        compile_models_to_package([TaskLedgerDoc], pkg_id="bitacora/onto", context="bitacora.onto"),
+        bitacora_root / "kimun" / "packages" / "bitacora" / "onto",
+    )
+    _write_ring3_package(
+        bitacora_root,
+        "bitacora/readers",
+        "bitacora.readers",
+        '(ns bitacora.readers\n'
+        '  "Synthetic Ring 3 readers over `bitacora.onto`: extracts task status from Markdown frontmatter."\n'
+        '  {:iri "urn:kimun:pkg:bitacora:readers:" :how :declared :by "sldb-tests"}\n'
+        '  (:require [bitacora.onto :as onto]\n'
+        '            [vocab.rdf :as rdf]))\n\n'
+        '(relation has-status "A esta en el estado B.")\n\n'
+        '(def-view tasks\n'
+        '  "Synthetic task status view."\n'
+        '  {:hierarchy "bitacora.onto"})\n\n'
+        '(reading (files "desk/tasks/*.md")\n'
+        '  (fn [doc]\n'
+        '    (when-let [f (:front doc)]\n'
+        '      (when (seq (get f "status"))\n'
+        '        (has-status (symbol (get f "id")) (symbol (get f "status")))))))\n',
+        requires_id="bitacora/onto",
+        view_name="tasks",
+    )
+
+    cartografia_root = base / "cartografia"
+    write_compiled_package(
+        compile_models_to_package([FeatureDoc], pkg_id="cartografia/onto", context="cartografia.onto"),
+        cartografia_root / "kimun" / "packages" / "cartografia" / "onto",
+    )
+    _write_ring3_package(
+        cartografia_root,
+        "cartografia/views",
+        "cartografia.views",
+        '(ns cartografia.views\n'
+        '  "Synthetic Ring 3 views over `cartografia.onto`."\n'
+        '  {:iri "urn:kimun:pkg:cartografia:views:" :how :declared :by "sldb-tests"}\n'
+        '  (:require [cartografia.onto :as onto]\n'
+        '            [vocab.rdf :as rdf]))\n\n'
+        '(def-view features\n'
+        '  "Synthetic features and the tasks that accredit them."\n'
+        '  {:query "[:find ?f ?t :where [?p :prop/r \\"cartografia.onto/accepted-by\\"] [?p :prop/a ?f] [?p :prop/b ?t]]"})\n',
+        requires_id="cartografia/onto",
+        view_name="features",
+    )
+    return [bitacora_root, cartografia_root]
+
+
 def _temp_base(tmp_path: Path) -> Path:
     shm_root = Path("/dev/shm")
     if shm_root.is_dir() and shutil.disk_usage(shm_root).free > 512 * 1024 * 1024:
@@ -135,8 +231,7 @@ def _temp_base(tmp_path: Path) -> Path:
 @pytest.mark.skipif(_find_kimun_bin() is None, reason="kimun launcher not installed on PATH or ~/.local/bin/kimun")
 def test_sldb_builtin_models_package_and_workspace_bridge(tmp_path: Path) -> None:
     sldb_root = Path(__file__).resolve().parents[2]
-    deskops_root = sldb_root.parent / "deskops"
-    ir_root = sldb_root.parent / "specir"
+    consumer_roots = _synthetic_consumer_roots(tmp_path / "consumers")
 
     # Compile script output matches committed sldb/models package deterministically.
     import sys
@@ -151,9 +246,9 @@ def test_sldb_builtin_models_package_and_workspace_bridge(tmp_path: Path) -> Non
     assert (onto_dir / "pkg.edn").read_text(encoding="utf-8") == pkg.pkg_edn
     assert (onto_dir / "src" / "sldb" / "models.clj").read_text(encoding="utf-8") == pkg.clojure_text
 
-    search_roots = [r for r in (sldb_root, deskops_root, ir_root) if (r / "kimun" / "packages").is_dir()]
+    search_roots = [r for r in (sldb_root, *consumer_roots) if (r / "kimun" / "packages").is_dir()]
     discovered = discover_workspace_packages(search_roots)
-    expected_ids = {"sldb/models", "deskops/onto", "deskops/readers", "specir/onto", "specir/views"}
+    expected_ids = {"sldb/models", "bitacora/onto", "bitacora/readers", "cartografia/onto", "cartografia/views"}
     assert expected_ids <= {e.id for e in discovered}
 
     base = _temp_base(tmp_path)
@@ -169,13 +264,13 @@ def test_sldb_builtin_models_package_and_workspace_bridge(tmp_path: Path) -> Non
     (proj / "docs").mkdir(parents=True, exist_ok=True)
 
     (proj / "kimun" / "workspace.clj").write_text(
-        "(ns ws.main (:require [sldb.models :as sm] [deskops.onto :as d] [specir.onto :as sp] [vocab.rdf :as rdf]))\n"
+        "(ns ws.main (:require [sldb.models :as sm] [bitacora.onto :as b] [cartografia.onto :as c] [vocab.rdf :as rdf]))\n"
         "(relation tracked-spec \"Task A tracks SLDB SpecDoc B.\" {:kind :object})\n"
-        "(rdf/type task-ws deskops.onto/TaskDoc)\n"
+        "(rdf/type task-ws bitacora.onto/TaskLedgerDoc)\n"
         "(rdf/type spec-ws sldb.models/SpecDoc)\n"
-        "(rdf/type cap-ws specir.onto/CapabilityDoc)\n"
+        "(rdf/type cap-ws cartografia.onto/FeatureDoc)\n"
         "(tracked-spec task-ws spec-ws)\n"
-        "(sp/accepted-by cap-ws task-ws)\n",
+        "(c/accepted-by cap-ws task-ws)\n",
         encoding="utf-8",
     )
     (proj / "desk" / "tasks" / "task-ws.md").write_text(
@@ -196,19 +291,19 @@ def test_sldb_builtin_models_package_and_workspace_bridge(tmp_path: Path) -> Non
 
             rd = bridge.declare_read()
             assert rd["summary"]["reading-errors"] == 0
-            assert {"sldb.models", "deskops.onto", "deskops.readers", "specir.onto", "specir.views", "ws.main"} <= {
+            assert {"sldb.models", "bitacora.onto", "bitacora.readers", "cartografia.onto", "cartografia.views", "ws.main"} <= {
                 f["context"] for f in rd["files"]
             }
 
             sm = bridge.summary()
-            assert sm["relations"] >= 600
-            assert sm["propositions"] >= 5000
+            assert sm["relations"] >= 100
+            assert sm["propositions"] >= 500
 
             vd = bridge.view_data(
                 '{:query "[:find ?task ?status ?spec ?cap :where '
                 '[?p1 :prop/r \\"ws.main/tracked-spec\\"] [?p1 :prop/a ?t] [?t :term/name ?task] [?p1 :prop/b ?s] [?s :term/name ?spec] '
-                '[?p2 :prop/r \\"deskops.readers/has-status\\"] [?p2 :prop/a ?t] [?p2 :prop/b ?st] [?st :term/name ?status] '
-                '[?p3 :prop/r \\"specir.onto/accepted-by\\"] [?p3 :prop/a ?c] [?c :term/name ?cap] [?p3 :prop/b ?t]]"}'
+                '[?p2 :prop/r \\"bitacora.readers/has-status\\"] [?p2 :prop/a ?t] [?p2 :prop/b ?st] [?st :term/name ?status] '
+                '[?p3 :prop/r \\"cartografia.onto/accepted-by\\"] [?p3 :prop/a ?c] [?c :term/name ?cap] [?p3 :prop/b ?t]]"}'
             )
             assert vd["rows"] == [["task-ws", "active", "spec-ws", "cap-ws"]]
 
