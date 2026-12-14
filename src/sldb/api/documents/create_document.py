@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
+
 from pathlib import Path
 from typing import Any
 
@@ -63,12 +65,9 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
     """
     state = active_state(store)
     location = state.location if state is not None else open_store(store)
-    if expected_store_hash is not None and state is None:
-        with store_lock(location.store_path, wait=True):
-            require_store_hash(location.store_path, expected_store_hash)
-            return _create(location, model_name, path, payload, name, pythonpath, actor, state, via, authority)
-    require_store_hash(location.store_path, expected_store_hash)
-    return _create(location, model_name, path, payload, name, pythonpath, actor, state, via, authority)
+    with store_lock(location.store_path, wait=True) if expected_store_hash is not None and state is None else nullcontext():
+        require_store_hash(location.store_path, expected_store_hash)
+        return _create(location, model_name, path, payload, name, pythonpath, actor, state, via, authority)
 
 
 def _write_and_track(location: Any, registered: Any, rendered: str, doc_path: Path, doc_name: str, pythonpath: str | None, deferred: bool, stamp: tuple) -> None:

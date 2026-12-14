@@ -1502,7 +1502,7 @@ does = "el proceso residente por store y el cliente delgado de la CLI: un comand
 [[axis]]
 id = "paquetes"
 ring = "lib"
-libs = ["admin_del_store", "modelos", "notacion"]
+libs = ["admin_del_store", "modelos_base", "notacion"]
 paths = [
   "api/kimun_bridge.py",
   "api/kimun_lock.py",

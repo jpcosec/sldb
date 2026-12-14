@@ -64,15 +64,24 @@ def track_document_file(store: str | Path | None, model_name: str, path: str | P
         SLDBError: When `reindex` and `force` are both set.
     """
     _refuse_both(force, reindex)
-    location = open_store(store)
-    registered = load_registered_model(location.store_path, model_name, pythonpath)
-    doc_path = _resolve_path(path, location.project_root)
+    location, registered, doc_path = _located(store, model_name, path, pythonpath)
     doc_name, text, canonical_diff = name or doc_path.stem, *_text_to_track(registered, doc_path, canonical)
     alerts = _checked_entering(location.store_path, registered, doc_name, text, force)
-    if canonical_diff:
-        doc_path.write_text(text, encoding="utf-8")
+    _write_canonical(doc_path, text, canonical_diff)
     _track(location.store_path, location.project_root, registered, doc_path, doc_name, pythonpath, force or reindex)
     return DocumentReference(model=registered.entry.name, name=doc_name, path=doc_path, alerts=alerts, canonical_diff=canonical_diff)
+
+
+def _located(store: str | Path | None, model_name: str, path: str | Path, pythonpath: str | None) -> tuple[Any, Any, Path]:
+    """The opened store, the registered model and the file's resolved path."""
+    location = open_store(store)
+    return location, load_registered_model(location.store_path, model_name, pythonpath), _resolve_path(path, location.project_root)
+
+
+def _write_canonical(doc_path: Path, text: str, canonical_diff: str | None) -> None:
+    """Rewrite the file with its canonical render, only when the render differs."""
+    if canonical_diff:
+        doc_path.write_text(text, encoding="utf-8")
 
 
 def _refuse_both(force: bool, reindex: bool) -> None:

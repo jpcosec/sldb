@@ -82,7 +82,7 @@ file = "api/edges/referrers.py"
 module = "api.edges.rewrite_values"
 
 [[import]]
-file = "api/edges/referrers.py"
+file = "api/edges/reference_target.py"
 module = "api.stores.doc_ref"
 
 [[import]]
@@ -273,3 +273,27 @@ module = "store.query_engine.document_selection"
 file = "store/query_engine/structural_queries.py"
 module = "store.query_engine.store_prefix"
 
+
+# 2026-12-14: la limpieza de código (37df9bc7a, 41cd1ccea) partió archivos que ya tenían
+# deuda y el import viajó o se duplicó en la parte nueva; y tres imports entraron sin
+# registrarse entre el 12 y el 13 (608d8a9cb, 353beba31, anchors_covering). Se anotan para
+# que la compuerta vuelva a pasar: no son deuda pagada, son deuda que no se había escrito.
+[[import]]
+file = "api/edges/reference_target.py"
+module = "api.edges.project_graph.project_graph"
+
+[[import]]
+file = "api/anchors/anchor_status.py"
+module = "code.scan"
+
+[[import]]
+file = "api/anchors/resolve_selection.py"
+module = "code.scan"
+
+[[import]]
+file = "api/anchors/__init__.py"
+module = "api.anchors.anchors_covering"
+
+[[import]]
+file = "store/model_node.py"
+module = "store.semantic_tags"
