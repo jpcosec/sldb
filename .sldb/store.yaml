@@ -2628,6 +2628,7 @@ include:
   - desk/tasks/task-sldb-sirve-las-24-primitivas-del-catalogo-por-fastmcp-con-code-mode.md
   - desk/tasks/task-la-cli-nueva-de-sldb-es-un-cliente-fino-del-servidor-de-primitivas.md
   - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
+  - desk/tasks/task-sldb-exporta-una-composicion-de-vistas-de-un-store-a-un-sitio-html-estatico.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
