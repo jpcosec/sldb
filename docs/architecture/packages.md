@@ -39,7 +39,11 @@ Su payload es el formato que el compositor de surface lee por la API
 (`surface/src/core/screen-composition.ts`):
 
 - `categories`: la lista de categorías de la pantalla, cada una `{name, diagrams: [{id, title,
-  diagram_type}]}` — el índice clicable.
+  diagram_type, label?, description?, notes?, tags?, src?}]}` — el índice clicable (con el rótulo
+  corto `label` si se declara y las `tags` como badges, filtrables por etiqueta en el índice; el
+  ítem seleccionado muestra además su `description`, sus `notes` y los átomos ligados a su spec
+  o a su nodo). Un ítem sin spec, solo con `src` (imagen, mmd o puml), surface lo muestra en
+  línea y solo para lectura, con el aviso de que no se edita, en vez de montar los editores.
 - los paneles, como lista `panels: [{view, binds_to}]` o como campos objeto con esa forma
   (p. ej. `graph_editor`, `text_editor`): `view` nombra una vista de surface que montar tal cual
   (`diagram` = el editor de grafo, `source` = el editor de texto) y `binds_to` dice a qué se
