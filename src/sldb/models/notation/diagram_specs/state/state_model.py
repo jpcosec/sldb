@@ -8,6 +8,16 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from sldb.models.notation.diagram_specs.base.doc_ref import DocRef
 from sldb.models.notation.diagram_specs.base.extensions import move_extensions
+from sldb.models.notation.diagram_specs.state.state_descriptions import (
+    DONEDATA_DESCRIPTION,
+    EXTENSIONS_DESCRIPTION,
+    FINAL_DESCRIPTION,
+    HISTORY_DESCRIPTION,
+    INITIAL_DESCRIPTION,
+    ONENTRY_DESCRIPTION,
+    ONEXIT_DESCRIPTION,
+    PARALLEL_DESCRIPTION,
+)
 
 
 def _as_list(value: Any) -> Any:
@@ -22,58 +32,31 @@ class StateModel(BaseModel):
     contains: list[str] | None = Field(default=None, description="Optional child states for composite (nested) states.")
     initial: str | None = Field(
         default=None,
-        description=(
-            "Optional initial child state of this composite (SCXML `initial` attribute): the child in "
-            "`contains` entered when the composite is entered without a specific target. SCXML has no "
-            "single initial on a `parallel` state (all its regions are entered), and the diagram-level "
-            "`data.initial` remains the initial of the top-level region."
-        ),
+        description=INITIAL_DESCRIPTION
     )
     parallel: bool = Field(
         default=False,
-        description=(
-            "SCXML `parallel`: this composite's `contains` are orthogonal regions that are all active at "
-            "once (each region is a child state, usually composite with its own `initial`), instead of "
-            "the alternative children of an ordinary composite state. A parallel state has no `initial`."
-        ),
+        description=PARALLEL_DESCRIPTION
     )
     final: bool = Field(
         default=False,
-        description=(
-            "SCXML `final`: this is a final state (can only be a leaf; its result goes in `donedata` "
-            "instead of being glued onto the label). A state with no outgoing transition and no "
-            "`final` flag keeps validating as a final state as before."
-        ),
+        description=FINAL_DESCRIPTION
     )
     donedata: dict[str, Any] | str | None = Field(
         default=None,
-        description=(
-            "Optional result carried when this `final` state is reached (SCXML `donedata`): a string "
-            "for the plain result or a mapping of named values (SCXML `<param>`s), e.g. "
-            "`{outcome: ready}`. Only meaningful together with `final: true`."
-        ),
+        description=DONEDATA_DESCRIPTION
     )
     history: Literal["shallow", "deep"] | None = Field(
         default=None,
-        description=(
-            "SCXML `history` state: `shallow` (re-enter the last direct child) or `deep` (re-enter the "
-            "last active descendant configuration). A history state is a leaf pseudostate contained by "
-            "the composite whose configuration it restores; a transition may target it."
-        ),
+        description=HISTORY_DESCRIPTION
     )
     onentry: list[str] = Field(
         default_factory=list,
-        description=(
-            "Optional actions executed when entering this state (SCXML `onentry` executable content), "
-            "as opaque strings in order; a single string is accepted and normalized to a one-item list."
-        ),
+        description=ONENTRY_DESCRIPTION
     )
     onexit: list[str] = Field(
         default_factory=list,
-        description=(
-            "Optional actions executed when exiting this state (SCXML `onexit` executable content), "
-            "as opaque strings in order; a single string is accepted and normalized to a one-item list."
-        ),
+        description=ONEXIT_DESCRIPTION
     )
     atoms: list[str] = Field(
         default_factory=list,
@@ -85,10 +68,7 @@ class StateModel(BaseModel):
     )
     extensions: dict[str, Any] = Field(
         default_factory=dict,
-        description=(
-            "Project annotations: every state key that starts with `x-`, kept as written (renderers "
-            "ignore them). Any other unknown key in a state is an error."
-        ),
+        description=EXTENSIONS_DESCRIPTION
     )
 
     @model_validator(mode="before")
