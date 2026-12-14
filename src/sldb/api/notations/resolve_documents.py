@@ -27,10 +27,15 @@ def _reference_edges(store_path: Path, node_refs: list[str], links: list) -> lis
         return []
     import sldb.api as api
 
-    in_view = set(node_refs)
+    edges = api.load_edge_index(store_path, include_linked=False).edges
+    return _reference_triples(edges, set(node_refs))
+
+
+def _reference_triples(edges, in_view: set[str]) -> list[tuple[str, str, str]]:
+    """`(source, target, field)` de las aristas `references` con campo declarado y ambos extremos en la vista."""
     return [
         (_plain(e.source), _plain(e.target), str(e.metadata.get("field") or ""))
-        for e in api.load_edge_index(store_path, include_linked=False).edges
+        for e in edges
         if e.relation == REFERENCES_RELATION and e.metadata.get("field")
         and _plain(e.source) in in_view and _plain(e.target) in in_view
     ]

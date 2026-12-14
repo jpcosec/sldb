@@ -62,12 +62,17 @@ def _reference_links(reference_edges: list[tuple[str, str, str]], by_relation: d
     out: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
     for source, target, field in reference_edges:
-        if (source, target) in seen or (source, target, REFERENCES_RELATION) in drawn:
-            continue
-        seen.add((source, target))
-        rp = {"relation_type": REFERENCES_RELATION, "field": field, "attributes": {"field": field}}
-        out.append(link_view(source, target, link, rp, None, palette))
+        _append_reference_link(out, seen, drawn, source, target, field, link, palette)
     return sorted(out, key=lambda l: (l["order"], l["doc"] or ""))
+
+
+def _append_reference_link(out, seen, drawn, source, target, field, link, palette) -> None:
+    """Un enlace de referencia declarada, si ese par no se dibujó ya en esta vista."""
+    if (source, target) in seen or (source, target, REFERENCES_RELATION) in drawn:
+        return
+    seen.add((source, target))
+    rp = {"relation_type": REFERENCES_RELATION, "field": field, "attributes": {"field": field}}
+    out.append(link_view(source, target, link, rp, None, palette))
 
 
 def collect_links(docs: dict, node_refs: list[str], links: list[dict], relation_refs, notation_ref: str, palette, reference_edges: list[tuple[str, str, str]] | None = None) -> tuple[list, list]:
@@ -79,7 +84,13 @@ def collect_links(docs: dict, node_refs: list[str], links: list[dict], relation_
     wanted = set(relation_refs) if relation_refs is not None else None
     relation_links = _relation_links(docs, node_refs, (by_relation, wildcard), wanted, notation_ref, palette, skipped)
     out.extend(relation_links)
-    if wanted is None and reference_edges:
-        drawn = {(l["source"], l["target"], l["relation"]) for l in relation_links}
-        out.extend(_reference_links(reference_edges, by_relation, palette, drawn))
+    out.extend(_undeclared_reference_links(wanted, reference_edges, by_relation, palette, relation_links))
     return out, skipped
+
+
+def _undeclared_reference_links(wanted, reference_edges, by_relation, palette, relation_links) -> list:
+    """Los enlaces de referencias declaradas, salvo que la vista pidió relaciones puntuales."""
+    if wanted is not None or not reference_edges:
+        return []
+    drawn = {(l["source"], l["target"], l["relation"]) for l in relation_links}
+    return _reference_links(reference_edges, by_relation, palette, drawn)

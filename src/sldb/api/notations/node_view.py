@@ -4,36 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic_core import PydanticUndefined
-
+from sldb.api.notations.node_member_defaults import with_member_defaults
 from sldb.api.notations.template_render import lookup, matches, render_keyword, render_template
 from sldb.api.notations.view_error import ViewError
-from sldb.models.notation.diagram_specs.class_diagram.class_attribute import ClassAttribute
-from sldb.models.notation.diagram_specs.class_diagram.class_method import ClassMethod
 from sldb.notations.styling import resolve_style
-
-_MEMBER_KEYS = ("visibility", "static", "abstract")
-
-
-def _member_defaults(model: type) -> dict[str, Any]:
-    """Los defaults de `visibility`/`static`/`abstract` tal como los declara el modelo del miembro."""
-    return {
-        key: field.default
-        for key, field in model.model_fields.items()
-        if key in _MEMBER_KEYS and field.default is not PydanticUndefined
-    }
-
-
-def _with_member_defaults(path: str, value: Any) -> Any:
-    """Compartimento de clase (`attributes`/`methods`): cada miembro dict trae los defaults del modelo que le faltan.
-
-    Los miembros ya resueltos como texto quedan tal cual; lo declarado en el spec nunca se pisa."""
-    models = {"attributes": ClassAttribute, "methods": ClassMethod}
-    model = models.get(path.rsplit(".", 1)[-1])
-    if model is None or not isinstance(value, list):
-        return value
-    defaults = _member_defaults(model)
-    return [{**defaults, **item} if isinstance(item, dict) else item for item in value]
 
 
 def pick_glyph(payload: dict[str, Any], glyphs: list[dict], model: str) -> dict | None:
@@ -54,7 +28,7 @@ def _pick_glyph(ref: str, payload: dict[str, Any], glyphs: list[dict], model: st
 
 def _compartments(gp: dict[str, Any], payload: dict[str, Any]) -> list[dict[str, Any]]:
     """The non-empty compartments the glyph declares, with their items."""
-    found = [(path, _with_member_defaults(path, lookup(payload, path))) for path in gp.get("compartments") or []]
+    found = [(path, with_member_defaults(path, lookup(payload, path))) for path in gp.get("compartments") or []]
     return [
         {"path": path, "items": value if isinstance(value, list) else [value]}
         for path, value in found

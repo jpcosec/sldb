@@ -37,16 +37,25 @@ def resolve_view(store: Path | str, spec_ref: str, pythonpath: str | None = None
     Documents no glyph matches are listed in `gaps`; with `strict` they raise ViewError. The spec's
     `data.direction` (TB, LR, BT or RL), when it declares one, overrides the notation layout's direction."""
     store_path = Path(store)
-    if not spec_ref.startswith("SpecDoc:"):
-        spec_ref = f"SpecDoc:{spec_ref}"
     docs = load_docs(store_path, pythonpath)
+    spec_ref = _spec_ref(spec_ref)
     if spec_ref not in docs:
         raise ViewError(f"{spec_ref} is not in the store")
     sp = docs[spec_ref]["payload"]
-    notation_ref = _notation_ref(docs, sp, spec_ref)
+    view = _resolve_spec_view(store_path, docs, _notation_ref(docs, sp, spec_ref), sp, strict)
+    return {"spec": spec_ref, "title": sp.get("title", ""), "diagram_type": sp.get("diagram_type", ""), "style": sp.get("style"), **view}
+
+
+def _spec_ref(spec_ref: str) -> str:
+    """La ref `SpecDoc:` del spec, con el prefijo si el llamante lo omitió."""
+    return spec_ref if spec_ref.startswith("SpecDoc:") else f"SpecDoc:{spec_ref}"
+
+
+def _resolve_spec_view(store_path: Path, docs: dict, notation_ref: str, sp: dict, strict: bool) -> dict:
+    """La vista resuelta del spec, con la dirección que su `data` declara sobre el layout de la notación."""
     view = resolve_documents(store_path, notation_ref, list(sp.get("nodes") or []), spec_style=sp.get("style"), docs=docs, strict=strict)
     direction = (sp.get("data") or {}).get("direction")
     if direction in _DIRECTIONS:
         # La dirección que declara el spec manda sobre la del layout de la notación.
         view["layout"] = {**dict(view.get("layout") or {}), "direction": direction}
-    return {"spec": spec_ref, "title": sp.get("title", ""), "diagram_type": sp.get("diagram_type", ""), "style": sp.get("style"), **view}
+    return view

@@ -39,16 +39,25 @@ def _edge_attributes(diagram_type: str, raw: dict) -> dict[str, Any]:
         # en state la guarda viaja con el nombre SCXML `cond`; en sequence sigue en `guard`
         attributes["cond" if diagram_type == "state" else "guard"] = plain(guard)
     if diagram_type == "state":
-        # el evento va con el nombre SCXML `event`; `on` se acepta como alias de entrada
-        event = raw.get("event") or raw.get("on")
-        if event not in (None, ""):
-            attributes["event"] = plain(event)
-        # anotaciones `x-*` de la transicion: tal cual en el YAML crudo, o ya movidas a
-        # `extensions` si el spec viene del modelo validado; en ambos casos planas en attributes
-        if isinstance(raw.get("extensions"), dict):
-            attributes.update({str(k): plain(v) for k, v in raw["extensions"].items()})
-        attributes.update({k: plain(v) for k, v in raw.items() if isinstance(k, str) and k.startswith("x-")})
+        attributes.update(_state_event_and_annotations(raw))
     return attributes
+
+
+def _state_event_and_annotations(raw: dict) -> dict[str, Any]:
+    """El evento SCXML y las anotaciones `x-*` de una transicion de estados, planas para `attributes`."""
+    attributes: dict[str, Any] = {}
+    event = raw.get("event") or raw.get("on")  # `on` se acepta como alias de entrada
+    if event not in (None, ""):
+        attributes["event"] = plain(event)
+    attributes.update(_transition_annotations(raw))
+    return attributes
+
+
+def _transition_annotations(raw: dict) -> dict[str, Any]:
+    """Anotaciones `x-*` de la transicion: del YAML crudo o de `extensions` si viene validada, siempre planas."""
+    annotations = {str(k): plain(v) for k, v in raw["extensions"].items()} if isinstance(raw.get("extensions"), dict) else {}
+    annotations.update({k: plain(v) for k, v in raw.items() if isinstance(k, str) and k.startswith("x-")})
+    return annotations
 
 
 def _edge_guard(diagram_type: str, raw: dict) -> str:

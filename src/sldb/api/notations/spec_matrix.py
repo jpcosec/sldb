@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from sldb.api.notations.matrix_spans import component_spans
 from sldb.api.notations.spec_element import element
 from sldb.api.notations.spec_refs import stage_id
 
@@ -39,35 +40,13 @@ def _stage_orders(data: dict) -> dict[str, dict[str, int]]:
     }
 
 
-def _spans(comp: dict, orders: dict[str, dict[str, int]]) -> list[dict]:
-    """Tramos contiguos ocupados por el componente en cada vista: `{view, start_stage, end_stage, start_order, end_order}`.
-
-    Es la misma informacion que los links `occupies` (uno por etapa), agrupada por contiguidad
-    en el orden de la vista; una etapa que no esta en la vista no aporta tramo."""
-    out: list[dict] = []
-    for view_id, stages in (comp.get("stages") or {}).items():
-        known = sorted({orders.get(str(view_id), {}).get(str(s)): str(s) for s in stages or [] if str(s) in orders.get(str(view_id), {})}.items())
-        runs: list[list[tuple[int, str]]] = []
-        for order, stage in known:
-            if runs and order == runs[-1][-1][0] + 1:
-                runs[-1].append((order, stage))
-            else:
-                runs.append([(order, stage)])
-        out.extend(
-            {"view": str(view_id), "start_stage": run[0][1], "end_stage": run[-1][1],
-             "start_order": run[0][0], "end_order": run[-1][0]}
-            for run in runs
-        )
-    return out
-
-
 def _component_elements(components: Any, out: list[dict], orders: dict[str, dict[str, int]], depth: int = 1) -> list[dict]:
     """Los componentes, anidados por `children` -> contains; cada fila lleva su `depth` (1 = nivel superior) y sus `spans`."""
     for comp in components or []:
         if not isinstance(comp, dict) or not comp.get("name"):
             continue
         children = [c for c in comp.get("children") or [] if isinstance(c, dict) and c.get("name")]
-        flags = {"depth": depth, "spans": _spans(comp, orders)}
+        flags = {"depth": depth, "spans": component_spans(comp, orders)}
         el = element(comp["name"], {k: v for k, v in comp.items() if k != "children"}, "components", flags)
         el["contains"] = [str(c["name"]) for c in children]
         out.append(el)

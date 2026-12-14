@@ -60,7 +60,12 @@ def _non_element_data(spec: dict) -> dict[str, Any]:
     raw = spec.get("data") or {}
     if not isinstance(raw, dict):
         return {}
-    diagram_type = str(spec.get("type") or "")
+    consumed = _consumed_data_keys(str(spec.get("type") or ""))
+    return {str(key): value for key, value in raw.items() if key not in consumed}
+
+
+def _consumed_data_keys(diagram_type: str) -> set[str]:
+    """Las claves de `data:` que el tipo de diagrama sincroniza como elementos o como aristas."""
     consumed = set(_ELEMENT_COLLECTIONS_SYNC.get(diagram_type, ()))
     if diagram_type == "activity":
         consumed.add("groups")  # cada grupo es un SpecNodeDoc `groups` que contiene a sus pasos
@@ -68,7 +73,7 @@ def _non_element_data(spec: dict) -> dict[str, Any]:
         consumed |= {"views", "components"}
     elif entry := _EDGE_COLLECTIONS.get(diagram_type):
         consumed.add(entry[0])
-    return {str(key): value for key, value in raw.items() if key not in consumed}
+    return consumed
 
 
 def _spec_head(spec: dict, spec_id: str, spec_path: Path, root: Path, text: str) -> dict[str, Any]:

@@ -33,6 +33,11 @@ def spec_elements(spec: dict) -> list[dict]:
     flags = _initial_flags(diagram_type, data)
     collections = _ELEMENT_COLLECTIONS_SYNC.get(diagram_type, ())
     out = [element(eid, el, c, flags.get(str(eid))) for c in collections for eid, el in pairs(data.get(c) or {}) if eid]
+    return _with_activity_elements(out, diagram_type, data)
+
+
+def _with_activity_elements(out: list[dict], diagram_type: str, data: dict) -> list[dict]:
+    """Los elementos de un spec de actividad suma sus grupos y sus pseudonodos a los ya juntados."""
     if diagram_type == "activity":
         out.extend(activity_group_elements(data))
         out.extend(activity_pseudonodes(data, {e["id"] for e in out}))
