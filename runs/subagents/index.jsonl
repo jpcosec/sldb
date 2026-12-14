@@ -314,3 +314,4 @@
 {"task_id": "task-evidencedoc-es-la-raiz-generica-de-la-familia-de-evidencia-en-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-surface-monta-la-composicion-de-pantalla-que-un-paquete-siembra-como-documento", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-api-events-deriva-el-stream-de-eventos-de-escritura-con-cursor-fase-1", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
