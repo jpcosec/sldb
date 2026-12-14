@@ -17,23 +17,32 @@ from .selfdoc_registry import DocumentationRegistry
 
 
 def write_changed(plans, store, root) -> int:
-    # One registry for the batch: its indexes are loaded once. A document written here is not
-    # written again (plans name distinct documents), so the cached maps stay sufficient for
-    # the plans still to come; recreating the registry per document reloaded the whole
-    # documents index (and re-resolved every path in it) per write.
+    # One registry for the batch (indexes loaded once; plans name distinct documents, so
+    # its cached maps stay sufficient) and the `on_write` rules queued, not run per
+    # document: they run once, below, over the batch (see `_write_with_deferred_rules`).
     registry = DocumentationRegistry(store, root)
     state = {"written": 0, "declared": [], "models": {}}
-    # The `on_write` rules are queued, not run per document: one check loads the rule graph
-    # (linked stores included) and re-scans the index, ~0.6 s on a large store, so a clean
-    # `stores build` paid that per generated symbol. They run once, below, over the batch.
+    queued = _write_with_deferred_rules(plans, registry, state, store, root)
+    _check_queued_rules(store, queued)
+    return state["written"]
+
+
+def _write_with_deferred_rules(plans, registry, state, store, root):
+    """Write every plan with the `on_write` rules queued, flushing the deferred derived
+    rebuilds and declaration once at the end; returns the queued checks. One check loads
+    the rule graph (linked stores included) and re-scans the index (~0.6 s on a large
+    store), so a clean `stores build` paid that per generated symbol."""
     with deferring_rules() as queued:
         try:
             _write_plans(plans, registry, state, store, root)
         finally:
-            if state["written"]:
-                flush_batch(store, root, state["models"], state["declared"])
-    _check_queued_rules(store, queued)
-    return state["written"]
+            _flush_if_written(state, store, root)
+    return queued
+
+
+def _flush_if_written(state, store, root) -> None:
+    if state["written"]:
+        flush_batch(store, root, state["models"], state["declared"])
 
 
 def _check_queued_rules(store, queued) -> None:

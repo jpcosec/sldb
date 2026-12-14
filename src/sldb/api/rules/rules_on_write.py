@@ -18,9 +18,9 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from sldb.api.edges.edge_reading import model_type_of
 from sldb.api.rules.builtin_tag_findings import family_findings
 from sldb.api.rules.builtin_tag_rules import tag_rules
+from sldb.api.rules.rules_on_write_payload import anchored, payload_edges
 from sldb.api.rules.dirty_set import mark_dirty
 from sldb.api.rules.write_tolerance import transaction_tolerated, without_tolerated
 from sldb.api.rules.rule_graph import rule_graph
@@ -29,11 +29,6 @@ from sldb.api.rules.rules_on_transition import has_rules, payload_findings
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.core.finding import split
 from sldb.core.finding_route import route
-from sldb.store.edge_index.declared_references import declared_reference_edges
-from sldb.store.edge_index.doc_anchor_edges import doc_anchor_edges
-from sldb.store.edge_index.node_ids import doc_node_id
-from sldb.store.edge_index.doc_anchor_states import SUFFIX, field_states, store_current
-from sldb.store.model_contract import doc_anchor_fields
 
 
 def check_on_write(store_path: Path, model_type: type, node: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -64,9 +59,18 @@ def check_on_write_batch(store_path: Path, items: list[tuple[type, str, dict[str
 def _batch_findings(store_path: Path, items: list[tuple[type, str, dict[str, Any]]], declared: bool, tolerated: Mapping[str, Iterable[Any]]) -> tuple[list[Any], list[Any]]:
     """`(errors, alerts)` of every item against one shared `rule_graph`, tolerated errors subtracted."""
     graph = rule_graph(store_path, None)
-    # The rules are the same for every item (they are read from the index, not from the
-    # scoped copies): computing them per item re-evaluated a graph-wide domain per document.
-    rules = [rule for rule in rules_of(graph) if rule.get("moment") == "on_write"] if declared else []
+    rules = _batch_rules(graph) if declared else []
+    return _collect(store_path, graph, rules, items, tolerated)
+
+
+def _batch_rules(graph: Any) -> list[dict[str, Any]]:
+    """The `on_write` rules of `graph`, once for the batch (read from the index, not from
+    the scoped copies; computing them per item re-evaluated a graph-wide domain per document)."""
+    return [rule for rule in rules_of(graph) if rule.get("moment") == "on_write"]
+
+
+def _collect(store_path: Path, graph: Any, rules: list[dict[str, Any]], items: list[tuple[type, str, dict[str, Any]]], tolerated: Mapping[str, Iterable[Any]]) -> tuple[list[Any], list[Any]]:
+    """`(errors, alerts)` accumulated over `items`, tolerated errors subtracted per node."""
     all_errors: list[Any] = []
     all_alerts: list[Any] = []
     for model_type, node, payload in items:
@@ -111,19 +115,3 @@ def _write_findings(graph: Any, node: str, read: dict[str, Any], rules: list[dic
     batch hands in its one list, computed from the shared graph."""
     found = payload_findings(graph, "on_write", node, read, rules) if rules is not None else payload_findings(graph, "on_write", node, read)
     return found + family_findings(graph.with_payload(node, read), [node])
-
-
-def payload_edges(node: str, model_type: type, payload: dict[str, Any]) -> list[Any]:
-    """The outgoing edges `payload` declares (`__references__`, `__containment__`, `__doc_anchors__`),
-    built as the edge index builds them for a document."""
-    model, name = node.rsplit(":", 1)
-    return declared_reference_edges(model, name, model_type, payload) + doc_anchor_edges(doc_node_id(node), model_type, payload)
-
-
-def anchored(store_path: Path, model_type: type, payload: dict[str, Any]) -> dict[str, Any]:
-    """`payload` with the state of each of its `__doc_anchors__` fields, as the index adds it."""
-    names = [name for name in doc_anchor_fields(model_type) if payload.get(name)]
-    if not names:
-        return payload
-    current = store_current(store_path, model_type_of)
-    return {**payload, **{name + SUFFIX: field_states(payload[name], current) for name in names}}
