@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T14:00:41Z'
+  at: '2026-12-14T18:57:28Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-surface-monta-la-composicion-de-pantalla-que-un-paquete-siembra-como-documento
 status: draft
 summary: ''
@@ -33,7 +33,7 @@ Not provided.
 
 _Describe the concrete result this task must produce._
 
-Que surface lea una composición de pantalla sembrada por un paquete (documento de un modelo que el paquete registra, como permite 6b0cb0e95) y monte sus editores: el catálogo de specIR (categorías con diagramas, editor de grafo y editor de texto ligado al nodo seleccionado). Nota desk/inbox/20261213-093422-suggestion-surface-abre-la-composici-n-de-pantalla-que-un-paquete-siembra-la-del-cat-logo-de-specir.md. Bloqueada: el formato lo fija el compositor del plan superficie-como-contrato-de-editores, que JP todavía no libera.
+Que surface lea una composición de pantalla sembrada por un paquete (documento de un modelo que el paquete registra, como permite 6b0cb0e95) y monte sus editores: el catálogo de specIR (categorías con diagramas, editor de grafo y editor de texto ligado al nodo seleccionado). Nota desk/inbox/20261213-093422. Formato decidido el 2026-12-14 en docs/architecture/surface-is-an-editor-contract.md (Consequences): la composición es un documento del store que el compositor lee por la API. specIR ya siembra la suya (specir 05a8de0); usarla como caso real de lectura, con un paquete sintético en los tests.
 
 ## Scope
 
