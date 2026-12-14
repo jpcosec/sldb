@@ -11,3 +11,7 @@ from .sldb_error import SLDBError
 
 class SLDBDocumentTargetError(SLDBError, ValueError):
     """Raised when a doc ref resolves to zero documents or is ambiguous between several."""
+
+    def __init__(self, message: str, candidates: list[str] | tuple[str, ...] = ()) -> None:
+        super().__init__(message)
+        self.candidates = list(candidates)

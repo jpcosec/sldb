@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.segments import build_document_segments, extract_markdown_segments
-from sldb.core.exceptions import SLDBModelError, SLDBStoreError, SLDBValidationError
+from sldb.core.exceptions import SLDBDocumentTargetError, SLDBModelError, SLDBStoreError, SLDBValidationError
 
 JsonDict = dict[str, Any]
 
@@ -37,7 +37,15 @@ def segments_response(store_path: Path, pythonpath: str, name: str) -> tuple[Jso
     try:
         return build_document_segments(store_path, pythonpath, name).model_dump(mode="json"), 200
     except Exception as exc:
-        return {"ok": False, "error": str(exc)}, 422
+        return _error_body(exc), 422
+
+
+def _error_body(exc: Exception) -> JsonDict:
+    """The error body of a segments failure; an ambiguous target also answers its candidates."""
+    body: JsonDict = {"ok": False, "error": str(exc)}
+    if isinstance(exc, SLDBDocumentTargetError) and exc.candidates:
+        body["candidates"] = exc.candidates
+    return body
 
 
 def extract_segments_response(body: JsonDict, store_path: Path, pythonpath: str) -> tuple[JsonDict, int]:

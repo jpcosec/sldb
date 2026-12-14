@@ -276,3 +276,11 @@ Delegada por JP. **Opción A**: cada enlace del texto es una arista derivada del
 5. Lo no resuelto va con motivo propio en `EdgeIndex.unresolved_references`, como las referencias declaradas.
 
 Cierre: el `Done When` de la tarea (`edges-of` devuelve un enlace escrito a mano y `tests/store/test_edges_follow_the_contract.py` suma el caso).
+
+## Enlaces Markdown `[texto](ruta)` (2026-12-14)
+
+**Decisión: no son aristas de sldb.** Un enlace Markdown estándar (`[texto](../x.md)`) es navegación entre archivos propia de Markdown, no el signo de enlace de sldb: lo escriben también documentos no rastreados y puede apuntar a directorios, a archivos fuera del store, a URLs, a anclas o a imágenes. El parser de los enlaces del texto (`src/sldb/links/parser.py`) solo reconoce `[[destino]]`, `[predicado:: [[destino]]]` y `![[doc]]`, y solo esos entran al índice como aristas derivadas (`origin: "text"`, arriba); ni el índice ni `/edges/referrers` cuentan los enlaces Markdown.
+
+Su mantenimiento no necesita el índice: `move` ya reescribe los `[texto](ruta)` al mover el archivo al que apuntan (`src/sldb/api/documents/move_path_links.py`). Convertirlos en aristas obligaría a decidir en cada rebuild qué destinos Markdown nombran a un documento rastreado —filtrar los demás o reportarlos como no resueltos— y a subir la versión del índice para todos los stores, a cambio de duplicar una navegación que el sistema de archivos ya resuelve. Quien quiere una relación de sldb escribe `[[destino]]`.
+
+Esto queda así registrado como decisión; si alguna vez se quiere lo contrario, hace falta una tarea propia que defina el filtro de destinos rastreados, el tipo de arista y el tratamiento en `referrers`/`rewrite`, no una ampliación del escaneo de `[[…]]`.

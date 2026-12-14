@@ -1,7 +1,7 @@
 """One tracked document's runtime record and payload addressing, api-side.
 
 ``runtime_document`` narrows ``load_runtime_documents`` to one document by name,
-path or ``Model/name``, optionally behind ``alias:`` for a linked store; it is the one
+path, ``Model/name`` or ``Model:name``, optionally behind ``alias:`` for a linked store; it is the one
 resolver the CLI's ``resolve_runtime_doc`` and the serve routes share. ``leaf_paths`` names every
 addressable field of a payload with the dotted paths ``deep_get`` reads.
 """
@@ -36,7 +36,8 @@ def runtime_document(store_path: Path, pythonpath: str | None, doc_ref: str) -> 
     if not candidates:
         refuse_missing(store_path, alias, ref, doc_ref, invalid, unresolved, scoped)
     if len(candidates) > 1:
-        raise SLDBDocumentTargetError(f"Ambiguous document target '{doc_ref}'. Use 'Model/DocName' or a tracked path.")
+        export_ids = [f"{doc.model_name}:{doc.name}" for doc in candidates]
+        raise SLDBDocumentTargetError(f"Ambiguous document target '{doc_ref}' (candidates: {', '.join(export_ids)}). Use 'Model/DocName', 'Model:DocName' or a tracked path.", export_ids)
     return candidates[0]
 
 

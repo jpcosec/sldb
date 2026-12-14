@@ -30,7 +30,7 @@ def split_doc_ref(store_path: Path, ref: str) -> tuple[str | None, str]:
 
     Args:
         store_path: The store the reference is read from; its links give prefixes meaning.
-        ref: `name`, `Model/name`, a tracked path, or any of those behind `alias:`.
+        ref: `name`, `Model/name`, `Model:name`, a tracked path, or any of those behind `alias:`.
     """
     ref = ref.strip("/")
     name = qualifier(ref)
@@ -41,5 +41,5 @@ def split_doc_ref(store_path: Path, ref: str) -> tuple[str | None, str]:
 
 
 def matches_doc_ref(ref: str, name: str, path: str, model: str) -> bool:
-    """Whether `ref` (already unqualified) names the document by name, path or `Model/name`."""
-    return ref in (name, path, f"{model}/{name}")
+    """Whether `ref` (already unqualified) names the document by name, path, `Model/name` or `Model:name`."""
+    return ref in (name, path, f"{model}/{name}", f"{model}:{name}")

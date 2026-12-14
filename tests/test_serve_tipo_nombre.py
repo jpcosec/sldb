@@ -1,4 +1,4 @@
-"""`sldb serve` acepta el selector `Tipo/nombre` en las rutas de documento y en POST /save.
+"""`sldb serve` acepta el selector `Tipo/nombre` (en segments también `Tipo:nombre` y la ruta) en las rutas de documento y en POST /save.
 
 Dos documentos homónimos en modelos distintos (mismo nombre `pagina`) se abren
 y se guardan cada uno por las cuatro rutas: GET /document, GET /document/ir,
@@ -16,8 +16,12 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+import pytest
+
+from sldb.api.segments import build_document_segments
 from sldb.cli import main as cli_main
 from sldb.cli.serve.http_server import build_handler
+from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.models.provenance_block import strip_block
 from tests.store.test_cli_store import _PY_ARGS, _STORE_ARGS, _init
 
@@ -115,6 +119,26 @@ def test_documento_ir_y_segments_aceptan_tipo_nombre_con_homonimos(tmp_path: Pat
         status, missing = _request_json(f"{base}/document?id={quote('OtroDoc/pagina', safe='')}", expected_error=404)
         assert status == 404
         assert missing["ok"] is False
+    finally:
+        _stop(server, thread)
+
+
+def test_segments_acepta_modelo_dos_puntos_y_ruta_y_el_ambiguo_da_candidatos(tmp_path: Path) -> None:
+    store = _build_store(tmp_path)
+    assert build_document_segments(store, str(tmp_path), "BetaDoc:pagina").model == "BetaDoc"
+    assert build_document_segments(store, str(tmp_path), "alpha/pagina.md").model == "AlphaDoc"
+    with pytest.raises(SLDBDocumentTargetError) as raised:
+        build_document_segments(store, str(tmp_path), "pagina")
+    assert sorted(raised.value.candidates) == ["AlphaDoc:pagina", "BetaDoc:pagina"]
+    server, thread, base = _serve(store, tmp_path)
+    try:
+        for selector, model in (("AlphaDoc:pagina", "AlphaDoc"), ("beta/pagina.md", "BetaDoc")):
+            status, segments = _request_json(f"{base}/document/segments?id={quote(selector, safe='')}")
+            assert status == 200 and segments["model"] == model, segments
+        status, body = _request_json(f"{base}/document/segments?id=pagina", expected_error=422)
+        assert status == 422 and body["ok"] is False
+        assert sorted(body["candidates"]) == ["AlphaDoc:pagina", "BetaDoc:pagina"]
+        assert "AlphaDoc:pagina" in body["error"] and "BetaDoc:pagina" in body["error"]
     finally:
         _stop(server, thread)
 
