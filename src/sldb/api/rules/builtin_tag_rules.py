@@ -23,15 +23,33 @@ from sldb.store.semantic_tags import namespaced_tags
 
 PREFIX = "builtin:tag_namespace:"
 
+_DECLARED: dict[str, tuple[tuple[int, int, int], dict[str, TagNamespace], set[str]]] = {}
+
+
+def _declared(store_path: Path) -> tuple[dict[str, TagNamespace], set[str]]:
+    """`(tag namespaces, tag models)` of the declaration, validated once per file state:
+    `load_declaration` revalidates the whole declaration (every include path included) on
+    each call, and a batch of rule checks asked per document."""
+    path = declaration_path(store_path)
+    try:
+        st = path.stat()
+    except OSError:
+        return {}, set()
+    state = (st.st_ino, st.st_mtime_ns, st.st_size)
+    hit = _DECLARED.get(str(path))
+    if hit is None or hit[0] != state:
+        declaration = load_declaration(store_path)
+        hit = _DECLARED[str(path)] = (state, {ns.name: ns for ns in declaration.tag_namespaces}, set(declaration.tag_models))
+    return hit[1], hit[2]
+
+
 def tag_rules(store_path: Path) -> dict[str, TagNamespace]:
     """The declared namespaces by name; empty without a declaration or without the key."""
-    if not declaration_path(store_path).is_file():
-        return {}
-    return {namespace.name: namespace for namespace in load_declaration(store_path).tag_namespaces}
+    return dict(_declared(store_path)[0])
 
 def tag_scope(store_path: Path) -> set[str]:
     """The declared `tag_models`; empty (every document is in scope) without them."""
-    return set(load_declaration(store_path).tag_models) if declaration_path(store_path).is_file() else set()
+    return set(_declared(store_path)[1])
 
 def in_scope(graph: RuleGraph, models: set[str], node: str) -> bool:
     """Whether the family checks `node`: no `tag_models`, or its model or a base among them."""

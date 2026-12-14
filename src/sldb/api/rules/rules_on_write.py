@@ -24,6 +24,7 @@ from sldb.api.rules.builtin_tag_rules import tag_rules
 from sldb.api.rules.dirty_set import mark_dirty
 from sldb.api.rules.write_tolerance import transaction_tolerated, without_tolerated
 from sldb.api.rules.rule_graph import rule_graph
+from sldb.api.rules.rule_subjects import rules_of
 from sldb.api.rules.rules_on_transition import has_rules, payload_findings
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.core.finding import split
@@ -63,20 +64,23 @@ def check_on_write_batch(store_path: Path, items: list[tuple[type, str, dict[str
 def _batch_findings(store_path: Path, items: list[tuple[type, str, dict[str, Any]]], declared: bool, tolerated: Mapping[str, Iterable[Any]]) -> tuple[list[Any], list[Any]]:
     """`(errors, alerts)` of every item against one shared `rule_graph`, tolerated errors subtracted."""
     graph = rule_graph(store_path, None)
+    # The rules are the same for every item (they are read from the index, not from the
+    # scoped copies): computing them per item re-evaluated a graph-wide domain per document.
+    rules = [rule for rule in rules_of(graph) if rule.get("moment") == "on_write"] if declared else []
     all_errors: list[Any] = []
     all_alerts: list[Any] = []
     for model_type, node, payload in items:
-        errors, alerts = _item_findings(store_path, graph, declared, (model_type, node, payload))
+        errors, alerts = _item_findings(store_path, graph, rules, (model_type, node, payload))
         all_errors.extend(without_tolerated(errors, tolerated.get(node, ())))
         all_alerts.extend(alerts)
     return all_errors, all_alerts
 
 
-def _item_findings(store_path: Path, graph: Any, declared: bool, item: tuple[type, str, dict[str, Any]]) -> tuple[list[Any], list[Any]]:
+def _item_findings(store_path: Path, graph: Any, rules: list[dict[str, Any]], item: tuple[type, str, dict[str, Any]]) -> tuple[list[Any], list[Any]]:
     """`(errors, alerts)` of one written item; its alerts are settled (dirty set) on the way."""
     model_type, node, payload = item
     scoped = graph.with_edges(node, payload_edges(node, model_type, payload))
-    errors, alerts = split(_write_findings(scoped, node, anchored(store_path, model_type, payload), declared))
+    errors, alerts = split(_write_findings(scoped, node, anchored(store_path, model_type, payload), rules))
     _settle(store_path, scoped, node, alerts)
     return errors, alerts
 
@@ -90,7 +94,7 @@ def on_write_errors(store_path: Path, model_type: type, node: str, payload: dict
     graph = rule_graph(store_path, None)
     read = anchored(store_path, model_type, payload)
     scoped = graph.with_edges(node, payload_edges(node, model_type, payload))
-    errors, _alerts = split(_write_findings(scoped, node, read, declared))
+    errors, _alerts = split(_write_findings(scoped, node, read, None))
     return errors
 
 
@@ -100,9 +104,12 @@ def _settle(store_path: Path, graph: Any, node: str, alerts: list[Any]) -> None:
     route(alerts)
 
 
-def _write_findings(graph: Any, node: str, read: dict[str, Any], declared: bool) -> list[Any]:
-    """The `on_write` findings of the RuleDocs (when declared) plus the built-in tag family."""
-    found = payload_findings(graph, "on_write", node, read) if declared else []
+def _write_findings(graph: Any, node: str, read: dict[str, Any], rules: list[dict[str, Any]] | None) -> list[Any]:
+    """The `on_write` findings of the RuleDocs (when declared) plus the built-in tag family.
+
+    `rules=None` (the single-item baseline in `on_write_errors`) computes them here; a
+    batch hands in its one list, computed from the shared graph."""
+    found = payload_findings(graph, "on_write", node, read, rules) if rules is not None else payload_findings(graph, "on_write", node, read)
     return found + family_findings(graph.with_payload(node, read), [node])
 
 

@@ -14,6 +14,7 @@ from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.runtime.validation import extract_model_data
 
 _DEFERRED: list[list[Any]] = []
+_QUEUED: list[list[tuple[type, str, dict[str, Any]]]] = []
 
 
 @contextmanager
@@ -29,9 +30,45 @@ def deferring_errors() -> Iterator[list[Any]]:
         _DEFERRED.pop()
 
 
+@contextmanager
+def deferring_rules() -> Iterator[list[tuple[type, str, dict[str, Any]]]]:
+    """Inside the block an entering or saved document does not run the `on_write` rules now:
+    its `(model_type, node, payload)` is queued (see `queue_rule_check`) for the caller to
+    evaluate once over the whole batch. One check per document loads the rule graph and
+    re-scans the index (linked stores included), which on a large store costs ~0.6 s per
+    document; a batch of thousands paid that per document. The caller runs
+    `check_on_write_batch` over the yielded queue when the batch is written."""
+    queued: list[tuple[type, str, dict[str, Any]]] = []
+    _QUEUED.append(queued)
+    try:
+        yield queued
+    finally:
+        _QUEUED.pop()
+
+
+def queue_rule_check(model_type: type, node: str, payload: dict[str, Any]) -> bool:
+    """Queue `(model_type, node, payload)` for the batch instead of checking it now; False when
+    no `deferring_rules` block is open."""
+    if not _QUEUED:
+        return False
+    _QUEUED[-1].append((model_type, node, payload))
+    return True
+
+
+def collect_deferred_errors(findings: Any) -> bool:
+    """Extend the `deferring_errors` collection with `findings`; False when none is open."""
+    if not _DEFERRED:
+        return False
+    _DEFERRED[-1].extend(findings)
+    return True
+
+
 def check_entering(store_path: Path, model_type: type, model_name: str, doc_name: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
     """Raise `SLDBRuleViolationError` when `payload` as `model_name:doc_name` breaks an `on_write`
-    rule (collected instead inside `deferring_errors`). Returns the write's alerts."""
+    rule (collected instead inside `deferring_errors`; queued inside `deferring_rules`).
+    Returns the write's alerts."""
+    if queue_rule_check(model_type, f"{model_name}:{doc_name}", payload):
+        return []
     try:
         return check_on_write(store_path, model_type, f"{model_name}:{doc_name}", payload)
     except SLDBRuleViolationError as exc:

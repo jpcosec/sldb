@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.documents.doc_anchor_pinning import pin_payload
+from sldb.api.documents.on_write_gate import queue_rule_check
 from sldb.api.documents.document_reference import DocumentReference
 from sldb.api.documents.lossy_overwrite import refuse_lossy_overwrite
 from sldb.api.documents.payload_save_steps import (
@@ -55,7 +56,8 @@ def save_document_payload(store: str | Path | None, model_name: str, document_na
             (after its anchors are pinned); nothing is written.
         defer_derived: Leave the model summary and the derived indexes to the caller, who
             rebuilds them once for the whole batch (`flush_deferred_indexes`); the `on_write`
-            rules still run now. Inside a `transaction(defer_reindex=True)` both are deferred
+            rules still run now unless the caller queues them with `deferring_rules`. Inside a
+            `transaction(defer_reindex=True)` both are deferred
             to its commit whether this is set or not.
     """
     state = active_state(store)
@@ -79,6 +81,8 @@ def _saved(location: Any, model_name: str, document_name: str, payload: dict[str
 def _on_write(store_path: Path, state: Any, m_entry: Any, doc_entry: Any, model_type: Any, payload: dict[str, Any], deferred: bool) -> list[dict[str, Any]]:
     """The `on_write` alerts now; or, in a deferred transaction, queue the write for its commit."""
     node = f"{m_entry.name}:{doc_entry.name}"
+    if not deferred and queue_rule_check(model_type, node, payload):
+        return []
     if not deferred:
         return check_rules_on_write(store_path, model_type, node, payload)
     state.pending_writes.append((model_type, node, payload))

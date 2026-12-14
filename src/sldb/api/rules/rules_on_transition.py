@@ -31,10 +31,16 @@ def transition_findings(store: str | Path | None, document: str, subject: dict[s
     return payload_findings(graph, "on_transition", node, subject)
 
 
-def payload_findings(graph: RuleGraph, moment: str, node: str, payload: dict[str, Any]) -> list[Finding]:
-    """The findings of the rules of `moment` that apply to `node` read as `payload`."""
+def payload_findings(graph: RuleGraph, moment: str, node: str, payload: dict[str, Any], rules: list[dict[str, Any]] | None = None) -> list[Finding]:
+    """The findings of the rules of `moment` that apply to `node` read as `payload`.
+
+    `rules` (already filtered to `moment`) may be handed in by a batch pass that computed
+    them once: `rules_of` evaluates a domain over the whole graph, and every scoped copy
+    of the graph has its own domain cache, so recomputing it per item cost a full scan
+    per document."""
     seen = graph.with_payload(node, payload)
-    rules = [rule for rule in rules_of(graph) if rule.get("moment") == moment]
+    if rules is None:
+        rules = [rule for rule in rules_of(graph) if rule.get("moment") == moment]
     found = (rule_finding(seen, rule, node) for rule in rules if applies(seen, rule, node) is None)
     return [finding for finding in found if finding is not None]
 

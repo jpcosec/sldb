@@ -13,7 +13,8 @@ def write_documents(plans: list[PlannedDocument], store: Path, root: Path) -> in
     """Register models and apply only changed or untracked records.
 
     The batch costs what its documents cost: each write defers the model summary, the derived
-    indexes and the declaration sync, and they run once here (`flush_batch` in
+    indexes, the declaration sync and the `on_write` rules (one rule graph for the batch,
+    not one per document), and they run once here (`flush_batch` in
     `selfdoc_write_batch`), so writing the Nth document does not redo the first N-1 (a
     from-scratch sync of thousands of symbols was quadratic). They also run when a write
     fails part-way, leaving the store as far as the documents already written describe it,
