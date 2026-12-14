@@ -1875,9 +1875,6 @@ include:
   - desk/materializations/materialization-suite-verde-src-sldb-notations-standard-spec-py.md
   - desk/materializations/materialization-suite-verde-tests-api-test-api-creation-py.md
   - desk/materializations/materialization-suite-verde-tests-mcp-test-no-writes-py.md
-- model: TaskDocsDoc
-  paths:
-  - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
 - model: ReviewDoc
   paths:
   - path: desk/reviews/task-gd23/preflight-1.md
@@ -1900,8 +1897,6 @@ include:
     name: review-task-gd27-preflight-1
   - path: desk/reviews/task-gd27/bundle-1.md
     name: review-task-gd27-bundle-1
-  - path: desk/reviews/task-diseño-jerarquía-de-modelos-de-evidencia-family-o-herencia/preflight-1.md
-    name: review-task-diseño-jerarquía-de-modelos-de-evidencia-family-o-herencia-preflight-1
   - path: desk/reviews/task-gd22/preflight-1.md
     name: review-task-gd22-preflight-1
   - path: desk/reviews/task-gd22/bundle-1.md
