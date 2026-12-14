@@ -464,6 +464,7 @@ include:
   - desk/inbox/20261213-085629-suggestion-una-lectura-sldb-anchors-check-no-reescribe-core-index-sqlite-cuando-el-ndice-est-stale.md
   - desk/inbox/20261213-093422-suggestion-surface-abre-la-composici-n-de-pantalla-que-un-paquete-siembra-la-del-cat-logo-de-specir.md
   - desk/inbox/20261213-214930-unclear-doc-version-lee-el-shard-viejo-mientras-apply-batch-barre-antes-de-contrastar-expected-version.md
+  - desk/inbox/20261214-161926-suggestion-exportar-vistas-compuestas-de-un-store-a-un-sitio-html-est-tico-wiki-de-antonia-lab.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2632,7 +2633,6 @@ include:
 - model: TaskDecisionDoc
   paths:
   - desk/tasks/task-clasificar-workbench-demo-en-contracts-identity-toml-producto-autoaplicacion-o-ajeno-la-puerta-ident.md
-  - desk/tasks/task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje.md
 - model: RuleDoc
   paths:
   - desk/lifecycle/rule-adr-owner-receipt.md
