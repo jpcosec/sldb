@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T14:00:42Z'
+  at: '2026-12-14T18:48:47Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -11,7 +11,6 @@ scope: sldb-local-desk
 # List of task-xxx paths
 tasks:
 - desk/tasks/task-diseño-set-bootstrap-de-modelos-tras-la-convergencia-átomo-field.md
-- desk/tasks/task-diseño-jerarquía-de-modelos-de-evidencia-family-o-herencia.md
 - desk/tasks/task-sldb-escucha-suscripciones-y-stream-de-eventos-de-escritura-inbox-20261114-115028.md
 - desk/tasks/task-tarea-0-del-spec-mapear-a-sldb-la-wiki-del-spec-de-producto-de-sldb.md
 - desk/tasks/task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o.md
@@ -64,12 +63,8 @@ Activa: task-congelar-journal-autoridad-arbol (diseño, en borrador). La auditor
 
 _Generated from the task references above._
 
-- Diseño: set bootstrap de modelos tras la convergencia átomo/field [draft] - Un documento de decisión en docs/ (SpecDoc o PlanDoc trackeado) que evalúe la propuesta de siete modelos, diga qué se adopta, qué no y por qué, con ejemplos de cada modelo sobre documentos reales del store.
-- Diseño: jerarquía de modelos de evidencia (__family__ o herencia) [draft] - Un documento de decisión en docs/ que compare __family__ vs herencia de clases para los modelos de evidencia, con la recomendación y sus consecuencias para deskops (RunDoc, materializaciones, closeout_evidence).
 - sldb escucha: suscripciones y stream de eventos de escritura (inbox 20261114-115028) [draft] - Decidir la forma antes de implementar y dejar la implementación como tareas.
-- Tarea 0 del spec: mapear a SLDB la wiki del spec de producto de sldb [draft] - Cada página de la wiki del spec (objeto, operación, mecanismo, plugin, decisión, abierto) tiene dicho con qué modelo, qué aristas y qué procedencia queda como documento del store de sldb, para que la wiki pase a generarse desde el store.
 - La CLI expone solo las operaciones de la taxonomía: se retiran los alias, los grupos legacy y lo que otra operación ya hace [draft] - Cada comando hoja de la CLI corresponde a una fila de docs/architecture/command-taxonomy.md con su nombre canónico; lo marcado para reemplazo ya no existe y cada consumidor del workspace que lo usaba llama a la operación que lo reemplaza.
 - Rediseñar los comandos de sldb aplicando la metodología: primitivas con payload JSON, code mode, y operación y búsqueda aparte [draft] - Un catálogo de operaciones primitivas aprobado por JP, con su ficha de contrato cada una, válido para sldb y para kimun, más las listas de lo que sale de la CLI y las recetas de composición.
-- Diseñar el modelo semántico del grafo (ontología en el kernel, previa a los plugins) y cómo se implementa en kimun [draft] - Un diseño escrito de cómo el kernel declara, comprueba y consulta el modelo semántico del grafo, visto sobre el código de kimun, listo para comparar con el diseño independiente del agente de kimun.
 - Decidir si un enlace del texto ([[destino]]) es una arista del grafo, y que el índice lo refleje [draft] - Una decisión escrita de JP sobre si [[destino]], [predicado:: [[destino]]] e ![[doc]] son aristas; si lo son, el índice de aristas los incluye con su predicado; si no, queda escrito dónde viven y quién los consume.
 - surface monta la composición de pantalla que un paquete siembra como documento [draft] - Que surface lea una composición de pantalla sembrada por un paquete (documento de un modelo que el paquete registra, como permite 6b0cb0e95) y monte sus editores: el catálogo de specIR (categorías con diagramas, editor de grafo y editor de texto ligado al nodo seleccionado). Nota desk/inbox/20261213-093422-suggestion-surface-abre-la-composici-n-de-pantalla-que-un-paquete-siembra-la-del-cat-logo-de-specir.md. Bloqueada: el formato lo fija el compositor del plan superficie-como-contrato-de-editores, que JP todavía no libera.

@@ -1877,7 +1877,6 @@ include:
   - desk/materializations/materialization-suite-verde-tests-mcp-test-no-writes-py.md
 - model: TaskDocsDoc
   paths:
-  - desk/tasks/task-diseño-jerarquía-de-modelos-de-evidencia-family-o-herencia.md
   - desk/tasks/task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper.md
 - model: ReviewDoc
   paths:
