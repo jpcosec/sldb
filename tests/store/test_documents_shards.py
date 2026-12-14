@@ -173,3 +173,25 @@ def test_a_lost_index_is_built_again_into_the_same_shards(tmp_path: Path):
     assert shard_exists(documents_shard_path(store, "Note", "note-0"))
     assert _composed(root, store) == ref
     assert load_models_index(m_idx_path).hash_b == hash_b_before
+
+
+def test_untracked_doc_does_not_return_after_rebuild_index(tmp_path: Path, capsys):
+    """docs untrack + stores rebuild-index: the document neither reappears in the
+    index nor is reported missing (its shard went with it)."""
+    from sldb.api.stores.rebuild_index import rebuild_index
+
+    store, root = _store(tmp_path, 3)
+    shard = documents_shard_path(store, "Note", "note-1")
+    assert shard_exists(shard)
+    assert cli_main(["docs", "untrack", "note-1", "--store", str(store), "--pythonpath", str(root)]) == 0
+    assert not shard_exists(shard)
+
+    rebuild_index(store)
+
+    assert not shard_exists(shard)
+    assert "note-1" not in _composed(root, store)
+    assert (root / "note-1.md").is_file()  # untrack leaves the Markdown file alone
+
+    capsys.readouterr()
+    assert cli_main(["stores", "check", "--store", str(store)]) == 0
+    assert "note-1" not in capsys.readouterr().out  # not reported missing either
