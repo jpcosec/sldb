@@ -1647,7 +1647,7 @@ why = "leer y escribir fuentes; todavía depende de los modelos (etapa 3)"
 id = "anclaje"
 axes = ["anclaje"]
 needs = 10
-needed_by = 10
+needed_by = 11
 extractable_today = false
 why = "atar a fuentes; todavía depende de los modelos (etapa 3)"
 
@@ -1814,7 +1814,7 @@ why = "punta: compone casi todo lo demás"
 [[unit]]
 id = "mcp"
 axes = ["mcp"]
-needs = 5
+needs = 6
 needed_by = 0
 extractable_today = false
 why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"

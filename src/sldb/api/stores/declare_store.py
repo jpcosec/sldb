@@ -39,7 +39,7 @@ def _include(store_path: Path, root: Path) -> list[dict]:
     return merged_includes(store_path, root, load_declaration(store_path).include)
 
 
-AUTHORED = ("generate", "derived", "policy", "graph_backend", "folders", "seeds", "project_graph", "tag_models", "tag_namespaces")
+AUTHORED = ("generate", "derived", "policy", "graph_backend", "folders", "seeds", "project_graph", "tag_models", "tag_namespaces", "code_root")
 
 
 def _kept(store_path: Path) -> dict:

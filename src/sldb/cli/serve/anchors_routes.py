@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 from sldb.api.anchors import anchor_coverage, check_anchors, record_anchor, record_anchor_from_selection, write_anchor
+from sldb.api.anchors.anchor_docs import ref_root
 from sldb.cli.serve.responses import read_json_body
 from sldb.cli.serve.save_routes import SAVE_LOCK
 from sldb.models.code_ref import parse_code_ref
@@ -28,7 +29,7 @@ def dispatch_anchor_write(handler: BaseHTTPRequestHandler, store_path: Path, pro
     target, error = _write_target(request, project_root)
     if error is not None:
         return error
-    block, error = _recorded(project_root, request)
+    block, error = _recorded(store_path, project_root, request)
     if error is not None:
         return error
     return _written(store_path, pythonpath, project_root, target, block, request), 200
@@ -63,11 +64,11 @@ def _write_target(request, project_root):
     return target, None
 
 
-def _recorded(project_root, request):
+def _recorded(store_path, project_root, request):
     try:
         if isinstance(request.get("selection"), dict) and _source(request):
             return record_anchor_from_selection(project_root, _source(request), request["selection"]), None
-        return record_anchor(project_root, request["ref"]), None
+        return record_anchor(ref_root(store_path, str(request.get("ref", ""))), request["ref"]), None  # `code:` refs resolve under the declared code_root
     except (ValueError, FileNotFoundError) as exc:
         return None, ({"ok": False, "error": str(exc)}, 400)
 
@@ -87,8 +88,7 @@ def _selection_answer(block: JsonDict) -> JsonDict:
 
 
 def _rel(path, project_root):
-    full = Path(path).resolve()
-    return full.relative_to(project_root.resolve()).as_posix() if full.is_relative_to(project_root.resolve()) else str(path)
+    return Path(path).resolve().relative_to(project_root.resolve()).as_posix() if Path(path).resolve().is_relative_to(project_root.resolve()) else str(path)
 
 
 def dispatch_anchors(route: str, store_path: Path, pythonpath: str) -> tuple[JsonDict, int]:

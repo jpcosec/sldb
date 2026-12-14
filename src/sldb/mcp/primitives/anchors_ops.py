@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 import sldb.api as api
 import sldb.api.anchors as anchors_api
+from sldb.api.anchors.anchor_docs import ref_root
 
 from .envelope import doc_ref, export_id, missing, usage
 
@@ -19,7 +20,7 @@ def _anchor_block(ctx: Any, request: dict[str, Any]) -> dict[str, Any]:
     if isinstance(selector.get("selection"), dict) and source:
         return anchors_api.record_anchor_from_selection(ctx.project_root, str(source), selector["selection"])
     if ref:
-        return anchors_api.record_anchor(ctx.project_root, str(ref))
+        return anchors_api.record_anchor(ref_root(ctx.store_path, str(ref)), str(ref))  # `code:` refs resolve under the declared code_root
     if source and selector.get("section") is not None:
         return anchors_api.record_anchor(ctx.project_root, f"{source}#{selector.get('section', '')}")
     raise usage("`anchors_attach` needs `selector.ref`, or `source` with `selector.selection`/`selector.section`")

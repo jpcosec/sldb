@@ -21,7 +21,7 @@ from sldb.api.stores.tag_namespace import TagNamespace, unique_namespaces
 
 DECLARATION_FILE = "store.yaml"
 SCAFFOLD_KEYS = ("folders", "seeds")
-OPTIONAL_KEYS = (*SCAFFOLD_KEYS, "project_graph", "tag_models", "tag_namespaces")
+OPTIONAL_KEYS = (*SCAFFOLD_KEYS, "project_graph", "tag_models", "tag_namespaces", "code_root")
 
 
 class StoreDeclaration(BaseModel):
@@ -41,6 +41,7 @@ class StoreDeclaration(BaseModel):
     project_graph: dict[str, Any] | None = Field(default=None, description="The project's graph configuration as data (`sldb.api.ProjectGraphConfig.from_mapping`; docs/architecture/project-graph.md), read by `sldb.api.project_graph`.")
     tag_models: list[str] = Field(default_factory=list, description="Models whose documents (and their descendants' by `base_models`) the `tag_namespaces` family checks; empty means every document (docs/architecture/tags.md).")
     tag_namespaces: Annotated[list[TagNamespace], AfterValidator(unique_namespaces)] = Field(default_factory=list, description="The tag namespaces the store declares (`{name, hierarchical, folder_axis, anchored_by}`, names unique); a store that declares any checks every namespaced tag it writes (docs/architecture/tags.md).")
+    code_root: str | None = Field(default=None, description="Directory `code:` anchor references resolve against, relative to the project root (the store's parent) or absolute; absent means the project root itself, so a store inside a subfolder reaches code outside it with e.g. `../..` (docs/architecture/code-anchoring.md). Only `code:` refs move; text refs stay project-relative.")
 
     @field_validator("project_graph")
     @classmethod
@@ -54,7 +55,7 @@ class StoreDeclaration(BaseModel):
 
     @model_serializer(mode="wrap")
     def _without_empty_optional_keys(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        """A declaration without folders, seeds, project_graph, tag_models or tag_namespaces dumps as before they existed; a seed dumps only the keys it was written with (a namespace does the same on its own)."""
+        """A declaration without folders, seeds, project_graph, tag_models, tag_namespaces or code_root dumps as before they existed; a seed dumps only the keys it was written with (a namespace does the same on its own)."""
         dumped = handler(self)
         for key in OPTIONAL_KEYS:
             if not dumped.get(key):
@@ -72,11 +73,9 @@ def declaration_path(store_path: Path) -> Path:
 def load_declaration(store_path: Path) -> StoreDeclaration:
     """The store's declaration; a missing file is an error, not an empty store."""
     path = declaration_path(store_path)
-    if not path.is_file():
-        raise FileNotFoundError(f"{path} does not exist: run `sldb stores declare --write` first")
+    if not path.is_file(): raise FileNotFoundError(f"{path} does not exist: run `sldb stores declare --write` first")
     definition = _definition(path)
-    if definition.get("graph_backend", "networkx") != "networkx":  # a backend this phase cannot run
-        raise ValueError(f'graph_backend {definition["graph_backend"]} no admitido; admitidos: ["networkx"]')
+    if definition.get("graph_backend", "networkx") != "networkx": raise ValueError(f'graph_backend {definition["graph_backend"]} no admitido; admitidos: ["networkx"]')  # a backend this phase cannot run
     return StoreDeclaration.model_validate(definition)
 
 

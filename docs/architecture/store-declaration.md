@@ -6,7 +6,11 @@ the derived indexes from (`docs/architecture/derived-store-boundary.md`). Its mo
 `models`, `predicates`, `generate`, `derived`, `include`, `graph_backend`, `policy`, and since
 node GD26 of the plan `generalizar-desde-deskops`, `folders` and `seeds`. A declaration
 without those two keys is read and written exactly as before: both are left out of the dump
-when empty.
+when empty. The optional `code_root` (also left out of the dump when absent) is the directory
+a store's `code:` anchor references resolve against, relative to the project root (or absolute
+when written absolute); absent, they resolve against the project root itself, so a store
+living in a subfolder declares e.g. `code_root: ../..` to anchor code at the repository root
+(docs/architecture/code-anchoring.md §1). Text references are not affected.
 
 ## Links: a store is linked by name; the path is where it was
 

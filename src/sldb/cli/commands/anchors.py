@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.anchors import check_anchors, check_doc_anchors, record_anchor
-from sldb.api.anchors.anchor_docs import write_anchor
+from sldb.api.anchors.anchor_docs import ref_root, write_anchor
 from sldb.cli import alert_sink
 from sldb.cli.output_format import emit
 from sldb.api.stores.store_context import get_store_context
@@ -20,7 +20,7 @@ class AnchorsCLI:
 
     def _record(self, args: Any) -> int:
         _sp, root = get_store_context(args.store, mode="readonly")
-        block = record_anchor(root, args.ref)
+        block = record_anchor(ref_root(_sp, args.ref), args.ref)  # a `code:` ref resolves under the declared code_root; text refs stay project-relative
         if not args.write:
             emit(block, args.format, "\n".join(f"{k}: {v}" for k, v in block.items()))
             return 0

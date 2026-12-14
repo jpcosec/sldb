@@ -10,6 +10,7 @@ from typing import Any
 
 from sldb.api.documents.payload_save import save_document_payload
 from sldb.api.stores.open_store import open_store
+from sldb.models.code_ref import parse_code_ref
 from sldb.store.layout import project_root
 
 MODEL = "CodeAnchorDoc"
@@ -29,9 +30,16 @@ def anchor_documents(store: str | Path | None, pythonpath: str | None) -> list[A
     from sldb.store.query import load_runtime_documents
 
     location = open_store(store, mode="readonly")
-    root = project_root(location.store_path)
     docs = load_runtime_documents(location.store_path, resolve_model_ref, pythonpath)
-    return [AnchorDocument(root, d.name, d.path, dict(d.payload)) for d in docs if d.model_name == MODEL]
+    return [AnchorDocument(ref_root(location.store_path, str(d.payload.get("ref", ""))), d.name, d.path, dict(d.payload)) for d in docs if d.model_name == MODEL]
+
+
+def ref_root(store_path: Path, ref: str) -> Path:
+    """Where `ref` resolves: the store's declared `code_root` for a `code:` ref, else the project root."""
+    from sldb.api.stores.store_declaration import declaration_path, load_declaration
+
+    declared = load_declaration(store_path).code_root if parse_code_ref(ref) and declaration_path(store_path).is_file() else None
+    return (project_root(store_path) / declared).resolve() if declared else project_root(store_path)
 
 
 def record_reconnection(store: str | Path | None, pythonpath: str | None, doc: AnchorDocument, to: str, actor: str | None = None) -> None:

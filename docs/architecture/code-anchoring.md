@@ -19,7 +19,10 @@ Decisiones del dueño (2026-10-20), [anchoring.md, sección 5](anchoring.md):
 `code:<ruta>::<qualified_name>`, por ejemplo `code:src/sldb/store/model_import_root.py::import_root`
 o `code:src/sldb/api/stores/store_declaration.py::StoreDeclaration.derived`.
 
-- `<ruta>` es relativa a la raíz del proyecto, con `/`.
+- `<ruta>` es relativa a la raíz del proyecto, con `/`. Si el store declara `code_root` en su
+  `store.yaml` (relativo a esa raíz, p. ej. `../..` para un store en una subcarpeta que ancla
+  código de la raíz del repo, o absoluto), las referencias `code:` de ese store se resuelven
+  bajo `code_root`; las referencias de texto (`<ruta>#<sección>`) no se mueven.
 - `<qualified_name>` es el que emite el adaptador tree-sitter: la cadena de dueños léxicos
   (`Clase.metodo`, `funcion.anidada`). El módulo entero es `code:<ruta>::` (nombre vacío).
 - Se resuelve por nombre, nunca por línea: las líneas se mueven sin que nada cambie.
