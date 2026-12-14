@@ -13,6 +13,6 @@ class StaticSiteReport(BaseModel):
     """The result of an export: where it went, which view was the cover and what was written."""
 
     output: str = Field(description="Output directory, as given to the export.")
-    cover: str = Field(description="Name of the cover view.")
+    cover: str = Field(description="Cover as given: the view name or the composition document ref.")
     pages: list[StaticSitePage] = Field(description="One page per document of the cover, in cover order.")
     files: list[str] = Field(description="Every file written, relative to the output directory, sorted.")

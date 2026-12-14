@@ -11,6 +11,7 @@ from sldb.api.views.list_views import list_views
 from sldb.api.views.run_view import run_view
 from sldb.api.views.static_site_markdown import slug
 from sldb.api.views.static_site_page import StaticSitePage
+from sldb.api.views.static_site_composition import composition_cover
 from sldb.api.views.static_site_rows import distinct_rows, rows_of
 from sldb.core.exceptions import AmbiguousSelectionError, SLDBDocumentTargetError, SLDBValidationError
 
@@ -35,10 +36,11 @@ def param_of(view: str, catalog: dict[str, dict[str, Any]]) -> str:
     return params[0]["name"]
 
 
-def load_cover(store_path: Path, cover_view: str) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+def load_cover(store_path: Path, cover_view: str, pythonpath: str | None = None, *, is_document: bool = False) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    """The cover named `cover_view`: a ViewDoc evaluated, or (when it is not a view, or `is_document`) a composition document."""
     catalog = {view["name"]: view for view in list_views(store_path)}
-    if cover_view not in catalog:
-        raise SLDBDocumentTargetError(f"Unknown view: {cover_view!r}")
+    if is_document or cover_view not in catalog:
+        return catalog, composition_cover(store_path, pythonpath, cover_view)
     return catalog, run_view(store_path, cover_view)
 
 

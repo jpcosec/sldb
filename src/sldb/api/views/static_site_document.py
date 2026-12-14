@@ -46,6 +46,11 @@ def _append_view(parts: list[str], page: StaticSitePage, view_result: dict[str, 
         parts.append(embedded_json(view_result, page.view))
 
 
+def _append_rendered(parts: list[str], rendered_html: str) -> None:
+    if rendered_html:
+        parts.append(f'<section data-item-renderer>{rendered_html}</section>')
+
+
 def document_html(
     page: StaticSitePage,
     *,
@@ -55,9 +60,11 @@ def document_html(
     outgoing: list[tuple[str, str]],
     incoming: list[tuple[str, str]],
     incoming_field: Callable[[str], str],
+    rendered_html: str = "",
 ) -> str:
-    """One document page: sheet (payload fields), rendered body, embedded view, both link lists."""
+    """One document page: sheet, rendered body, the item renderer's HTML, embedded view, both link lists."""
     parts = _header_parts(page, payload, body_html)
+    _append_rendered(parts, rendered_html)
     parts.append(_links("Enlaces", outgoing))
     parts.append(_links("Enlazado desde", incoming, incoming_field))
     _append_view(parts, page, view_result)

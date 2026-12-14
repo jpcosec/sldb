@@ -179,10 +179,17 @@ documents (0.3 s under profile) and the view itself.
 
 ## Static site export
 
-`sldb.api.export_static_site(store, output, cover_view=NAME, page_views=..., pythonpath=...)`
+`sldb.api.export_static_site(store, output, cover_view=NAME, page_views=..., pythonpath=..., item_renderer=...)`
 exports a composition as a static HTML site (the static reader mode of the editor contract,
 `docs/architecture/surface-is-an-editor-contract.md` point 6): it evaluates the cover view once
 and writes `index.html` linking one page per distinct document of its sections, in cover order.
+The cover may instead be a composition document (`cover_document=REF`, or a `cover_view` naming
+one): its payload `categories` (the format the surface mounts, each with its items under
+`diagrams`/`items`/`documents`/`entries`) become the index sections and each item's document
+(`ref`/`document`/`export_id`, `model`+`name`/`id`, or a bare `id`/`name`/`key`) gets its page.
+`item_renderer`, when passed, is called per page with the document (payload mapping plus
+`export_id`/`model`/`name`, also as attributes) and its returned HTML/SVG is embedded verbatim
+in that page; without it the page keeps the sheet and JSON as before.
 A page view is a view declaring exactly one parameter, run with it set to the document name;
 `page_views` names which view serves which model (`{model: view}`), lists candidates tried in
 order, or is discovered as every view besides the cover with one required parameter. Each page

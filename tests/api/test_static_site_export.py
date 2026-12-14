@@ -15,10 +15,10 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.core.exceptions import SLDBDocumentTargetError
+from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 
 MODULE = "sldb_static_export_models_t195"
-MODELS = '''from pydantic import Field
+MODELS = '''from pydantic import BaseModel, Field
 from sldb import StructuredNLDoc
 
 
@@ -35,6 +35,26 @@ class Alpha(StructuredNLDoc):
     title: str = Field(description="Título.")
     beta: str = Field(default="", description="La Beta que nombra (`Beta:<name>`).")
     summary: str = Field(default="", description="Resumen en Markdown.")
+
+
+class Diagram(BaseModel):
+    id: str = Field(default="", description="Id o ref del documento del ítem.")
+    ref: str = Field(default="", description="Ref del documento del ítem.")
+    model: str = Field(default="", description="Modelo del documento del ítem.")
+    name: str = Field(default="", description="Nombre del documento del ítem.")
+    title: str = Field(default="", description="Título del ítem.")
+    diagram_type: str = Field(default="", description="Tipo de diagrama.")
+
+
+class Category(BaseModel):
+    name: str = Field(description="Nombre de la categoría.")
+    diagrams: list[Diagram] = Field(description="Ítems de la categoría.")
+
+
+class CompositionDoc(StructuredNLDoc):
+    __template__ = "---\\ncategories: ⸢rev•categories⸥\\n---\\n\\n# ⸢rev•title⸥"
+    title: str = Field(description="Título de la composición.")
+    categories: list[Category] = Field(description="Categorías con sus ítems.")
 '''
 
 PAGE_VIEWS = {"Alpha": "pagina-alpha", "Beta": "pagina-beta"}
@@ -55,7 +75,7 @@ class World:
         self.root, self.py = base / "world", str(base)
         self.root.mkdir()
         self.store = api.init_store(self.root).store_path
-        for ref in (f"{MODULE}:Alpha", f"{MODULE}:Beta", "sldb.models.notation_models:ViewDoc"):
+        for ref in (f"{MODULE}:Alpha", f"{MODULE}:Beta", f"{MODULE}:CompositionDoc", "sldb.models.notation_models:ViewDoc"):
             api.add_model(self.store, ref, self.py)
         self.doc("Beta", "b1", {"title": "Beta uno", "kind": "principal", "summary": "Cuerpo beta."})
         self.doc("Alpha", "a1", {"title": "Alfa uno", "beta": "Beta:b1", "summary": "Texto alfa."})
@@ -68,6 +88,19 @@ class World:
             ],
         }
         self.doc("ViewDoc", "portada", portada)
+        catalogo = {
+            "title": "Catálogo sintético",
+            "categories": [
+                {"name": "Alphas", "diagrams": [
+                    {"id": "Alpha:a1", "title": "Alfa uno", "diagram_type": "activity"},
+                    {"model": "Alpha", "name": "a2", "title": "Alfa dos", "diagram_type": "activity"},
+                ]},
+                {"name": "Betas", "diagrams": [
+                    {"ref": "Beta:b1", "title": "Beta uno", "diagram_type": "activity"},
+                ]},
+            ],
+        }
+        self.doc("CompositionDoc", "catalog", catalogo)
         for name, model in (("pagina-alpha", "Alpha"), ("pagina-beta", "Beta")):
             page = {
                 **_view(name, f"Página de {model}", model),
@@ -79,9 +112,15 @@ class World:
     def doc(self, model: str, name: str, payload: dict) -> None:
         api.create_document(self.store, model, self.root / model.lower() / f"{name}.md", payload, name, self.py)
 
-    def export(self, out: Path):
+    def export(self, out: Path, **extra: object):
         return api.export_static_site(
-            self.store, out, cover_view="portada", page_views=PAGE_VIEWS, pythonpath=self.py
+            self.store, out, cover_view="portada", page_views=PAGE_VIEWS, pythonpath=self.py, **extra
+        )
+
+    def export_catalog(self, out: Path, **extra: object):
+        return api.export_static_site(
+            self.store, out, cover_document="CompositionDoc/catalog",
+            page_views=PAGE_VIEWS, pythonpath=self.py, **extra,
         )
 
 
@@ -155,3 +194,59 @@ def test_regenerating_gives_the_same_bytes_and_removes_stale_pages(world: World,
 def test_an_unknown_cover_view_is_refused_naming_it(world: World, tmp_path: Path) -> None:
     with pytest.raises(SLDBDocumentTargetError, match="nope"):
         api.export_static_site(world.store, tmp_path / "site", cover_view="nope", pythonpath=world.py)
+
+
+def _fake_renderer(doc):
+    return f'<svg data-diagram="{doc["export_id"]}"><text>{doc.title}</text></svg>'
+
+
+def test_a_composition_cover_indexes_by_category_and_pages_each_item(world: World, tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    report = world.export_catalog(out)
+
+    assert report.cover == "CompositionDoc/catalog"
+    assert [p.export_id for p in report.pages] == ["Alpha:a1", "Alpha:a2", "Beta:b1"]
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert "Catálogo sintético" in index
+    assert "<h2>Alphas</h2>" in index and "<h2>Betas</h2>" in index
+    assert index.index("Alphas") < index.index("alpha-a1.html") < index.index("Betas")
+    for page in report.pages:
+        assert (out / page.url).is_file()
+        assert "data-item-renderer" not in (out / page.url).read_text(encoding="utf-8")
+
+    # La misma composición entra por cover_view, y regenerar da los mismos bytes.
+    other = tmp_path / "site2"
+    via_view = api.export_static_site(world.store, other, cover_view="CompositionDoc/catalog", page_views=PAGE_VIEWS, pythonpath=world.py)
+    assert via_view.cover == "CompositionDoc/catalog"
+    assert _tree(other) == _tree(out)
+    again = tmp_path / "site3"
+    world.export_catalog(again)
+    assert _tree(again) == _tree(out)
+
+
+def test_the_item_renderer_embeds_its_output_in_each_page(world: World, tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    report = world.export_catalog(out, item_renderer=_fake_renderer)
+    for page in report.pages:
+        html = (out / page.url).read_text(encoding="utf-8")
+        assert f'data-diagram="{page.export_id}"' in html and page.title in html
+        assert "Alfa uno" in html or "Beta uno" in html or "Alfa dos" in html  # la ficha sigue
+
+    # También con portada ViewDoc; sin renderizador no hay sección incrustada.
+    plain = tmp_path / "plain"
+    world.export(plain)
+    assert "data-diagram" not in (plain / "alpha-a1.html").read_text(encoding="utf-8")
+    rendered = tmp_path / "rendered"
+    world.export(rendered, item_renderer=_fake_renderer)
+    assert 'data-diagram="Alpha:a1"' in (rendered / "alpha-a1.html").read_text(encoding="utf-8")
+
+
+def test_a_composition_item_naming_no_document_is_refused(world: World, tmp_path: Path) -> None:
+    world.doc("CompositionDoc", "roto", {"title": "Roto", "categories": [{"name": "X", "diagrams": [{"id": "Alpha:nope"}]}]})
+    with pytest.raises(SLDBDocumentTargetError, match="Alpha:nope"):
+        api.export_static_site(world.store, tmp_path / "site", cover_document="CompositionDoc/roto", pythonpath=world.py)
+
+
+def test_two_covers_at_once_are_refused(world: World, tmp_path: Path) -> None:
+    with pytest.raises(SLDBValidationError, match="only one cover"):
+        api.export_static_site(world.store, tmp_path / "site", cover_view="portada", cover_document="CompositionDoc/catalog", pythonpath=world.py)
