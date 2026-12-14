@@ -315,3 +315,4 @@
 {"task_id": "task-surface-monta-la-composicion-de-pantalla-que-un-paquete-siembra-como-documento", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-decidir-si-un-enlace-del-texto-destino-es-una-arista-del-grafo-y-que-el-indice-lo-refleje", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-events-deriva-el-stream-de-eventos-de-escritura-con-cursor-fase-1", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
