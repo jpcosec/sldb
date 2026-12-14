@@ -10,7 +10,8 @@ from typing import Any
 
 from sldb.api.model_registry.federated_registration import _ensure_federated_model_entry
 from sldb.store.model_import_root import import_root
-from sldb.api.model_registry.model_reference import add_import_roots, resolve_model_ref
+from sldb.api.model_registry.model_import import add_import_roots
+from sldb.api.model_registry.model_reference import resolve_model_ref
 from sldb.store.io import load_store_index
 from sldb.store.layout import project_root, store_exists
 from sldb.store.link_path import resolve_link

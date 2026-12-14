@@ -15,7 +15,8 @@ from sldb.api.anchors.check_doc_anchors import check_doc_anchors
 from sldb.api.rules.builtin_tag_findings import store_findings
 from sldb.api.rules.dirty_set import read_dirty, stamps_of, wide, write_dirty
 from sldb.api.rules.rule_cache import prune, read_results, rule_hash, write_results
-from sldb.api.rules.rule_graph import RuleGraph, rule_graph
+from sldb.api.rules.rule_graph import rule_graph
+from sldb.api.rules.rule_graph_type import RuleGraph
 from sldb.api.rules.rule_subjects import applies, rules_of
 from sldb.api.rules.rules_check import rule_finding
 from sldb.api.rules.rules_on_transition import has_rules

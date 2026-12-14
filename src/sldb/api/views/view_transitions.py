@@ -27,10 +27,14 @@ def row_transitions(index: Any, rules: Any, export_id: str, payload: dict[str, A
     waiting = [e.model_dump() for e in leaving if not payload_holds(e.metadata.get("condition") or "", payload)]
     if rules is None:
         return {"holding": [e.model_dump() for e in held], "blocked": [], "waiting": waiting}
-    findings = row_findings(rules[0], rules[1], export_id)
+    return {**_judged(held, row_findings(rules[0], rules[1], export_id)), "waiting": waiting}
+
+
+def _judged(held: list[Any], findings: list[dict[str, Any]]) -> dict[str, list]:
+    """The holding edges with the row's rule findings: all `blocked` when one is an error."""
     dumped = [{**e.model_dump(), "findings": findings} for e in held]
     blocked = any(f["level"] == "error" for f in findings)
-    return {"holding": [] if blocked else dumped, "blocked": dumped if blocked else [], "waiting": waiting}
+    return {"holding": [] if blocked else dumped, "blocked": dumped if blocked else []}
 
 
 def from_node(value: Any, model: str | None) -> str | None:

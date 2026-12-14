@@ -6,7 +6,8 @@ from pathlib import Path
 
 from sldb.api.model_registry.federated_registration import _do_ensure_federated_model
 from sldb.store.model_import_root import import_root
-from sldb.api.model_registry.model_reference import add_import_roots, resolve_model_ref, same_model_class
+from sldb.api.model_registry.model_import import add_import_roots
+from sldb.api.model_registry.model_reference import resolve_model_ref, same_model_class
 from sldb.api.model_registry.model_registration import ModelRegistration
 from sldb.api.stores.declaration_sync import declare_model
 from sldb.api.stores.open_store import open_store

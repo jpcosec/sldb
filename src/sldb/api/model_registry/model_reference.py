@@ -5,66 +5,13 @@ Moved here from `sldb.cli.model_utils` (removed 2026-11-30).
 
 from __future__ import annotations
 
-import sys
-from importlib import import_module
-from pathlib import Path
-from typing import Any
 
 from sldb.store.edge_index.inherited_fields import inherits_of
 from sldb.store.edge_index.state_machine import machine_of
+from sldb.api.model_registry.model_import import import_module_attr, setup_sys_path, translate_legacy
 from sldb.core.exceptions import SLDBModelError
 from sldb.models.structured_doc import StructuredNLDoc
 from sldb.store.model_contract import doc_anchor_fields, indexed_fields
-
-LEGACY_MODULE_PREFIXES: tuple[tuple[str, str], ...] = (
-    ("spec2viz.sldb_models", "sldb.models.notation_models"),
-)
-
-
-def _setup_sys_path(pythonpath: str | None) -> None:
-    """Put `pythonpath` (then the working directory) at the front of `sys.path`, once each."""
-    search_paths = [str(Path.cwd().resolve())]
-    if pythonpath:
-        search_paths.insert(0, str(Path(pythonpath).resolve()))
-    for path in reversed(search_paths):
-        if path not in sys.path:
-            sys.path.insert(0, path)
-
-
-def add_import_roots(roots: list[Path]) -> None:
-    """Put each project root on `sys.path`, once each, so an inherited model imports from the
-    repo that owns it without a `--pythonpath`. A path given explicitly still goes in front."""
-    for root in reversed([str(r.resolve()) for r in roots]):
-        if root not in sys.path:
-            sys.path.insert(0, root)
-
-
-def _get_module(module_name: str) -> Any:
-    """Import a module, reporting an import failure as a model error."""
-    try:
-        return import_module(module_name)
-    except ImportError as exc:
-        raise SLDBModelError(f"Failed to import module '{module_name}'.") from exc
-
-
-def _import_module_attr(module_name: str, attr_path: str) -> Any:
-    """Follow a dotted attribute path inside an imported module."""
-    obj = _get_module(module_name)
-    try:
-        for attr in attr_path.split("."):
-            obj = getattr(obj, attr)
-    except AttributeError as exc:
-        raise SLDBModelError(f"Attribute '{attr_path}' not found in '{module_name}'.") from exc
-    return obj
-
-
-def _translate_legacy(module_name: str) -> str:
-    """Traduce un prefijo de modulo legado al modulo vigente."""
-    for old_prefix, new_prefix in LEGACY_MODULE_PREFIXES:
-        if module_name == old_prefix or module_name.startswith(f"{old_prefix}."):
-            return new_prefix + module_name[len(old_prefix):]
-    return module_name
-
 
 def resolve_model_ref(model_ref: str, pythonpath: str | None = None) -> type[StructuredNLDoc]:
     """Import the StructuredNLDoc subclass a model reference names.
@@ -86,11 +33,22 @@ def resolve_model_ref(model_ref: str, pythonpath: str | None = None) -> type[Str
     """
     if ":" not in model_ref:
         raise SLDBModelError("Model reference must use the form 'module:ClassName'.")
-    _setup_sys_path(pythonpath)
+    setup_sys_path(pythonpath)
     module_name, attr_path = model_ref.split(":", 1)
-    obj = _import_module_attr(_translate_legacy(module_name), attr_path)
+    obj = import_module_attr(translate_legacy(module_name), attr_path)
     if not isinstance(obj, type) or not issubclass(obj, StructuredNLDoc):
         raise SLDBModelError(f"'{model_ref}' is not a StructuredNLDoc subclass.")
+    _check_declarations(obj)
+    return obj
+
+
+def _check_declarations(obj: type[StructuredNLDoc]) -> None:
+    """Read every class-level declaration a model may carry, so a wrong one fails at import.
+
+    Raises:
+        SLDBModelError: `__indexed__`, `__doc_anchors__`, `__inherits__` or `__state_machine__`
+            is declared wrongly.
+    """
     indexed_fields(obj)
     doc_anchor_fields(obj)
     try:
@@ -98,7 +56,6 @@ def resolve_model_ref(model_ref: str, pythonpath: str | None = None) -> type[Str
         machine_of(obj)
     except ValueError as exc:
         raise SLDBModelError(str(exc)) from exc
-    return obj
 
 
 def same_model_class(ref_a: str, ref_b: str, pythonpath: str | None = None) -> bool:

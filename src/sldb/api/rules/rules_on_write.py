@@ -14,7 +14,6 @@ changes; a new error still refuses it. Without a transaction nothing is tolerate
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -23,6 +22,7 @@ from sldb.api.edges.edge_reading import model_type_of
 from sldb.api.rules.builtin_tag_findings import family_findings
 from sldb.api.rules.builtin_tag_rules import tag_rules
 from sldb.api.rules.dirty_set import mark_dirty
+from sldb.api.rules.write_tolerance import transaction_tolerated, without_tolerated
 from sldb.api.rules.rule_graph import rule_graph
 from sldb.api.rules.rules_on_transition import has_rules, payload_findings
 from sldb.core.exceptions import SLDBRuleViolationError
@@ -53,20 +53,32 @@ def check_on_write_batch(store_path: Path, items: list[tuple[type, str, dict[str
     declared = has_rules(store_path)
     if not declared and not tag_rules(store_path):
         return []
-    tolerated = _transaction_tolerated(store_path) if tolerated is None else tolerated
+    tolerated = transaction_tolerated(store_path) if tolerated is None else tolerated
+    all_errors, all_alerts = _batch_findings(store_path, items, declared, tolerated)
+    if all_errors:
+        raise SLDBRuleViolationError(all_errors)
+    return [a.as_dict() for a in all_alerts]
+
+
+def _batch_findings(store_path: Path, items: list[tuple[type, str, dict[str, Any]]], declared: bool, tolerated: Mapping[str, Iterable[Any]]) -> tuple[list[Any], list[Any]]:
+    """`(errors, alerts)` of every item against one shared `rule_graph`, tolerated errors subtracted."""
     graph = rule_graph(store_path, None)
     all_errors: list[Any] = []
     all_alerts: list[Any] = []
     for model_type, node, payload in items:
-        read = anchored(store_path, model_type, payload)
-        scoped = graph.with_edges(node, payload_edges(node, model_type, payload))
-        errors, alerts = split(_write_findings(scoped, node, read, declared))
-        _settle(store_path, scoped, node, alerts)
-        all_errors.extend(_without_tolerated(errors, tolerated.get(node, ())))
+        errors, alerts = _item_findings(store_path, graph, declared, (model_type, node, payload))
+        all_errors.extend(without_tolerated(errors, tolerated.get(node, ())))
         all_alerts.extend(alerts)
-    if all_errors:
-        raise SLDBRuleViolationError(all_errors)
-    return [a.as_dict() for a in all_alerts]
+    return all_errors, all_alerts
+
+
+def _item_findings(store_path: Path, graph: Any, declared: bool, item: tuple[type, str, dict[str, Any]]) -> tuple[list[Any], list[Any]]:
+    """`(errors, alerts)` of one written item; its alerts are settled (dirty set) on the way."""
+    model_type, node, payload = item
+    scoped = graph.with_edges(node, payload_edges(node, model_type, payload))
+    errors, alerts = split(_write_findings(scoped, node, anchored(store_path, model_type, payload), declared))
+    _settle(store_path, scoped, node, alerts)
+    return errors, alerts
 
 
 def on_write_errors(store_path: Path, model_type: type, node: str, payload: dict[str, Any]) -> list[Any]:
@@ -80,33 +92,6 @@ def on_write_errors(store_path: Path, model_type: type, node: str, payload: dict
     scoped = graph.with_edges(node, payload_edges(node, model_type, payload))
     errors, _alerts = split(_write_findings(scoped, node, read, declared))
     return errors
-
-
-def _without_tolerated(errors: list[Any], tolerated: Iterable[Any]) -> list[Any]:
-    """`errors` minus one occurrence per tolerated finding. Identity is (level, code, subject,
-    what) — the problem stated — not the whole finding: the `document`/`fix` vary with the
-    moment of the write (a text replacement untracks and re-tracks its document around the
-    check that follows), and that is not a new error."""
-    remaining = Counter(_identity(f) for f in tolerated)
-    kept = []
-    for finding in errors:
-        if remaining[_identity(finding)]:
-            remaining[_identity(finding)] -= 1
-        else:
-            kept.append(finding)
-    return kept
-
-
-def _identity(finding: Any) -> Any:
-    return (finding.level, finding.code, finding.subject, finding.what) if hasattr(finding, "what") else finding
-
-
-def _transaction_tolerated(store_path: Path) -> Mapping[str, Iterable[Any]]:
-    """The tolerated findings the transaction open over `store_path` carries, or none."""
-    from sldb.api.documents.transaction_state import active_state
-
-    state = active_state(store_path)
-    return state.tolerated_findings if state is not None else {}
 
 
 def _settle(store_path: Path, graph: Any, node: str, alerts: list[Any]) -> None:

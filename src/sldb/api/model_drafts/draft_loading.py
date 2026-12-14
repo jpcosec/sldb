@@ -10,7 +10,7 @@ from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_registry.model_reference import _setup_sys_path as setup_sys_path
+from sldb.api.model_registry.model_import import setup_sys_path
 from sldb.core.exceptions import SLDBModelDraftError
 
 

@@ -11,7 +11,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.rule_graph import RuleGraph, rule_graph
+from sldb.api.rules.rule_graph import rule_graph
+from sldb.api.rules.rule_graph_type import RuleGraph
 from sldb.api.rules.rule_subjects import RULE_MODEL, applies, rules_of, subject_in
 from sldb.api.rules.rules_check import rule_finding
 from sldb.api.stores.open_store import open_store

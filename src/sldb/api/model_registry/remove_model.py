@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from sldb.api.model_registry.model_files import drop_model_files, forget_store_caches
 from sldb.api.model_registry.model_reference import resolve_model_ref
@@ -41,14 +42,20 @@ def remove_model(store: str | Path | None, model_name: str, pythonpath: str | No
     location = open_store(store)
     sp, root = location.store_path, location.project_root
     idx = load_store_index(sp)
-    entry = next((m for m in idx.models if m.name == model_name), None)
-    if entry is None:  # declared but not registered: a rebuild skipped it (`build/model-missing`)
-        declared = _undeclare(sp, model_name)
-        if declared is not None:
-            return declared
+    declared = _declared_only(sp, idx, model_name)
+    if declared is not None:
+        return declared
     entry = _removable(sp, idx, model_name, untrack_documents)
     _unregister(sp, root, idx, entry, pythonpath, keep_declared)
     return ModelRegistration(name=entry.name, model_ref=entry.model_ref, path=entry.path, version=entry.version)
+
+
+def _declared_only(sp: Path, idx: Any, model_name: str) -> ModelRegistration | None:
+    """The removal of a model the declaration names but the registry does not (a rebuild
+    skipped it, `build/model-missing`); None when it is registered or not declared either."""
+    if any(m.name == model_name for m in idx.models):
+        return None
+    return _undeclare(sp, model_name)
 
 
 def _undeclare(sp: Path, model_name: str) -> ModelRegistration | None:
@@ -61,12 +68,16 @@ def _undeclare(sp: Path, model_name: str) -> ModelRegistration | None:
     with store_lock(sp):
         declaration = load_declaration(sp)
         declared = next((m for m in declaration.models if m.get("name") == model_name), None)
-        if declared is None:
-            return None
-        declaration.models = [m for m in declaration.models if m.get("name") != model_name]
-        declaration.include = [rule for rule in declaration.include if rule.get("model") != model_name]
-        save_declaration(sp, declaration)
-    return ModelRegistration(name=model_name, model_ref=declared["model_ref"], path=declared.get("path", ""), version=1)
+        if declared is not None:
+            save_declaration(sp, _without_model(declaration, model_name))
+    return None if declared is None else ModelRegistration(name=model_name, model_ref=declared["model_ref"], path=declared.get("path", ""), version=1)
+
+
+def _without_model(declaration: Any, model_name: str) -> Any:
+    """The declaration without the model's entry and its include rules."""
+    declaration.models = [m for m in declaration.models if m.get("name") != model_name]
+    declaration.include = [rule for rule in declaration.include if rule.get("model") != model_name]
+    return declaration
 
 
 def _unregister(sp: Path, root: Path, idx, entry, pythonpath: str | None, keep_declared: bool = False) -> None:
@@ -75,9 +86,7 @@ def _unregister(sp: Path, root: Path, idx, entry, pythonpath: str | None, keep_d
     after the rebuild, so a failed removal leaves `store.yaml` as it was."""
     with store_lock(sp):
         documents_index = load_models_index(root / entry.models_index).documents_index
-        declared = declaration_path(sp)
-        paths = [store_index_path(sp)] if keep_declared or not declared.is_file() else [store_index_path(sp), declared]
-        with rollback_on_error(paths, lambda: forget_store_caches(sp, entry.name)):
+        with rollback_on_error(_restored_paths(sp, keep_declared), lambda: forget_store_caches(sp, entry.name)):
             idx.models.remove(entry)
             save_store_index(sp, idx)  # the rebuilds below read the registry from disk
             rebuild_derived_indexes(sp, root, resolve_model_ref, pythonpath)
@@ -85,6 +94,12 @@ def _unregister(sp: Path, root: Path, idx, entry, pythonpath: str | None, keep_d
             if not keep_declared:
                 undeclare_model(sp, entry.name)
         drop_model_files(sp, root, entry.name, entry.models_index, documents_index)
+
+
+def _restored_paths(sp: Path, keep_declared: bool) -> list[Path]:
+    """The files a failed removal puts back: the store index, and the declaration when it goes too."""
+    declared = declaration_path(sp)
+    return [store_index_path(sp)] if keep_declared or not declared.is_file() else [store_index_path(sp), declared]
 
 
 def _removable(sp: Path, idx, model_name: str, untrack_documents: bool):

@@ -29,14 +29,24 @@ def view_node(index: Any, name: str, store_path: Path | None = None) -> Any:
     if local is not None and local.node_type == VIEW_MODEL:
         return local
     found = [n for n in index.nodes_of_type(VIEW_MODEL) if n.semantics.get("store") and name in (bare_name(n), qualified_name(n))]
+    if len(found) != 1:
+        _no_single_view(name, found, store_path)
+    return found[0]
+
+
+def _no_single_view(name: str, found: list[Any], store_path: Path | None) -> None:
+    """Raise for a view name that several linked views answer, or none.
+
+    Raises:
+        SLDBDocumentTargetError: the name is ambiguous or unknown.
+        SLDBStoreError: no view answers and the store was never built.
+    """
     if len(found) > 1:
         stores = ", ".join(sorted(n.semantics["store"] for n in found))
         raise SLDBDocumentTargetError(f"Ambiguous view: {name} (linked in {stores})")
-    if not found:
-        if store_path is not None and unbuilt(store_path) is not None:
-            raise SLDBStoreError("store index not built: run `sldb stores build`")
-        raise SLDBDocumentTargetError(f"Unknown view: {name}")
-    return found[0]
+    if store_path is not None and unbuilt(store_path) is not None:
+        raise SLDBStoreError("store index not built: run `sldb stores build`")
+    raise SLDBDocumentTargetError(f"Unknown view: {name}")
 
 
 def bare_name(node: Any) -> str:
