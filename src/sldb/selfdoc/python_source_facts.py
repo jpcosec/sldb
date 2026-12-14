@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 
+from .python_lazy_bindings import lazy_bindings
 from .python_source_values import annotation_names, declared_id, frontmatter
 
 
@@ -15,7 +16,7 @@ class PythonSourceFacts(ast.NodeVisitor):
         self.owners, self.symbols, self.imports, self.references = [self.module_id], [], [], []
         self.contexts: list[str] = []  # enclosing `if TYPE_CHECKING` / `if` / `try`, innermost last
         self.rebinds: list[dict] = []   # names assigned in a scope, to tell a shadowed import
-        self.lazy_bindings = _lazy_bindings(tree)  # name map consulted by `__getattr__`: {exported: dotted target}
+        self.lazy_bindings = lazy_bindings(tree)  # name map consulted by `__getattr__`: {exported: dotted target}
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         self._declaration(node, "ClassDef")
@@ -77,35 +78,3 @@ class PythonSourceFacts(ast.NodeVisitor):
                                     "expression": ast.unparse(annotation), "line": node.lineno, "end": node.end_lineno})
 
 
-def _lazy_bindings(tree: ast.Module) -> dict[str, str]:
-    """`{exported name: dotted target}` from a module-level name map a lazy re-export consults:
-    a dict of string literals assigned to a name its `__getattr__` reads, or to a `*lazy*` name.
-    An unrelated dict is not a re-export, so it stays out however it is spelled."""
-    consulted = {n.id for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "__getattr__"
-                 for n in ast.walk(node) if isinstance(n, ast.Name)}
-    found: dict[str, str] = {}
-    for node in tree.body:
-        targets, value = _assign_parts(node)
-        entries = _str_dict(value)
-        if entries and any(name in consulted or "lazy" in name.lower() for name in targets):
-            found.update(entries)
-    return found
-
-
-def _assign_parts(node: ast.AST) -> tuple[list[str], ast.AST | None]:
-    if isinstance(node, ast.Assign):
-        return [t.id for t in node.targets if isinstance(t, ast.Name)], node.value
-    if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-        return [node.target.id], node.value
-    return [], None
-
-
-def _str_dict(value: ast.AST | None) -> dict[str, str]:
-    if not isinstance(value, ast.Dict):
-        return {}
-    entries = {}
-    for key, item in zip(value.keys, value.values):
-        if not (isinstance(key, ast.Constant) and isinstance(key.value, str) and isinstance(item, ast.Constant) and isinstance(item.value, str)):
-            return {}
-        entries[key.value] = item.value
-    return entries

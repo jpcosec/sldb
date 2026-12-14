@@ -31,15 +31,21 @@ def _lost_plans(plans: list[PlannedDocument], system: str, output: Path) -> list
     expected = {plan.path for plan in plans}
     lost = []
     for raw in sorted((output / "symbols").glob(f"python-{system}-*.md")):
-        refuse_unread(output, raw, f"PythonSymbolDoc:{raw.stem}")
-        path = raw.resolve()
-        if path in expected:
-            continue
-        previous = read_source_text(path)
-        existing = extract_model_data(PythonSymbolDoc, previous)
-        payload = PythonSymbolDoc.model_validate({**existing, "lost": True})
-        lost.append(_planned(path, previous, existing, {"lost": True}, payload))
+        if plan := _lost_plan(raw, output, expected):
+            lost.append(plan)
     return lost
+
+
+def _lost_plan(raw, output: Path, expected: set[Path]) -> PlannedDocument | None:
+    """El plan `lost` de un documento retenido cuya ruta ya no espera ningún símbolo, o None si sigue esperado."""
+    refuse_unread(output, raw, f"PythonSymbolDoc:{raw.stem}")
+    path = raw.resolve()
+    if path in expected:
+        return None
+    previous = read_source_text(path)
+    existing = extract_model_data(PythonSymbolDoc, previous)
+    payload = PythonSymbolDoc.model_validate({**existing, "lost": True})
+    return _planned(path, previous, existing, {"lost": True}, payload)
 
 
 def _validate_system(system: str) -> None:

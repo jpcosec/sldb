@@ -1213,6 +1213,7 @@ paths = [
   "selfdoc/planned_document.py",
   "selfdoc/projection.py",
   "selfdoc/python_doc_ids.py",
+  "selfdoc/python_lazy_bindings.py",
   "selfdoc/python_materialize.py",
   "selfdoc/python_purpose.py",
   "selfdoc/python_reexports.py",
