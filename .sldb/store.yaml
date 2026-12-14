@@ -2655,9 +2655,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskDebugDoc
-  paths:
-  - desk/tasks/task-docs-update-no-corre-los-encabezados-de-seccion-al-re-renderizar-una-pagina.md
 graph_backend: networkx
 policy: {}
 seeds:
