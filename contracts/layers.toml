@@ -618,6 +618,7 @@ paths = [
   "core/template_extractor.py",
   "models/__init__.py",
   "models/anchor_doc.py",
+  "models/evidence_doc.py",
   "models/field_schema",
   "models/provenance.py",
   "models/structured_doc.py",
