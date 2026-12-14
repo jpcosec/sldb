@@ -216,7 +216,7 @@ deskops y graph_ui.
 
 [axis_external]
 pervasive = ["pydantic", "pyyaml"]
-confined = ["markdown-it-py", "jinja2", "networkx", "tree-sitter", "tree-sitter-python", "ast", "argparse", "click", "mcp"]
+confined = ["markdown-it-py", "jinja2", "networkx", "tree-sitter", "tree-sitter-python", "ast", "argparse", "click", "mcp", "fastmcp"]
 
 [[axis]]
 id = "puertos"
@@ -1501,9 +1501,17 @@ paths = [
   "mcp/write/propose.py",
   "mcp/write/tools.py",
   "mcp/write/undo.py",
+  "mcp/primitives/__init__.py",
+  "mcp/primitives/changes.py",
+  "mcp/primitives/documents.py",
+  "mcp/primitives/envelope.py",
+  "mcp/primitives/graph.py",
+  "mcp/primitives/models.py",
+  "mcp/primitives/ops.py",
+  "mcp/primitives/server.py",
 ]
-external = ["mcp"]
-does = "el servidor MCP: servir un store a un cliente MCP por stdio, sobre sldb.api"
+external = ["mcp", "fastmcp"]
+does = "el servidor MCP: servir un store a un cliente MCP por stdio, sobre sldb.api; y el servidor de primitivas por FastMCP con code mode, junto al anterior"
 
 [[axis]]
 id = "residente"

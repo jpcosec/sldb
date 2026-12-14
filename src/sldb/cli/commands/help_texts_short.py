@@ -30,6 +30,7 @@ Other commands:
   init, example               Bootstrapping helpers
   move                        Move a file or directory (git mv) and fix the store fields and Markdown links that name it
   mcp                         Serve the store to an MCP client over stdio (extra `mcp`)
+  primitives-mcp              Serve the 24 catalog primitives over FastMCP with code mode (extra `mcp`)
   selfdoc                     Scan, sync, and check code-derived CLI reference
   legacy                      Address surface: ls/get/glob/find over st.{Model}.doc.field
 

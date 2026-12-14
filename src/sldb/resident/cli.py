@@ -11,7 +11,7 @@ import os
 import sys
 
 #: Long-running servers, the interactive explorer, and `init` (no store to key a resident on).
-IN_PROCESS = frozenset({"serve", "mcp", "explore", "init"})
+IN_PROCESS = frozenset({"serve", "mcp", "primitives-mcp", "explore", "init"})
 
 ENTRY = "sldb.cli.main:main"
 

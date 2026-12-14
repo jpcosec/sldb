@@ -42,6 +42,7 @@ graph = [
 ]
 mcp = [
     "mcp>=2.2",
+    "fastmcp[code-mode]>=4.2",
 ]
 code = [
     "tree-sitter>=0.25",

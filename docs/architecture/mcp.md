@@ -133,3 +133,14 @@ answers its first call and hands the `ServerContext` to the write tools, which r
   sealed or written.
 - Only alerts: the dry run of `propose_changes` and the answer of `apply_changes` gain
   `"domain_alerts": [...]`. Without findings (or without validators) the answers are as before.
+
+## The primitives server (`sldb primitives-mcp`)
+
+Beside this server, `sldb primitives-mcp --store <project>/.sldb [--level 0|1|2] [--actor <who>]`
+serves exactly the 24 primitives of `contracts/primitive_catalog.json` over FastMCP (extra
+`mcp`, now with `fastmcp[code-mode]`), each receiving one JSON object and answering the common
+envelope of `primitive-catalog.md` §1 over `sldb.api`. Code mode is on by default
+(`--no-code-mode` lists the 24 tools directly): the client then sees FastMCP's discovery tools
+and `execute`, and recipes are code written against the primitives, never tools. The level is
+the operator's, as here: reads at 0, document and fact writes at 1, declaring or removing
+models at 2. Code: `src/sldb/mcp/primitives/`. Tests: `tests/mcp/test_primitives_server.py`.

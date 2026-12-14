@@ -285,7 +285,7 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 |---|---|---|
 | `help`, `faq` | cli | ayuda |
 | `init`, `example` | cli | arranque: escriben un archivo de skill o el ejemplo, no tocan un store |
-| `serve`, `mcp` | cli | levantan una cara |
+| `serve`, `mcp`, `primitives-mcp` | cli | levantan una cara (el servidor de primitivas por FastMCP con code mode) |
 | `GET /health` | serve | estado del servidor |
 | `list_signals` | mcp | los avisos de cambio que recibió el servidor MCP: son de la cara |
 | `field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `file_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
