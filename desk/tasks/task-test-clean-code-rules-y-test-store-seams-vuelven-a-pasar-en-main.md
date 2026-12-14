@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-14T03:16:49Z'
+  at: '2026-12-14T04:49:46Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-test-clean-code-rules-y-test-store-seams-vuelven-a-pasar-en-main
 status: draft
 summary: ''
@@ -39,7 +39,7 @@ Las reglas de código limpio de sldb (tests/test_clean_code_rules.py: largo de f
 
 _State what is in scope and what is out of scope._
 
-Entra: partir funciones y archivos que pasan los umbrales, y corregir los imports de sldb.core fuera de las costuras (edge_index/compose.py y los que salgan), sin cambiar comportamiento. No entra: subir los umbrales ni agregar excepciones, salvo una que ya exista en el mecanismo y se justifique en el commit.
+Entra: partir funciones y archivos que pasan los umbrales de tests/test_clean_code_rules.py (113 fallas el 2026-12-14), sin cambiar comportamiento. Cada archivo se parte por responsabilidad, con un nombre que diga qué contiene (p. ej. scan_python_defs.py, no scan_part2.py): un intento que partió en 126 archivos *_partN quedó rechazado (parche en sala/2026-12-14-ember/t170-clean-code-partN.patch, solo como referencia de qué archivos exceden). Un test que parchea una función por su módulo (monkeypatch) se actualiza al módulo nuevo. Ya hecho: la costura (command_scope a ports, a448bcf04), test_store_seams pasa. No entra: subir los umbrales ni agregar excepciones.
 
 ## Implementation Path
 
