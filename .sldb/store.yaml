@@ -2636,7 +2636,6 @@ include:
   - desk/tasks/task-un-viewdoc-x-escrito-en-el-texto-de-un-campo-se-expande-a-un-segmento-con-su-proyeccion.md
   - desk/tasks/task-store-yaml-declara-una-raiz-de-codigo-para-anclar-codigo-fuera-de-la-carpeta-del-store.md
   - desk/tasks/task-docs-update-registra-una-pagina-que-existe-en-disco-y-no-estaba-registrada.md
-  - desk/tasks/task-en-una-vista-de-proyeccion-las-aristas-reciben-el-estilo-del-linkdoc-de-la-notacion-tambien-con-rela.md
   - desk/tasks/task-al-abrir-un-store-un-indice-derivado-ilegible-se-reconstruye-en-vez-de-fallar-con-database-disk-imag.md
 - model: BoardDoc
   paths:
