@@ -17,7 +17,8 @@ import pytest
 import yaml
 
 import sldb.api as api
-from sldb.api.packages.discovery import discover_packages, normalize_plugin, resolve_declaration
+from sldb.api.packages.declaration_source import resolve_declaration
+from sldb.api.packages.discovery import discover_packages, normalize_plugin
 from sldb.api.stores.store_declaration import load_declaration
 from sldb.cli.main import main as cli_main
 

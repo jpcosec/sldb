@@ -1435,8 +1435,12 @@ paths = [
   "models/kimun_compiler.py",
   "api/packages/__init__.py",
   "api/packages/discovery.py",
+  "api/packages/declaration_source.py",
   "api/packages/install_package.py",
+  "api/packages/package_merge.py",
+  "api/packages/install_report.py",
   "api/packages/package_declaration.py",
+  "api/packages/package_model.py",
   "api/packages/package_install_report.py",
 ]
 external = []

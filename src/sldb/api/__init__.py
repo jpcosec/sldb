@@ -127,7 +127,8 @@ from sldb.api.stores.doc_status import doc_exists, doc_status
 from sldb.api.stores.tracked_documents import tracked_documents
 from sldb.api.stores.ambiguous_document import AmbiguousDocument
 from sldb.api.packages.install_package import install_package
-from sldb.api.packages.package_declaration import PackageDeclaration, PackageModel
+from sldb.api.packages.package_declaration import PackageDeclaration
+from sldb.api.packages.package_model import PackageModel
 from sldb.api.packages.package_install_report import PackageInstallReport
 from sldb.api.stores.build_store import build_store
 from sldb.api.stores.scaffold_report import ScaffoldReport

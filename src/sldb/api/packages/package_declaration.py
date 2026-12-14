@@ -30,30 +30,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from sldb.api.packages.package_model import PackageModel
 from sldb.api.stores.seed import Seed
-
-
-class PackageModel(BaseModel):
-    """One model the package registers: a `module:Class` reference. `canonical` marks it
-    as the canonical model of its family, as `sldb models add --canonical` does."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    ref: str = Field(description="`module:ClassName` reference of a StructuredNLDoc subclass.")
-    canonical: bool = Field(default=False, description="Whether this is the canonical model of its family.")
-
-    @property
-    def name(self) -> str:
-        """The model name documents are tracked under: the class name."""
-        return self.ref.rsplit(":", 1)[-1]
-
-    @field_validator("ref")
-    @classmethod
-    def _ref_shape(cls, value: str) -> str:
-        module, sep, klass = value.partition(":")
-        if not sep or not module or not klass or not klass.isidentifier():
-            raise ValueError(f"a package model is written module:Class, not {value!r}")
-        return value
 
 
 class PackageDeclaration(BaseModel):
@@ -93,18 +71,35 @@ def as_declaration(data: Any, *, name: str | None = None) -> PackageDeclaration:
     `name` (the entry point or file it was found by) fills a missing `name` key."""
     if callable(data) and not isinstance(data, (dict, PackageDeclaration)):
         data = data()
-    if isinstance(data, PackageDeclaration):
-        declaration = data
-    elif isinstance(data, dict):
-        payload = dict(data)
-        if name and "name" not in payload:
-            payload["name"] = name
-        try:
-            declaration = PackageDeclaration.model_validate(payload)
-        except ValidationError as exc:
-            raise ValueError(f"invalid package declaration from {name or 'dict'}: {exc}") from exc
-    else:
-        raise ValueError(f"a package declaration is a dict or PackageDeclaration, not {type(data).__name__}")
+    declaration = _declaration_of(data, name)
     if name and not declaration.name:
         declaration = declaration.model_copy(update={"name": name})
     return declaration
+
+
+def _declaration_of(data: Any, name: str | None) -> PackageDeclaration:
+    """`data` as a declaration: itself, or validated from a dict.
+
+    Raises:
+        ValueError: `data` is neither, or the dict is not a valid declaration.
+    """
+    if isinstance(data, PackageDeclaration):
+        return data
+    if isinstance(data, dict):
+        return _validated(data, name)
+    raise ValueError(f"a package declaration is a dict or PackageDeclaration, not {type(data).__name__}")
+
+
+def _validated(data: dict[str, Any], name: str | None) -> PackageDeclaration:
+    """A declaration validated from a dict; `name` fills a missing `name` key.
+
+    Raises:
+        ValueError: the dict is not a valid declaration.
+    """
+    payload = dict(data)
+    if name and "name" not in payload:
+        payload["name"] = name
+    try:
+        return PackageDeclaration.model_validate(payload)
+    except ValidationError as exc:
+        raise ValueError(f"invalid package declaration from {name or 'dict'}: {exc}") from exc
