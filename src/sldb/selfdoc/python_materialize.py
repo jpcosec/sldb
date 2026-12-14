@@ -70,7 +70,7 @@ def _fields(record: PythonSymbol, named: tuple[str, str], spec: str) -> dict:
     return {"id": doc_id, "system": system, "module": record.module,
             "qualname": record.qualname, "kind": record.kind, "source_path": record.path,
             "source_span": f"{record.line_start}:{record.line_end}", "source_sha256": record.source_sha256, "lost": False,
-            "signature": record.signature or "Not applicable.", "docstring": record.docstring or "Not documented.",
+            "signature": record.signature or "Not applicable.", "docstring": (record.docstring or "").rstrip() or "Not documented.",
             "imports": json.dumps(record.imports), "architecture_spec": spec,
             "provenance": f"python-ast:{record.id}; contract-sha256:{digest}"}
 

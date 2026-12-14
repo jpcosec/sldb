@@ -17,7 +17,7 @@ def normalize_relation_kind(kind: str | None) -> str:
 
 
 def _promote_relation(relations: dict, sym: str, kind: str, doc: str) -> None:
-    """Registra `(kind, doc)` para `sym` promoviendo `:object` sobre `:property` si ya había otra. """
+    """Registra `(kind, doc)` para `sym` promoviendo `:object` sobre `:property` si ya había otra."""
     prev = relations.get(sym)
     if prev is None:
         relations[sym] = (kind, doc)
