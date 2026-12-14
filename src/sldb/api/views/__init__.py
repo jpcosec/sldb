@@ -6,6 +6,7 @@ is no extension point in Python: no view provider, no field derived by consumer 
 from sldb.api.views.export_static_site import export_static_site
 from sldb.api.views.list_views import list_views
 from sldb.api.views.run_view import run_view
-from sldb.api.views.static_site_report import StaticSitePage, StaticSiteReport
+from sldb.api.views.static_site_page import StaticSitePage
+from sldb.api.views.static_site_report import StaticSiteReport
 
 __all__ = ["export_static_site", "list_views", "run_view", "StaticSitePage", "StaticSiteReport"]
