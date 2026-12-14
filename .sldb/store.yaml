@@ -2629,7 +2629,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
-  - desk/tasks/task-export-static-site-acepta-una-composicion-como-portada-y-un-renderizador-por-item-que-pone-el-diagra.md
   - desk/tasks/task-docs-untrack-tambien-retira-el-shard-del-documento.md
   - desk/tasks/task-models-validate-resuelve-anotaciones-diferidas-de-modelos-con-submodelos.md
   - desk/tasks/task-huecos-de-sldb-vistos-al-construir-la-wiki-del-spec-de-antonia-lab.md
