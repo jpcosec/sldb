@@ -318,3 +318,4 @@
 {"task_id": "task-la-cli-expone-solo-las-operaciones-de-la-taxonomia-se-retiran-los-alias-los-grupos-legacy-y-lo-que-o", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-subscriptiondoc-y-filtro-por-suscripcion-del-stream-de-eventos-fase-2", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-una-ruta-de-include-paths-cuyo-archivo-se-borro-sale-del-store-yaml-con-una-operacion-de-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-exporta-una-composicion-de-vistas-de-un-store-a-un-sitio-html-estatico", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
