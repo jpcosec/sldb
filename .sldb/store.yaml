@@ -2626,7 +2626,6 @@ include:
   - desk/tasks/task-sldb-api-events-deriva-el-stream-de-eventos-de-escritura-con-cursor-fase-1.md
   - desk/tasks/task-subscriptiondoc-y-filtro-por-suscripcion-del-stream-de-eventos-fase-2.md
   - desk/tasks/task-sldb-serve-expone-get-events-y-events-stream-con-sse-fase-3.md
-  - desk/tasks/task-evidencedoc-es-la-raiz-generica-de-la-familia-de-evidencia-en-sldb.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md

@@ -311,3 +311,4 @@
 {"task_id": "task-redisenar-los-comandos-de-sldb-aplicando-la-metodologia-primitivas-con-payload-json-code-mode-y-oper", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-escucha-suscripciones-y-stream-de-eventos-de-escritura-inbox-20261114-115028", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-stores-build-materializa-los-simbolos-de-python-en-tiempo-lineal", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-evidencedoc-es-la-raiz-generica-de-la-familia-de-evidencia-en-sldb", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
