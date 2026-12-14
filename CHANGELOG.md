@@ -4,6 +4,8 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- Diseño del modelo semántico del grafo como propuesta para JP (`docs/architecture/semantic-model-design.md`): re-verifica el diseño ya existente en `docs/spec/mecanismos/modelo-semantico.md` y su comparación contra las bases actuales (vocabularios compilados de kimun, proyección SHACL en `kimun/src/kimun/lib/models/projection.cljc`, manual de estándares), con cada decisión abierta marcada «Pendiente de JP». Sin código ni modelos nuevos.
+
 - `sldb.api.doc_version` refresca el documento (solo ese: un stat de su archivo, y si cambió fuera de la API, re-indexarlo con la política y el lock de siempre) antes de devolver su versión, igual que lo que `apply_batch` contrasta con `expected_version`; reaplicar con la versión leída ya no da 409 por el shard viejo. Sin cambios no relee el archivo ni re-indexa. Tests: `tests/api/test_apply_batch_revision_and_homonyms.py::test_doc_version_refreshes_a_document_edited_outside_the_api`, `::test_doc_version_of_an_unchanged_document_reads_and_reindexes_nothing`.
 
 - Mapa de la wiki del spec al store (`docs/spec/mapa-al-store.md`): una fila por cada `docs/spec/**/*.md` (91 con el propio mapa) con clase de página, modelo existente que la expresa, aristas, procedencia y, cuando falta, la frase de por qué ningún modelo existente lo cubre. Sin modelos ni código nuevos; las salidas genéricas quedan nombradas para sldb y el contenido, para el plugin/store. Test: `tests/test_spec_map.py` (falla si una página del spec no tiene fila en el mapa).
