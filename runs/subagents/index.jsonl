@@ -334,3 +334,4 @@
 {"task_id": "task-docs-untrack-tambien-retira-el-shard-del-documento", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-segments-acepta-modelo-nombre-o-ruta-para-desambiguar-un-nombre-repetido-entre-modelos", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-store-yaml-declara-una-raiz-de-codigo-para-anclar-codigo-fuera-de-la-carpeta-del-store", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-huecos-de-sldb-vistos-al-construir-la-wiki-del-spec-de-antonia-lab", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

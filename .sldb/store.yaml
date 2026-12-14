@@ -2629,7 +2629,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
-  - desk/tasks/task-huecos-de-sldb-vistos-al-construir-la-wiki-del-spec-de-antonia-lab.md
   - desk/tasks/task-un-viewdoc-x-escrito-en-el-texto-de-un-campo-se-expande-a-un-segmento-con-su-proyeccion.md
 - model: BoardDoc
   paths:
