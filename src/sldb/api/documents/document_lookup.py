@@ -31,13 +31,15 @@ def find_doc(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[Model
     never pays for that; a fallback within an already-composed operation pays nothing new).
 
     Raises:
-        SLDBError: When no model tracks a document with that name or path.
+        SLDBError: When no model tracks a document with that name or path. When
+            the ref is a file that exists on disk but is not tracked, the message
+            names `docs track` as the missing step (e.g. `docs update <ruta>`).
     """
     # `Model/name` first; with no shard under that model, a tracked path whose first segment
     # happens to name a model still resolves by name or by path below.
     found = _by_scoped_name(sp, idx, doc_ref) or _by_name(sp, idx, doc_ref) or _by_path(sp, root, idx, doc_ref)
     if found is None:
-        raise SLDBError(f"Doc '{doc_ref}' not found.")
+        raise SLDBError(_not_found_message(root, doc_ref))
     m_entry, doc = found
     return m_entry, load_models_index(root / m_entry.models_index), doc
 
@@ -76,6 +78,20 @@ def _model_scoped(idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, str] | Non
         return None
     entry = next((m for m in idx.models if m.name == model), None)
     return (entry, bare) if entry is not None else None
+
+
+def _not_found_message(root: Path, doc_ref: str) -> str:
+    """The not-found error: naming `docs track` when the ref is an untracked file on disk."""
+    if _existing_file(root, doc_ref) is None:
+        return f"Doc '{doc_ref}' not found."
+    return (f"Doc '{doc_ref}' not found: the file exists on disk but is not tracked; "
+            f"register it first with `sldb docs track {doc_ref} --model <Model>`.")
+
+
+def _existing_file(root: Path, doc_ref: str) -> Path | None:
+    """The file `doc_ref` names, resolved against the project root or as given."""
+    candidates = [root / _as_recorded(root, doc_ref), Path(doc_ref)]
+    return next((p for p in candidates if p.is_file()), None)
 
 
 def _as_recorded(root: Path, doc_ref: str) -> str:
