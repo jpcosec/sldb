@@ -225,6 +225,40 @@ def test_diagram_and_table_enrichment(tmp_path: Path):
     assert table_field.table_data["rows"][1] == {"name": "Bob", "role": "Engineer"}
 
 
+def _flatten_segments(segments):
+    flat = []
+    for segment in segments:
+        flat.append(segment)
+        flat.extend(_flatten_segments(getattr(segment, "children", []) or []))
+    return flat
+
+
+def test_embedded_view_in_field_text_expands_to_segment_with_source_and_projection(tmp_path: Path):
+    store_path, py, proj_root = _setup_store(tmp_path)
+    api.sync_notation(store_path, write_notation(tmp_path, "demo-state"))
+    api.save_projection_view(store_path, "arch-view", {
+        "id": "arch-view", "name": "arch-view", "title": "Arch View",
+        "nodes": [{"model": "SampleDoc", "where": ""}], "relations": ["*"],
+        "direction": "both", "notation": "demo-state"}, pythonpath=py)
+    api.create_document(store_path, "SampleDoc", proj_root / "sample-2.md", {
+        "title": "Sample 2", "status": "active",
+        "description": "Before ![[ViewDoc:arch-view]] after ![[SpecDoc:nope]] end."}, name="sample-2", pythonpath=py)
+    api.create_document(store_path, "SampleDoc", proj_root / "sample-3.md", {
+        "title": "Sample 3", "status": "active", "description": "![[ViewDoc:arch-view]]"}, name="sample-3", pythonpath=py)
+    for name in ("SampleDoc/sample-2", "SampleDoc/sample-3"):
+        result = build_document_segments(store_path, py, name)
+        flat = _flatten_segments(result.segments)
+        embeds = [s for s in flat if getattr(s, "ref", None) == "ViewDoc:arch-view"]
+        assert len(embeds) == 1 and embeds[0].source is not None
+        assert embeds[0].source.doc == "arch-view" and embeds[0].source.path == "ViewDoc:arch-view"
+        assert embeds[0].source.model == "ViewDoc" and "nodes" in embeds[0].projection
+        assert result.text[embeds[0].start:embeds[0].end] == embeds[0].text == "![[ViewDoc:arch-view]]"
+        field = next(s for s in flat if getattr(s, "path", None) == "description")
+        assert "".join(child.text for child in field.children) == field.text
+    missing = [s for s in _flatten_segments(build_document_segments(store_path, py, "SampleDoc/sample-2").segments) if getattr(s, "ref", None) == "SpecDoc:nope"]
+    assert len(missing) == 1 and missing[0].source.doc == "nope" and "error" in missing[0].projection
+
+
 def test_missing_diagram_attaches_error_without_failing(tmp_path: Path):
     store_path, py, proj_root = _setup_store(tmp_path)
     rich_path = proj_root / "rich-err.md"

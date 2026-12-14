@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from sldb.api.documents.document_payload import runtime_document
 from sldb.api.segments.document_segments import DocumentSegments
+from sldb.api.segments.embedded_view_segments import embedded_view_nodes
 from sldb.api.segments.field_ref_resolver import FieldRefResolver
 from sldb.api.segments.segment_nodes import build_node
 from sldb.core.segments.instrumented_render import render_with_spans
@@ -18,12 +20,21 @@ def build_document_segments(store_path: Path, pythonpath: str | None, doc: str) 
     record = runtime_document(store_path, pythonpath, doc)
     resolver = FieldRefResolver(store_path, pythonpath)
     text, spans = render_with_spans(record.model_type, record.payload, store_path.parent, field_resolver=resolver)
-    nodes = [build_node(m, s, e, text, record.model_type, record.payload, store_path, pythonpath) for m, s, e in spans]
+    nodes = _segment_nodes(spans, text, record, store_path, pythonpath)
     return DocumentSegments(
         id=doc, doc=record.name, model=record.model_name, path=record.path, text=text,
         canonical=_is_canonical(store_path, record.path, text), payload=dict(record.payload),
         segments=build_segment_tree(nodes, text),
     )
+
+
+def _segment_nodes(spans: list, text: str, record: Any, store_path: Path, pythonpath: str | None) -> list[dict]:
+    """Un nodo por span, más los embeds de vista escritos en el texto de cada campo."""
+    nodes: list[dict] = []
+    for meta, start, end in spans:
+        node = build_node(meta, start, end, text, record.model_type, record.payload, store_path, pythonpath)
+        nodes += [node, *embedded_view_nodes(node, text, store_path, pythonpath)]
+    return nodes
 
 
 def _is_canonical(store_path: Path, path: str | None, text: str) -> bool | None:

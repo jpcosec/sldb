@@ -28,6 +28,11 @@ def _enrich_table(segment: dict[str, Any]) -> None:
         segment["table_data"] = _build_table_data(segment.get("value"), traits)
 
 
+def resolve_projection_ref(store_path: Path, pythonpath: str | None, ref: str) -> dict[str, Any]:
+    """La proyección de una ref `ViewDoc:`/`SpecDoc:`, o su error como dict."""
+    return _call_resolver(store_path, pythonpath, ref)
+
+
 def _resolve_projection(store_path: Path, pythonpath: str | None, val: Any) -> dict[str, Any] | None:
     if not val or not isinstance(val, str):
         return None

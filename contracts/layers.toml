@@ -1122,6 +1122,7 @@ paths = [
   "api/notations/sync_report.py",
   "api/notations/template_render.py",
   "api/notations/view_links.py",
+  "api/segments/embedded_view_segments.py",
   "api/segments/segment_enrichment.py",
   "api/views/__init__.py",
   "api/views/list_views.py",
