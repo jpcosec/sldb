@@ -37,6 +37,7 @@ sldb
 │   ├── project edges / nodes / missing
 │   └── snapshot save / load
 ├── mcp
+├── primitives-mcp
 ├── move
 ├── notations
 │   └── list / resolve / sync / validate / view / from-graph
