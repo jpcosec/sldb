@@ -557,6 +557,7 @@ paths = [
   "core/renderer.py",
   "core/renderer_engine/__init__.py",
   "core/renderer_engine/base.py",
+  "core/renderer_engine/optional_lines.py",
   "core/renderer_engine/config.py",
   "core/renderer_engine/jinja_trailing.py",
   "core/renderer_engine/list.py",

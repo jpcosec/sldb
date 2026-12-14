@@ -44,14 +44,17 @@ class TableNodeHandler(BaseNodeHandler):
         rows = self._get_table_rows(node)
         if "marker" in recipe and self._is_table_marker(recipe["marker"]):
             return self._extract_marker_table(rows, recipe)
+        return self._extract_plain_table(rows, recipe)
+
+    def _extract_plain_table(self, rows: list[SLDBNode], recipe: dict[str, Any]) -> dict[str, Any]:
+        """Los registros de las filas de datos de una tabla sin marcador de tabla.
+
+        Una tabla presente sin filas de datos (p. ej. solo encabezado y separador, la que
+        rinde una lista vacía) extrae la lista vacía, igual que la rama de marcador
+        `rev,table`; devolver None la borraba del payload como si no existiera."""
         data_rows = rows[1:] if len(rows) > 1 else []
         cm = recipe["col_markers"]
-        results = self._extract_row_records(data_rows, cm, self._build_col_patterns(cm))
-        # Una tabla presente sin filas de datos (p. ej. solo encabezado y
-        # separador, la que rinde una lista vacía) extrae la lista vacía,
-        # igual que la rama de marcador `rev,table`; devolver None la borraba
-        # del payload como si la tabla no existiera.
-        return {recipe["name"]: results}
+        return {recipe["name"]: self._extract_row_records(data_rows, cm, self._build_col_patterns(cm))}
 
     def _build_col_patterns(self, col_markers: dict[int, Any]) -> dict[int, str]:
         from sldb.core.handlers.text import build_text_pattern
