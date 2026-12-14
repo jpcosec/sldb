@@ -474,6 +474,7 @@ include:
   - desk/inbox/20261212-052230-unclear-docs-update-no-registra-una-p-gina-que-existe-en-disco-y-no-estaba-registrada.md
   - desk/inbox/20261213-092717-alert-el-checkout-de-sldb-en-robocop2-est-276-commits-atr-s-0-1-15-rompe-el-hook-de-scion-para-sldb-1.md
   - desk/inbox/20261214-175519-alert-notations-view-projection-se-bloquea-a-s-mismo-crea-core-index-sqlite-relativo-al-cwd-y-lo-abre-otra-vez-por-ruta-absoluta.md
+  - desk/inbox/20261214-180947-suggestion-notations-validate-no-encuentra-notaciones-del-store-y-las-aristas-de-una-vista-de-proyecci-n-no-reciben-estilo-del-link.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2636,6 +2637,8 @@ include:
   - desk/tasks/task-un-viewdoc-x-escrito-en-el-texto-de-un-campo-se-expande-a-un-segmento-con-su-proyeccion.md
   - desk/tasks/task-store-yaml-declara-una-raiz-de-codigo-para-anclar-codigo-fuera-de-la-carpeta-del-store.md
   - desk/tasks/task-docs-update-registra-una-pagina-que-existe-en-disco-y-no-estaba-registrada.md
+  - desk/tasks/task-notations-validate-encuentra-por-nombre-las-notaciones-del-store-que-notations-list-muestra.md
+  - desk/tasks/task-en-una-vista-de-proyeccion-las-aristas-reciben-el-estilo-del-linkdoc-de-la-notacion-tambien-con-rela.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
