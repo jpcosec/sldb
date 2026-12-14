@@ -6,9 +6,12 @@ Moved here from `sldb.cli.commands.models_utils`.
 from __future__ import annotations
 
 import importlib.util
+import sys
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from typing import Any
+
+from pydantic import BaseModel
 
 from sldb.api.model_registry.model_import import setup_sys_path
 from sldb.core.exceptions import SLDBModelDraftError
@@ -66,8 +69,52 @@ def load_model_from_path(path: Path, module_name: str, attr_path: str, pythonpat
     if spec is None or spec.loader is None:
         raise SLDBModelDraftError(f"Could not load model draft from {path}.")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return extract_attr(module, attr_path)
+    # Register before executing: with `from __future__ import annotations` pydantic
+    # resolves deferred annotations through sys.modules[cls.__module__], which a
+    # bare module_from_spec never populates ('X is not fully defined' on validate).
+    sys.modules[draft_name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(draft_name, None)
+        raise
+    loaded = extract_attr(module, attr_path)
+    _rebuild_deferred(loaded, vars(module))
+    return loaded
+
+
+def _rebuild_deferred(cls: Any, namespace: dict[str, Any]) -> None:
+    """``model_rebuild`` the loaded class and its nested submodels, each with its own module
+    namespace: a submodel from a sibling module keeps deferred references of its own."""
+    seen: set[int] = set()
+
+    def visit(model: Any) -> None:
+        if not (isinstance(model, type) and issubclass(model, BaseModel)) or id(model) in seen:
+            return
+        seen.add(id(model))
+        module = sys.modules.get(model.__module__)
+        merged = {**namespace, **(vars(module) if module is not None else {})}
+        try:
+            model.model_rebuild(_types_namespace=merged)
+        except Exception:  # noqa: BLE001 - a genuinely broken model fails later, naming itself
+            pass
+        for field in getattr(model, "model_fields", {}).values():
+            for nested in _model_classes(field.annotation):
+                visit(nested)
+
+    visit(cls)
+
+
+def _model_classes(annotation: Any) -> list[type[BaseModel]]:
+    found: list[type[BaseModel]] = []
+    stack = [annotation]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, type) and issubclass(item, BaseModel):
+            found.append(item)
+        else:
+            stack.extend(getattr(item, "__args__", ()) or ())
+    return found
 
 
 def extract_attr(obj: Any, attr_path: str) -> Any:
