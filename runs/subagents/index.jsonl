@@ -321,3 +321,4 @@
 {"task_id": "task-sldb-exporta-una-composicion-de-vistas-de-un-store-a-un-sitio-html-estatico", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-sirve-las-24-primitivas-del-catalogo-por-fastmcp-con-code-mode", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-surface-muestra-por-item-de-la-composicion-la-descripcion-notas-etiquetas-rotulo-y-atomos-con-filtro", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-stores-build-del-store-de-sldb-tarda-41-minutos-aunque-materializar-simbolos-ya-es-lineal", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
