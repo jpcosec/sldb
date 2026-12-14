@@ -332,3 +332,4 @@
 {"task_id": "task-docs-update-registra-una-pagina-que-existe-en-disco-y-no-estaba-registrada", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-al-abrir-un-store-un-indice-derivado-ilegible-se-reconstruye-en-vez-de-fallar-con-database-disk-imag", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-docs-untrack-tambien-retira-el-shard-del-documento", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-segments-acepta-modelo-nombre-o-ruta-para-desambiguar-un-nombre-repetido-entre-modelos", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
