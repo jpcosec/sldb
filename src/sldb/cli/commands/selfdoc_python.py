@@ -9,7 +9,6 @@ from sldb.cli.selfdoc_context import documentation_store
 from sldb.cli.selfdoc_inspect import inspect_documents
 from sldb.cli.selfdoc_write import write_documents
 from sldb.selfdoc.source_graph_file import graph_state, write_source_graph
-from sldb.selfdoc.python_materialize import plan_python_documents
 from sldb.selfdoc.python_relation_registry import (
     registered_source_relations,
     validate_source_snapshot,
@@ -93,12 +92,12 @@ def documentation_output(root, output_arg):
     return output
 
 
-def write_python_plans(plans, records, args, store, root, output, spec):
+def write_python_plans(plans, store, root):
+    """Write the plans and return how many documents were written. (The caller re-plans and
+    reports on what is on disk now; re-planning and inspecting here too — only for the count —
+    materialized every symbol twice per sync.)"""
     with redirect_stdout(sys.stderr):
-        written = write_documents(plans, store, root)
-    report = inspect_documents(plan_python_documents(records, args.system, output, spec), store, root, output, args.system)
-    report.written = written
-    return report
+        return write_documents(plans, store, root)
 
 
 def architecture_spec_path(root, value):

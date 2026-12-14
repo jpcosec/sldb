@@ -60,10 +60,10 @@ class SelfdocCLI:
         """Write the documents and the graph, then report on what is on disk now (the plans made
         before writing still said `missing`, so a first sync always returned 1)."""
         store, root, output, spec = where
-        written = selfdoc_python.write_python_plans(plans, records, args, store, root, output, spec)
+        written = selfdoc_python.write_python_plans(plans, store, root)
         selfdoc_python.write_python_graph(graph, graph_output)
         report = selfdoc_python.python_report(plan_python_documents(records, args.system, output, spec), graph, graph_output, store, root, output, args.system)
-        report.written = written.written
+        report.written = written
         return report
 
     def _records(self, args, root):
