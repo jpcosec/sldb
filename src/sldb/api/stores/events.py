@@ -117,12 +117,11 @@ def _git_event(commit: tuple[str, str, str], line: str, by_path: dict[str, dict[
     path = _project_path(paths.split("\t")[-1], prefix)
     held = by_path.get(path)
     sha, date, author = commit[0], _utc(commit[1]), commit[2]
-    action = _GIT_ACTION[status[0]]
     data = {"model": held["model"] if held else None, "name": held["name"] if held else None,
-            "path": path, "action": action, "at": date, "by": None, "via": "git",
+            "path": path, "action": _GIT_ACTION[status[0]], "at": date, "by": None, "via": "git",
             "authority": None, "batch_id": None, "source": "git", "after_hash": None,
             "reverted_at": None, "commit": sha, "commit_author": author}
-    return {"id": f"git:{sha}:{path}", "source": "git", "type": f"sldb.document.{action}",
+    return {"id": f"git:{sha}:{path}", "source": "git", "type": f"sldb.document.{data['action']}",
             "time": date, "subject": f"{held['model']}:{held['name']}" if held else path, "data": data}
 
 
