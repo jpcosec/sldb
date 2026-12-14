@@ -11,7 +11,9 @@ from __future__ import annotations
 # 6: a RelationDoc end written `file:<path>` is a `file` node (`sldb://file/<path>`) contributed
 # by the relation's own shard, so shards built under 5 made such an end a document node that
 # names nothing and dropped the edge.
-EDGE_INDEX_VERSION = "6"
+# 7: a document's text links (`[[destino]]`, `[predicado:: [[destino]]]`, `![[doc]]`) contribute
+# `references`/`composes` edges with `origin: "text"`, so shards built under 6 lack them.
+EDGE_INDEX_VERSION = "7"
 STORE_NODE_ID = "sldb://store"
 RELATION_TYPE_MODEL = "RelationTypeDoc"
 RELATION_MODEL = "RelationDoc"

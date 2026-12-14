@@ -297,3 +297,10 @@ module = "api.anchors.anchors_covering"
 [[import]]
 file = "store/model_node.py"
 module = "store.semantic_tags"
+
+# Enlaces del texto como aristas (decisión 2026-12-14, opción A): el índice de aristas
+# (grafo, k1) lee el escaneo de enlaces ya hecho por el eje enlaces (lib); es el mismo
+# parser que usan los comandos de enlaces, deliberadamente no duplicado.
+[[import]]
+file = "store/edge_index/text_link_edges.py"
+module = "links.parser"

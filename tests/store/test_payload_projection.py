@@ -100,8 +100,8 @@ def _status_is(value: str) -> StructuredQuery:
     return StructuredQuery(filters=[FacetFilter(facet="payload", where=f'status = "{value}"')])
 
 
-def test_the_index_version_is_6():
-    assert EDGE_INDEX_VERSION == "6"
+def test_the_index_version_is_7():
+    assert EDGE_INDEX_VERSION == "7"
 
 
 def test_a_written_document_node_exposes_its_projection_and_omits_nested_fields(world):

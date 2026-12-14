@@ -358,6 +358,7 @@ paths = [
   "store/edge_index/shard_signature.py",
   "store/edge_index/store_contribution.py",
   "store/edge_index/store_layer.py",
+  "store/edge_index/text_link_edges.py",
   "store/facade.py",
   "store/graph/__init__.py",
   "store/graph/convert.py",
@@ -877,6 +878,7 @@ paths = [
   "selfdoc/python_relation_registry.py",
   "store/edge_index/composition_targets.py",
   "store/edge_index/declared_resolution.py",
+  "store/edge_index/text_link_resolution.py",
   "store/edge_index/unresolved_reference.py",
   "store/edge_index/validation.py",
   "store/edge_index/edge_cardinality.py",
@@ -1574,7 +1576,7 @@ why = "el vocabulario común: lo usan 24 módulos y no importa a ninguno (core/e
 [[unit]]
 id = "grafo"
 axes = ["grafo"]
-needs = 11
+needs = 12
 needed_by = 22
 extractable_today = false
 why = "el centro: 23 módulos lo usan"
@@ -1711,7 +1713,7 @@ why = "punta: grafo de un repositorio"
 id = "enlaces"
 axes = ["enlaces"]
 needs = 6
-needed_by = 1
+needed_by = 2
 extractable_today = false
 why = "punta: enlaces en el texto"
 

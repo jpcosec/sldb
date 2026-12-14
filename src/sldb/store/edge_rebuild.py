@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from sldb.store.exceptions import SLDBModelError
 from sldb.store.codec import default_codec
@@ -65,8 +65,19 @@ def _model_type(resolver, m_entry, pythonpath: str | None, root: Path, report: E
 
 def _doc_edges(store_path: Path, root: Path, m_entry, model_type: Any | None, doc):
     sections = load_sections_shard(sections_shard_path(store_path, m_entry.name, doc.name))
-    read_payload = lambda: None if model_type is None or (text := guarded_text(root, root / doc.path)) is None else default_codec.extract(model_type, text)  # noqa: E731
-    return build_doc_edges(m_entry.name, doc, sections.sections if sections else [], read_payload, model_type)
+    read_text = _text_reader(root, doc)
+    read_payload = lambda: None if model_type is None or (text := read_text()) is None else default_codec.extract(model_type, text)  # noqa: E731
+    return build_doc_edges(m_entry.name, doc, sections.sections if sections else [], read_payload, model_type, text_of=read_text)
+
+
+def _text_reader(root: Path, doc) -> Callable[[], str | None]:
+    """The document's guarded text, read at most once for its payload and its text links."""
+    cache: list[str | None] = []
+    def read_text() -> str | None:
+        if not cache:
+            cache.append(guarded_text(root, root / doc.path))
+        return cache[0]
+    return read_text
 
 
 def _prune_models(store_path: Path, registered: set[str]) -> None:

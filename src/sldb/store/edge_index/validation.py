@@ -24,7 +24,7 @@ from sldb.store.graph.language.predicate_parser import parse_predicate
 from sldb.store.model_contract import BUILTIN_RELATION_TYPES, builtin_payload
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
-_BUILTIN_ORIGINS = ("structural", "schema", "alias")
+_BUILTIN_ORIGINS = ("structural", "schema", "alias", "text")
 _SHIPPED = {spec["name"]: builtin_payload(spec) for spec in BUILTIN_RELATION_TYPES}
 
 

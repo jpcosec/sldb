@@ -13,10 +13,11 @@ from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.edge_index.doc_structure import document_structure
 from sldb.store.edge_index.payload_projection import read_payload, with_projection
 from sldb.store.edge_index.records import tag_nodes
+from sldb.store.edge_index.text_link_edges import text_link_edges
 from sldb.store.models import DocEdges, DocumentEntry, SectionContextRecord
 
 
-def build_doc_edges(model_name: str, doc: DocumentEntry, sections: list[SectionContextRecord], payload_of: Callable[[], dict[str, Any] | None], model_type: Any | None = None) -> DocEdges:
+def build_doc_edges(model_name: str, doc: DocumentEntry, sections: list[SectionContextRecord], payload_of: Callable[[], dict[str, Any] | None], model_type: Any | None = None, text_of: Callable[[], str | None] | None = None) -> DocEdges:
     """A relation type, relation or anchor document contributes what it declares; any other
     document contributes itself, its sections, and the references its model declares. Either
     way its tags become nodes: a tag exists in the index because some document, model or DAG
@@ -32,6 +33,8 @@ def build_doc_edges(model_name: str, doc: DocumentEntry, sections: list[SectionC
             one invalid document does not stop the rebuild of the rest (inbox 3895e9f7, H2).
         model_type: The imported model class, or None when it cannot be imported; without it
             no declared reference is read, as in `build_model_edges`.
+        text_of: Reads the document's raw text for its text links; None (the default, for
+            callers that do not read it) contributes no text edges.
 
     Returns:
         The shard, not yet stamped with `source_hash` / `edges_version` (the caller's cache keys).
@@ -41,9 +44,23 @@ def build_doc_edges(model_name: str, doc: DocumentEntry, sections: list[SectionC
     special = special_contribution(model_name, doc, payload_of)
     part = special or document_structure(model_name, doc, sections)
     edges = part.edges + _declared_edges(model_name, doc, model_type, payload_of, special is not None)
+    edges += _text_edges(model_name, doc, special is not None, text_of)
     tags = set(doc.semantic_tags).union(*(s.semantic_tags for s in sections))
     nodes = with_projection(part.nodes, doc_node_id(f"{model_name}:{doc.name}"), doc, model_type, payload_of)
     return DocEdges(doc_name=doc.name, model_name=model_name, semantic_tags=sorted(set(doc.semantic_tags)), nodes=nodes + tag_nodes(tags), edges=edges)
+
+
+def _text_edges(model_name: str, doc: DocumentEntry, is_special: bool, text_of: Callable[[], str | None] | None) -> list:
+    """The links written in the body, read off the text itself (not the payload): they belong
+    to every plain document whatever its model declares, and to no special one (2026-12-14
+    decision, point 4). An unreadable text contributes none, as an unextractable payload does."""
+    if is_special or text_of is None:
+        return []
+    try:
+        text = text_of()
+    except (OSError, ValueError):
+        return []
+    return text_link_edges(doc_node_id(f"{model_name}:{doc.name}"), text) if text else []
 
 
 def _declared_edges(model_name: str, doc: DocumentEntry, model_type: Any | None, payload_of: Callable[[], dict[str, Any] | None], is_special: bool):

@@ -22,6 +22,7 @@ from typing import Any
 from sldb.store.edge_index.composition_targets import normalized_ref
 from sldb.store.edge_index.declared_references import CONTAINS, PENDING_TARGET, is_export_id, looks_like_path
 from sldb.store.edge_index.node_ids import doc_node_id
+from sldb.store.edge_index.text_link_resolution import place_text
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
@@ -36,12 +37,16 @@ def resolve_declared_edges(nodes: dict[str, EdgeNodeRecord], edges: list[EdgeRec
 
 
 def declared_with(ctx: Any, edges: list[EdgeRecord]) -> tuple[list[EdgeRecord], list[UnresolvedReference]]:
-    """`resolve_declared_edges` over a `resolve_context.ResolveContext`."""
+    """`resolve_declared_edges` over a `resolve_context.ResolveContext`; a text link
+    (`origin: "text"`, `text_link_edges`) is placed by the same rules a link in prose
+    resolves by (`links.resolver`): a tracked name, then a path."""
     kept: list[EdgeRecord] = []
     unresolved: list[UnresolvedReference] = []
     for e in edges:
-        if "declared" not in e.metadata or e.metadata.get("origin") != "schema":
+        if "declared" not in e.metadata or e.metadata.get("origin") not in ("schema", "text"):
             kept.append(e)
+        elif e.metadata.get("origin") == "text":
+            place_text(e, ctx, kept, unresolved)
         else:
             _place(e, ctx, kept, unresolved)
     return kept, unresolved
