@@ -8,7 +8,10 @@ from __future__ import annotations
 import importlib.util
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
+from types import ModuleType
 from typing import Any
+
+from pydantic import BaseModel, PydanticUndefinedAnnotation
 
 from sldb.api.model_registry.model_import import setup_sys_path
 from sldb.core.exceptions import SLDBModelDraftError
@@ -63,11 +66,33 @@ def load_model_from_path(path: Path, module_name: str, attr_path: str, pythonpat
     draft_name = f"{package}.__draft__" if package else "__draft__"
     loader = SourceFileLoader(draft_name, str(path))
     spec = importlib.util.spec_from_loader(draft_name, loader)
-    if spec is None or spec.loader is None:
-        raise SLDBModelDraftError(f"Could not load model draft from {path}.")
+    if spec is None or spec.loader is None: raise SLDBModelDraftError(f"Could not load model draft from {path}.")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    _rebuild_defined_models(module)
     return extract_attr(module, attr_path)
+
+
+def _defined_models(module: ModuleType) -> list[type[BaseModel]]:
+    """The pydantic models the executed file itself defines (not the ones it merely imports)."""
+    seen: dict[int, type[BaseModel]] = {}
+    for value in vars(module).values():
+        if isinstance(value, type) and issubclass(value, BaseModel) and value.__module__ == module.__name__: seen[id(value)] = value
+    return list(seen.values())
+
+
+def _rebuild_defined_models(module: ModuleType) -> None:
+    """Resolve deferred annotations (``from __future__ import annotations``) against the module namespace.
+
+    This file executes under a draft module name that is never registered in ``sys.modules``, so
+    pydantic cannot find the names the annotations cite (``Literal``, nested submodels) and leaves
+    the models not fully defined; rebuilding with the executed module's namespace defines them.
+    A name that is genuinely undefined keeps the model as pydantic left it, so the caller still
+    reports it instead of this loader masking it.
+    """
+    for model in _defined_models(module):
+        try: model.model_rebuild(_types_namespace=vars(module))
+        except PydanticUndefinedAnnotation: pass
 
 
 def extract_attr(obj: Any, attr_path: str) -> Any:

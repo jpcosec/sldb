@@ -832,6 +832,39 @@ def test_models_validate_loads_model_with_relative_imports_in_subpackage(tmp_pat
     assert json.loads(capsys.readouterr().out)["valid"] is True
 
 
+def test_models_validate_resolves_deferred_annotations_with_submodel(tmp_path, capsys):
+    # With `from __future__ import annotations` the annotations are strings and the draft
+    # loader executes the file under an unregistered module name, so pydantic cannot find
+    # `Literal` or the nested submodel unless validate rebuilds with the module namespace.
+    sys.modules.pop("cli_v2_deferred_models", None)
+    pythonpath = tmp_path / "src"
+    pythonpath.mkdir()
+    (pythonpath / "cli_v2_deferred_models.py").write_text(
+        "from __future__ import annotations\n"
+        "from typing import Literal\n"
+        "from pydantic import BaseModel, Field\n"
+        "from sldb import StructuredNLDoc\n\n\n"
+        "class Rule(BaseModel):\n"
+        '    kind: Literal["must", "should"] = Field(description="Kind.")\n'
+        '    text: str = Field(description="Text.")\n\n\n'
+        "class DeferredDoc(StructuredNLDoc):\n"
+        '    __template__ = "# \u2e22rev\u2022title\u2e25\\n\\nKind: \u2e22rev\u2022kind\u2e25\\n"\n'
+        '    title: str = Field(description="Title.")\n'
+        '    kind: Literal["must", "should"] = Field(description="Kind.")\n'
+        '    rules: list[Rule] = Field(description="Rules.", default_factory=list)\n',
+        encoding="utf-8",
+    )
+    root = tmp_path / "repo"
+    root.mkdir()
+    store = root / ".sldb"
+    assert cli_main(["stores", "init", "--path", str(root)]) == 0
+    assert cli_main(["models", "add", "cli_v2_deferred_models:DeferredDoc", "--store", str(store), "--pythonpath", str(pythonpath)]) == 0
+    assert cli_main(["docs", "create", "--model", "DeferredDoc", "-o", str(root / "deferred.md"), json.dumps({"title": "Deferred", "kind": "must", "rules": [{"kind": "should", "text": "Check"}]}), "--store", str(store), "--pythonpath", str(pythonpath)]) == 0
+    capsys.readouterr()
+    assert cli_main(["models", "validate", "DeferredDoc", "--store", str(store), "--pythonpath", str(pythonpath), "--format", "json"]) == 0
+    assert json.loads(capsys.readouterr().out)["valid"] is True
+
+
 def test_models_fields_add_and_promote_bumps_model_version(tmp_path, capsys):
     store, pythonpath = _setup_store(tmp_path)
     module_path = Path(pythonpath) / "cli_v2_models.py"
