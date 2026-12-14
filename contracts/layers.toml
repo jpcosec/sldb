@@ -379,6 +379,7 @@ paths = [
   "store/io/index_lists.py",
   "store/io/index_rows.py",
   "store/io/index_schema.py",
+  "store/io/index_heal.py",
   "store/io/index_whole.py",
   "store/io/index_documents.py",
   "store/io/cached_file_states.py",

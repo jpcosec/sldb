@@ -171,6 +171,53 @@ def test_an_index_of_another_schema_version_is_dropped_and_built_again(store: Pa
     assert index_documents.contents(store) == rows
 
 
+def test_a_garbage_index_is_moved_aside_rebuilt_on_open_and_accepts_writes(store: Path, capsys):
+    """The index is derived: garbage bytes where `.sldb/core/index.sqlite` was are not a
+    fatal `file is not a database` at open. The file is moved aside, the warning goes to
+    stderr, a read rebuilds the same index from `store.yaml` and the Markdown, and a
+    write right after works on the healed index."""
+    from sldb.ports.sqlite import forget
+
+    hashes = {n: _entry(store, n).source_hash for n in ("note-0", "note-1", "note-2")}
+    rows = index_documents.contents(store)
+    _declare(store)
+    db_path = index_db.db_path_of(store)
+    forget(db_path)
+    db_path.write_bytes(b"esto no es una base sqlite de verdad" * 10)
+    open_store(store)  # a read heals and rebuilds it, with no retry by the caller
+    assert {n: _entry(store, n).source_hash for n in hashes} == hashes
+    assert index_documents.contents(store) == rows
+    assert index_db.db_of(store).one("SELECT value FROM meta WHERE key='schema'")[0] == index_db.SCHEMA_VERSION
+    backups = list((store / "core").glob(index_db.DB_NAME + ".corrupt-*"))
+    assert len(backups) == 1 and backups[0].read_bytes() == b"esto no es una base sqlite de verdad" * 10
+    assert "moved aside" in capsys.readouterr().err
+    payload = {"title": "Note 3", "body": "Body 3", "tail": "Tail 3"}
+    assert cli_main(["docs", "create", "--model", "Note", "-o", str(store.parent / "note-3.md"), "--name", "note-3",
+                     json.dumps(payload), "--store", str(store), "--pythonpath", str(store.parent)]) == 0
+    assert _entry(store, "note-3").name == "note-3"
+
+
+def test_a_truncated_index_is_moved_aside_and_rebuilt_on_open(store: Path, capsys):
+    """A valid header over missing pages (`database disk image is malformed`) heals the
+    same way: detected at open (opening or `PRAGMA quick_check`), moved aside, rebuilt."""
+    from sldb.ports.sqlite import forget
+
+    hashes = {n: _entry(store, n).source_hash for n in ("note-0", "note-1", "note-2")}
+    _declare(store)
+    db_path = index_db.db_path_of(store)
+    index_db.db_of(store).rows("PRAGMA wal_checkpoint(TRUNCATE)")
+    forget(db_path)
+    data = db_path.read_bytes()
+    assert len(data) > 8192
+    db_path.write_bytes(data[:8192])
+    for name in (db_path.name + "-wal", db_path.name + "-shm"):
+        db_path.with_name(name).unlink(missing_ok=True)
+    open_store(store)
+    assert {n: _entry(store, n).source_hash for n in hashes} == hashes
+    assert len(list((store / "core").glob(index_db.DB_NAME + ".corrupt-*"))) == 1
+    assert "moved aside" in capsys.readouterr().err
+
+
 def test_an_old_yaml_core_is_not_trusted(store: Path):
     """A store from before SQLite: the junk in `.sldb/core/` is ignored, the Markdown wins."""
     hashes = {n: _entry(store, n).source_hash for n in ("note-0", "note-1", "note-2")}

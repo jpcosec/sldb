@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import sqlite3
 from pathlib import Path
 
-from sldb.ports.sqlite import Database, database, forget
+from sldb.ports.sqlite import Database, database
+from sldb.store.io.index_heal import checked, retire, unreadable
 
 SCHEMA_VERSION = "1"
 DB_NAME = "index.sqlite"
@@ -49,23 +51,14 @@ def open_index(db_path: Path, create: bool = False) -> Database:
     must not create one. A writer creates it."""
     if not create and not db_path.parent.parent.is_dir():
         return Database(Path(":memory:"), SCHEMA)
-    db = database(db_path, SCHEMA)
-    return db if getattr(db, "schema_checked", False) else _current_schema(db_path, db)
-
-
-def _current_schema(db_path: Path, db: Database) -> Database:
-    """The index is derived (docs/architecture/derived-store-boundary.md): one written under
-    another `SCHEMA_VERSION` is not migrated but deleted, and opened again empty, so the store
-    reads as not built and `index_build.ensure_index` builds it again from `.sldb/store.yaml`
-    and the Markdown. Checked once per connection."""
-    row = db.one("SELECT value FROM meta WHERE key = 'schema'")
-    if row is not None and row[0] != SCHEMA_VERSION and not db.in_transaction:
-        forget(db_path)
-        for path in (db_path, db_path.with_name(db_path.name + "-wal"), db_path.with_name(db_path.name + "-shm")):
-            path.unlink(missing_ok=True)
+    try:
         db = database(db_path, SCHEMA)
-    db.schema_checked = True
-    return db
+    except sqlite3.DatabaseError as exc:
+        if not unreadable(exc) or not db_path.is_file():
+            raise
+        retire(db_path, str(exc))
+        db = database(db_path, SCHEMA)
+    return db if getattr(db, "schema_checked", False) else checked(db_path, db, SCHEMA, SCHEMA_VERSION)
 
 
 def next_rev(db: Database) -> int:
