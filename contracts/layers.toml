@@ -1275,6 +1275,7 @@ paths = [
   "api/model_registry/federated_registration.py",
   "api/model_registry/inherit_model.py",
   "api/stores/doc_ref.py",
+  "api/stores/link_declared_models.py",
   "api/stores/link_store.py",
   "api/stores/link_checks.py",
   "api/stores/linked_store.py",

@@ -13,6 +13,7 @@ from sldb.store.io import load_store_index, save_store_index
 from sldb.store.link_path import expand_link_path, kept_as_written
 from sldb.store.models.store_entry import StoreEntry
 from sldb.api.stores.link_checks import check_link_name, check_not_self, check_other_exists, check_store_linked
+from sldb.api.stores.link_declared_models import apply_models_from_link
 
 
 def link_store(store: str | Path | None, other_store: str | Path, name: str | None = None, replace: bool = False, *, raw: str | None = None) -> LinkedStore:
@@ -41,28 +42,8 @@ def link_store(store: str | Path | None, other_store: str | Path, name: str | No
     check_link_name(link_name)
     _drop_replaced(location.store_path, link_name, replace)
     path = record_store_link(location.store_path, location.project_root, other, link_name, raw=raw)
-    _apply_declared_from(location.store_path, location.project_root, link_name)
+    apply_models_from_link(location.store_path, location.project_root, link_name)
     return LinkedStore(name=link_name, path=path)
-
-
-def _apply_declared_from(store_path: Path, root: Path, link_name: str) -> None:
-    """Inherit the declared models that come from `link_name` and track their declared files.
-
-    A store opened while that link was absent skipped those models (`build/link-missing`);
-    linking it now applies them and the declared includes, so repairing the link is enough
-    and no separate `stores build` is needed.
-    """
-    from sldb.api.stores.apply_declaration import apply_includes  # apply_declaration imports this module
-    from sldb.api.stores.apply_declared_models import apply_models
-    from sldb.api.stores.store_declaration import declaration_path, load_declaration
-
-    if not declaration_path(store_path).is_file():
-        return
-    declaration = load_declaration(store_path)
-    registered = {m.name for m in load_store_index(store_path).models}
-    if any(m.get("origin") == link_name and m["name"] not in registered for m in declaration.models):
-        apply_models(store_path, root, declaration)
-        apply_includes(store_path, root, declaration)
 
 
 def record_store_link(sp: Path, root: Path, other: Path, name: str, *, raw: str | None = None) -> str:
