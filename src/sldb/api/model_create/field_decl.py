@@ -7,12 +7,12 @@ module.
 
 from __future__ import annotations
 
-import ast
 import json
 import keyword
 from dataclasses import dataclass
 from typing import Any
 
+from sldb.api.model_create.field_type_parsing import literal_values, optional_type
 from sldb.core.exceptions import SLDBModelError
 
 TYPES = ("str", "int", "float", "bool", "list[str]")
@@ -41,8 +41,8 @@ class FieldDecl:
     def of(raw: Any) -> "FieldDecl":
         """SLDBModelError when the declaration does not make a field."""
         name = _name(raw)
-        kind, nullable = _optional(str(raw.get("type") or "str").strip())
-        enum = tuple(map(str, raw.get("enum") or _literal(kind)))
+        kind, nullable = optional_type(str(raw.get("type") or "str").strip())
+        enum = tuple(map(str, raw.get("enum") or literal_values(kind)))
         if not enum and kind not in TYPES:
             raise SLDBModelError(f"field {name}: type {kind!r} is not one of {list(TYPES)}, nor one of them `| None`")
         if not str(raw.get("description") or "").strip():
@@ -85,24 +85,3 @@ def _name(raw: Any) -> str:
     return name
 
 
-def _optional(kind: str) -> tuple[str, bool]:
-    """`(X, True)` for `X | None`, `None | X` or `Optional[X]`; `(kind, False)` otherwise."""
-    if kind.startswith("Optional[") and kind.endswith("]"):
-        return kind[len("Optional[") : -1].strip(), True
-    parts = [p.strip() for p in kind.split("|")] if not kind.startswith("Literal[") or kind.endswith("None") else [kind]
-    if len(parts) == 2 and "None" in parts:
-        return next(p for p in parts if p != "None"), True
-    return kind, False
-
-
-def _literal(kind: str) -> list[str]:
-    """The values of a `Literal[…]` type, or none."""
-    if not (kind.startswith("Literal[") and kind.endswith("]")):
-        return []
-    try:
-        values = ast.literal_eval(f"[{kind[len('Literal[') : -1]}]")
-    except (ValueError, SyntaxError):
-        raise SLDBModelError(f"type {kind!r} is not a Literal of strings") from None
-    if not values or not all(isinstance(v, str) for v in values):
-        raise SLDBModelError(f"type {kind!r} is not a Literal of strings")
-    return values
