@@ -9,6 +9,8 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+import pytest
+
 from sldb import api
 from sldb.api.documents import transaction_ops
 from sldb.cli import main as cli_main
@@ -167,6 +169,7 @@ def test_graph_endpoints_use_real_api(tmp_path: Path) -> None:
         assert status == 200
         assert "sldb://document/SimpleBook:book" in components["components"][0]
 
+        pytest.importorskip("scipy", reason="the `graph` extra (scipy) is not installed")
         status, central = _request_json(f"{base_url}/graph/central?limit=5")
         assert status == 200
         assert len(central["central"]) == 5

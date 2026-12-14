@@ -88,6 +88,7 @@ def test_components_islands_and_isolated_nodes():
 
 
 def test_centrality_ranks_what_the_rest_leans_on():
+    pytest.importorskip("scipy", reason="the `graph` extra (scipy) is not installed")
     index = index_of([("a", "implements", "hub"), ("b", "implements", "hub"), ("c", "implements", "hub")])
     assert analysis.central(index, limit=1)[0][0] == "hub"
     assert analysis.central(index, kind="in_degree", limit=1) == [("hub", 3.0)]
@@ -139,6 +140,7 @@ def test_the_analyses_run_over_a_real_semantic_export():
     assert "has_document" in derived and analysis.authored(index) == set()
     assert analysis.is_acyclic(index)
     assert len(analysis.topological_order(index)) == len(analysis.to_networkx(index).nodes)
+    pytest.importorskip("scipy", reason="the `graph` extra (scipy) is not installed")
     assert analysis.central(index, limit=1)[0][1] > 0
 
 
