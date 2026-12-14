@@ -11,6 +11,8 @@ import { ProsaWorkbenchView, type WorkbenchLens } from "../workbench/ProsaWorkbe
 import { Spec2VizInspectorView } from "../workbench/Spec2VizInspectorView";
 import { SourceAnchoringView, isNamedSourceModel, rankSources } from "../workbench/SourceAnchoringView";
 import { ModelStudioView } from "../workbench/ModelStudioView";
+import { parseScreenComposition } from "../core/screen-composition";
+import { ScreenCompositionView } from "../workbench/ScreenCompositionView";
 import {
   formatWorkbenchHash,
   parseWorkbenchHash,
@@ -183,6 +185,13 @@ export const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
       documents[0] ?? null
     );
   }, [documents, route.doc]);
+
+  // Un documento que declara la composición de una pantalla (sembrada por un paquete) se abre
+  // con sus editores, no como prosa: el shell lo reconoce por el formato del payload.
+  const screenComposition = useMemo(
+    () => (route.view === "workbench" ? parseScreenComposition(activeDocItem?.payload) : null),
+    [route.view, activeDocItem],
+  );
 
   // La lectura sin maquinaria es genérica: cualquier store en Lectura muestra el título del store;
   // breadcrumb de SLDB, contrato, sync y ⌘K quedan en Fierros.
@@ -467,7 +476,19 @@ export const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
         </header>
 
         {/* Active View Body */}
-        {route.view === "workbench" && !refPendiente && (
+        {route.view === "workbench" && !refPendiente && screenComposition && (
+          <ScreenCompositionView
+            key={`ScreenCompositionView-${viewEpoch}-${activeDocItem?.id ?? ""}`}
+            client={client}
+            composition={screenComposition}
+            documents={documents}
+            onNavigateToDoc={(docId: string) => navigate({ view: "workbench", doc: canonicalRef(documents, docId) })}
+            onNavigateToSource={(sourceDocId: string) => navigate({ view: "source", doc: sourceDocId })}
+            onDocumentsMutated={refreshStore}
+          />
+        )}
+
+        {route.view === "workbench" && !refPendiente && !screenComposition && (
           <ProsaWorkbenchView
             key={`ProsaWorkbenchView-${viewEpoch}`}
             docId={activeDocItem ? docRef(activeDocItem, documents) : (route.doc ?? "")}

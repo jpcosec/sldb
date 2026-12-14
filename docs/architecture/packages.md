@@ -31,6 +31,25 @@ es un documento `RuleDoc`; la composición de una pantalla de surface, un docume
 modelo que el paquete registre para ella. Nada de eso es código del instalador: es dato
 en el store, editable como cualquier documento.
 
+## La composición de una pantalla, como documento
+
+La pantalla que un paquete quiere que surface abra viaja como un documento más del store (del
+modelo que el paquete registre, sembrado con `document`), no como un archivo de la interfaz.
+Su payload es el formato que el compositor de surface lee por la API
+(`surface/src/core/screen-composition.ts`):
+
+- `categories`: la lista de categorías de la pantalla, cada una `{name, diagrams: [{id, title,
+  diagram_type}]}` — el índice clicable.
+- los paneles, como lista `panels: [{view, binds_to}]` o como campos objeto con esa forma
+  (p. ej. `graph_editor`, `text_editor`): `view` nombra una vista de surface que montar tal cual
+  (`diagram` = el editor de grafo, `source` = el editor de texto) y `binds_to` dice a qué se
+  liga el panel en la pantalla (el diagrama elegido: `selected_diagram`; el documento del nodo
+  seleccionado en el grafo: `selected_node`).
+
+Sin categorías con ítems o sin paneles con vista, el documento no es una composición y surface
+lo abre como documento común. Nada del formato nombra al paquete que lo siembra: es dato del
+store, editable como cualquier documento.
+
 ## La instalación
 
 ```console
