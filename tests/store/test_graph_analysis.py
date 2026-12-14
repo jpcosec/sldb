@@ -88,6 +88,7 @@ def test_components_islands_and_isolated_nodes():
 
 
 def test_centrality_ranks_what_the_rest_leans_on():
+    pytest.importorskip("scipy", reason="PageRank centrality needs scipy (the graph extra)")
     index = index_of([("a", "implements", "hub"), ("b", "implements", "hub"), ("c", "implements", "hub")])
     assert analysis.central(index, limit=1)[0][0] == "hub"
     assert analysis.central(index, kind="in_degree", limit=1) == [("hub", 3.0)]
@@ -133,6 +134,7 @@ def test_resemblance_still_goes_through_the_nodes_the_answer_leaves_out():
 
 
 def test_the_analyses_run_over_a_real_semantic_export():
+    pytest.importorskip("scipy", reason="PageRank centrality needs scipy (the graph extra)")
     """End to end on the contract fixture: the derived store graph is one connected DAG."""
     index = index_from_snapshot(sldb_semantic_export_to_snapshot(json.loads(FIXTURE.read_text(encoding="utf-8"))))
     derived = sorted(analysis.present(index))

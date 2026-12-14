@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 import threading
 from http.server import ThreadingHTTPServer
@@ -167,10 +168,12 @@ def test_graph_endpoints_use_real_api(tmp_path: Path) -> None:
         assert status == 200
         assert "sldb://document/SimpleBook:book" in components["components"][0]
 
-        status, central = _request_json(f"{base_url}/graph/central?limit=5")
-        assert status == 200
-        assert len(central["central"]) == 5
-        assert all(sorted(item) == ["node", "score"] for item in central["central"])
+        if importlib.util.find_spec("scipy") is not None:
+            # Default centrality is PageRank (networkx-on-scipy, the graph extra).
+            status, central = _request_json(f"{base_url}/graph/central?limit=5")
+            assert status == 200
+            assert len(central["central"]) == 5
+            assert all(sorted(item) == ["node", "score"] for item in central["central"])
 
         status, isolated = _request_json(f"{base_url}/graph/isolated")
         assert status == 200

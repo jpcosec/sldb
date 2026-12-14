@@ -13,5 +13,6 @@ class AmbiguousSelectionError(SLDBDocumentTargetError):
     """
 
     def __init__(self, selector: str, candidates: list[str]) -> None:
-        self.selector, self.candidates = selector, list(candidates)
-        super().__init__(f"Ambiguous selection {selector}: {', '.join(self.candidates)}")
+        self.selector = selector
+        # The parent owns `candidates` (its __init__ would reset a value set before super()).
+        super().__init__(f"Ambiguous selection {selector}: {', '.join(candidates)}", candidates)

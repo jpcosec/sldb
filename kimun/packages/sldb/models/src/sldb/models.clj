@@ -1,5 +1,5 @@
 (ns sldb.models
-  "Compiled Ring 1 declarations from Pydantic StructuredNLDoc models: AnchorDoc, CliCommandDoc, CodeAnchorDoc, GlyphDoc, LinkDoc, NotationDoc, PaletteDoc, PythonSymbolDoc, RelationDoc, RelationTypeDoc, RuleDoc, SpecDoc, SpecNodeDoc, SurfaceDoc, ViewDoc."
+  "Compiled Ring 1 declarations from Pydantic StructuredNLDoc models: AnchorDoc, CliCommandDoc, CodeAnchorDoc, EvidenceDoc, GlyphDoc, LinkDoc, NotationDoc, PaletteDoc, PythonSymbolDoc, RelationDoc, RelationTypeDoc, RuleDoc, SpecDoc, SpecNodeDoc, SubscriptionDoc, SurfaceDoc, ViewDoc."
   {:iri "urn:kimun:pkg:sldb:models:" :vocab vocab.rdf :how :declared :by "sldb-compiler"}
   (:require [vocab.rdf :as rdf]
             [vocab.rdfs :as rdfs]
@@ -34,11 +34,14 @@
 (relation docstring "Declared source docstring, when applicable." {:kind :property})
 (relation draw "Como se dibuja: `line`, `nest`, `lane`, `cell` o `axis`." {:kind :property})
 (relation element "Id del elemento dentro del spec." {:kind :property})
+(relation ended-at "When the recorded run ended; empty while it has not ended." {:kind :property})
 (relation ends "Extremos de una relacion reificada: nombre -> {relation, label, terminal}." {:kind :property})
+(relation event-types "Event types taken, as action names (`create`, `update`, `delete`, `move`, `write`) or full `sldb.document.<action>` types; empty means every type." {:kind :property})
 (relation fill "Relleno: token de la paleta, `#rrggbb` (el mismo en los dos temas) o `{light, dark}`." {:kind :property})
 (relation form "Forma pron equivalente al par model/where, si alguien la interpreta; spec2viz no." {:kind :property})
 (relation function "Papel semantico del glifo en la notacion (class, interface, state, terminal)." {:kind :property})
 (relation glyphs "Ids `GlyphDoc:<notation>.<glyph>` en orden de prioridad: el primero que casa gana." {:kind :object})
+(relation head-commit "Git commit (7 to 40 lowercase hex) the recorded run ran at; empty when not tied to a commit." {:kind :property})
 (relation history "What happened to the reference, never erased: `{event: reconnected, from, to, at}`, `{event: recorded, at}`." {:kind :property})
 (relation how-it-works "What the command does step by step and how it uses the store/graph." {:kind :property})
 (relation icon "Icono del set declarado por la paleta (Lucide, kebab-case)." {:kind :property})
@@ -55,6 +58,7 @@
 (relation level "Nivel que dibuja: `types`, `instances` o `both`." {:kind :property})
 (relation line "Trazo de la linea: `solid`, `dashed`, `dotted`." {:kind :property})
 (relation links "Ids `LinkDoc:<notation>.<link>`." {:kind :object})
+(relation listener "Opaque identifier of who listens, owned by the consumer (sldb neither knows nor routes to it); empty when nobody in particular." {:kind :property})
 (relation lost "Whether the symbol is gone from the scanned source; the document is kept and marked lost, not deleted or untracked." {:kind :property})
 (relation markers "Marcas que apuntan a un elemento sin ser su glifo (el pseudoestado inicial): `id`, `shape`, `model`, `where`." {:kind :property})
 (relation message "Optional text the finding starts with, before the explanation of the clause that decided it." {:kind :property})
@@ -68,6 +72,7 @@
 (relation normalization "Version of the fingerprint rules the anchor was recorded under (code-anchoring.md §3)." {:kind :property})
 (relation notation "Id `NotationDoc:<name>` de la notacion a la que pertenece." {:kind :object})
 (relation notes "Optional markdown notes about this specific authored edge." {:kind :property})
+(relation output-sha256 "SHA-256 (64 lowercase hex) of the output this evidence records; empty when there is no output to hash." {:kind :property})
 (relation palette "Id `PaletteDoc:<name>` de la paleta que usa; ausente si la notacion no usa estilo." {:kind :object})
 (relation params "Parametros de vista compuesta (GD25): `{name, required, default}`, referenciados como `{name}` en el `select` de las secciones." {:kind :property})
 (relation projection "Proyeccion del store sobre la que se dibuja; `all` sin filtro." {:kind :property})
@@ -97,9 +102,10 @@
 (relation spec "Id `SpecDoc:<spec id>` del spec al que pertenece el elemento." {:kind :object})
 (relation spec-path "Ruta del YAML relativa a la raiz del proyecto del store." {:kind :property})
 (relation standard "Estandar que implementa: `name` y `version` opcional; ausente si la notacion no declara ninguno." {:kind :property})
+(relation started-at "When the recorded run started, as written by whoever recorded it (empty while unknown)." {:kind :property})
 (relation stroke "Trazo: token de la paleta, `#rrggbb` o `{light, dark}`." {:kind :property})
 (relation style "`style.kinds` neutral del spec (kind -> fill, stroke, icon): segundo nivel de la precedencia de estilo (glifo > spec > paleta); ausente si el spec no lo declara." {:kind :property})
-(relation subject "The family the rule is about: `model <= X`, or a top-level conjunction of such terms (the intersection of their families)." {:kind :property})
+(relation subject "The document this evidence is about, as `doc:<Model>:<name>`, pinned to its contract hash on save; empty when it proves nothing in particular." {:kind :object})
 (relation summary "Resumen del catalogo (`desc` de vistas.yml)." {:kind :property})
 (relation surface "Surface/command-group name as exposed by the CLI (e.g. stores, docs)." {:kind :property})
 (relation symbol "The grammar symbol this anchor defines (e.g. user, check, preferences)." {:kind :property})
@@ -110,7 +116,7 @@
 (relation target-id "Export id of the target document, Model:name (store:Model:name for a linked store), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document." {:kind :object})
 (relation target-label "Plantilla del rotulo junto al destino (`{to_multiplicity}`)." {:kind :property})
 (relation target-types "Node classes allowed as target: model names (with inheritance) or index node types; empty means any." {:kind :property})
-(relation title "Nombre legible del glifo." {:kind :property})
+(relation title "Evidence title shown as the H1 heading." {:kind :property})
 (relation usage "Concrete example invocation(s) of the command." {:kind :property})
 (relation version "Version declarada en el spec." {:kind :property})
 (relation where "Predicado sobre el payload, en la gramatica de `sldb find --where`; vacio casa con todo." {:kind :property})
@@ -135,6 +141,9 @@
 (semantic-facet sldb.models/CodeAnchorDoc "type:knowledge")
 (semantic-facet sldb.models/CodeAnchorDoc "workspace:anchors")
 (semantic-facet sldb.models/CodeAnchorDoc "workspace:knowledge")
+(rdf/type sldb.models/EvidenceDoc rdfs/Class)
+(has-template sldb.models/EvidenceDoc "---\nsubject: ⸢rev•subject⸥\nstarted_at: ⸢rev•started_at⸥\nended_at: ⸢rev•ended_at⸥\noutput_sha256: ⸢rev•output_sha256⸥\nhead_commit: ⸢rev•head_commit⸥\n---\n\n# ⸢rev•title⸥")
+(semantic-facet sldb.models/EvidenceDoc "type:evidence")
 (rdf/type sldb.models/GlyphDoc rdfs/Class)
 (has-template sldb.models/GlyphDoc "---\nid: ⸢rev•id⸥\nnotation: ⸢optrev•notation⸥\nmodel: ⸢rev•model⸥\nwhere: ⸢rev•where⸥\nshape: ⸢rev•shape⸥\nlabel: ⸢rev•label⸥\nlabel_style: ⸢rev•label_style⸥\nkeyword: ⸢rev•keyword⸥\ncompartments: ⸢rev,list•compartments⸥\nfunction: ⸢rev•function⸥\nform: ⸢rev•form⸥\nkind: ⸢optrev•kind⸥\nfill: ⸢optrev•fill⸥\nstroke: ⸢optrev•stroke⸥\nicon: ⸢optrev•icon⸥\n---\n\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
 (semantic-facet sldb.models/GlyphDoc "layer:presentation")
@@ -194,6 +203,9 @@
 (semantic-facet sldb.models/SpecNodeDoc "type:architecture")
 (semantic-facet sldb.models/SpecNodeDoc "type:node")
 (semantic-facet sldb.models/SpecNodeDoc "type:spec")
+(rdf/type sldb.models/SubscriptionDoc rdfs/Class)
+(has-template sldb.models/SubscriptionDoc "---\nname: ⸢rev•name⸥\nmodel: ⸢rev•model⸥\nwhere: ⸢rev•where⸥\nevent_types: ⸢rev,list•event_types⸥\nlistener: ⸢rev•listener⸥\n---\n\n# ⸢rev•title⸥")
+(semantic-facet sldb.models/SubscriptionDoc "type:subscription")
 (rdf/type sldb.models/SurfaceDoc rdfs/Class)
 (has-template sldb.models/SurfaceDoc "---\nid: ⸢rev•id⸥\nsystem: ⸢rev•system⸥\nsurface: ⸢rev•surface⸥\ntags: ⸢rev•tags⸥\nprovenance: ⸢optrev•provenance⸥\n---\n\n# ⸢render•surface⸥\n\n## Purpose\n\n⸢rev•purpose⸥\n\n## How It Works\n\n⸢rev•how_it_works⸥\n\n## Commands\n\n⸢rev•commands⸥")
 (semantic-facet sldb.models/SurfaceDoc "type:knowledge")
@@ -240,6 +252,14 @@
                 {sh/path sldb.models/seen sh/minCount 1 sh/maxCount 1}
                 {sh/path sldb.models/selection sh/maxCount 1}
                 {sh/path sldb.models/tags sh/datatype xsd/string}]})
+(sh/NodeShape sldb.models/EvidenceDocShape
+  {sh/targetClass sldb.models/EvidenceDoc
+   sh/property [{sh/path sldb.models/ended-at sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/head-commit sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/output-sha256 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/started-at sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/subject sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/GlyphDocShape
   {sh/targetClass sldb.models/GlyphDoc
    sh/property [{sh/path sldb.models/compartments sh/datatype xsd/string}
@@ -381,6 +401,14 @@
                 {sh/path sldb.models/refs sh/datatype xsd/string}
                 {sh/path sldb.models/spec sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}]})
+(sh/NodeShape sldb.models/SubscriptionDocShape
+  {sh/targetClass sldb.models/SubscriptionDoc
+   sh/property [{sh/path sldb.models/event-types sh/datatype xsd/string}
+                {sh/path sldb.models/listener sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/model sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/name sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/where sh/maxCount 1 sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/SurfaceDocShape
   {sh/targetClass sldb.models/SurfaceDoc
    sh/property [{sh/path sldb.models/commands sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
