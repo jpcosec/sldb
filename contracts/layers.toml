@@ -506,6 +506,8 @@ paths = [
   "api/anchors/anchor_ref.py",
   "api/anchors/anchor_report.py",
   "api/anchors/check_anchors.py",
+  "api/anchors/anchor_comparison.py",
+  "api/anchors/anchor_status.py",
   "api/anchors/reconnect.py",
   "api/anchors/record_anchor.py",
   "api/anchors/resolve_selection.py",
@@ -838,6 +840,7 @@ ring = "lib"
 libs = ["admin_del_store", "analisis_de_grafo", "documentos", "modelos", "modelos_base", "reglas"]
 paths = [
   "api/anchors/resolve_pointers.py",
+  "api/anchors/anchors_covering.py",
   "api/anchors/tag_reach.py",
   "api/matching/atom_tags.py",
   "api/semantic",

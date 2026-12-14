@@ -17,8 +17,7 @@ from sldb.api.stores.open_store import open_store
 from sldb.core.exceptions import SLDBStoreError
 from sldb.models.code_ref import parse_code_ref
 from sldb.api.anchors.tag_reach import tag_reach
-from sldb.store.io import index_documents, load_documents_index, load_semantic_dag, load_store_index
-from sldb.store.layout import project_root
+from sldb.store.io import load_semantic_dag
 from sldb.store.semantic_dag_graph import dag_graph
 from sldb.store.semantic_tags import payload_tags
 
@@ -44,65 +43,6 @@ def anchors_resolve(store: str | Path | None, target: str | None = None, documen
     return {"tag": tag, **world.tag(str(tag)), "unresolved": world.unresolved(tag)}
 
 
-def anchors_covering(store: str | Path | None, document: str) -> list[dict[str, str]]:
-    """The `CodeAnchorDoc`s that cover one document, read from the index alone.
-
-    `document` is `Model:id`, as in `anchors_resolve`. An anchor covers it `direct` when the
-    document is that anchor itself, and `tag:<t>` when the document carries the tag `t` (a
-    payload `tags`/`semantic_tags` entry, declared in the semantic DAG) and the anchor carries
-    `t`, a tag below it, or one equivalent to either. Returns `[{doc, via, ref}]` sorted by
-    `(doc, via)`; `ref` is the anchor's reference (code or text) as the index projects it (`""`
-    when the index carries no projected payload for it) and `source` the file it points at
-    (`parse_anchor_ref`; `""` when the ref has no known form). No document body is opened and no model class
-    is imported: payloads come from the index projection, with the index entry's semantic
-    tags as the fallback when a projection is missing.
-
-    Raises:
-        SLDBStoreError: `document` is not `Model:id`, or is not a document of the store.
-    """
-    model, sep, name = str(document).partition(":")
-    if not sep or not model or not name:
-        raise SLDBStoreError(f"anchors_covering takes a document as 'Model:id', got '{document}'.")
-    store_path = open_store(store, mode="readonly").store_path
-    row = index_documents.document_payload(store_path, model, name)
-    if row is None:
-        raise SLDBStoreError(f"Unknown document '{document}'.")
-    dag = load_semantic_dag(store_path)
-    known = set(dag_graph(dag).nodes)
-    mine = set(_index_tags(store_path, model, name, row[4])) & known
-    found: dict[tuple[str, str], dict[str, str]] = {}
-    for a_model, a_name, _path, _hash, _mtime, _size, a_payload in index_documents.document_payloads(store_path, [ANCHOR_MODEL]):
-        doc_id = f"{a_model}:{a_name}"
-        ref = str((a_payload or {}).get("ref", ""))
-        if (a_model, a_name) == (model, name):
-            found[(doc_id, "direct")] = {"doc": doc_id, "via": "direct", "ref": ref, "source": _source(ref)}
-            continue
-        a_tags = set(_index_tags(store_path, a_model, a_name, a_payload))
-        for tag in sorted(mine):
-            if a_tags & tag_reach(dag, tag):
-                found.setdefault((doc_id, f"tag:{tag}"), {"doc": doc_id, "via": f"tag:{tag}", "ref": ref, "source": _source(ref)})
-    return [found[key] for key in sorted(found)]
-
-
-def _source(ref: str) -> str:
-    from sldb.api.anchors.anchor_ref import parse_anchor_ref
-
-    parsed = parse_anchor_ref(ref)
-    return parsed["source"] if parsed else ""
-
-
-def _index_tags(store_path: Path, model: str, name: str, payload: dict[str, Any] | None) -> list[str]:
-    """A document's payload tags as the index carries them: its projected payload when there
-    is one, otherwise its index entry's semantic tags."""
-    if payload is not None:
-        return payload_tags(payload)
-    root = project_root(store_path)
-    for entry in load_store_index(store_path).models:
-        if entry.name == model:
-            return [t for d in load_documents_index(root / entry.models_index).documents if d.name == name for t in d.semantic_tags]
-    return []
-
-
 def _split(target: str) -> tuple[str, str | None]:
     text = target[len("code:"):] if target.startswith("code:") else target
     path, sep, symbol = text.partition("::")
@@ -118,7 +58,6 @@ class _World:
     @classmethod
     def load(cls, store: str | Path | None, pythonpath: str | None) -> "_World":
         from sldb.api.model_registry.model_reference import resolve_model_ref
-        from sldb.api.stores.open_store import open_store
         from sldb.store.query import load_runtime_documents
 
         path = open_store(store, mode="readonly").store_path

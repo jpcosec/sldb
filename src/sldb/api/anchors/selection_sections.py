@@ -57,14 +57,19 @@ def _fingerprints(lines: list[str], raw: list[dict[str, Any]], i: int) -> dict[s
     section = raw[i]
     direct_end = raw[i + 1]["start_line"] - 1 if i + 1 < len(raw) else section["end_line"]
     body_start = section["start_line"] + 1 if section["level"] else section["start_line"]
-    body = [line.rstrip() for line in lines[body_start - 1:direct_end]]
+    body = _trimmed([line.rstrip() for line in lines[body_start - 1:direct_end]])
+    signature = " ".join(lines[section["start_line"] - 1].split()) if section["level"] else "document"
+    shape = "#" * section["level"] if section["level"] else "document"
+    return {"signature": _sha(signature), "shape": _sha(shape), "docstring": None, "body": _sha("\n".join(body))}
+
+
+def _trimmed(body: list[str]) -> list[str]:
+    """The section's body lines without the blank lines at either end."""
     while body and not body[0]:
         body.pop(0)
     while body and not body[-1]:
         body.pop()
-    signature = " ".join(lines[section["start_line"] - 1].split()) if section["level"] else "document"
-    shape = "#" * section["level"] if section["level"] else "document"
-    return {"signature": _sha(signature), "shape": _sha(shape), "docstring": None, "body": _sha("\n".join(body))}
+    return body
 
 
 def _sha(value: str) -> str:

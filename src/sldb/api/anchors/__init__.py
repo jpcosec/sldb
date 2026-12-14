@@ -18,11 +18,13 @@ gives one anchor's state from its payload and source text the caller already rea
 
 from sldb.api.anchors.anchor_docs import write_anchor
 from sldb.api.anchors.anchor_ref import parse_anchor_ref
-from sldb.api.anchors.check_anchors import anchor_coverage, anchor_status, check_anchors
+from sldb.api.anchors.anchor_status import anchor_status
+from sldb.api.anchors.check_anchors import anchor_coverage, check_anchors
 from sldb.api.anchors.check_doc_anchors import check_doc_anchors
 from sldb.api.anchors.record_anchor import record_anchor
 from sldb.api.anchors.resolve_selection import record_anchor_from_selection, resolve_selection
-from sldb.api.anchors.resolve_pointers import anchors_covering, anchors_resolve, payload_tags, tag_reach
+from sldb.api.anchors.anchors_covering import anchors_covering
+from sldb.api.anchors.resolve_pointers import anchors_resolve, payload_tags, tag_reach
 from sldb.models.code_ref import parse_code_ref
 
 __all__ = ["anchor_coverage", "anchor_status", "anchors_covering", "anchors_resolve", "check_anchors", "check_doc_anchors", "parse_anchor_ref", "parse_code_ref", "payload_tags", "record_anchor", "record_anchor_from_selection", "resolve_selection", "tag_reach", "write_anchor"]
