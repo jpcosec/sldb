@@ -475,6 +475,7 @@ include:
   - desk/inbox/20261213-092717-alert-el-checkout-de-sldb-en-robocop2-est-276-commits-atr-s-0-1-15-rompe-el-hook-de-scion-para-sldb-1.md
   - desk/inbox/20261214-175519-alert-notations-view-projection-se-bloquea-a-s-mismo-crea-core-index-sqlite-relativo-al-cwd-y-lo-abre-otra-vez-por-ruta-absoluta.md
   - desk/inbox/20261214-180947-suggestion-notations-validate-no-encuentra-notaciones-del-store-y-las-aristas-de-una-vista-de-proyecci-n-no-reciben-estilo-del-link.md
+  - desk/inbox/20261214-224339-suggestion-sldb-api-distingue-store-no-encontrado-y-no-preparado-sin-comparar-el-texto-del-error.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2629,6 +2630,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
+  - desk/tasks/task-sldb-api-distingue-store-no-encontrado-y-store-no-preparado-con-subclases-de-sldbstoreerror.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
