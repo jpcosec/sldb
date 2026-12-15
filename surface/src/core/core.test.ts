@@ -80,6 +80,33 @@ describe("cliente", () => {
     expect(fetchImpl).toHaveBeenCalledWith("/sldb/save", expect.objectContaining({ method: "POST" }));
   });
 
+  it("propose/apply/undo usan /changes/* y devuelven el veredicto común", async () => {
+    const change = { action: "create", model: "AtomDoc", name: "a1", payload: { kind: "hecho" }, path: "a1.md" };
+    const proposed = { ok: true, status: "accepted", reason: "planned; nothing written", version: "v1", plan: [change], batch: "plan-1" };
+    const fetchImpl = vi.fn(async (url: string) =>
+      new Response(JSON.stringify(url.endsWith("/propose") ? proposed : { ok: true, status: "accepted", reason: "applied", version: "v2" }), { status: 200 }),
+    );
+    const client = createHttpClient("/sldb", fetchImpl);
+    const verdict = await client.propose([change]);
+    expect(verdict).toEqual(proposed);
+    expect(fetchImpl).toHaveBeenCalledWith("/sldb/changes/propose", expect.objectContaining({ method: "POST", body: JSON.stringify({ changes: [change] }) }));
+    await client.apply(verdict.plan!, verdict.version ?? undefined);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "/sldb/changes/apply",
+      expect.objectContaining({ body: JSON.stringify({ plan: [change], expected_store_hash: "v1" }) }),
+    );
+    await client.apply("plan-1");
+    expect(fetchImpl).toHaveBeenLastCalledWith("/sldb/changes/apply", expect.objectContaining({ body: JSON.stringify({ batch: "plan-1" }) }));
+    await client.undo({ steps: 1 });
+    expect(fetchImpl).toHaveBeenLastCalledWith("/sldb/changes/undo", expect.objectContaining({ body: JSON.stringify({ steps: 1 }) }));
+  });
+
+  it("un 409/422 de /changes/* llega como veredicto, no como excepción", async () => {
+    const conflict = { ok: false, status: "conflict", reason: "cambió", version: "v3" };
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(conflict), { status: 409 }));
+    await expect(createHttpClient("/sldb", fetchImpl).apply([], "v2")).resolves.toEqual(conflict);
+  });
+
   it("getEdges pide /edges con y sin id", async () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ edges: [{ id: "e1" }] }), { status: 200 }));
     const client = createHttpClient("/sldb", fetchImpl);

@@ -777,6 +777,8 @@ id = "lotes"
 ring = "lib"
 libs = ["admin_del_store", "documentos", "modelos", "modelos_base", "reglas", "relaciones"]
 paths = [
+  "api/change_translation.py",
+  "api/changes_ops.py",
   "api/documents/apply_batch.py",
   "api/documents/batch_run.py",
   "api/documents/batch_edges.py",
@@ -1728,7 +1730,7 @@ why = "el más usado de las librerías y el que más usa"
 id = "lotes"
 axes = ["lotes"]
 needs = 8
-needed_by = 5
+needed_by = 6
 extractable_today = false
 why = "una forma de usar proyección y documentos"
 
@@ -1847,7 +1849,7 @@ why = "punta: compone casi todo lo demás"
 [[unit]]
 id = "mcp"
 axes = ["mcp"]
-needs = 6
+needs = 7
 needed_by = 0
 extractable_today = false
 why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"

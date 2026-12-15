@@ -78,7 +78,7 @@ def _send_stream_headers(handler: BaseHTTPRequestHandler) -> None:
     handler.send_header("Content-Type", "text/event-stream; charset=utf-8")
     handler.send_header("Cache-Control", "no-cache")
     if getattr(handler, "cors", False):
-        handle_cors_headers(handler)
+        handle_cors_headers(handler, getattr(handler, "cors", False))
     handler.end_headers()
 
 

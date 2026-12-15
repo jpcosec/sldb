@@ -163,6 +163,41 @@ export interface SaveChange {
   expected?: Payload;
 }
 
+/** Un cambio tal como lo aceptan `POST /changes/propose|apply`: forma de lote de SLDB o forma tipada. */
+export interface ProposedChange {
+  id?: string;
+  name?: string;
+  action?: string;
+  model?: string;
+  payload?: Payload;
+  fields?: Payload;
+  path?: string;
+  expected_version?: string;
+  expected_source_hash?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * Veredicto común de proponer/aplicar/deshacer (`POST /changes/*`).
+ * `version` es la huella del store tras la operación: al aplicar se pasa como
+ * `expectedStoreHash` y un store que cambió desde la propuesta responde `conflict`.
+ */
+export interface ChangeVerdict {
+  ok: boolean;
+  status: "accepted" | "rejected" | "conflict";
+  reason: string;
+  version: string | null;
+  /** El plan que `apply` toma de vuelta (respuesta de `propose`). */
+  plan?: ProposedChange[];
+  batch?: string | null;
+  rejections?: unknown[];
+  applied?: string[] | string[][];
+  undone?: string[];
+  remaining?: number;
+  alerts?: unknown[];
+  [key: string]: unknown;
+}
+
 export interface SaveResult {
   ok: boolean;
   saved?: string[];
