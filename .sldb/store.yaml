@@ -477,6 +477,7 @@ include:
   - desk/inbox/20261214-180947-suggestion-notations-validate-no-encuentra-notaciones-del-store-y-las-aristas-de-una-vista-de-proyecci-n-no-reciben-estilo-del-link.md
   - desk/inbox/20261214-224339-suggestion-sldb-api-distingue-store-no-encontrado-y-no-preparado-sin-comparar-el-texto-del-error.md
   - desk/inbox/20261215-000314-suggestion-notaci-n-de-anillos-lo-que-le-falta-a-sldb-para-declarar-piezas-html-sin-rodeos.md
+  - desk/inbox/20261215-023031-unclear-deskops-necesita-estas-piezas-en-sldb-api-para-dejar-de-importar-internos.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
