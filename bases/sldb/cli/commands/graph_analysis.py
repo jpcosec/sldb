@@ -1,6 +1,6 @@
 """`sldb graph path|cycles|order|components|central|similar` handlers.
 
-Printing wrappers over `sldb.api.graph`'s analysis functions. `--relation` with nothing given
+Printing wrappers over `sldb.edges.graph`'s analysis functions. `--relation` with nothing given
 means the authored relations: see `sldb.store.graph.analysis.relations`.
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from sldb.api.graph import (
+from sldb.edges.graph import (
     graph_central,
     graph_components,
     graph_cycles,

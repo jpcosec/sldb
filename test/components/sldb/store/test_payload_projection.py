@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from sldb import api
-from sldb.api.graph import execute_query as api_execute_query
+from sldb.edges.graph import execute_query as api_execute_query
 from sldb.core.exceptions import SLDBGraphArgumentError, SLDBModelError
 from sldb.runtime.validation import Validator
 from sldb.store import documents_hash

@@ -1,4 +1,4 @@
-"""GET /similar: which nodes share the most targets with one node (`sldb.api.graph_similar`)."""
+"""GET /similar: which nodes share the most targets with one node (`sldb.edges.graph_similar`)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 
-from sldb.api.edges.edge_reading import load_edge_index
-from sldb.api.graph.analyze import graph_similar
+from sldb.edges.edge_reading import load_edge_index
+from sldb.edges.graph.analyze import graph_similar
 from sldb.cli.serve.params import optional_int, query_params, require_param
 
 

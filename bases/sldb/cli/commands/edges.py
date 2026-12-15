@@ -81,6 +81,6 @@ def _export_id(doc: Any) -> str:
 
 
 def _with_evidence(args: Any, edges: list) -> list:
-    from sldb.api.edges.edge_evidence import stamp_evidence
+    from sldb.edges.edge_evidence import stamp_evidence
 
     return stamp_evidence(args.store, edges, not args.local)

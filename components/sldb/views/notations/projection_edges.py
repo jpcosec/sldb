@@ -8,7 +8,7 @@ from typing import Any
 
 def _by_query(store_path: Path, selected: dict, relations: list[str], direction: str) -> set[tuple[str, str, str]]:
     """Edges of the given relation types found by a structured query."""
-    from sldb.api.graph import RelationFilter, StructuredQuery, execute_query
+    from sldb.edges.graph import RelationFilter, StructuredQuery, execute_query
 
     query = StructuredQuery(relations=[RelationFilter(relation_types=relations, direction=direction)])
     return {

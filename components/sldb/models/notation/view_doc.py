@@ -17,7 +17,7 @@ class ViewDoc(StructuredNLDoc):
 
     Es portable: solo nombra modelos, tipos de relacion y una notacion, nunca ids de nodo ni
     rutas de store, asi que la misma vista se evalua contra cualquier store que tenga esos
-    modelos y relaciones. graph_ui la evalua (sldb.api.graph) y la crea y guarda por sldb.
+    modelos y relaciones. graph_ui la evalua (sldb.edges.graph) y la crea y guarda por sldb.
     """
 
     __semantics__ = {
@@ -36,7 +36,7 @@ class ViewDoc(StructuredNLDoc):
         description="Union de entradas `{model, where}`: documentos de ese modelo que cumplen `where` (gramatica de `sldb find --where`; vacio = todos los del modelo). Lista vacia = todos los documentos.",
     )
     relations: list[str] = Field(default_factory=list, description="Nombres de tipos de relacion que se conservan entre esos nodos; vacio = todos.")
-    direction: str = Field(default="both", description="`both`, `outgoing` o `incoming`, como `sldb.api.graph.RelationFilter.direction`.")
+    direction: str = Field(default="both", description="`both`, `outgoing` o `incoming`, como `sldb.edges.graph.RelationFilter.direction`.")
     notation: str = Field(default="", description="`NotationDoc:<name>` opcional; su `layout` da el estilo de la vista.")
     layout: dict = Field(
         default_factory=dict,

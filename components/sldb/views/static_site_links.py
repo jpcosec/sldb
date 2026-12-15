@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.edges.referrers import referrers
+from sldb.edges.referrers import referrers
 from sldb.views.static_site_page import StaticSitePage
 from sldb.core.exceptions import AmbiguousSelectionError, SLDBDocumentTargetError, SLDBValidationError
 

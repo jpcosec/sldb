@@ -1,7 +1,7 @@
 """The store-side seam: backend names, and the networkx factory that builds one.
 
 A store package cannot import `sldb.api`; resolving a store's `.sldb/store.yaml` therefore
-lives above, in `sldb.api.graph.analyze.backend_for`, which reads the declaration and passes
+lives above, in `sldb.edges.graph.analyze.backend_for`, which reads the declaration and passes
 the name here. See `docs/architecture/graph-backend.md`.
 """
 

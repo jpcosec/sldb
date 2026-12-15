@@ -15,8 +15,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.edges.edge_reading import load_edge_index
-from sldb.api.graph.analyze import backend_for
+from sldb.edges.edge_reading import load_edge_index
+from sldb.edges.graph.analyze import backend_for
 from sldb.rules.rule_reach import needs_linked
 from sldb.rules.rule_graph_type import RuleGraph
 from sldb.stores.open_store import open_store

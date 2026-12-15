@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sldb.api.edges.project_graph import DocumentSurface, ProjectGraphConfig
+from sldb.edges.project_graph import DocumentSurface, ProjectGraphConfig
 from sldb.stores.declare_store import declare_store
 from sldb.stores.store_declaration import Seed, StoreDeclaration, TagNamespace, load_declaration, save_declaration
 
