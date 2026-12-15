@@ -238,7 +238,6 @@ del store. Ver `primitive-catalog-retiro.md`.
 | stores_reconcile | 2 | externo | — | `stores reconcile` | — | — | hueco: api; escribe el catálogo global |
 | stores_merge_driver | 2 | externo | `install_merge_driver` | `stores merge-driver` | — | — | lo llama git; la API solo lo instala |
 | stores_init_hook_check | 2 | lee | — | `stores init-hook-check` | — | — | hueco: api; lo llama el hook pre-commit que instala `stores init` (oculto en la ayuda) |
-| stores_migrate_layout | 2 | escribe | `store_is_prepared` | `stores migrate-layout` | — | — | retirar si ningún store lo necesita ya |
 | stores_exists | 2 | lee | `store_exists` | — | — | — | si la ruta es un store declarado, sin exigir el índice construido |
 | stores_unprepare | 2 | escribe | `unprepare_store` | — | — | — | borra el índice derivado; el store sigue existiendo, sin preparar |
 

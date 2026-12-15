@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb.api import extract_payload, link_store, open_store, read_store, store_exists, store_is_prepared, track_document_file, unprepare_store, update_store_indexes
+from sldb.api import extract_payload, link_store, open_store, read_store, store_exists, track_document_file, unprepare_store, update_store_indexes
 from sldb.api.stores.indexed_documents import indexed_documents
 from sldb.runtime.validation import extract_model_data
 from sldb.store.io import load_documents_index, load_models_index, load_semantic_index
@@ -111,10 +111,15 @@ def _legacy_store(tmp_path: Path) -> Path:
     return store
 
 
+def _assert_not_prepared(store):
+    """La lectura pública de un store sin preparar lanza 'store not prepared'."""
+    with pytest.raises(SLDBStoreError, match="store not prepared"):
+        read_store(store)
+
+
 def test_read_store_writes_nothing_on_a_prepared_store(api_store):
     open_store(api_store.store)
     before = _snapshot(api_store.root)
-    assert store_is_prepared(api_store.store)
     location = read_store(api_store.store)
     assert (location.store_path, location.project_root) == (api_store.store.resolve(), api_store.root.resolve())
     assert _snapshot(api_store.root) == before
@@ -150,28 +155,25 @@ def test_anchors_check_with_only_the_mtime_moved_writes_nothing_in_the_store(api
 def test_read_store_refuses_an_unprepared_store_and_leaves_it_unmigrated(tmp_path):
     store = _legacy_store(tmp_path)
     before = _snapshot(store.parent)
-    assert not store_is_prepared(store)
+    _assert_not_prepared(store)
     with pytest.raises(SLDBStoreNotPreparedError, match="store not prepared: run `sldb stores update`"):
         read_store(store)
     assert _snapshot(store.parent) == before
     assert legacy_store_index_path(store).exists() and not index_db.has_store(store)  # nothing migrated into the index
 
 
-def test_store_is_prepared_is_false_without_a_store(tmp_path):
-    assert not store_is_prepared(tmp_path / ".sldb")
-
-
 def test_unprepare_store_leaves_the_store_existing_but_not_prepared(api_store):
     from sldb.api import unprepare_store
 
     open_store(api_store.store)
-    assert store_is_prepared(api_store.store)
+    read_store(api_store.store)  # prepared: the public read does not raise
     unprepare_store(api_store.store)
     assert not index_db.db_path_of(api_store.store).is_file()
-    assert not store_is_prepared(api_store.store)
+    _assert_not_prepared(api_store.store)
     assert store_exists(api_store.store)
     unprepare_store(api_store.store)  # idempotent: already unprepared
-    assert not store_is_prepared(api_store.store) and store_exists(api_store.store)
+    _assert_not_prepared(api_store.store)
+    assert store_exists(api_store.store)
 
 
 def test_mark_document_stale_leaves_the_document_stale_without_a_node(api_store):
@@ -210,7 +212,7 @@ def test_store_exists_is_true_for_a_declared_store_without_its_index_and_false_f
     plain.mkdir()
     assert store_exists(store)
     assert store_exists(str(store))
-    assert not store_is_prepared(store)  # declared, but its index is not built yet
+    _assert_not_prepared(store)  # declared, but its index is not built yet
     assert not store_exists(plain)
     assert not store_exists(tmp_path / "missing" / ".sldb")
 

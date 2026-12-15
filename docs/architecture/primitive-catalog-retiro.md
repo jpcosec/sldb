@@ -1,9 +1,13 @@
-# Retiro de la superficie vieja: inventario de consumidores (fase 1)
+# Retiro de la superficie vieja: inventario de consumidores (fases 1 y 2)
 
 Fecha: 2026-12-14. Acompaña a `primitive-catalog.md` §4 («Lo que muere») y a la
 tarea `task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas`
 (fase 1: solo se borra en sldb lo que ningún consumidor usa; los consumidores no
-se tocan en esta vuelta, quedan las notas de reemplazo al final).
+se tocan en esa vuelta, quedan las notas de reemplazo al final. Fase 2: se borra
+`stores migrate-layout` y `sldb.api.store_is_prepared`, que en la fase 1 quedaban
+vivos porque deskops y los tests de graph_ui los usaban y ya no: deskops
+8133c4415 y graph_ui fc1d618; comprobado con git grep en deskops, specir,
+graph_ui y marcado, sin más menciones que un snapshot histórico de deskops).
 
 Método: grep en código y tests (archivos versionados) de deskops, specir,
 graph_ui y marcado, buscando cada nombre de API, cada comando CLI y cada alias.
@@ -27,7 +31,7 @@ relativas a la raíz de cada repo consumidor.
 | `predicates_sync`: `sync_predicates`, `predicates sync` | Ninguno | La declaración versionada es la fuente: editar `store.yaml` y `stores build` sincroniza el índice | Sí |
 | `predicates_export`: `export_predicates`, `predicates export` | Ninguno | Leer/exportar la sección `predicates:` de `store.yaml` (ya es el archivo versionado) | Sí |
 | `stores_migrate_hashes`: `migrate_store_hash_names`, `stores migrate-hashes` | Ninguno | Ninguno: migración de una vez, ya hecha donde hizo falta; las lecturas aceptan ambos nombres (`hash_a`/`store_hash`) y un store viejo se reconstruye con `stores build` | Sí |
-| `stores_migrate_layout`: `stores migrate-layout` (la taxonomía nombra como API a `store_is_prepared`) | **Sí.** deskops: `deskops/ops/migrations/sldb_layout.py:25` (el remedio que imprime `doctor`), `tests/test_doctor_sldb_layout.py:57,100,127`; también en prosa: `.claude/skills/deskops-workflow/SKILL.md:119`, `README.md:134`. graph_ui (solo tests): `tests/test_projection_views.py:204,211,227,235,248,253`, `tests/test_mindmap_endpoints.py:501,510,522,534,538`, `tests/test_mindmap_persistence.py:83,88,91,103`, `tests/test_mindmap_workspace_explorer.py:757,770,777,790,795` usan `store_is_prepared` | Cuando el consumidor migre: reconstruir el store (`stores build`) en vez de migrar el layout; para `store_is_prepared`, comprobar la lectura pública sin migrar (`read_store` no lanza / `open_store` deja el store preparado) | **No**: queda vivo en esta vuelta, con su CLI y su API |
+| `stores_migrate_layout`: `stores migrate-layout` (la taxonomía nombra como API a `store_is_prepared`) | **Sí.** deskops: `deskops/ops/migrations/sldb_layout.py:25` (el remedio que imprime `doctor`), `tests/test_doctor_sldb_layout.py:57,100,127`; también en prosa: `.claude/skills/deskops-workflow/SKILL.md:119`, `README.md:134`. graph_ui (solo tests): `tests/test_projection_views.py:204,211,227,235,248,253`, `tests/test_mindmap_endpoints.py:501,510,522,534,538`, `tests/test_mindmap_persistence.py:83,88,91,103`, `tests/test_mindmap_workspace_explorer.py:757,770,777,790,795` usan `store_is_prepared` | Cuando el consumidor migre: reconstruir el store (`stores build`) en vez de migrar el layout; para `store_is_prepared`, comprobar la lectura pública sin migrar (`read_store` no lanza / `open_store` deja el store preparado). deskops migró en 8133c4415 (`stores build`) y los tests de graph_ui en fc1d618 (`read_store` no lanza / lanza 'not prepared') | **Sí, fase 2**: fuera la CLI `stores migrate-layout` y `sldb.api.store_is_prepared` (la comprobación queda como detalle interno de `read_store`) |
 
 ## Qué salió de sldb en esta vuelta
 
@@ -43,6 +47,21 @@ relativas a la raíz de cada repo consumidor.
   declaración `predicates:` de `store.yaml` (`PredicateEntry` no se tocó), y
   `docs recover` sigue resolviendo `[predicado:: [[destino]]]` contra ellos.
 - Test del retiro: `tests/test_retired_surface.py` (falla sin el borrado).
+
+## Fase 2: lo que salió y lo que no queda
+
+- Salió `stores migrate-layout` (CLI, `api/stores/migrate_layout.py` y su
+  helper `rewrite_for_split`) y `sldb.api.store_is_prepared` (exportado en
+  `sldb.api`); la comprobación de preparación sigue dentro de `read_store`,
+  sin nombre público. Fuera también sus tests
+  (`tests/store/test_migrate_layout.py`, las aserciones de
+  `tests/api/test_api_stores.py` reescritas contra `read_store`), su fila de
+  `command-taxonomy.md`, su mención en `current-cli-tree.md` y su entrada en
+  `contracts/layers.toml`. `tests/test_retired_surface.py` fija que ya no existen.
+- Revisión de lo marcado «muere» en `primitive-catalog.md` §4: son 10 filas
+  (`addresses_read`, los siete `predicates_*`, `stores_migrate_hashes` y
+  `stores_migrate_layout`). Con la fase 2 no queda ninguna viva en sldb:
+  las nueve primeras salieron en la fase 1 y `stores_migrate_layout` en esta.
 
 ## Notas de reemplazo por consumidor (texto listo para enviar; no enviado)
 

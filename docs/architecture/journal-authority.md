@@ -3,8 +3,7 @@
 Estado (2026-11-04): **implementado.** El dueño decidió el 2026-10-29 la opción (b) de la
 propuesta del 2026-10-19: el pasado del árbol es la historia de git de sus shards. Con
 `.sldb/core/` versionado entero ([derived-store-boundary.md](derived-store-boundary.md)), el
-journal no tiene función y se retira: ninguna escritura lo produce, `sldb stores migrate-layout`
-borra el que un store tenía (sin archivarlo) y el comando journal show (quitado el 2026-11-30) respondía
+journal no tiene función y se retira: ninguna escritura lo produce y el comando journal show (quitado el 2026-11-30) respondía
 
 ```
 El journal fue retirado el 2026-11-04; el pasado del store se consulta con sldb docs history <doc>.

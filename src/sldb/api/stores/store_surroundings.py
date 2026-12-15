@@ -104,7 +104,7 @@ def _gitignore_findings(policy: dict[str, bool]) -> list[Finding]:
     findings = [
         (policy["declaration_ignored"], error("stores/declaration_ignored", ".gitignore", "git ignores `.sldb/store.yaml`: it is the declaration the store's index is built from", "remove that rule from the root .gitignore")),
         (not policy["core_ignored"], alert("stores/core_not_ignored", ".gitignore", "`.sldb/core/` is not ignored by git: it holds the SQLite index, derived from `store.yaml` and the Markdown", "add the line `.sldb/core/` to the root .gitignore and `git rm -r --cached .sldb/core` (`sldb stores init` writes the line)")),
-        (not policy["cache_ignored"], alert("stores/cache_not_ignored", ".gitignore", "`.sldb_cache/` is not ignored by git: it is regenerable and must not be versioned", "add the line `.sldb_cache/` to the root .gitignore (`sldb stores init` and `sldb stores migrate-layout` write it)")),
+        (not policy["cache_ignored"], alert("stores/cache_not_ignored", ".gitignore", "`.sldb_cache/` is not ignored by git: it is regenerable and must not be versioned", "add the line `.sldb_cache/` to the root .gitignore (`sldb stores init` writes it)")),
     ]
     return [finding for bad, finding in findings if bad]
 

@@ -30,9 +30,7 @@ Other caches (graphs, locks, composed indexes) live in `.sldb_cache/`, a sibling
 also ignored. `stores init` writes the `.sldb_cache/` and `.sldb/core/` lines in the root
 `.gitignore`; `stores check` errors (`stores/declaration_ignored`) when git ignores
 `store.yaml` and alerts (`stores/core_not_ignored`, `stores/cache_not_ignored`) when the index
-or the cache is not ignored. A store from before 2026-11-04
-kept its cache at `.sldb/runtime/`: `stores migrate-layout` moves it, drops the journal and
-rewrites the `.gitignore`.
+or the cache is not ignored.
 
 A local `.sldb/` is the normal project workflow, but a global `~/.sldb/` can also exist and
 local takes precedence when both are present. When no local store exists, store-based
@@ -43,7 +41,6 @@ Examples:
   sldb stores add ~/.sldb/shared --name shared
   sldb stores check --store .sldb
   sldb stores update --store .sldb --pythonpath src
-  sldb stores migrate-layout --store .sldb
 """
 
 FAQ_HELP = """sldb faq

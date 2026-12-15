@@ -26,7 +26,7 @@ def store_exists(store: str | Path) -> bool:
     return _layout_store_exists(Path(store))
 
 
-def store_is_prepared(store: Path) -> bool:
+def _store_is_prepared(store: Path) -> bool:
     """True when the store exists and its layout is already canonical (nothing to migrate).
 
     Args:
@@ -41,8 +41,8 @@ def store_is_prepared(store: Path) -> bool:
 def unprepare_store(store: str | Path | None = None) -> StoreLocation:
     """Leave a store unprepared: delete its derived index, keeping its sources.
 
-    The inverse of preparing a store (`store_is_prepared`): afterwards the store
-    still exists (`store_exists`) but has no built index, so the next `open_store`
+    The inverse of preparing a store: afterwards the store still exists
+    (`store_exists`) but has no built index, so the next `open_store`
     rebuilds it from `store.yaml` and the Markdown. Nothing versioned is touched.
     Idempotent on an already unprepared store.
 
@@ -90,7 +90,7 @@ def read_store(store: str | Path | None = None) -> StoreLocation:
     root = project_root(store_path)
     if not Path(store_path).is_dir():
         raise SLDBStoreNotFoundError(f"{NOT_FOUND}: {store_path}")
-    if not store_is_prepared(store_path):
+    if not _store_is_prepared(store_path):
         raise SLDBStoreNotPreparedError(f"{NOT_PREPARED} ({store_path})")
     add_owner_import_roots(store_path)  # inherited models import from their owner
     new_operation(store_path)

@@ -1306,7 +1306,7 @@ does = "similitud, corpus"
 [[axis]]
 id = "varios_stores"
 ring = "lib"
-libs = ["admin_del_store", "documentos", "git_encima", "modelos", "modelos_base", "semantica"]
+libs = ["admin_del_store", "documentos", "modelos", "modelos_base", "semantica"]
 paths = [
   "api/matching/store_documents.py",
   "api/model_registry/federated_lookup.py",
@@ -1317,7 +1317,6 @@ paths = [
   "api/stores/link_store.py",
   "api/stores/link_checks.py",
   "api/stores/linked_store.py",
-  "api/stores/migrate_layout.py",
   "api/stores/store_links.py",
   "api/stores/unlink_store.py",
   "store/catalog.py",
@@ -1792,7 +1791,7 @@ why = "punta: similitud y corpus"
 [[unit]]
 id = "varios_stores"
 axes = ["varios_stores"]
-needs = 8
+needs = 7
 needed_by = 10
 extractable_today = false
 why = "enlazar stores y migrar formatos"
@@ -1801,7 +1800,7 @@ why = "enlazar stores y migrar formatos"
 id = "git_encima"
 axes = ["git_encima"]
 needs = 4
-needed_by = 2
+needed_by = 1
 extractable_today = false
 why = "lo que se hace con git por encima del puerto"
 

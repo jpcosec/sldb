@@ -94,15 +94,6 @@ solo quedan como alias de lectura y en el contrato v1 de la exportación semánt
 - `sldb stores rebuild-index` reconstruye el índice entero desde las fuentes (antes repara
   marcadores de conflicto en `store.yaml`). `deskops desk update --apply` sigue funcionando.
   Fuera de un work tree de git no hay policy y no hay hallazgos.
-- `sldb stores migrate-layout [--store PATH] [--force]` lleva un store del layout anterior al
-  actual: mueve el contenido de `.sldb/runtime/` a `.sldb_cache/` (edges, sections, semantic,
-  graphs, locks), se niega si `.sldb_cache/` existe con contenido salvo `--force` (que la borra
-  primero), borra `.sldb/runtime/journal/` sin archivarlo, elimina `.sldb/runtime/` y reescribe
-  el `.gitignore` de la raíz: quita solo las líneas cuyo patrón, sin barras inicial ni final,
-  es `.sldb/core` o `.sldb/runtime`, pone `.sldb_cache/` donde estaba la primera de ellas (al
-  final si no había ninguna) y conserva las demás líneas y comentarios tal cual. Sin
-  `.sldb/runtime/` no hay nada que mover y solo corrige el `.gitignore`, así que correrlo dos
-  veces es inocuo. Sin `--store` descubre el store como los demás comandos `stores`.
 
 ## 4. Adoptar el índice SQLite en un repo que versionaba `.sldb/core/`
 
