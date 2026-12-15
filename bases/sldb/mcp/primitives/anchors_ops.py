@@ -6,8 +6,8 @@ import re
 from pathlib import Path
 from typing import Any
 import sldb.api as api
-import sldb.api.anchors as anchors_api
-from sldb.api.anchors.anchor_docs import ref_root
+import sldb.anchors as anchors_api
+from sldb.anchors.anchor_docs import ref_root
 
 from .envelope import doc_ref, export_id, missing, usage
 

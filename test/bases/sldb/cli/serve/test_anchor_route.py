@@ -19,7 +19,7 @@ from urllib.request import Request, urlopen
 import pytest
 
 import sldb.api as api
-from sldb.api.anchors import record_anchor, write_anchor
+from sldb.anchors import record_anchor, write_anchor
 from sldb.cli.serve.http_server import build_handler
 from sldb.code.runtime import available
 

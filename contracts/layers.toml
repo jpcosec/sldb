@@ -52,7 +52,7 @@ forma en que un humano pide las cosas.
 [[layers]]
 level = 3
 name = "operaciones"
-packages = ["api", "rules", "tags"]
+packages = ["api", "rules", "tags", "anchors"]
 rationale = """
 Las operaciones compuestas sobre el almacén: lo que un programa querría llamar.
 Es la frontera pública para quien integra sin pasar por la línea de comandos.
@@ -551,18 +551,18 @@ does = "leer una fuente como árbol y escribirla de vuelta; segmentos; direccion
 id = "anclaje"
 ring = "k3"
 paths = [
-  "api/anchors/__init__.py",
-  "api/anchors/anchor_docs.py",
-  "api/anchors/anchor_ref.py",
-  "api/anchors/anchor_report.py",
-  "api/anchors/check_anchors.py",
-  "api/anchors/anchor_comparison.py",
-  "api/anchors/anchor_status.py",
-  "api/anchors/reconnect.py",
-  "api/anchors/record_anchor.py",
-  "api/anchors/resolve_selection.py",
-  "api/anchors/selection_sections.py",
-  "api/anchors/selection_text.py",
+  "anchors/__init__.py",
+  "anchors/anchor_docs.py",
+  "anchors/anchor_ref.py",
+  "anchors/anchor_report.py",
+  "anchors/check_anchors.py",
+  "anchors/anchor_comparison.py",
+  "anchors/anchor_status.py",
+  "anchors/reconnect.py",
+  "anchors/record_anchor.py",
+  "anchors/resolve_selection.py",
+  "anchors/selection_sections.py",
+  "anchors/selection_text.py",
   "api/documents/doc_anchor_pinning.py",
   "code/fingerprints.py",
   "core/ir/source_span.py",
@@ -732,23 +732,23 @@ paths = [
   "api/records/runtime_doc_proxy.py",
   "api/records/search_record.py",
   "api/records/utils.py",
-  "api/segments/__init__.py",
-  "api/segments/build_document_segments.py",
-  "api/segments/build_extraction_segments.py",
-  "api/segments/composition_spec.py",
-  "api/segments/document_segments.py",
-  "api/segments/extract_markdown_segments.py",
-  "api/segments/extracted_field.py",
-  "api/segments/extraction_segments.py",
-  "api/segments/field_ref_resolver.py",
-  "api/segments/field_segment.py",
-  "api/segments/literal_segment.py",
-  "api/segments/payload_values.py",
-  "api/segments/segment.py",
-  "api/segments/segment_display.py",
-  "api/segments/segment_nodes.py",
-  "api/segments/source_ref.py",
-  "api/segments/text_range.py",
+  "anchors/segments/__init__.py",
+  "anchors/segments/build_document_segments.py",
+  "anchors/segments/build_extraction_segments.py",
+  "anchors/segments/composition_spec.py",
+  "anchors/segments/document_segments.py",
+  "anchors/segments/extract_markdown_segments.py",
+  "anchors/segments/extracted_field.py",
+  "anchors/segments/extraction_segments.py",
+  "anchors/segments/field_ref_resolver.py",
+  "anchors/segments/field_segment.py",
+  "anchors/segments/literal_segment.py",
+  "anchors/segments/payload_values.py",
+  "anchors/segments/segment.py",
+  "anchors/segments/segment_display.py",
+  "anchors/segments/segment_nodes.py",
+  "anchors/segments/source_ref.py",
+  "anchors/segments/text_range.py",
   "api/stores/ambiguous_document.py",
   "api/stores/resolve_indexed_document.py",
   "api/stores/tracked_documents.py",
@@ -923,9 +923,9 @@ id = "semantica"
 ring = "lib"
 libs = ["admin_del_store", "analisis_de_grafo", "documentos", "modelos", "modelos_base", "reglas"]
 paths = [
-  "api/anchors/resolve_pointers.py",
-  "api/anchors/anchors_covering.py",
-  "api/anchors/tag_reach.py",
+  "anchors/resolve_pointers.py",
+  "anchors/anchors_covering.py",
+  "anchors/tag_reach.py",
   "tags/matching/atom_tags.py",
   "tags/semantic",
   "api/stores/tag_namespace.py",
@@ -1075,7 +1075,7 @@ ring = "lib"
 libs = ["admin_del_store", "documentos"]
 paths = [
   "api/documents/move_path_links.py",
-  "api/segments/composition_piece.py",
+  "anchors/segments/composition_piece.py",
   "links/__init__.py",
   "links/audit.py",
   "links/composer.py",
@@ -1157,8 +1157,8 @@ paths = [
   "api/notations/sync_report.py",
   "api/notations/template_render.py",
   "api/notations/view_links.py",
-  "api/segments/embedded_view_segments.py",
-  "api/segments/segment_enrichment.py",
+  "anchors/segments/embedded_view_segments.py",
+  "anchors/segments/segment_enrichment.py",
   "api/views/__init__.py",
   "api/views/list_views.py",
   "api/views/run_view.py",
@@ -1241,7 +1241,7 @@ ring = "lib"
 libs = ["documentos", "modelos_base", "notacion", "semantica"]
 paths = [
   "models/code_anchor_doc.py",
-  "api/code",
+  "anchors/code",
   "api/notations/component_spec_findings.py",
   "api/notations/component_spec_python.py",
   "api/notations/component_spec_python_build.py",
@@ -1393,7 +1393,7 @@ id = "admin_del_store"
 ring = "lib"
 libs = ["documentos", "git_encima", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "reglas", "relaciones", "semantica", "varios_stores"]
 paths = [
-  "api/anchors/check_doc_anchors.py",
+  "anchors/check_doc_anchors.py",
   "api/corpus/corpus_audit.py",
   "api/edges/builtin_relation_writes.py",
   "api/edges/check_edges.py",

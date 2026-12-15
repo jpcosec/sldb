@@ -162,7 +162,7 @@ def test_ts_jsdoc_signature_span_and_imports(ts_facts):
 
 @needs_ts
 def test_ts_component_calls_fetch_and_axios_with_their_literal_url_and_its_handlers():
-    from sldb.api.code import code_facts
+    from sldb.anchors.code import code_facts
 
     facts = {f["id"]: f for f in code_facts(FRONTEND)["facts"]}
     form = facts["src.PostForm.PostForm"]
@@ -618,8 +618,8 @@ BLOG = Path(__file__).parents[3] / "project" / "fixtures" / "treesitter" / "blog
 
 @pytest.fixture
 def blog():
-    """The facts of IR's Django/DRF blog (a copy of IR's `tests/fixtures/blog_app`), through `sldb.api.code.code_facts`."""
-    from sldb.api.code import code_facts
+    """The facts of IR's Django/DRF blog (a copy of IR's `tests/fixtures/blog_app`), through `sldb.anchors.code.code_facts`."""
+    from sldb.anchors.code import code_facts
 
     return {f["id"]: f for f in code_facts(BLOG)["facts"]}
 
@@ -728,7 +728,7 @@ def _clashing_tree(root):
 
 
 def test_a_module_assignment_named_like_a_sibling_module_does_not_take_its_id(tmp_path):
-    from sldb.api.code import code_facts
+    from sldb.anchors.code import code_facts
     from sldb.code.scan import scan_file, scan_tree
 
     (tmp_path / "pkg").mkdir()
@@ -742,7 +742,7 @@ def test_a_module_assignment_named_like_a_sibling_module_does_not_take_its_id(tm
 
 def test_with_clashes_existing_ids_are_those_of_a_scan_without_the_new_kinds(tmp_path, monkeypatch):
     import sldb.code.scan as scan
-    from sldb.api.code import code_facts
+    from sldb.anchors.code import code_facts
 
     _clashing_tree(tmp_path)
     old = {"module", "class", "function", "method"}
