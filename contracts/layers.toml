@@ -502,6 +502,8 @@ paths = [
   "edges/graph/execute.py",
   "api/search.py",
   "api/where.py",
+  "api/legacy_paths.py",
+  "api/legacy_alias_loader.py",
   "stores/where_matches.py",
   "core/rules_language/__init__.py",
   "core/rules_language/predicate_ast.py",

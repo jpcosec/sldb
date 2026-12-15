@@ -9,6 +9,9 @@ CLI command does (`open_store`), returns a pydantic model instead of printing, a
 
 from __future__ import annotations
 
+from sldb.api.legacy_paths import install as _install_legacy_paths
+
+_install_legacy_paths()
 from sldb.anchors.anchor_status import anchor_status
 from sldb.stores.check_doc_anchors import check_doc_anchors
 from sldb.anchors.anchors_covering import anchors_covering
