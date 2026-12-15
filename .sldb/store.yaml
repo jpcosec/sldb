@@ -2648,7 +2648,6 @@ include:
   - views/task.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-piloto-polylith-en-sldb-ports-como-componente-y-cli-como-base-medir-poly-test-diff.md
   - desk/tasks/task-sldb-pasa-entero-a-polylith-9-componentes-4-bases-y-los-tests-por-brick-sin-el-parche-de-pkgutil.md
   - desk/tasks/task-sldb-api-suma-lo-que-deskops-importa-de-internos-render-payload-errores-relationtypedoc-compose-docu.md
 graph_backend: networkx

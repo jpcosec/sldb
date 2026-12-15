@@ -344,3 +344,4 @@
 {"task_id": "task-la-notacion-valida-layout-rings-ring-field-obligatorio-ring-order-lista-de-strings-y-where-alcanza-c", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-un-glifo-toma-contorno-punteado-o-abierto-y-la-notacion-mapea-eje-a-propiedad-sin-producto-cruzado-d", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-core-deja-de-importar-models-se-corta-el-ciclo-core-models-que-polylith-no-admite", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-piloto-polylith-en-sldb-ports-como-componente-y-cli-como-base-medir-poly-test-diff", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
