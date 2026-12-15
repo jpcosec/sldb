@@ -55,6 +55,11 @@ def queue_rule_check(model_type: type, node: str, payload: dict[str, Any]) -> bo
     return True
 
 
+def deferring_errors_active() -> bool:
+    """Whether a `deferring_errors` block is open: errors are collected, not refused."""
+    return bool(_DEFERRED)
+
+
 def collect_deferred_errors(findings: Any) -> bool:
     """Extend the `deferring_errors` collection with `findings`; False when none is open."""
     if not _DEFERRED:

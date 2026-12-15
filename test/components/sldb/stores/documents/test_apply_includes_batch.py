@@ -13,8 +13,10 @@ import pytest
 import sldb.api as api
 from sldb.api import DeclaredStore
 from sldb.core import finding_route
+from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.runtime.validation import render_model_markdown
 from sldb.stores.apply_includes_batch import track_includes_batch
+from sldb.stores.documents.on_write_gate import deferring_errors
 from test_rules_evaluation import MODULE, MODELS, World, world  # noqa: F401 - the fixture
 
 import sldb.store.ops as store_ops
@@ -104,6 +106,29 @@ def test_apply_includes_rebuilds_edges_and_checks_rules_once(world: World, monke
     assert DeclaredStore.at(world.store).apply_includes(_declaration(world, names)) == [f"{n}.md" for n in names]
     assert edges == [1] and checks == [1]
     assert track_includes_batch is not None
+
+
+def test_apply_includes_with_a_rejected_document_registers_none(world: World) -> None:
+    world.rule("not-closed", moment="on_write", condition='status = "open"')
+    names = _write_pending(world, 3)  # x3 open, x4 closed (rejected), x5 open
+    declaration = _declaration(world, names)
+    before = DeclaredStore.at(world.store).tracked_rows()
+    with pytest.raises(SLDBRuleViolationError):
+        DeclaredStore.at(world.store).apply_includes(declaration)
+    assert DeclaredStore.at(world.store).tracked_rows() == before
+    assert all(api.edge_node(world.store, f"X:{name}") is None for name in names)
+
+
+def test_apply_includes_inside_deferring_errors_registers_all_and_collects(world: World) -> None:
+    world.rule("not-closed", moment="on_write", condition='status = "open"')
+    names = _write_pending(world, 3)
+    declaration = _declaration(world, names)
+    with deferring_errors() as findings:
+        tracked = DeclaredStore.at(world.store).apply_includes(declaration)
+    assert tracked == [f"{n}.md" for n in names]
+    tracked_names = {name for _, _, name in DeclaredStore.at(world.store).tracked_rows()}
+    assert set(names) <= tracked_names
+    assert [(f.level, f.code, f.subject) for f in findings] == [("error", "rules/not-closed", "X:x4")]
 
 
 def test_apply_includes_scales_linearly(world: World, tmp_path: Path) -> None:
