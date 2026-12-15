@@ -283,48 +283,81 @@ entera desde los documentos; quedan `change_translation`,
 `changes_ops`, `kimun_bridge`, `kimun_lock`, `mcp`, `search` y
 `where`), que cruzan varios componentes y no son de un solo dominio.
 
-### Ciclos entre componentes: lo que no se pudo separar del todo
+### Segunda vuelta: el grafo entre componentes es un DAG
 
-Los ocho paquetes nuevos comparten la capa 3 (`operaciones`) en
-`contracts/layers.toml`, con `api`: el grafo entre ellos es cíclico y
-la puerta lo cuenta (295 ciclos contados, 0 violaciones), igual que
-ya contaba los ciclos dentro del antiguo `api`. Separarlos en capas
-distintas exigiría rediseñar las dependencias, no mover archivos; no
-se inventó ningún rodeo. Lo que sí quedó verificado: los 547 módulos
-de los bricks nuevos importan solos en un proceso fresco (antes
-fallaban en tres cadenas concretas, cortadas en su arista difiriendo
-un import: `documents.payload_save` → `on_write_gate`/
-`transaction_state`, `rules.rules_on_check` → `anchors`, y
-`views.notations` → `sldb.api.where`).
+La primera vuelta dejó 13 pares de componentes que se importaban mutuamente
+(`check_layers`: 295 ciclos contados). Esta vuelta (rama
+`ember/api-split-dag`, rebasada sobre `ember/int-stack` f316c5f21, con
+`validate_document` y `extract_template_payload` en el contrato de la fachada:
+252 nombres) lo cierra con dos movimientos, sin imports dentro de funciones ni
+`TYPE_CHECKING` para esconder aristas (los 424 diferidos que quedan son
+preexistentes y la puerta los cuenta igual):
 
-Dos ajustes de contrato que el corte exigió, distintos de mover
-rutas: los ejes `semantica` y `modelos` declaraban carpetas comodín
-(`api/tags`, `api/schema`) que al anidar submódulos pasarían a
-reclamarlos dos veces; ahora declaran los archivos raíz explícitos.
-Y los hooks de apertura (`index_build`, barrido de stale) se
-registraban solo al importar la fachada: ahora los registra el
-propio `open_store` al cargarse, o un proceso que entra por un brick
-abriría stores sin barrer (lo cazó `test_live_stale_security`).
+**Juntar lo que es un solo dominio.** `documents`+`schema`+`stores`+`rules`+
+`tags` pasan a ser un componente, `sldb.stores`, con subpaquetes
+`stores.documents`, `stores.schema`, `stores.rules` y `stores.tags`. No es un
+atajo: la puerta de escritura une documents con rules (`check_on_write` en
+cada guardado, `on_check` en `stores check`), `stores build` evalúa rules y
+corre el corpus con `tags.matching`, y tags evalúa con las builtin rules de
+rules. Cortar eso exige rediseñar el hook de escritura (registrar los checks
+en el núcleo y que rules se registre al importarse), que es un cambio de
+diseño, no un movimiento de archivos; se anota acá en vez de esconderlo.
 
-### Medición de selección antes y después
+**Bajar la función al componente de abajo** en el resto de las aristas de
+vuelta, cada una en su commit:
 
-| | Antes | Después |
-|---|---|---|
-| Brick que selecciona un cambio en código de reglas | `api` (865 tests recogidos en `test/components/sldb/api`) | `rules` (43 tests en `test/components/sldb/rules`) |
-| `poly diff --since HEAD --bricks --short` tras tocar un archivo hoja de reglas | `api` | `rules` (0,5 s) |
-| Tests del brick `api` | 865 | 58 (fachada y superficie) |
+| Arista que cerraba el ciclo | Corte |
+|---|---|
+| `documents→edges` (`load_edge_index`, `model_type_of`, gate de state machine), `stores→edges` (`init_relations`, `rebuild_edges`) | `edge_reading`, `state_machine` y el clúster de relaciones builtin bajan a `sldb.stores`; `edges` los importa de ahí. |
+| `stores→edges` (validador de `store_declaration`) | La configuración del grafo de proyecto (12 módulos puros) baja a `sldb.stores.project_graph`; `edges.project_graph` reexporta sus nombres. |
+| `rules→anchors` (`rules_on_check` difería `check_doc_anchors`) | `check_doc_anchors` baja a `sldb.stores` (es un chequeo sobre el índice del store); `sldb.anchors` lo reexporta. |
+| `rules→edges.graph.analyze.backend_for` | `backend_for` baja a `sldb.stores.declared_store` (solo lee la declaración y arma el backend del paquete `store`); `edges.graph.analyze` lo reexporta. |
+| `documents→api` (`document_ast` difería `build_document_ir_json` de la fachada) | Importe directo de `sldb.stores.documents.document_ir_serialization`. |
+| `views→api` (22 imports diferidos de la fachada en notations) | Cada nombre se importa de su componente (`stores.*`, `edges.check_edges`) arriba del archivo; `where_matches` baja a `sldb.stores.where_matches` y `sldb.api.where` lo reexporta. |
+| `tags.matching→views` (`spec_element`, constantes de spec) | Vocabulario puro de spec: bajan a `sldb.stores` (`spec_element`, `spec_refs`, `spec_sync_constants`); `views` los importa de ahí. |
+| `stores→views` (`install_package` sincronizaba notaciones) | Inversión: `install_package` recibe `sync_notation_fn` inyectado; el wrapper `sldb.api.install_package` (la fachada está sobre `views`) conecta `views.notation_sync.sync_notation`. La firma pública vía `sldb.api` no cambia. |
+
+Las capas en `contracts/layers.toml` ahora declaran el orden: `stores` (3) <
+`edges` (4) < `views` (5) < `anchors` (6) < `api` (7) < transporte. Resultado:
+**0 pares mutuos entre componentes del corte y 2 ciclos contados**, los de la
+base (`models↔runtime`, `links↔store`), igual que `origin/ember/int-stack`.
+
+### Medición de selección (con el cierre transitivo)
+
+La medición de la primera vuelta contaba solo los tests del brick cambiado.
+La correcta suma el brick cambiado más todos los bricks que dependen de él
+(transitivo, sobre el grafo de `check_layers`, incluidos los bases
+`cli`/`mcp`/`resident`/`selfdoc` que los consumen), contra el total recogido
+(4229 tests, más 1923 de `test/project` que cruzan bricks y no son de ningún
+brick). Conteo por `pytest --collect-only` sobre esta rama (el error de
+colección de `test_api_mcp.py` es el extra `mcp` no instalado en el venv de
+medición; se recoge en el CI):
+
+| Cambio en | Bricks en la selección (cierre) | Tests que suma | % del total (4229) |
+|---|---|---:|---:|
+| `stores` (núcleo) | stores, edges, views, anchors, api, cli, mcp, resident, selfdoc | 1338 | 31,6 % |
+| `edges` | edges, views, anchors, api, cli, mcp, resident | 745 | 17,6 % |
+| `views` | views, anchors, api, cli, mcp, resident | 543 | 12,8 % |
+| `anchors` | anchors, api, cli, mcp, resident | 471 | 11,1 % |
+| `api` (fachada) | api, cli, mcp, resident | 407 | 9,6 % |
+| `ports` (hoja histórica, control) | casi todo el sistema | 1936 | 45,8 % |
+
+Lectura honesta: partir `api` sí selecciona menos que el monolito (un cambio
+en `edges` ya no arrastra los 471 tests del núcleo ni los de `views` aguas
+abajo... al revés: arrastra 745 contra los 865+ que arrastraba el `api`
+entero), pero el cierre transitivo manda: todo termina en los bases
+(`cli`/`mcp`/`resident` suman 347 tests y dependen de casi todo) y
+`test/project` (1923) no lo selecciona ningún brick. El beneficio real por
+componente es el de la tabla; el resto es deuda de los tests cruzados.
 
 ### Puertas de esta rama
 
-- `poly check`: verde en cada paso y al final (21 bricks).
-- `check_layers.py`: PASS (18 paquetes, 138 aristas, 0 violaciones,
-  295 ciclos contados en la misma capa).
-- `check_axes.py`: PASS (29 ejes, 1272 archivos, 0 violaciones; las
-  unidades `relaciones`, `mcp`, `anclaje`, `semantica`, `documentos`
-  y `residente` recalibraron sus contadores a mano, como pide la
-  puerta).
-- `check_identity.py`: las mismas 14 violaciones preexistentes de la
-  base (los ocho paquetes nuevos entraron en `[product]`).
-- Suite entera (`-n 4`): 4049 passed, 174 skipped, 1 xfailed y los
-  mismos 3 fallos conocidos de la base (2 de
-  `test_check_axes_anillos` y 1 de governability).
+- `poly check`: verde (13 componentes + 4 bases).
+- `check_layers.py`: PASS (14 paquetes, 81 aristas, 0 violaciones, **2 ciclos
+  contados**, los de la base).
+- `check_axes.py`: PASS (29 ejes, 1276 archivos; contadores de
+  `modelos`/`reglas`/`analisis_de_grafo`/`notacion`/`admin_del_store`/
+  `paquetes` recalibrados a lo medido).
+- `test_clean_code_rules.py` + `test_command_taxonomy.py`: 1513 passed.
+- Suite entera (`-n 4`): ver el commit de cierre de la rama (los 3 fallos
+  conocidos de la base).
