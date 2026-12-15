@@ -219,6 +219,20 @@ from sldb.stores.rules.linked_rules import linked_rules
 from sldb.stores.rules.rule_graph import rule_graph
 from sldb.stores.rules.rule_subjects import resolve_subject
 
+from sldb.store.graph.edge import Edge
+from sldb.store.graph.node import KnowledgeNode
+from sldb.store.graph.language.relation_filter import RelationFilter
+from sldb.store.graph.language.structured_query import StructuredQuery
+from sldb.store.graph.identity import SystemIdentity
+from sldb.edges.graph.execute import execute_query, query_snapshot
+from sldb.edges.graph.snapshot import snapshot_save
+from sldb.views.notations.view_error import ViewError
+from sldb.views.notations.spec_sync import sync_spec
+from sldb.stores.documents.records.extract import extract_sections
+from sldb.stores.documents.records.resolve import resolve_runtime_doc
+from sldb.anchors.record_anchor import record_anchor
+from sldb.anchors.anchor_docs import write_anchor
+
 __all__ = [
     "Corpus", "CorpusEntry", "FieldEntry", "FieldHit", "FieldProjection",
     "Hit", "IndexProjection", "field_id", "CompositionPiece", "CompositionSpec", "DocumentSegments", "FieldSegment",
@@ -258,5 +272,7 @@ __all__ = [
     "replace_text", "tag_check", "tag_folder", "tag_namespaces", "tag_tree",
     "code_facts", "undeclared_frontmatter_keys", "find_structural_noise", "document_edges", "MissingProjectTarget", "is_record_text", "memoized_project_graph", "GraphSnapshot", "snapshot_load", "graph_export_rdf", "graph_sparql", "linked_rules", "rule_graph", "resolve_subject", "payload_findings", "declared_files", "indexed_documents",
     "DocumentNode", "FileNode", "ProjectGraphExtraction",
+    "Edge", "KnowledgeNode", "RelationFilter", "StructuredQuery", "SystemIdentity", "execute_query", "query_snapshot", "snapshot_save",
+    "ViewError", "sync_spec", "extract_sections", "resolve_runtime_doc", "record_anchor", "write_anchor",
     "forget_process_caches",
     ]

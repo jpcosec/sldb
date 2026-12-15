@@ -80,6 +80,8 @@ EXPECTED_ALL = frozenset({
     "code_facts", "undeclared_frontmatter_keys", "find_structural_noise", "document_edges", "MissingProjectTarget", "is_record_text", "memoized_project_graph", "GraphSnapshot", "snapshot_load", "linked_rules", "rule_graph", "resolve_subject", "payload_findings", "declared_files", "indexed_documents",
     "DocumentNode", "FileNode", "ProjectGraphExtraction",
     "forget_process_caches",
+    "Edge", "KnowledgeNode", "RelationFilter", "StructuredQuery", "SystemIdentity", "execute_query", "query_snapshot", "snapshot_save",
+    "ViewError", "sync_spec", "extract_sections", "resolve_runtime_doc", "record_anchor", "write_anchor",
 })
 
 # Importados en la base y usables como `sldb.api.<nombre>` aunque fuera de `__all__`.
