@@ -3,6 +3,7 @@
 Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12`; it was `0.1.0` while PyPI already had `0.1.1`. Existing entries below are historical development records, not a verified registry release inventory. The product-generation label “v1” is separate from package versioning. No new package version or release is created by this documentation reconciliation.
 
 ## Unreleased
+- `refactor(polylith)`: `check_doc_anchors` y `backend_for` bajan a `sldb.stores` (el chequeo de anclas de documento es del índice del store; `backend_for` solo lee la declaración); `document_ast` importa `build_document_ir_json` de su propio componente. Ciclos contados: 17 → 9.
 - `refactor(polylith)`: la lectura de aristas (`edge_reading`, `state_machine`), el clúster de relaciones builtin y la configuración del grafo de proyecto bajan de `sldb.edges` a `sldb.stores` (son lo que la escritura y el store usan); `where_matches` baja a `sldb.stores.where_matches` y `sldb.api.where` lo reexporta. Ciclos contados: 23 → 17.
 - `refactor(polylith)`: el núcleo de operaciones `documents`+`schema`+`stores`+`rules`+`tags` se junta en el componente `sldb.stores` (subpaquetes `stores.documents`, `stores.schema`, `stores.rules`, `stores.tags`); `sldb.api` reexporta lo mismo. Ciclos contados por `check_layers`: 295 → 23.
 

@@ -185,8 +185,8 @@ def test_stores_check_reports_on_check_rules_and_doc_anchors_and_fails_only_on_e
     from sldb.core.finding import alert
 
     anchor = alert("anchors/doc_changed", "X:x2", "subject: doc:X:x1 is changed")
-    anchors_module = importlib.import_module("sldb.anchors.check_doc_anchors")
-    monkeypatch.setattr(anchors_module, "check_doc_anchors", lambda store, pythonpath=None: [anchor])
+    rules_module = importlib.import_module("sldb.stores.rules.rules_on_check")
+    monkeypatch.setattr(rules_module, "check_doc_anchors", lambda store, pythonpath=None: [anchor])
     world.rule("closed", severity="alert")
     envelope = world.envelope(capsys, "stores", "check", "--format", "json")
     assert (envelope["ok"], sorted(w["code"] for w in envelope["warnings"])) == (True, ["anchors/doc_changed", "rules/closed", "rules/closed"])

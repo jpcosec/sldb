@@ -20,7 +20,7 @@ from sldb.anchors.anchor_docs import write_anchor
 from sldb.anchors.anchor_ref import parse_anchor_ref
 from sldb.anchors.anchor_status import anchor_status
 from sldb.anchors.check_anchors import anchor_coverage, check_anchors
-from sldb.anchors.check_doc_anchors import check_doc_anchors
+from sldb.stores.check_doc_anchors import check_doc_anchors
 from sldb.anchors.record_anchor import record_anchor
 from sldb.anchors.resolve_selection import record_anchor_from_selection, resolve_selection
 from sldb.anchors.anchors_covering import anchors_covering

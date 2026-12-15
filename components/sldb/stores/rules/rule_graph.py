@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.stores.edge_reading import load_edge_index
-from sldb.edges.graph.analyze import backend_for
+from sldb.stores.declared_store import backend_for
 from sldb.stores.rules.rule_reach import needs_linked
 from sldb.stores.rules.rule_graph_type import RuleGraph
 from sldb.stores.open_store import open_store
