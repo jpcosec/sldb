@@ -6,10 +6,10 @@
  * Descartar no borra: pone `status: "descartado"` y el átomo pasa a la sección "Descartados".
  */
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { checkSelection, effectiveRange, pointOffset, segmentBody, type EffectiveRange, type TextSegment } from "../../core/atom-text";
-import { ATOM_KINDS, anchorState, nextAtomName, repairAnchor, selectionToAtomPayload } from "../../core/atoms";
-import { SaveConflictError } from "../../core/client";
-import type { Acta, AnchorState, Atom, AtomKind } from "../../core/contract";
+import { checkSelection, effectiveRange, pointOffset, segmentBody, type EffectiveRange, type TextSegment } from "@sldb/surface-core/atom-text";
+import { ATOM_KINDS, anchorState, nextAtomName, repairAnchor, selectionToAtomPayload } from "@sldb/surface-core/atoms";
+import { SaveConflictError } from "@sldb/surface-core/client";
+import type { Acta, AnchorState, Atom, AtomKind } from "@sldb/surface-core/contract";
 import { hrefFor } from "../router";
 import { useAtomStore, type AtomStore } from "./useAtomStore";
 import "./atomos-texto.css";

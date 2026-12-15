@@ -4,9 +4,9 @@
  * guarda como documento nuevo.
  */
 import { useMemo, useState } from "react";
-import type { ExtractionSegments } from "../core/contract";
-import { SaveConflictError, SldbHttpError } from "../core/client";
-import { FieldColors } from "../core/colors";
+import type { ExtractionSegments } from "@sldb/surface-core/contract";
+import { SaveConflictError, SldbHttpError } from "@sldb/surface-core/client";
+import { FieldColors } from "@sldb/surface-core/colors";
 import { useSchema, useSldb } from "../react/context";
 import { ExtractionSurface } from "../react/ExtractionSurface";
 import { navigate } from "./router";

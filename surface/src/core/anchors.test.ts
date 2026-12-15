@@ -9,9 +9,11 @@ import {
   scorePercent,
   draftFromSelection,
   findAnchorModel,
+  graphAnchorRef,
   inputForField,
   lineLabel,
   lineOf,
+  parseGraphAnchorRef,
   selectionAt,
   shortenQuote,
   slugify,
@@ -329,5 +331,24 @@ describe("aviso de duplicados (puro)", () => {
   it("puntaje a porcentaje entero", () => {
     expect(scorePercent(0.914)).toBe(91);
     expect(scorePercent(1.2)).toBe(100);
+  });
+});
+
+describe("ref de ancla sobre un elemento de grafo", () => {
+  it("arma doc#node/<id> y doc#edge/<id> con la misma forma que el ref de texto", () => {
+    expect(graphAnchorRef("docs/grafo.md", "node", "AtomDoc:a1")).toBe("docs/grafo.md#node/AtomDoc:a1");
+    expect(graphAnchorRef("docs/grafo.md", "edge", "e-1")).toBe("docs/grafo.md#edge/e-1");
+  });
+
+  it("parsea lo que arma, conservando ids con ':' o '/'", () => {
+    expect(parseGraphAnchorRef("docs/grafo.md#node/AtomDoc:a1")).toEqual({ source: "docs/grafo.md", elementKind: "node", id: "AtomDoc:a1" });
+    expect(parseGraphAnchorRef("docs/grafo.md#edge/a/b")).toEqual({ source: "docs/grafo.md", elementKind: "edge", id: "a/b" });
+  });
+
+  it("no es un ref de grafo: sección de texto, id vacío, ruta absoluta o sin fragmento", () => {
+    expect(parseGraphAnchorRef("docs/grafo.md#Una sección")).toBeNull();
+    expect(parseGraphAnchorRef("docs/grafo.md#node/")).toBeNull();
+    expect(parseGraphAnchorRef("/abs/grafo.md#node/x")).toBeNull();
+    expect(parseGraphAnchorRef("docs/grafo.md")).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { SldbClient } from "../../core/client";
-import type { Edge, GraphDocument } from "../../core/contract";
+import type { SldbClient } from "@sldb/surface-core/client";
+import type { Edge, GraphDocument } from "@sldb/surface-core/contract";
 import fixture from "../../core/__fixtures__/atoms.json";
 import { SldbProvider } from "../../react/context";
 import AtomosGrafoView from "./AtomosGrafoView";

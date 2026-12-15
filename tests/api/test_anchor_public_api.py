@@ -109,6 +109,10 @@ def test_the_tag_helpers(world):
 def test_parse_anchor_ref_gives_the_source_and_node_of_code_and_text_refs():
     assert parse_anchor_ref("code:src/m.py::Box.area") == {"kind": "code", "source": "src/m.py", "node": "Box.area"}
     assert parse_anchor_ref("docs/page.md#Alpha") == {"kind": "text", "source": "docs/page.md", "node": "Alpha"}
+    assert parse_anchor_ref("docs/page.md#node/AtomDoc:a1") == {"kind": "graph", "source": "docs/page.md", "node": "node/AtomDoc:a1"}
+    assert parse_anchor_ref("docs/page.md#edge/e-1") == {"kind": "graph", "source": "docs/page.md", "node": "edge/e-1"}
+    assert parse_anchor_ref("docs/page.md#node/") is None
+    assert parse_anchor_ref("docs/page.md#node") == {"kind": "text", "source": "docs/page.md", "node": "node"}
     assert parse_anchor_ref("docs/page.md#") == {"kind": "text", "source": "docs/page.md", "node": ""}
     assert parse_anchor_ref("not a ref") is None
     assert parse_anchor_ref("/abs/page.md#Alpha") is None

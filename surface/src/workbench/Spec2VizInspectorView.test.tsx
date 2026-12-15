@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { SldbClient } from "../core/client";
-import type { GraphDocument, NotationLink, NotationNode, ResolvedNotationView } from "../core/contract";
+import type { SldbClient } from "@sldb/surface-core/client";
+import type { GraphDocument, NotationLink, NotationNode, ResolvedNotationView } from "@sldb/surface-core/contract";
 import { layoutNotation } from "./NotationSvgCanvas";
 import { Spec2VizInspectorView } from "./Spec2VizInspectorView";
 

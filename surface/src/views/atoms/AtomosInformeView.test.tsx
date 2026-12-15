@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import fixture from "../../core/__fixtures__/atoms.json";
-import { SaveConflictError, SldbHttpError, type SldbClient } from "../../core/client";
-import type { Edge, GraphDocument, SaveResult } from "../../core/contract";
+import { SaveConflictError, SldbHttpError, type SldbClient } from "@sldb/surface-core/client";
+import type { Edge, GraphDocument, SaveResult } from "@sldb/surface-core/contract";
 import { SldbProvider } from "../../react/context";
 import AtomosInformeView from "./AtomosInformeView";
 

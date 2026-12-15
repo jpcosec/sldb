@@ -17,7 +17,7 @@
  * dentro de `ref`, que es una s-expression tipada. Ver `core/distill.ts`.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { findAnchorModel, scorePercent } from "../core/anchors";
+import { findAnchorModel, scorePercent } from "@sldb/surface-core/anchors";
 import {
   amongIds,
   classifyMatches,
@@ -28,8 +28,8 @@ import {
   type FieldMatch,
   type ModelDraft,
   type ProposedField,
-} from "../core/distill";
-import { fieldLabel, similarityNotice } from "../core/similarity";
+} from "@sldb/surface-core/distill";
+import { fieldLabel, similarityNotice } from "@sldb/surface-core/similarity";
 import { useDocuments, useSchema, useSldb } from "../react/context";
 import { hrefFor } from "./router";
 import "./distill-similarity.css";

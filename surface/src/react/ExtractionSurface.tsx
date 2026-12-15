@@ -2,8 +2,8 @@
  * Texto crudo con los atoms que SLDB extrae de él: cada field pintado con su color,
  * los tramos que no salen de ningún field ni del template quedan rayados.
  */
-import type { ExtractionSegments } from "../core/contract";
-import { FieldColors } from "../core/colors";
+import type { ExtractionSegments } from "@sldb/surface-core/contract";
+import { FieldColors } from "@sldb/surface-core/colors";
 
 type Mark = { start: number; end: number; kind: "field" | "unmatched"; path?: string; approximate?: boolean };
 

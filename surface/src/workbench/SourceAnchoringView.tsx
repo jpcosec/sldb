@@ -2,14 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Schema } from "prosemirror-model";
 import { EditorState, Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
-import type { SldbClient } from "../core/client";
+import type { SldbClient } from "@sldb/surface-core/client";
 import type {
   Edge,
   FieldRankHit,
   GraphDocument,
   SimilarityResult,
   StoredDocument,
-} from "../core/contract";
+} from "@sldb/surface-core/contract";
 import {
   classifyHits,
   DUPLICATE_DEBOUNCE_MS,
@@ -20,8 +20,8 @@ import {
   selectionAt,
   suggestSymbol,
   type AnchorSelection,
-} from "../core/anchors";
-import { similarityNotice } from "../core/similarity";
+} from "@sldb/surface-core/anchors";
+import { similarityNotice } from "@sldb/surface-core/similarity";
 import { computeCoverage } from "./anchoring-coverage";
 import "./anchoring.css";
 

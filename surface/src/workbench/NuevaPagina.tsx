@@ -5,9 +5,9 @@
  * ya creada, en su ficha.
  */
 import React, { useMemo, useState } from "react";
-import type { SchemaModel } from "../core/contract";
-import { newPageId, newPagePayload, planNewPage, type WikiCreatable } from "../core/wiki-index";
-import { SldbHttpError } from "../core/client";
+import type { SchemaModel } from "@sldb/surface-core/contract";
+import { newPageId, newPagePayload, planNewPage, type WikiCreatable } from "@sldb/surface-core/wiki-index";
+import { SldbHttpError } from "@sldb/surface-core/client";
 import { useSldb } from "../react/context";
 import { AvisoGuardado } from "./AvisoGuardado";
 import { rotulo } from "./Ficha";

@@ -5,10 +5,10 @@
  * escriben en su documento de origen.
  */
 import { useState, type ReactNode } from "react";
-import type { CompositionPiece, FieldSegment, Payload, Segment } from "../core/contract";
-import { FieldColors } from "../core/colors";
-import { layoutSegments, type InlinePiece, type LayoutUnit, type LineKind } from "../core/layout";
-import { getAt, listItemOf } from "../core/paths";
+import type { CompositionPiece, FieldSegment, Payload, Segment } from "@sldb/surface-core/contract";
+import { FieldColors } from "@sldb/surface-core/colors";
+import { layoutSegments, type InlinePiece, type LayoutUnit, type LineKind } from "@sldb/surface-core/layout";
+import { getAt, listItemOf } from "@sldb/surface-core/paths";
 import { useSldb, type SchemaIndex } from "./context";
 import type { EditorContext } from "./editors/registry";
 import { ReadonlyField } from "./editors/ReadonlyField";

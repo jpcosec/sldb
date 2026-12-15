@@ -7,8 +7,8 @@ import {
   promoteGate,
   reversibleBadge,
 } from "./model-studio-logic";
-import type { SldbClient } from "../core/client";
-import type { ModelCatalogEntry, ModelDescription } from "../core/contract";
+import type { SldbClient } from "@sldb/surface-core/client";
+import type { ModelCatalogEntry, ModelDescription } from "@sldb/surface-core/contract";
 
 const entry = (name: string): ModelCatalogEntry => ({
   name, model_ref: `app.models.${name}`, path: "app/models.py", version: 1, canonical: true, family: null, semantics: [], documents: 1,

@@ -4,7 +4,7 @@ import type {
   Edge,
   GraphDocument,
   ModelDescription,
-} from "../core/contract";
+} from "@sldb/surface-core/contract";
 
 export interface MindmapChildNode {
   key: string;

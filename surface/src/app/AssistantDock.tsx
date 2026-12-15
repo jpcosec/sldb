@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { AssistantClient, AssistantContext, AssistantEvent, AssistantStatus } from "../core/assistant";
+import type { AssistantClient, AssistantContext, AssistantEvent, AssistantStatus } from "@sldb/surface-core/assistant";
 
 export interface AssistantDockProps {
   client: AssistantClient;

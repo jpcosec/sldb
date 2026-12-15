@@ -2,15 +2,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { EditorState as CmEditorState } from "@codemirror/state";
 import { EditorView as CmEditorView } from "@codemirror/view";
 import { markdown } from "@codemirror/lang-markdown";
-import type { SldbClient } from "../core/client";
+import type { SldbClient } from "@sldb/surface-core/client";
 import type {
   AuthorityKind,
   GraphDocument,
   ModelCatalogEntry,
   ModelDescription,
   ModelValidationReport,
-} from "../core/contract";
-import { canEditModelContract } from "../core/authority";
+} from "@sldb/surface-core/contract";
+import { canEditModelContract } from "@sldb/surface-core/authority";
 import {
   AUTHORITY_OPTIONS,
   FIELD_GLYPH,

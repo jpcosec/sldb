@@ -3,7 +3,7 @@ import type {
   ModelDescription,
   ModelFieldDescriptor,
   ModelValidationReport,
-} from "../core/contract";
+} from "@sldb/surface-core/contract";
 
 /** Tipos que ofrece el formulario "+ Agregar campo". */
 export const FIELD_TYPE_OPTIONS = [

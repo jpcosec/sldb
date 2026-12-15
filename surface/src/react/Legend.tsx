@@ -3,10 +3,10 @@
  * Pasar el cursor por un field lo destaca en la página. Los opcionales ausentes se pueden agregar.
  */
 import { useState } from "react";
-import type { FieldSegment, SchemaField, Segment } from "../core/contract";
-import { FieldColors } from "../core/colors";
-import { fieldRoots, topLevelFields } from "../core/layout";
-import { rootOf } from "../core/paths";
+import type { FieldSegment, SchemaField, Segment } from "@sldb/surface-core/contract";
+import { FieldColors } from "@sldb/surface-core/colors";
+import { fieldRoots, topLevelFields } from "@sldb/surface-core/layout";
+import { rootOf } from "@sldb/surface-core/paths";
 
 interface LegendProps {
   segments: Segment[];

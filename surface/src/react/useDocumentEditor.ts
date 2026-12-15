@@ -4,9 +4,9 @@
  * Nunca escribe Markdown: manda payload con `expected` y SLDB re-renderiza.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DocumentSegments, Payload, SaveChange } from "../core/contract";
-import { SaveConflictError, SldbHttpError } from "../core/client";
-import { setAt } from "../core/paths";
+import type { DocumentSegments, Payload, SaveChange } from "@sldb/surface-core/contract";
+import { SaveConflictError, SldbHttpError } from "@sldb/surface-core/client";
+import { setAt } from "@sldb/surface-core/paths";
 import { useSldb } from "./context";
 
 export interface WriteTarget {
