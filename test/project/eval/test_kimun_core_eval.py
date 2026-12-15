@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.runtime.validation import extract_model_data, render_model_markdown
 from fixtures.kernel_eval.corpus import build_synthetic_workspace
 from fixtures.kernel_eval.models import SpecTaskDoc, WorkItemDoc

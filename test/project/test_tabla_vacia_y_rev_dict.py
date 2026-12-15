@@ -11,7 +11,7 @@ import logging
 
 from pydantic import BaseModel, Field
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.stores.documents.records.flatten import flatten_payload
 from sldb.stores.documents.records.map_fields import _field_template_line_map
 from sldb.runtime.validation import extract_model_data, render_model_markdown

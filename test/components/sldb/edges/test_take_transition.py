@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.edges.take_transition import take_transition
 from sldb.cli import main as cli_main
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBModelError, SLDBValidationError
 
 MODULE = "sldb_take_transition_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class State(StructuredNLDoc):

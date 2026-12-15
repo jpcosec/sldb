@@ -19,7 +19,7 @@ def _setup_store(root: Path) -> Path:
     store_path = root / ".sldb"
     model_py = root / "models.py"
     model_py.write_text(
-        "from pydantic import Field\nfrom sldb import StructuredNLDoc\n"
+        "from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n"
         "class MyDoc(StructuredNLDoc):\n"
         "    __template__ = '\u2e22rev\u2022title\u2e25'\n"
         "    title: str = Field(description='The title')"

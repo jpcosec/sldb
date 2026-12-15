@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from sldb import api
+import sldb.api as api
 from sldb.models.evidence_doc import EvidenceDoc
 
 MODULE = "evidence_synthetic_models"

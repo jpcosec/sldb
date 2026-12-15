@@ -10,7 +10,7 @@ def _write_models(base: Path) -> str:
     module = base / "link_models.py"
     module.write_text(
         '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

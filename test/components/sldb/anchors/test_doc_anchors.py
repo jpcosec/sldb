@@ -15,7 +15,8 @@ from pathlib import Path
 import pytest
 from pydantic import Field, ValidationError
 
-from sldb import StructuredNLDoc, api
+from sldb.models.structured_doc import StructuredNLDoc
+import sldb.api as api
 from sldb.stores.rules.rule_graph import rule_graph
 from sldb.cli import main
 from sldb.core.exceptions import SLDBModelError
@@ -29,7 +30,7 @@ from sldb.store.layout import edges_shard_path
 
 MODULE = "sldb_go07_doc_anchor_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class TaskDoc(StructuredNLDoc):
@@ -236,7 +237,7 @@ def test_the_accepted_forms_and_from_items_that_are_not_doc_anchors(world: World
 )
 def test_an_invalid_model_definition_is_refused_when_loaded(tmp_path: Path, body: str, reason: str) -> None:
     module = "sldb_go07_bad_definition"
-    (tmp_path / f"{module}.py").write_text(f"from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\nclass Bad(StructuredNLDoc):\n    {body}\n", encoding="utf-8")
+    (tmp_path / f"{module}.py").write_text(f"from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n\nclass Bad(StructuredNLDoc):\n    {body}\n", encoding="utf-8")
     try:
         with pytest.raises(SLDBModelError, match=f"Bad.*{reason}"):
             api.resolve_model_ref(f"{module}:Bad", str(tmp_path))
@@ -257,7 +258,7 @@ def test_optional_str_and_list_fields_are_valid_anchor_fields() -> None:
 
 LATE = "sldb_go07_late_anchor_models"
 LATE_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Target(StructuredNLDoc):

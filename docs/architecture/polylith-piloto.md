@@ -211,7 +211,13 @@ Notas de la medición:
 ### El bloqueo: la raíz `sldb` no puede ser namespace puro sin perder su API
 
 Queda sin cumplir un punto del Done When: **sigue existiendo
-`src/sldb/`**, reducido a `__init__.py` y `__main__.py`, y el
+`src/sldb/`**, reducido a `__init__.py` (`__main__.py` ya vive en la
+raíz de la porción namespace de la base, `bases/sldb/__main__.py`: en
+el checkout editable lo encuentra el `extend_path` de la raíz y en
+el wheel lo suma un `force-include` de `pyproject.toml`, así que
+`python -m sldb` funciona en ambos; y ningún archivo de
+`components/`, `bases/` ni `test/` hace ya `from sldb import …` —
+usa el módulo dueño o `sldb.api`, y un test lo prohíbe), y el
 `pkgutil.extend_path` del piloto sigue ahí. No es un resto sin mover:
 es la raíz del paquete, y hay una razón mecánica, verificada en
 árboles mínimos fuera del repo:
@@ -224,8 +230,10 @@ es la raíz del paquete, y hay una razón mecánica, verificada en
   finder editable de hatchling declarando la raíz como `packages`
   y los bricks como `dev-mode-dirs`: gana la raíz regular.
 - La raíz lleva los reexportes perezosos públicos
-  (`from sldb import StructuredNLDoc`, `SLDBRenderer`, …; 251 usos
-  entre tests y código) y hace funcionar `python -m sldb`. Sin
+  (`from sldb import StructuredNLDoc`, `SLDBRenderer`, …; los usos
+  internos ya migraron a las rutas canónicas, quedan los de
+  consumidores externos) y hace funcionar `python -m sldb` vía el
+  `__main__.py` de la base apuntado arriba. Sin
   `__init__.py` no hay dónde ponerlos: un namespace package no
   ejecuta código.
 - En el wheel no hay problema (una sola raíz): el `__init__.py`

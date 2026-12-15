@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from test_referrers import World as ReferenceWorld, reference_world  # noqa: F401 - fixture
 from audited import World
 
@@ -34,7 +34,7 @@ def test_edges_rebuild_does_not_open_a_tracked_symlink(reference_world: Referenc
 
 def test_the_project_graph_does_not_open_a_symlinked_note_and_names_it(reference_world: ReferenceWorld) -> None:
     audited = _escape(reference_world, "notes/d.md", SECRET_NOTE)
-    ran = audited.api("from sldb import api\nresult = [r.to_dict() for r in api.referrers(sp, 'card-a')]")
+    ran = audited.api("import sldb.api as api\nresult = [r.to_dict() for r in api.referrers(sp, 'card-a')]")
     assert not audited.outside_opened(ran) and not ran["error"]
     assert "store/path-outside-root" in ran["output"]
     assert "notes/d.md" not in [r["source"] for r in ran["result"]]
@@ -43,7 +43,7 @@ def test_the_project_graph_does_not_open_a_symlinked_note_and_names_it(reference
 def test_rewrite_references_does_not_open_nor_write_a_symlinked_mention(reference_world: ReferenceWorld) -> None:
     api.referrers(reference_world.store, "card-a")  # the graph warm, with notes/d.md a mention
     audited = _escape(reference_world, "notes/d.md", SECRET_NOTE)
-    ran = audited.api("from sldb import api\nresult = api.rewrite_references(sp, 'card-a', 'card-a2', pythonpath=py).to_dict()")
+    ran = audited.api("import sldb.api as api\nresult = api.rewrite_references(sp, 'card-a', 'card-a2', pythonpath=py).to_dict()")
     assert not audited.outside_opened(ran) and not ran["error"]
     assert audited.secret.read_text(encoding="utf-8") == SECRET_NOTE
     assert "notes/d.md" not in [c["source"] for c in ran["result"]["changed"]]

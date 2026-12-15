@@ -8,7 +8,7 @@ import pytest
 
 from audited import make_world
 
-VIEWS = """from sldb import api
+VIEWS = """import sldb.api as api
 api.add_model(sp, 'sldb.models.notation_models:ViewDoc', py)
 for name in ('board', 'other'):
     api.create_document(sp, 'ViewDoc', root / 'views' / f'{name}.md', {'id': name, 'name': name, 'title': name, 'sections': [{'key': 'memos', 'select': {'model': 'Memo'}, 'fields': ['title']}]}, name, py)
@@ -25,12 +25,12 @@ def world(tmp_path):
 
 
 def test_list_views_does_not_open_the_symlink_warns_and_lists_the_others(world):
-    ran = world.api("from sldb import api\nresult = [v['name'] for v in api.list_views(sp)]")
+    ran = world.api("import sldb.api as api\nresult = [v['name'] for v in api.list_views(sp)]")
     assert not world.outside_opened(ran) and not ran["error"]
     assert ran["result"] == ["other"] and "store/path-outside-root" in ran["output"]
 
 
 def test_running_the_symlinked_view_fails_with_its_finding(world):
-    ran = world.api("from sldb import api\nresult = api.run_view(sp, 'board')")
+    ran = world.api("import sldb.api as api\nresult = api.run_view(sp, 'board')")
     assert not world.outside_opened(ran)
     assert ran["error"].startswith("SLDBDocumentTargetError") and "store/path-outside-root" in ran["error"]

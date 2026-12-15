@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.documents.move_document import move_document
 from sldb.stores.edge_reading import model_type_of
 from sldb.ports.command_scope import command_scope
@@ -23,7 +23,7 @@ from sldb.store.edge_index.federation import federated_stores
 
 MODULE = "sldb_layered_compose_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class TaskDoc(StructuredNLDoc):

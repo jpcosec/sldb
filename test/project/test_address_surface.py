@@ -22,7 +22,7 @@ def _write_models(base: Path) -> str:
     sys.modules.pop("address_models", None)
     (base / "address_models.py").write_text(
         '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class BaseNote(StructuredNLDoc):

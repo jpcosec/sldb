@@ -13,7 +13,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from sldb import api
+import sldb.api as api
 from sldb.store.hashing import hash_payload
 from sldb.store.io import load_store_index
 from sldb.store.query import load_runtime_documents
@@ -21,7 +21,7 @@ from sldb.store.runtime_cache import payload_of
 from sldb.store.semantic_doc_tags import tags_of
 
 SPEC = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Spec(StructuredNLDoc):

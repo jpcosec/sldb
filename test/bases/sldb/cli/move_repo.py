@@ -6,11 +6,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-from sldb import api
+import sldb.api as api
 
 MODULE = "sldb_move_test_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class FileDoc(StructuredNLDoc):

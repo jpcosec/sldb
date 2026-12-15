@@ -15,7 +15,7 @@ def _write_models(base: Path) -> str:
     module = base / "cli_v2_models.py"
     module.write_text(
         '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class RoadmapDoc(StructuredNLDoc):
@@ -47,7 +47,7 @@ def _write_federated_models(base: Path) -> str:
     module = base / "federated_models.py"
     module.write_text(
         '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class RequestDoc(StructuredNLDoc):
@@ -780,7 +780,7 @@ def test_models_validate_loads_model_with_relative_imports_in_subpackage(tmp_pat
     (package / "__init__.py").write_text("from .atom import AtomDoc\n", encoding="utf-8")
     (package / "base.py").write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n\n"
         "class BaseDoc(StructuredNLDoc):\n"
         '    __template__ = "# \u2e20rev\u2022title\u2e21"\n'
         '    title: str = Field(description="Title.")\n',
@@ -843,7 +843,7 @@ def test_models_validate_resolves_deferred_annotations_with_submodel(tmp_path, c
         "from __future__ import annotations\n"
         "from typing import Literal\n"
         "from pydantic import BaseModel, Field\n"
-        "from sldb import StructuredNLDoc\n\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n\n"
         "class Rule(BaseModel):\n"
         '    kind: Literal["must", "should"] = Field(description="Kind.")\n'
         '    text: str = Field(description="Text.")\n\n\n'

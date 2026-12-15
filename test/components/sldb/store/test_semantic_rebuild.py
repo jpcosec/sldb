@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.store.io import index_db, invalidate_index_cache, load_semantic_dag, save_semantic_dag
 from sldb.store.io.shards import delete_shard
 from sldb.store.io.utils import yaml_dump, yaml_load
@@ -91,7 +91,7 @@ class TestRebuildReportDataclass:
 
 MISSING_MODULE = "sldb_sections_missing_models"
 _MISSING_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):
@@ -132,7 +132,7 @@ def test_missing_documents_log_one_summary_warning(tmp_path, monkeypatch, caplog
 
 HAND_MODULE = "sldb_semantic_hand_declared_models"
 _HAND_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Spec(StructuredNLDoc):
@@ -234,7 +234,7 @@ def _semantics_source(extra: bool) -> str:
     semantics = '{"board": ["tareas"]}' if not extra else '{"board": ["tareas"], "domain": ["x"]}'
     return (
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n\n"
         "class Memo(StructuredNLDoc):\n"
         f"    __semantics__ = {semantics}\n"
         '    __template__ = "# \u2e22rev\u2022title\u2e25\\n\\nBody.\\n"\n'

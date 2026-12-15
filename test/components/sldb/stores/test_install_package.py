@@ -24,7 +24,7 @@ from sldb.cli.main import main as cli_main
 
 MODULE = "sldb_package_test_models"
 MODELS_SOURCE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

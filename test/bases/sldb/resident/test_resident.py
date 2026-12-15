@@ -288,6 +288,7 @@ def test_lazy_package_still_exports_its_names():
     import sldb
 
     assert sldb.StructuredNLDoc.__name__ == "StructuredNLDoc"
-    from sldb import SLDBRenderer, configure  # noqa: F401
+    from sldb.core.renderer import SLDBRenderer
+    from sldb.core.renderer_engine.config import configure  # noqa: F401
     with pytest.raises(AttributeError):
         sldb.not_a_name  # noqa: B018

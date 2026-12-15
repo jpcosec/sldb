@@ -17,7 +17,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from sldb import api
+import sldb.api as api
 from sldb.cli import main as sldb_main
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.store_context import get_store_context

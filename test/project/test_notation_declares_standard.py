@@ -50,7 +50,7 @@ def test_invalid_standard_is_rejected_naming_the_notation(tmp_path, bad, capsys)
 
 
 def test_store_notation_lists_and_validates_with_its_standard(tmp_path, capsys):
-    from sldb import api
+    import sldb.api as api
 
     api.init_store(tmp_path)
     store = tmp_path / ".sldb"

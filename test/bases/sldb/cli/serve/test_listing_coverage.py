@@ -23,7 +23,7 @@ from sldb.cli.serve.http_server import build_handler
 
 MODULE = "listing_coverage_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class AtomDoc(StructuredNLDoc):

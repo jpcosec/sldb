@@ -13,7 +13,7 @@ from typing import Any
 
 from pydantic import Field
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.anchors.segments.segment_nodes import build_node
 from sldb.core.segments.instrumented_render import render_with_spans
 from sldb.core.segments.segment_tree import build_segment_tree

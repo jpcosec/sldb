@@ -13,13 +13,13 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from sldb import api
+import sldb.api as api
 from sldb.cli import main
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBStoreError
 
 MODULE = "sldb_go06_rule_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Base(StructuredNLDoc):

@@ -12,7 +12,7 @@ from typing import Any
 
 import yaml
 
-from sldb import api
+import sldb.api as api
 
 MODULE = "world_models"
 ITEM_COUNT = 24

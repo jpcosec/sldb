@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.edge_index import compose
 from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
@@ -18,7 +18,7 @@ from sldb.store.io.shards import invalidate_shard_cache
 
 MODULE = "sldb_h11_run_view_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):
@@ -131,7 +131,7 @@ def test_the_revision_is_the_same_in_the_writing_process_and_in_a_new_one(linked
     written = api.run_view(a, "local")["revision"]
     code = (
         f"import sys; sys.path.insert(0, {str(a.parent.parent)!r}); "
-        f"from sldb import api; print(api.run_view({str(a)!r}, 'local')['revision'])"
+        f"import sldb.api as api; print(api.run_view({str(a)!r}, 'local')['revision'])"
     )
     fresh = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, cwd=str(a.parent.parent))
     assert fresh.stdout.strip() == written

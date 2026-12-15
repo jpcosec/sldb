@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.runtime.validation import render_model_markdown
 from test_rules_evaluation import MODULE, World, world  # noqa: F401 - the fixture

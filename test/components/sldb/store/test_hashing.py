@@ -1,5 +1,5 @@
 from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.store.hashing import (
     hash_text,
     hash_fields,

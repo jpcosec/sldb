@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.store.io import index_db
 from sldb.store.io.shards import delete_shard, shard_exists, shard_rev
 from sldb.store.layout import edges_model_shard_path, edges_shard_path, edges_store_shard_path
 
 MODULE = "sldb_edges_test_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Table(StructuredNLDoc):

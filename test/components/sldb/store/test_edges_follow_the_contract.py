@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import sys
 
-from sldb import api
+import sldb.api as api
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_edges_contract_test_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Task(StructuredNLDoc):
@@ -28,7 +28,7 @@ class Task(StructuredNLDoc):
 
 
 _TEXT_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Pill(StructuredNLDoc):

@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.core.exceptions import SLDBDocumentTargetError
 
 MODULE = "sldb_h9_linked_view_models"
 MODELS = '''from pydantic import BaseModel, Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):
@@ -162,7 +162,7 @@ def test_load_runtime_documents_with_linked_stores_names_a_model_whose_resolver_
     a, _b = stores
     gone_module = "sldb_t85_linked_gone_models"
     (tmp_path / f"{gone_module}.py").write_text(
-        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\n'
+        'from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n\n'
         'class GoneDoc(StructuredNLDoc):\n    __template__ = "# ⸢rev•title⸥"\n    title: str = Field(description="Title.")\n',
         encoding="utf-8")
     gone_root = tmp_path / "gone"
@@ -204,7 +204,7 @@ def test_runtime_document_names_the_model_that_could_not_be_imported_instead_of_
 
     module = "sldb_t95_broken_models"
     (tmp_path / f"{module}.py").write_text(
-        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\n'
+        'from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n\n'
         'class BrokenDoc(StructuredNLDoc):\n    __template__ = "# ⸢rev•title⸥"\n    title: str = Field(description="Title.")\n',
         encoding="utf-8")
     b_store = _linked_store_with_doc(tmp_path, "B", module, "BrokenDoc", str(tmp_path))
@@ -216,7 +216,7 @@ def test_runtime_document_names_the_model_that_could_not_be_imported_instead_of_
     # cuyo entorno no trae la dependencia del modelo, raíz enlazada incluida).
     (tmp_path / f"{module}.py").write_text(
         'import modulo_que_no_existe_t95  # noqa: F401\n'
-        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\n'
+        'from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n\n'
         'class BrokenDoc(StructuredNLDoc):\n    __template__ = "# ⸢rev•title⸥"\n    title: str = Field(description="Title.")\n',
         encoding="utf-8")
     sys.modules.pop(module, None)
@@ -243,7 +243,7 @@ def test_runtime_document_names_a_sys_modules_clash_instead_of_unknown(tmp_path:
 
     module = "sldb_t95_clash_models"
     template = (
-        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\n'
+        'from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n\n'
         'class {cls}(StructuredNLDoc):\n    __template__ = "# ⸢rev•title⸥"\n    title: str = Field(description="Title.")\n'
     )
     b_root = tmp_path / "B"

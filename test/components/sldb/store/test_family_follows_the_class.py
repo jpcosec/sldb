@@ -10,14 +10,14 @@ import sys
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.cli import main
 from sldb.store.io import invalidate_index_cache, load_models_index, load_store_index
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_family_follow_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Campaign(StructuredNLDoc):

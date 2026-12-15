@@ -15,7 +15,7 @@ def _write_note_models(base) -> str:
     module = base / "docs_create_flag_models.py"
     module.write_text(
         '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

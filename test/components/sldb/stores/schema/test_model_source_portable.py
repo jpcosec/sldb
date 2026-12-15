@@ -18,7 +18,7 @@ from sldb.store.io import invalidate_index_cache, load_store_index, save_store_i
 
 MODULE = "sldb_portable_source_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

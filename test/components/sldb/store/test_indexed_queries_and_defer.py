@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.build_store import build_store
 from sldb.stores.store_declaration import StoreDeclaration, save_declaration
 from sldb.core.exceptions import SLDBRuleViolationError
@@ -18,7 +18,7 @@ def _setup_models(tmp_path: Path) -> str:
     mod_name = "sldb_consultas_test_models"
     sys.modules.pop(mod_name, None)
     (tmp_path / f"{mod_name}.py").write_text(
-        "from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n"
+        "from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class BaseTask(StructuredNLDoc):\n"
         "    __template__ = '---\\nid: ⸢rev•id⸥\\nstatus: ⸢rev•status⸥\\n---\\n\\n# ⸢rev•title⸥'\n"
         "    id: str = Field(description='Id.')\n"

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.edges.graph import graph_central, graph_components, graph_cycles, graph_isolated, graph_order, graph_path, graph_paths, graph_similar
 from sldb.cli import main as cli_main
 from sldb.cli.serve.graph_routes import path_payload
@@ -19,7 +19,7 @@ from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
 MODULE = "sldb_analysis_test_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Spec(StructuredNLDoc):

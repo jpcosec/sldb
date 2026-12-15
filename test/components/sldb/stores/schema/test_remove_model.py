@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.cli import main as cli_main
 from sldb.core.exceptions import SLDBModelError
 from sldb.store import built_cache, documents_hash
@@ -32,7 +32,7 @@ from sldb.store.runtime_cache import invalidate_runtime_cache
 MODULE = "sldb_remove_model_test_models"
 CACHE_KINDS = ("sections", "semantic", "edges", "edges_model", "edges_store", "semantic_dag")
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class KeptDoc(StructuredNLDoc):

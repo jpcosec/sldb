@@ -54,7 +54,7 @@ def test_the_server_lists_exactly_the_24_catalog_primitives(prim_store: Path) ->
 def test_code_mode_recipe_of_the_catalog_runs_on_the_synthetic_store(prim_store: Path) -> None:
     from fastmcp import Client
 
-    from sldb import api
+    import sldb.api as api
     from sldb.mcp.primitives.server import build_server
 
     code = (

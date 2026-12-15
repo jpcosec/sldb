@@ -20,7 +20,7 @@ from sldb.api import WherePredicateError
 
 MODULE = "sldb_select_test_models"
 MODELS_SOURCE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class BaseDoc(StructuredNLDoc):
@@ -165,7 +165,7 @@ def test_glob_and_find_choose_through_the_selection_and_keep_their_addresses(sto
 
 
 INDEXED_SOURCE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class MemoDoc(StructuredNLDoc):

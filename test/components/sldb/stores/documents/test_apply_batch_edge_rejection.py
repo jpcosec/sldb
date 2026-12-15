@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.documents.batch_edges import EdgeRejection
 from sldb.store.io import index_documents
 
 MODULE = "edge_rejection_models_t114"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Stage(StructuredNLDoc):

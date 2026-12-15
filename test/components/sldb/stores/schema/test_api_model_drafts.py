@@ -68,7 +68,7 @@ def test_locate_model_source_points_at_the_defining_file(api_store, tmp_path):
 INHERITED_MODULE = "sldb_api_inherited_models"
 
 INHERITED_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Party(StructuredNLDoc):

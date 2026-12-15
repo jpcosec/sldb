@@ -8,12 +8,12 @@ import sys
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_doc_invalid_check_models"
 _MODELS = '''from pydantic import Field, field_validator
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Memo(StructuredNLDoc):

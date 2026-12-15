@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.documents import transaction_ops
 from sldb.cli import main as cli_main
 from sldb.cli.serve.http_server import build_handler
@@ -408,7 +408,7 @@ def _build_gadget_store(tmp_path: Path) -> tuple[Path, str]:
     module = tmp_path / "kb_gadget.py"
     module.write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class Gadget(StructuredNLDoc):\n"
         '    __template__ = "# \u2e22rev\u2022title\u2e25"\n'
         '    title: str = Field(description="Title.")\n',
@@ -466,7 +466,7 @@ def _build_graphdoc_store(tmp_path: Path) -> tuple[Path, str]:
     module.write_text(
         "from enum import StrEnum\n"
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class Level(StrEnum):\n"
         '    LOW = "low"\n'
         '    HIGH = "high"\n\n'
@@ -484,7 +484,7 @@ def _build_graphdoc_store(tmp_path: Path) -> tuple[Path, str]:
     plain = tmp_path / "kb_plaindoc.py"
     plain.write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class PlainBook(StructuredNLDoc):\n"
         '    title: str = Field(description="Title.")\n',
         encoding="utf-8",
@@ -811,7 +811,7 @@ def _build_relpkg_store(tmp_path: Path) -> tuple[Path, str]:
     (pkg / "__init__.py").write_text("", encoding="utf-8")
     (pkg / "sibling.py").write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class RelBase(StructuredNLDoc):\n"
         '    __template__ = "# \u2e22rev\u2022title\u2e25"\n'
         '    title: str = Field(description="Title.")\n',
@@ -1104,7 +1104,7 @@ def test_find_flags_and_param_validation(tmp_path: Path) -> None:
 
 
 _BROKEN_MODEL = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class BrokenDoc(StructuredNLDoc):
@@ -1354,7 +1354,7 @@ def _build_broken_model_store(tmp_path: Path) -> tuple[Path, str]:
 
     (tmp_path / "kb_ok.py").write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class OkDoc(StructuredNLDoc):\n"
         '    __template__ = "# \u2e22rev\u2022title\u2e25"\n'
         '    title: str = Field(description="Title.")\n',
@@ -1362,7 +1362,7 @@ def _build_broken_model_store(tmp_path: Path) -> tuple[Path, str]:
     )
     (tmp_path / "kb_broken.py").write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class BrokenDoc(StructuredNLDoc):\n"
         '    __template__ = "# \u2e22rev\u2022title\u2e25"\n'
         '    title: str = Field(description="Title.")\n',

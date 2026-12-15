@@ -2,7 +2,7 @@
 so the server process imports it from there."""
 
 from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Stage(StructuredNLDoc):

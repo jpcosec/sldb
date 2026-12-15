@@ -4,7 +4,8 @@ import sys
 from pathlib import Path
 from pydantic import Field
 
-from sldb import StructuredNLDoc, api
+from sldb.models.structured_doc import StructuredNLDoc
+import sldb.api as api
 from sldb.anchors.segments import (
     CompositionPiece,
     FieldRefResolver,

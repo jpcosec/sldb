@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.graph.language.predicate_parser import parse_predicate
 from sldb.store.graph.language.predicate_view import graph_view
@@ -18,7 +18,7 @@ from sldb.store.exceptions import WherePredicateError
 
 MODULE = "sldb_semantic_tag_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class BaseConcept(StructuredNLDoc):

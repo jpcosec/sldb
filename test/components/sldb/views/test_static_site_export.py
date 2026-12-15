@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 
 MODULE = "sldb_static_export_models_t195"
 MODELS = '''from pydantic import BaseModel, Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Beta(StructuredNLDoc):

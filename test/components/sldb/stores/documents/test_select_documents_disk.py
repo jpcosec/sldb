@@ -69,7 +69,7 @@ def test_another_format_is_a_miss(store: Path) -> None:
 
 
 def test_a_view_gives_the_same_result_and_revision_with_and_without_the_file(world) -> None:  # noqa: F811
-    from sldb import api
+    import sldb.api as api
 
     first = api.run_view(world.store, "tablero")
     rows_dir = world.store.parent / ".sldb_cache" / "document_rows"
