@@ -2654,7 +2654,6 @@ include:
   paths:
   - desk/tasks/task-se-borra-src-sldb-y-el-parche-pkgutil-cuando-deskops-specir-y-graph-ui-importan-structurednldoc-desd.md
   - desk/tasks/task-el-indice-compuesto-deja-de-ser-un-json-suelto-en-sldb-cache-vive-en-el-indice-sqlite-o-se-compone-e.md
-  - desk/tasks/task-apply-includes-registra-los-documentos-de-una-declaracion-en-un-lote-una-pasada-de-reglas-on-write-y.md
 graph_backend: networkx
 policy: {}
 seeds:
