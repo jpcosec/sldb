@@ -2658,6 +2658,7 @@ include:
   - desk/tasks/task-sldb-serve-ofrece-proponer-aplicar-y-deshacer-por-http-con-un-veredicto-comun-admite-cors-declarado.md
   - desk/tasks/task-api-se-parte-en-componentes-por-dominio-y-queda-como-fachada-que-reexporta.md
   - desk/tasks/task-sldb-api-suma-validate-document-y-extract-template-payload-para-deskops.md
+  - desk/tasks/task-la-raiz-sldb-deja-de-reexportar-sldb-no-usa-from-sldb-import-y-python-m-sldb-vive-en-una-base-para-b.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-sldb-anchors-check-usa-7-a-8-gb-de-memoria-y-corre-mas-de-una-hora-en-un-store-de-1-6-gb.md
