@@ -8,7 +8,7 @@ from sldb.selfdoc.docstring_metadata import parse_docstring
 from sldb.selfdoc.python_source_graph import source_snapshot
 from sldb.selfdoc.python_source_scan import scan_source_facts
 
-REPO_SRC = Path(__file__).resolve().parents[2] / "src"
+REPO_SRC = Path(__file__).resolve().parents[2] / "bases"
 
 
 def _effective(root: Path) -> dict[str, list[tuple[str, str]]]:
