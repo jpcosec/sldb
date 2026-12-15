@@ -1,8 +1,9 @@
 """Contrato de la fachada `sldb.api` al partirla en componentes por dominio.
 
 El conjunto de nombres de `__all__` es el de la base `origin/ember/int-stack`
-(ce6bd3fff): ningún consumidor cambia su import aunque los módulos internos
-pasen de `sldb.api.<dominio>.*` a `sldb.<dominio>.*`.
+(f316c5f21, con `validate_document` y `extract_template_payload`): ningún
+consumidor cambia su import aunque los módulos internos pasen de
+`sldb.api.<dominio>.*` a `sldb.<dominio>.*`.
 """
 
 from __future__ import annotations
@@ -44,7 +45,7 @@ EXPECTED_ALL = frozenset({
     "edge_node", "edge_nodes_of_type", "edges_blocked", "edges_from",
     "edges_holding", "edges_to", "edit_model_metadata", "edit_model_template",
     "ensure_list", "evaluate_projection_view", "events", "export_static_site",
-    "extract_document_payload", "extract_payload", "field_id", "field_node_id",
+    "extract_document_payload", "extract_payload", "extract_template_payload", "field_id", "field_node_id",
     "file_node_id", "forward_to_resident", "frontmatter_mapping",
     "get_store_context", "has_rules", "index_generation", "indexed_entries",
     "indexed_model_bases", "indexed_payload", "indexed_payloads",
@@ -73,7 +74,7 @@ EXPECTED_ALL = frozenset({
     "tag_reach", "tag_tree", "take_transition", "template_anchors",
     "track_document_file", "tracked_documents", "transaction",
     "transition_findings", "undo_batches", "unlink_store", "unprepare_store",
-    "unresolved_references", "update_store_indexes", "validate_model_draft",
+    "unresolved_references", "update_store_indexes", "validate_document", "validate_model_draft",
     "MovePathReport", "federated_stores", "project_graph", "prune_missing_includes", "referrers", "refuse_unknown_family", "resolve_indexed_document", "run_view", "split_markdown_nodes", "untrack_document", "where_matches",
 })
 

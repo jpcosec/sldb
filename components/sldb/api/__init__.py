@@ -16,32 +16,6 @@ from sldb.anchors.resolve_pointers import anchors_resolve, payload_tags, tag_rea
 from sldb.anchors.anchor_ref import parse_anchor_ref
 from sldb.anchors.resolve_selection import record_anchor_from_selection, resolve_selection
 from sldb.models.code_ref import parse_code_ref
-from sldb.api.documents.apply_batch import apply_batch, plan_batch
-from sldb.api.documents.batch_edges import EdgeRejection
-from sldb.api.documents.undo_batches import undo_batches
-from sldb.api.documents.nothing_to_undo import NothingToUndo
-from sldb.api.documents.undo_report import UndoReport
-from sldb.api.documents.batch_report import BatchReport
-from sldb.api.documents.create_document import create_document
-from sldb.api.documents.delete_document import delete_document
-from sldb.api.documents.move_path import move_path
-from sldb.api.documents.move_path_report import MovePathReport
-from sldb.api.documents.transaction import RollbackError, Transaction, transaction
-from sldb.api.documents import document_ast, build_document_ir_json, leaf_paths, runtime_document, extract_document_payload, render_document_markdown, render_model_template, render_model_with_roundtrip
-from sldb.api.documents.runtime_documents import InvalidDocument, RuntimeDocuments, UnresolvedModel, load_runtime_documents
-from sldb.api.documents.select_documents import select_documents
-from sldb.api.documents.selector import Selector
-from sldb.api.documents.document_reference import DocumentReference
-from sldb.api.documents.document_serialization import serialize_document
-from sldb.api.documents.extract_payload import extract_payload
-from sldb.api.documents.extract_template_payload import extract_template_payload
-from sldb.api.documents.validate_document import validate_document
-from sldb.api.documents.payload_path_reading import deep_get, ensure_list
-from sldb.api.documents.payload_path_writing import deep_delete, deep_set
-from sldb.api.documents.payload_save import save_document_payload
-from sldb.api.documents.replace_text import replace_text
-from sldb.api.documents.track_document_file import track_document_file
-from sldb.api.documents.untrack_document import untrack_document
 from sldb.documents.apply_batch import apply_batch, plan_batch
 from sldb.documents.batch_edges import EdgeRejection
 from sldb.documents.undo_batches import undo_batches
@@ -60,6 +34,8 @@ from sldb.documents.selector import Selector
 from sldb.documents.document_reference import DocumentReference
 from sldb.documents.document_serialization import serialize_document
 from sldb.documents.extract_payload import extract_payload
+from sldb.documents.extract_template_payload import extract_template_payload
+from sldb.documents.validate_document import validate_document
 from sldb.documents.payload_path_reading import deep_get, ensure_list
 from sldb.documents.payload_path_writing import deep_delete, deep_set
 from sldb.documents.payload_save import save_document_payload
