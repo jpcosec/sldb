@@ -233,6 +233,58 @@ from sldb.stores.documents.records.resolve import resolve_runtime_doc
 from sldb.anchors.record_anchor import record_anchor
 from sldb.anchors.anchor_docs import write_anchor
 
+from sldb.models.notation.diagram_specs.activity.activity_diagram import ActivityDiagram
+from sldb.models.notation.diagram_specs.loader.any_diagram import AnyDiagram
+from sldb.models.notation.diagram_specs.base.base_diagram import BaseDiagram
+from sldb.models.notation.diagram_specs.class_diagram.class_diagram import ClassDiagram
+from sldb.models.notation.diagram_specs.component.component_diagram import ComponentDiagram
+from sldb.models.notation.diagram_specs.deployment.deployment_diagram import DeploymentDiagram
+from sldb.models.notation.diagram_specs.catalog.diagram_store_envelope import DiagramStoreEnvelope
+from sldb.models.notation.diagram_specs.reflection.enforcement_artifact import EnforcementArtifact
+from sldb.models.notation.diagram_specs.reflection.enforcement_fact import EnforcementFact
+from sldb.models.notation.diagram_specs.matrix.matrix_diagram import MatrixDiagram
+from sldb.models.notation.diagram_specs.reflection.reflection_diagram import ReflectionDiagram
+from sldb.models.notation.diagram_specs.sequence.sequence_diagram import SequenceDiagram
+from sldb.models.notation.diagram_specs.state.state_diagram import StateDiagram
+from sldb.notations.diagram_type import DiagramType
+from sldb.notations.errors.ambiguous_path_error import AmbiguousPathError
+from sldb.notations.errors.invalid_color_error import InvalidColorError
+from sldb.notations.errors.notation_error import NotationError
+from sldb.notations.errors.unknown_icon_error import UnknownIconError
+from sldb.notations.errors.unknown_kind_error import UnknownKindError
+from sldb.notations.errors.unknown_notation_error import UnknownNotationError
+from sldb.notations.errors.unknown_reference_error import UnknownReferenceError
+from sldb.notations.errors.unknown_shape_error import UnknownShapeError
+from sldb.notations.errors.validation_error import ValidationError as NotationValidationError
+from sldb.notations.notation_constants import SHAPES as NOTATION_SHAPES
+from sldb.notations.notation_spec import NotationSpec
+from sldb.notations.palette_spec import PaletteSpec
+from sldb.notations.palette_checks import check_palette
+from sldb.notations.wcag_contrast import contrast as wcag_contrast
+from sldb.notations.notation_files import load_notation
+from sldb.notations.palette_files import load_palette
+from sldb.notations.notation_palette import notation_palette
+from sldb.notations.color_resolution import resolve_color
+from sldb.notations.styling import resolve_style
+from sldb.views.notations.graph_filter import GraphFilter
+from sldb.views.notations.spec_header import SpecHeader
+from sldb.views.notations.spec_sync import SpecSync
+from sldb.views.notations.spec_catalog import catalog_entries
+from sldb.views.notations.component_spec_graph import component_spec_from_graph
+from sldb.views.notations.spec_models import load_spec, validate_spec
+from sldb.views.notations.projection_constants import node_id as projection_node_id
+from sldb.views.notations.spec_catalog_sync import sync_catalog
+from sldb.views.notations.notation_payloads import notation_payload, palette_payload, relation_type_payload
+from sldb.views.notations.glyph_payload import glyph_payload
+from sldb.views.notations.link_payload import link_payload
+from sldb.views.notations.catalog_paths import resolve_catalog_path
+from sldb.views.notations.sync_constants import MODEL_REFS as NOTATION_MODEL_REFS
+from sldb.views.notations.sync_constants import NOTATIONS_DIR, PALETTES_DIR, RELATION_TYPES_DIR
+from sldb.stores.spec_refs import find_store as find_spec_store
+from sldb.stores.packages.discovery import discover_packages, normalize_plugin
+from sldb.edges.graph.analyze import graph_path
+from sldb.anchors.check_anchors import check_anchors
+
 __all__ = [
     "Corpus", "CorpusEntry", "FieldEntry", "FieldHit", "FieldProjection",
     "Hit", "IndexProjection", "field_id", "CompositionPiece", "CompositionSpec", "DocumentSegments", "FieldSegment",
@@ -274,5 +326,6 @@ __all__ = [
     "DocumentNode", "FileNode", "ProjectGraphExtraction",
     "Edge", "KnowledgeNode", "RelationFilter", "StructuredQuery", "SystemIdentity", "execute_query", "query_snapshot", "snapshot_save",
     "ViewError", "sync_spec", "extract_sections", "resolve_runtime_doc", "record_anchor", "write_anchor",
+    "ActivityDiagram", "AnyDiagram", "BaseDiagram", "ClassDiagram", "ComponentDiagram", "DeploymentDiagram", "DiagramStoreEnvelope", "EnforcementArtifact", "EnforcementFact", "MatrixDiagram", "ReflectionDiagram", "SequenceDiagram", "StateDiagram", "DiagramType", "AmbiguousPathError", "InvalidColorError", "NotationError", "UnknownIconError", "UnknownKindError", "UnknownNotationError", "UnknownReferenceError", "UnknownShapeError", "NotationValidationError", "NotationSpec", "PaletteSpec", "GraphFilter", "SpecHeader", "SpecSync", "NOTATION_SHAPES", "NOTATION_MODEL_REFS", "NOTATIONS_DIR", "PALETTES_DIR", "RELATION_TYPES_DIR", "check_palette", "wcag_contrast", "load_notation", "load_palette", "notation_palette", "resolve_color", "resolve_style", "catalog_entries", "component_spec_from_graph", "load_spec", "validate_spec", "projection_node_id", "sync_catalog", "notation_payload", "palette_payload", "relation_type_payload", "glyph_payload", "link_payload", "resolve_catalog_path", "find_spec_store", "discover_packages", "normalize_plugin", "graph_path", "check_anchors",
     "forget_process_caches",
     ]
