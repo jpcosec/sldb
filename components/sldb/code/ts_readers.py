@@ -4,7 +4,7 @@ A declaration is a `function`, a `const`/`let`/`var` whose value is a function (
 first argument of a wrapping call, `memo(...)`, `forwardRef(...)`), or, in `.ts`/`.tsx`, a `type`
 or an `interface`; exported or not. Reexports (`export { X } from ...`) declare nothing; an unnamed
 `export default` takes the module's last segment as its name. Kinds: `hook` (`use` + capital),
-`component` (capital and a JSX node anywhere in it), `type`, else `function`.
+`component` (capital and a JSX node or `html` template anywhere in it), `type`, else `function`.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import re
 from typing import Any
 
 from sldb.code.readers import field_text, py_norm, text
+from sldb.code.ts_htm import is_htm_call
 
 _FUNCTIONS = {"arrow_function", "function_expression", "function", "function_declaration", "generator_function_declaration", "generator_function"}
 _TYPES = {"type_alias_declaration", "interface_declaration"}
@@ -44,19 +45,20 @@ def declarations(stmt: Any, default_name: str, typed: bool, src: bytes) -> list[
     return [(field_text(inner, src, "name") or default_name, inner, fn)] if fn is not None else []
 
 
-def kind_of(name: str, node: Any, fn: Any) -> str:
+def kind_of(name: str, node: Any, fn: Any, src: bytes) -> str:
     if fn is None:
         return "type"
     if _HOOK.match(name):
         return "hook"
-    return "component" if name[:1].isupper() and has_jsx(node) else "function"
+    return "component" if name[:1].isupper() and has_jsx(node, src) else "function"
 
 
-def has_jsx(node: Any) -> bool:
+def has_jsx(node: Any, src: bytes) -> bool:
+    """Whether `node` holds JSX or an `html` tagged template (htm), which reads as JSX (`ts_htm`)."""
     stack = [node]
     while stack:
         n = stack.pop()
-        if n.type in _JSX:
+        if n.type in _JSX or is_htm_call(n, src):
             return True
         stack.extend(n.named_children)
     return False

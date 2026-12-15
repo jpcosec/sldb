@@ -1,22 +1,7 @@
-"""The JSX attributes of a component that bind an event to a handler, without knowing any framework:
-an attribute whose name is `on` followed by an uppercase letter (`onClick`, not `only`) and whose
-value is `{identifier}` (`onClick={handleSave}` gives `handleSave`), `{call(...)}` or a function whose
-body is a call (`{() => save(x)}`, `{() => { save(x); }}`), which give the called expression (`save`). Anything else (a member
-expression, a string, a spread) is not a handler. `element` is the tag's name as written
-(`button`, `Button`, `Form.Item`). A call's handler is named as `ts_callee` names it; a
-non-canonical one is listed but gets no `calls` relation (`lang_ts`). Each handler also carries
-`calls`: the callees (named as `ts_callee` names them) of every call inside its inline function's
-body, in source order, so each handler names the calls that are its own; for `{identifier}` and
-`{call(...)}` it is `[handler]`. And `attributes`: the string-literal values (`"x"` or `{'x'}`, escapes as written) of the same
-element's `data-testid`, `aria-label`, `role`, `name`, `type`, `id` or `title` attributes;
-a non-literal or valueless attribute is omitted.
-
-Router facts ride on the containing fact (`jsx_routes_links`): each element named `Route` gives
-`{path, component, line}` — `path` the string-literal value of its `path` attribute (`None` when
-absent, as in an index route, or not a literal) and `component` the name of the element of its
-`element` attribute (`{<Home />}` gives `Home`, `{Home}` gives `Home`; anything else `None`) —
-and each `Link`/`NavLink` gives `{element, to, line}` with `to` likewise the literal value of
-its `to` attribute or `None`. The names are read as written, with no import resolved.
+"""JSX handlers: an `onX` attribute whose value is `{identifier}`, `{call(...)}` or an inline
+function gives `handler` (first call) and `calls` (every callee of the body, `ts_callee`);
+anything else is no handler. Each carries its element's literal `attributes` (`data-testid`,
+`aria-label`, `role`, `name`, `type`, `id`, `title`). An `html` template (`ts_htm`) gives the same.
 """
 
 from __future__ import annotations
@@ -25,6 +10,7 @@ from typing import Any
 
 from sldb.code.readers import field_text, first_statement, text
 from sldb.code.ts_calls import body_nodes, callee
+from sldb.code.ts_htm import htm_elements
 
 _FUNCTIONS = {"arrow_function", "function_expression", "function"}
 _STATIC = {"data-testid", "aria-label", "role", "name", "type", "id", "title"}
@@ -34,12 +20,34 @@ def jsx_handlers(nodes: list[Any], src: bytes) -> list[dict[str, Any]]:
     """`{element, attribute, handler, calls, attributes}` of each handler attribute among `nodes`, in source order."""
     out = []
     for n in nodes:
-        name = text(n.named_children[0], src) if n.type == "jsx_attribute" else ""
-        found = _handler(n.named_children[-1], src) if _is_event(name) and n.named_child_count == 2 else None
-        if found is not None:
-            handler, calls = found
-            out.append({"element": field_text(n.parent, src, "name"), "attribute": name, "handler": handler, "calls": calls,
-                        "attributes": _attributes(n.parent, src)})
+        out.extend(_handlers_of(n, src))
+    return out
+
+
+def _handlers_of(node: Any, src: bytes) -> list[dict[str, Any]]:
+    """The handlers of one node: an `html` template's elements, or a single JSX handler attribute."""
+    if node.type == "call_expression":
+        return _htm_handlers(node, src)
+    name = text(node.named_children[0], src) if node.type == "jsx_attribute" else ""
+    value = node.named_children[-1] if _is_event(name) and node.named_child_count == 2 else None
+    expr = first_statement(value) if value is not None and value.type == "jsx_expression" else None
+    found = _handler_of(expr, src) if expr is not None else None
+    if found is None: return []
+    handler, calls = found
+    return [{"element": field_text(node.parent, src, "name"), "attribute": name, "handler": handler, "calls": calls,
+             "attributes": _attributes(node.parent, src)}]
+
+
+def _htm_handlers(call: Any, src: bytes) -> list[dict[str, Any]]:
+    """The handlers of an `html` template's elements, like their JSX equivalents'."""
+    out = []
+    for element in htm_elements(call, src):
+        for name, value in element["attrs"]:
+            found = _handler_of(value[1], src) if value[0] == "expr" and _is_event(name) else None
+            if found is not None:
+                handler, calls = found
+                out.append({"element": element["name"], "attribute": name, "handler": handler, "calls": calls,
+                            "attributes": {n: v[1] for n, v in element["attrs"] if v[0] == "lit" and n in _STATIC}})
     return out
 
 
@@ -68,12 +76,8 @@ def _is_event(name: str) -> bool:
     return name.startswith("on") and name[2:3].isupper()
 
 
-def _handler(value: Any, src: bytes) -> tuple[str, list[str]] | None:
-    """`(handler, calls)`: `calls` is every callee of the inline function's body, or `[handler]`.
-
-    `handler` is as before: the first call of the body (or the identifier / direct call).
-    """
-    expr = first_statement(value) if value.type == "jsx_expression" else None
+def _handler_of(expr: Any, src: bytes) -> tuple[str, list[str]] | None:
+    """`(handler, calls)` of an unwrapped expression: an inline function's calls, or `[handler]`."""
     if expr is not None and expr.type in _FUNCTIONS:
         return _function_handler(expr, src)
     return _direct_handler(expr, src) if expr is not None else None

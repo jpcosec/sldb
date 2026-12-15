@@ -521,6 +521,8 @@ paths = [
   "code/ts_callee.py",
   "code/ts_calls.py",
   "code/ts_fingerprints.py",
+  "code/ts_htm.py",
+  "code/ts_htm_attrs.py",
   "code/ts_jsx.py",
   "code/ts_routes.py",
   "code/ts_loose.py",
