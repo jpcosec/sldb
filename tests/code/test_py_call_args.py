@@ -21,7 +21,7 @@ def _facts(tmp_path: Path, source: str) -> dict[str, dict]:
 
 
 def test_add_parser_carries_the_command_name_and_its_help():
-    facts = scan_file("src/sldb/cli/parsers/graph_project.py", ROOT)
+    facts = scan_file("bases/sldb/cli/parsers/graph_project.py", ROOT)
     calls = [c for f in facts for c in f["attrs"].get("calls", []) if c["name"] == "inner.add_parser"]
     nodes = next(c for c in calls if c["args"] and c["args"][0]["value"] == "nodes")
     assert nodes["args"][0] == {"text": "'nodes'", "value": "nodes"}

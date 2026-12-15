@@ -33,12 +33,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "sldb"
+#: Piloto Polylith: un paquete del producto puede vivir en cualquiera de las tres raíces.
+ROOTS = [SRC, ROOT / "components" / "sldb", ROOT / "bases" / "sldb"]
 CONTRACT = ROOT / "contracts" / "identity.toml"
 
 #: Directorios y archivos de primer nivel que no se clasifican: son del entorno,
 #: no del sistema.
 EXEMPT = {
-    "src", "tests", "docs", "tools", "scripts", "build", "dist", "uv.lock",
+    "src", "components", "bases", "workspace.toml", "tests", "docs", "tools", "scripts", "build", "dist", "uv.lock",
     "pyproject.toml", "README.md", "CHANGELOG.md", "LICENSE", "standards.md",
     "propuesta",
     "AGENTS.md",  # AGENTS.md: guía de procedimientos para agentes (merge de .sldb); no es parte del sistema.
@@ -131,7 +133,9 @@ def main() -> int:
     owned = [d for d in self_app["directories"] if not d.startswith(".")]
     paths = {d: re.compile(rf"['\"]{re.escape(d)}/") for d in owned}
     for pkg in product:
-        for path in sorted((SRC / pkg).rglob("*.py")):
+        pkg_paths = [p for root in ROOTS if (root / pkg).is_dir()
+                     for p in sorted((root / pkg).rglob("*.py"))]
+        for path in pkg_paths:
             code = executable_source(path)
             known_debt = {d["at"].split("#")[0] for d in contract.get("boundary_debt", [])}
             if str(path.relative_to(ROOT)) in known_debt:
@@ -166,8 +170,8 @@ def main() -> int:
     # Un paquete sin grupo no se puede juzgar, así que agregar uno obliga a
     # decidir de qué lado de la frontera queda.
     classified = set(product) | set(self_app["packages"]) | set(mixed)
-    for pkg in sorted(p.name for p in SRC.iterdir()
-                      if p.is_dir() and not p.name.startswith("__")):
+    for pkg in sorted({p.name for root in ROOTS for p in root.iterdir()
+                       if p.is_dir() and not p.name.startswith("__")}):
         if pkg not in classified and pkg not in {"examples", "assets", "templates", "links"}:
             problems.append(f"paquete sin grupo en el contrato: {pkg}")
 

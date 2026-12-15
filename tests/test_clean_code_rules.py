@@ -3,15 +3,19 @@ import os
 import pytest
 from pathlib import Path
 
-SRC_DIR = Path(__file__).parent.parent / "src"
+ROOT = Path(__file__).parent.parent
+# Piloto Polylith: `sldb` vive en src/, components/ y bases/; las reglas siguen
+# aplicando al paquete entero, dondequiera que viva cada archivo.
+SRC_DIRS = [ROOT / "src", ROOT / "components", ROOT / "bases"]
 
 def get_python_files():
-    for root, _, files in os.walk(SRC_DIR):
-        for file in files:
-            if file.endswith(".py"):
-                yield Path(root) / file
+    for src_dir in SRC_DIRS:
+        for root, _, files in os.walk(src_dir):
+            for file in files:
+                if file.endswith(".py"):
+                    yield Path(root) / file
 
-@pytest.mark.parametrize("filepath", get_python_files(), ids=lambda p: p.relative_to(SRC_DIR).as_posix())
+@pytest.mark.parametrize("filepath", get_python_files(), ids=lambda p: p.relative_to(ROOT).as_posix())
 def test_clean_code_rules(filepath: Path):
     with open(filepath, "r", encoding="utf-8") as f:
         source = f.read()
