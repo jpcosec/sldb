@@ -65,9 +65,13 @@ def track(root: Path, pythonpath: str, name: str, rel: str, target: str, files: 
 
 
 def snapshot(root: Path) -> dict[str, bytes]:
-    """Every file under `root` but `.git` and the cache, by relative path."""
+    """Every file under `root` but `.git`, the cache and the derived SQLite index, by relative
+    path. The index files are left out: their bytes move with the WAL checkpoint whenever a
+    connection closes (the bounded connection cache), though their logical content does not."""
     skip = (".git", ".sldb_cache")
-    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file() and not any(s in p.relative_to(root).parts for s in skip)}
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*")
+            if p.is_file() and not p.name.startswith("index.sqlite")
+            and not any(s in p.relative_to(root).parts for s in skip)}
 
 
 def field(root: Path, pythonpath: str, name: str) -> dict:

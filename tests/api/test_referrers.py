@@ -94,7 +94,10 @@ class World:
         return (self.root / relative).read_text(encoding="utf-8")
 
     def digests(self) -> dict[str, str]:
-        files = sorted(p for p in self.root.rglob("*") if p.is_file() and ".sldb" in p.parts or p.suffix == ".md")
+        # The derived SQLite index is excluded: its bytes move with the WAL checkpoint whenever
+        # a connection closes (the bounded connection cache), though its content does not.
+        files = sorted(p for p in self.root.rglob("*") if p.is_file() and not p.name.startswith("index.sqlite")
+                       and (".sldb" in p.parts or p.suffix == ".md"))
         return {p.relative_to(self.root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
     def cli(self, capsys, *argv: str) -> tuple[int, object]:
