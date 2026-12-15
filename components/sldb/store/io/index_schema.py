@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS records (
     scope TEXT NOT NULL, kind TEXT NOT NULL, model TEXT NOT NULL, name TEXT NOT NULL,
     data TEXT NOT NULL, rev INTEGER NOT NULL,
     PRIMARY KEY (scope, kind, model, name));
+CREATE TABLE IF NOT EXISTS derived (
+    name TEXT PRIMARY KEY, generation INTEGER NOT NULL, payload TEXT NOT NULL);
 INSERT OR IGNORE INTO meta VALUES ('schema', '{version}');
 INSERT OR IGNORE INTO meta VALUES ('identity', lower(hex(randomblob(8))));
 INSERT OR IGNORE INTO meta VALUES ('generation', CAST((julianday('now') - 2440587.5) * 86400000000 AS INTEGER));

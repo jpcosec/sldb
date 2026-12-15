@@ -241,6 +241,8 @@ del store. Ver `primitive-catalog-retiro.md`.
 | stores_exists | 2 | lee | `store_exists` | — | — | — | si la ruta es un store declarado, sin exigir el índice construido |
 | stores_unprepare | 2 | escribe | `unprepare_store` | — | — | — | borra el índice derivado; el store sigue existiendo, sin preparar |
 | stores_index_generation | 2 | escribe | `index_generation` | — | — | — | la generación del índice SQLite del store, preparándolo si falta |
+| stores_derived_save | 2 | escribe | `save_derived` | — | — | — | guarda un payload derivado con nombre en el índice SQLite del store, sellado con su generación |
+| stores_derived_load | 2 | lee | `load_derived` | — | — | — | el derivado con nombre si su generación sigue vigente; `None` si cambió o no existe |
 | resident_forward | caras | externo | `forward_to_resident` | — | — | — | el cliente del residente de un store, para una cara que no es la CLI de sldb; None cuando el comando debe correr en proceso |
 
 ### Notaciones y vistas

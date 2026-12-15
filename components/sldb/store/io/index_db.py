@@ -9,6 +9,8 @@ by git (it held the YAML index until 2026-12-07; what is left there is not read)
 - `records`: every other index record, by kind: `store_index` (the root and the model
   registry), `models` (a model node), `sections`, `semantic`, `edges`, `edges_model`,
   `edges_store`, `semantic_dag`;
+- `derived`: named payloads a consumer derived from the index (`save_derived`/`load_derived`),
+  each sealed with the generation it was derived from; saving one does not move it;
 - `meta`: the schema version, `built:<store>` once the index was built from the sources, and
   `generation`, moved by every write (each row carries the generation that wrote it, `rev`).
   It starts at the database's creation time in microseconds, so a rev cached in memory never

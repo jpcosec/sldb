@@ -24,10 +24,12 @@ from sldb.api import (
     extract_template_payload,
     forward_to_resident,
     index_generation,
+    load_derived,
     model_contract_changed,
     model_semantic_tags,
     render_payload,
     resolve_model_ref,
+    save_derived,
     save_graph_snapshot,
     split_markdown_nodes,
     store_project_root,
@@ -146,6 +148,43 @@ def test_save_graph_snapshot_writes_node_link_json(tmp_path):
     assert load_graph(target).nodes == []
     with pytest.raises(TypeError):
         save_graph_snapshot(snapshot)
+
+
+def test_derived_payload_roundtrips_by_name_without_moving_the_generation(api_store):
+    payload = {"nodes": [{"id": "a", "n": 1}], "fresh": True, "note": None}
+    generation = index_generation(api_store.store)
+    save_derived(api_store.store, "graph", payload)
+    save_derived(api_store.store, "reflection", {"score": 3})
+    assert load_derived(api_store.store, "graph") == payload
+    assert load_derived(api_store.store, "reflection") == {"score": 3}
+    assert load_derived(api_store.store, "missing") is None
+    assert index_generation(api_store.store) == generation
+
+
+def test_derived_payload_is_stale_once_the_generation_moves(api_store):
+    save_derived(api_store.store, "graph", {"nodes": []})
+    api.track_document_file(api_store.store, "TicketDoc", api_store.write_document("other", PAYLOAD), "other", api_store.pythonpath)
+    assert load_derived(api_store.store, "graph") is None
+
+
+def test_derived_payload_overwrites_and_rejects_non_serializable(api_store):
+    save_derived(api_store.store, "graph", {"v": 1})
+    save_derived(api_store.store, "graph", {"v": 2})
+    assert load_derived(api_store.store, "graph") == {"v": 2}
+    with pytest.raises(TypeError):
+        save_derived(api_store.store, "bad", {"x": object()})
+    assert load_derived(api_store.store, "bad") is None
+
+
+def test_saving_a_derived_payload_writes_no_file_outside_the_index(api_store):
+    def files():
+        return {str(p.relative_to(api_store.root)) for p in api_store.root.rglob("*") if p.is_file()}
+
+    before = files()
+    save_derived(api_store.store, "graph", {"nodes": []})
+    assert load_derived(api_store.store, "graph") == {"nodes": []}
+    created = {name for name in files() - before if "index.sqlite" not in name}
+    assert created == set()
 
 
 def test_forward_to_resident_is_the_ports_client_and_none_without_a_store(tmp_path, monkeypatch):

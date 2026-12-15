@@ -52,7 +52,7 @@ EXPECTED_ALL = frozenset({
     "indexed_model_bases", "indexed_payload", "indexed_payloads",
     "inherit_model", "init_relations", "init_store", "install_merge_driver",
     "install_package", "is_model_registered", "kind", "leaf_paths",
-    "link_store", "list_projection_views", "list_views", "load_edge_index",
+    "link_store", "list_projection_views", "list_views", "load_derived", "load_edge_index",
     "load_registered_model", "load_runtime_documents", "locate_model_source",
     "mark_document_stale", "model_contract_changed", "model_node_id",
     "model_semantic_tags", "models_catalog", "move_path", "open_store",
@@ -66,7 +66,7 @@ EXPECTED_ALL = frozenset({
     "require_store_hash", "resolve_documents", "resolve_model_ref",
     "resolve_selection", "resolve_view", "rewrite_references", "rules_check",
     "rules_explain", "runtime_document", "save_document_payload",
-    "save_graph_snapshot", "save_projection_view", "scaffold_store", "search",
+    "save_derived", "save_graph_snapshot", "save_projection_view", "scaffold_store", "search",
     "section_node_id", "select_documents", "semantic_tag", "serialize_document",
     "serialize_edge_node_records", "serialize_edge_records", "stale_checked_once",
     "state_history_check", "store_changes", "store_exists", "store_fingerprint",
@@ -105,6 +105,7 @@ def test_root_names_are_the_owner_module_objects():
     from sldb.edges.project_graph.project_graph_memo import memoized_project_graph
     from sldb.store.graph.snapshot import GraphSnapshot
     from sldb.stores.declared_files import declared_files
+    from sldb.stores.derived_payload import load_derived, save_derived
     from sldb.stores.documents.frontmatter_keys import undeclared_frontmatter_keys
     from sldb.stores.documents.structural_noise import find_structural_noise
     from sldb.stores.indexed_documents import indexed_documents
@@ -114,7 +115,7 @@ def test_root_names_are_the_owner_module_objects():
     from sldb.ports.process_caches import forget_process_caches
     from sldb.stores.rules.rules_on_transition import payload_findings
 
-    owners = {"code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents, "DocumentNode": DocumentNode, "FileNode": FileNode, "ProjectGraphExtraction": ProjectGraphExtraction, "forget_process_caches": forget_process_caches}
+    owners = {"code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents, "DocumentNode": DocumentNode, "FileNode": FileNode, "ProjectGraphExtraction": ProjectGraphExtraction, "forget_process_caches": forget_process_caches, "load_derived": load_derived, "save_derived": save_derived}
     for name, owner in owners.items():
         assert name in api.__all__, name
         assert getattr(api, name) is owner, name
