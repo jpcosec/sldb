@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from sldb.stores.edge_reading import load_edge_index
-from sldb.edges.graph.analyze import backend_for
+from sldb.stores.declared_store import backend_for
 from sldb.stores.documents.records.record_filters import RecordFilters
 from sldb.stores.open_store import open_store
 from sldb.stores.where_matches import where_matches

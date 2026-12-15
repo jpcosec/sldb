@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from sldb.store.graph.backend import GraphBackend, make_backend
 from sldb.stores.store_declaration import DECLARATION_FILE, declaration_path, load_declaration
 
 
@@ -17,6 +18,11 @@ def declared_graph_backend(store_path: str | Path | None = None) -> str:
     if not declaration_path(path).is_file():
         return "networkx"
     return load_declaration(path).graph_backend
+
+
+def backend_for(store_path: str | Path | None = None) -> GraphBackend:
+    """The backend the store declares; an absent declaration or key means networkx."""
+    return make_backend(declared_graph_backend(store_path))
 
 
 def declared_store(store_arg: str | None) -> tuple[Path, Path]:

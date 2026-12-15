@@ -10,7 +10,7 @@ CLI command does (`open_store`), returns a pydantic model instead of printing, a
 from __future__ import annotations
 
 from sldb.anchors.anchor_status import anchor_status
-from sldb.anchors.check_doc_anchors import check_doc_anchors
+from sldb.stores.check_doc_anchors import check_doc_anchors
 from sldb.anchors.anchors_covering import anchors_covering
 from sldb.anchors.resolve_pointers import anchors_resolve, payload_tags, tag_reach
 from sldb.anchors.anchor_ref import parse_anchor_ref

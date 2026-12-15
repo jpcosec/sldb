@@ -17,7 +17,7 @@ from typing import Any, Iterable
 
 from sldb.stores.edge_reading import load_edge_index
 from sldb.stores.open_store import open_store
-from sldb.stores.declared_store import declared_graph_backend
+from sldb.stores.declared_store import backend_for
 from sldb.core.exceptions import SLDBGraphArgumentError
 from sldb.store.graph.backend import GraphBackend, make_backend
 
@@ -83,11 +83,6 @@ def _run(store: Any, op: str, arguments: dict[str, Any], options: dict[str, Any]
     engine = backend if backend is not None else backend_for(open_store(store, mode="readonly").store_path)
     engine.load(index, None)
     return engine.analyze(op, **arguments)
-
-
-def backend_for(store_path: str | Path | None = None) -> GraphBackend:
-    """The backend the store declares; an absent declaration or key means networkx."""
-    return make_backend(declared_graph_backend(store_path))
 
 
 def _index(store, options: dict):

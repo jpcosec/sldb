@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from sldb.stores.documents.document_ir_serialization import build_document_ir_json
 from sldb.stores.documents.document_payload import runtime_document
 from sldb.store.source_read import read_source_text
 
@@ -30,6 +31,4 @@ def document_ast(store_path: Path, project_root: Path, pythonpath: str | None, d
 
 
 def build_ir_json(runtime_doc: dict[str, Any], markdown: str, template: str | None) -> dict[str, Any]:
-    from sldb.api import build_document_ir_json
-
     return build_document_ir_json(runtime_doc, markdown, template)
