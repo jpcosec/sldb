@@ -1043,7 +1043,6 @@ ring = "lib"
 libs = ["admin_del_store", "documentos"]
 paths = [
   "api/documents/move_path_links.py",
-  "api/predicates.py",
   "api/segments/composition_piece.py",
   "links/__init__.py",
   "links/audit.py",
@@ -1322,7 +1321,6 @@ paths = [
   "store/catalog.py",
   "store/edge_index/federation.py",
   "store/migration.py",
-  "store/migration_hash_names.py",
   "store/migration_legacy_layout.py",
   "store/model_origin.py",
   "store/model_owners.py",
@@ -1392,7 +1390,6 @@ paths = [
   "api/stores/unmoved_documents.py",
   "api/stores/init_store.py",
   "api/stores/merged_includes.py",
-  "api/stores/migrate_hash_names.py",
   "api/stores/rebuild_index.py",
   "api/stores/recent_writes.py",
   "api/stores/events.py",
@@ -1761,7 +1758,7 @@ why = "punta: grafo de un repositorio"
 [[unit]]
 id = "enlaces"
 axes = ["enlaces"]
-needs = 6
+needs = 5
 needed_by = 2
 extractable_today = false
 why = "punta: enlaces en el texto"
@@ -1810,7 +1807,7 @@ why = "lo que se hace con git por encima del puerto"
 id = "admin_del_store"
 axes = ["admin_del_store"]
 needs = 16
-needed_by = 15
+needed_by = 14
 extractable_today = false
 why = "punta: compone casi todo lo demás"
 

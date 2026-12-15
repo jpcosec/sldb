@@ -8,7 +8,7 @@ def add_stores_group(s: argparse._SubParsersAction) -> None:
     p = s.add_parser("stores", help="Store lifecycle and federation.")
     sub = p.add_subparsers(dest="stores_command", required=True)
     _init(sub); _add(sub); _remove(sub); _check(sub); _update(sub); _reconcile(sub)
-    add_semantic_parsers(sub); _list(sub); _migrate_hashes(sub)
+    add_semantic_parsers(sub); _list(sub)
     _migrate_layout(sub); add_declaration_parsers(sub); _init_hook_check(sub); add_merge_parsers(sub)
 
 def _init_hook_check(s):
@@ -49,10 +49,6 @@ def _update(s):
     u.add_argument("--prune-missing", action="store_true", help="Untrack documents whose file no longer exists (reports which)")
     u.add_argument("--store", help="Store path")
     u.add_argument("--pythonpath", help="Project path")
-
-def _migrate_hashes(s):
-    m = s.add_parser("migrate-hashes", help="Rename hash_a..hash_d to store/model/source/content.")
-    m.add_argument("--store", help="Store path")
 
 def _migrate_layout(s):
     m = s.add_parser("migrate-layout", help="Move the cache from .sldb/runtime/ to .sldb_cache/ (sibling of .sldb/), drop the journal and fix the root .gitignore.")

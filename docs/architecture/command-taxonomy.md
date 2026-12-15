@@ -74,9 +74,9 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 | documents_replace_text | 0b | escribe | `replace_text` | `docs replace` | — | — | |
 | documents_move | 0b | externo | `move_path` | `move` | — | — | |
 | documents_ast | 0b | lee | `document_ast` | `ast show` | `GET /ast`, `GET /document/ir` | — | dup (serve) |
-| documents_links_resolve | 0b | lee | — | `docs recover`, `legacy recover`, `recover` | — | — | dup (cli: tres nombres); reemplazo → edges_read cuando los enlaces del texto entren al índice de aristas (hoy no entran) |
+| documents_links_resolve | 0b | lee | — | `docs recover` | — | — | reemplazo → edges_read cuando los enlaces del texto entren al índice de aristas (hoy no entran) |
 | documents_history | 1 | lee | — | `docs history` | — | — | hueco: api |
-| documents_compose | 3 | lee | — | `docs compose`, `legacy compose`, `compose` | — | — | dup (cli: tres nombres); hueco: api |
+| documents_compose | 3 | lee | — | `docs compose` | — | — | hueco: api |
 | documents_segments | 3 | lee | `build_document_segments` | — | `GET /document/segments`, `POST /extract/segments` | — | dup (serve); hueco: cli |
 
 ### Cambios en lote
@@ -108,8 +108,7 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| search | 0b | lee | `search`, `where_matches` | `find`, `legacy find`, `raw-find` | `GET /find` | — | dup (cli: tres nombres) |
-| addresses_read | 0b | lee | — | `legacy ls`, `legacy get`, `legacy glob`, `ls`, `get`, `glob` | — | — | dup; retirar: la gramática `st.{Model}.doc.field` la cubren documents_read, fields_read y documents_select |
+| search | 0b | lee | `search`, `where_matches` | `find` | `GET /find` | — | |
 | repo_text_search | 3 | lee | — | `explore`, `docs explore` | — | — | dup; reemplazo → search (busca además en docstrings y en los docs del repo, fuera del store) |
 | ast_schema | 0b | lee | — | `ast schema` | — | — | hueco: api |
 
@@ -137,19 +136,10 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 
 ### Predicados de enlace
 
-Hay tres vocabularios para el tipo de un enlace (nota de inbox del 2026-11-26): estos
-predicados, `RelationTypeDoc` y los atributos del modelo. Propuesta: uno solo; toda esta
-sección quedaría como `relation_types_*`.
-
-| Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
-|---|---|---|---|---|---|---|---|
-| predicates_create | 0b | escribe | `add_predicate` | `predicates add` | — | — | reemplazo → relation_types |
-| predicates_list | 0b | lee | `list_predicates` | `predicates list` | — | — | reemplazo → relation_types_list |
-| predicates_read | 0b | lee | `predicate` | `predicates show` | — | — | reemplazo → relation_types_read |
-| predicates_validate | 1 | lee | `check_predicates` | `predicates validate` | — | — | reemplazo → relation_types |
-| predicates_delete | 0b | escribe | `remove_predicate` | `predicates remove` | — | — | reemplazo → relation_types |
-| predicates_sync | 0b | escribe | `sync_predicates` | `predicates sync` | — | — | reemplazo → relation_types |
-| predicates_export | 0b | externo | `export_predicates` | `predicates export` | — | — | reemplazo → relation_types |
+Retirados (2026-12-14, fase 1 del retiro de la superficie vieja): los siete
+`predicates_*` salieron de `sldb.api` y de la CLI porque ningún consumidor los
+usaba; el vocabulario de enlaces queda en `relation_types_*` y en la declaración
+del store. Ver `primitive-catalog-retiro.md`.
 
 ### Aristas, nodos y tipos de relación
 
@@ -248,7 +238,6 @@ sección quedaría como `relation_types_*`.
 | stores_reconcile | 2 | externo | — | `stores reconcile` | — | — | hueco: api; escribe el catálogo global |
 | stores_merge_driver | 2 | externo | `install_merge_driver` | `stores merge-driver` | — | — | lo llama git; la API solo lo instala |
 | stores_init_hook_check | 2 | lee | — | `stores init-hook-check` | — | — | hueco: api; lo llama el hook pre-commit que instala `stores init` (oculto en la ayuda) |
-| stores_migrate_hashes | 2 | escribe | `migrate_store_hash_names` | `stores migrate-hashes` | — | — | retirar si ningún store lo necesita ya |
 | stores_migrate_layout | 2 | escribe | `store_is_prepared` | `stores migrate-layout` | — | — | retirar si ningún store lo necesita ya |
 | stores_exists | 2 | lee | `store_exists` | — | — | — | si la ruta es un store declarado, sin exigir el índice construido |
 | stores_unprepare | 2 | escribe | `unprepare_store` | — | — | — | borra el índice derivado; el store sigue existiendo, sin preparar |

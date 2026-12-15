@@ -1,12 +1,11 @@
 """The address surface: read and write fields by address, never by opening Markdown.
 
-Covers what `docs/addressability_model.md` promises:
-- `sldb legacy ls|get|glob|find` (and the singular aliases) are wired and answer
-  `st.{Model}.doc.field` addresses;
-- `st.{Base+}` names a family even when the base model is not registered;
+Covers what `docs/addressability_model.md` promises, through the public surface
+(the raw `legacy` group and its singular aliases were retired in phase 1 of
+`docs/architecture/primitive-catalog-retiro.md`):
 - `find --where 'model <= Base'` filters by family from the public surface;
 - `models add` records `__family__` and the StructuredNLDoc bases;
-- `fields update` rewrites the Markdown and the next address read sees the new value.
+- `fields update` rewrites the Markdown.
 """
 
 from __future__ import annotations
@@ -67,30 +66,6 @@ def test_models_add_records_family_and_bases(tmp_path):
     assert "type.note.memo" in entry.semantics
 
 
-def test_legacy_get_reads_a_field_by_address(tmp_path, capsys):
-    _, common = _setup(tmp_path, capsys)
-    assert cli_main(["legacy", "get", "st.{MemoDoc}.memo1.status", "--format", "text", *common]) == 0
-    assert capsys.readouterr().out.strip() == "open"
-
-
-def test_legacy_ls_walks_store_model_doc(tmp_path, capsys):
-    _, common = _setup(tmp_path, capsys)
-    assert cli_main(["legacy", "ls", "st", *common]) == 0
-    assert "st.{MemoDoc}" in capsys.readouterr().out
-    assert cli_main(["legacy", "ls", "st.{MemoDoc}", *common]) == 0
-    assert capsys.readouterr().out.split() == ["memo1", "memo2"]
-    assert cli_main(["legacy", "ls", "st.{MemoDoc}.memo1", *common]) == 0
-    assert "status: Workflow status." in capsys.readouterr().out
-
-
-def test_family_scope_works_for_an_unregistered_base(tmp_path, capsys):
-    _, common = _setup(tmp_path, capsys)
-    assert cli_main(["legacy", "find", "st.{BaseNote+}", "--where", 'status = "open"', *common]) == 0
-    assert capsys.readouterr().out.split() == ["st.{BaseNote+}.memo1"]
-    assert cli_main(["legacy", "ls", "st.{BaseNote}", *common]) == 0
-    assert capsys.readouterr().out.strip() == ""
-
-
 def test_find_filters_by_family_from_the_public_surface(tmp_path, capsys):
     _, common = _setup(tmp_path, capsys)
     assert cli_main(["find", "", "--in", "physical", "--type", "doc", "--where", "model <= BaseNote", *common]) == 0
@@ -98,21 +73,14 @@ def test_find_filters_by_family_from_the_public_surface(tmp_path, capsys):
     assert "memo1" in out and "memo2" in out
 
 
-def test_singular_alias_routes_to_the_same_handler(tmp_path, capsys):
-    _, common = _setup(tmp_path, capsys)
-    assert cli_main(["get", "st.{MemoDoc}.memo2.title", "--format", "text", *common]) == 0
-    assert capsys.readouterr().out.strip() == "Memo2"
-    assert cli_main(["glob", "st.{MemoDoc}.memo*.status", *common]) == 0
-    assert capsys.readouterr().out.split() == ["st.{MemoDoc}.memo1.status", "st.{MemoDoc}.memo2.status"]
-
-
-def test_field_update_is_visible_at_the_address(tmp_path, capsys):
+def test_field_update_rewrites_the_markdown(tmp_path, capsys):
     store, common = _setup(tmp_path, capsys)
     assert cli_main(["fields", "update", "docs/memo2/status", '"open"', *common]) == 0
     capsys.readouterr()
-    assert cli_main(["legacy", "find", "st.{BaseNote+}", "--where", 'status = "open"', *common]) == 0
-    assert capsys.readouterr().out.split() == ["st.{BaseNote+}.memo1", "st.{BaseNote+}.memo2"]
     assert "Status: open" in (store.parent / "memo2.md").read_text(encoding="utf-8")
+    assert cli_main(["find", "", "--in", "physical", "--type", "doc", "--where", 'status = "open"', *common]) == 0
+    out = capsys.readouterr().out
+    assert "memo1" in out and "memo2" in out
 
 
 def test_field_update_moves_the_model_hash_and_keeps_integrity(tmp_path, capsys):

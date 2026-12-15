@@ -96,7 +96,6 @@ from sldb.api.model_drafts.metadata_drafts import edit_model_metadata
 from sldb.api.model_create.create_model import create_model
 from sldb.api.model_create.field_decl import FieldDecl
 from sldb.api.model_create.model_generation import render_model_module
-from sldb.api.predicates import add_predicate, check_predicates, export_predicates, list_predicates, predicate, remove_predicate, sync_predicates
 from sldb.api.model_registry.models_catalog import models_catalog
 from sldb.api.model_registry.load_registered_model import registered_model
 from sldb.api.stores.store_context import get_store_context
@@ -146,7 +145,6 @@ from sldb.api.stores.link_store import link_store
 from sldb.api.stores.unlink_store import unlink_store
 from sldb.api.model_registry.registration_query import is_model_registered, registered_models
 from sldb.api.stores.linked_store import LinkedStore
-from sldb.api.stores.migrate_hash_names import migrate_store_hash_names
 from sldb.api.stores.open_store import open_store
 from sldb.api.stores import stale_refresh as _stale_refresh  # noqa: F401  registers the index build and the stale sweep on open_store
 from sldb.api.stores.stale_refresh import stale_checked_once
@@ -196,13 +194,13 @@ __all__ = [
     "ModelDocumentSummary", "ModelDraft", "ModelFieldSummary", "ModelRegistration",
     "ModelSource", "RegisteredModel", "RelationsInitReport", "StoreFingerprint",
     "StoreLocation", "DeclaredStore", "has_rules", "install_merge_driver", "federated_stores", "StoreUpdateReport", "add_model", "add_model_field",
-    "create_model", "render_model_module", "add_predicate", "check_predicates", "export_predicates", "list_predicates", "predicate", "remove_predicate", "sync_predicates", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "bare", "anchors_covering", "anchor_status", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store", "parse_anchor_ref", "parse_code_ref", "payload_tags", "record_anchor_from_selection", "resolve_selection", "tag_reach",
+    "create_model", "render_model_module", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "bare", "anchors_covering", "anchor_status", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store", "parse_anchor_ref", "parse_code_ref", "payload_tags", "record_anchor_from_selection", "resolve_selection", "tag_reach",
     "store_fingerprint", "require_store_hash", "recent_writes", "events", "SubscriptionDoc", "create_document", "deep_delete", "deep_get", "deep_set",
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
     "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from", "store_changes",
     "edges_to", "edit_model_metadata", "edit_model_template", "template_anchors", "ensure_list", "extract_document_payload",
     "field_node_id", "file_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
-    "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel", "migrate_store_hash_names",
+    "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel",
     "load_registered_model", "locate_model_source", "mark_document_stale", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_exists", "store_is_prepared", "unprepare_store", "extract_payload",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
     "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip",

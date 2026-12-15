@@ -45,7 +45,7 @@ Section --where predicates (--type section):
   path = "..."                  Exact section path match
 
 One predicate per --where. To read or write a single field by address, see
-`sldb help fields` and `sldb help legacy` (docs/addressability_model.md).
+`sldb help fields` (docs/addressability_model.md).
 """
 
 AST_HELP = """sldb ast

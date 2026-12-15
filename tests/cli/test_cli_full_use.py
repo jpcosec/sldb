@@ -53,13 +53,6 @@ OPS: dict[str, tuple[str, ...]] = {
     "models_validate": ("models", "validate", *PY),
     "documents_update": ("docs", "update", *PY),
     "tags_equivalent_add": ("semantic", "equivalent", "add"),
-    "predicates_create": ("predicates", "add"),
-    "predicates_list": ("predicates", "list"),
-    "predicates_read": ("predicates", "show"),
-    "predicates_delete": ("predicates", "remove"),
-    "predicates_export": ("predicates", "export"),
-    "predicates_sync": ("predicates", "sync"),
-    "predicates_validate": ("predicates", "validate"),
     "selfdoc_sync": ("selfdoc", "sync", *PY),
     "documents_create": ("docs", "create", *PY),
     "documents_list": ("docs", "list"),
@@ -360,15 +353,6 @@ def test_semantic_map_is_the_equivalence_semantic_equivalent_add_writes(repo):
     assert op(repo, "tags_equivalent_add", "global.d", "local.c").stdout == "Nothing to change.\n"
 
 
-def test_predicates_round_trip_through_their_file(repo):
-    assert op(repo, "predicates_create", "depende", "--axis", "x", "--description", "d").stdout == "Registered predicate 'depende'\n"
-    assert op(repo, "predicates_read", "depende").stdout == "depende | X | d\n"
-    assert "depende" in [p["name"] for p in op_json(repo, "predicates_list")["predicates"]]
-    assert op(repo, "predicates_export", "--file", "pred.yaml").stdout == "Exported predicates to pred.yaml\n"
-    assert op(repo, "predicates_delete", "depende").stdout == "Removed predicate 'depende'\n"
-    assert op(repo, "predicates_sync", "--file", "pred.yaml").stdout == "created: depende; updated: -; removed: -\n"
-    assert op(repo, "predicates_sync", "--file", "pred.yaml").stdout == "created: -; updated: -; removed: -\n"
-    assert op(repo, "predicates_validate").stdout == "PASS: predicates valid\n"
 
 
 DEMO_CLI = """import argparse

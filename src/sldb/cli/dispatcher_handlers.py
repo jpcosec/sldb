@@ -33,10 +33,9 @@ def _load_2(handlers: dict):
     from sldb.cli.commands.find import FindCLI
     from sldb.cli.commands.stores import StoresCLI
     from sldb.cli.commands.models import ModelsCLI
-    from sldb.cli.commands.predicates import PredicatesCLI
     from sldb.cli.commands.docs import DocsCLI
     handlers.update({"ast": ASTCLI().run, "find": FindCLI().run, "stores": StoresCLI().run})
-    handlers.update({"models": ModelsCLI().run, "predicates": PredicatesCLI().run, "docs": DocsCLI().run})
+    handlers.update({"models": ModelsCLI().run, "docs": DocsCLI().run})
 
 
 def _load_3(handlers: dict):
@@ -49,7 +48,6 @@ def _load_3(handlers: dict):
     handlers.update({"fields": FieldsCLI().run, "sections": SectionsCLI().run, "semantic": SemanticCLI().run})
     handlers.update({"serve": ServeCLI().run, "lint": lint_cli})
     handlers["selfdoc"] = SelfdocCLI().run
-    _load_addresses(handlers)
 
 
 def _load_edges(handlers: dict):
@@ -61,24 +59,3 @@ def _load_edges(handlers: dict):
     from sldb.cli.commands.primitives_mcp import PrimitivesMcpCLI
     handlers.update({"edges": EdgesCLI().run, "mcp": mcp.McpCLI().run, "primitives-mcp": PrimitivesMcpCLI().run, "anchors": AnchorsCLI().run, "graph": GraphCLI().run, "notations": NotationsCLI().run, "rules": rules.RulesCLI().run, "tags": tags.TagsCLI().run, "views": views.ViewsCLI().run})
 
-
-def _load_addresses(handlers: dict):
-    """The raw address surface: `legacy ls|get|glob|find|recover|compose`.
-
-    Addresses are `st.{Model}.doc.field` (structural), `se.tag` (semantic) and
-    `gse.tag` (global semantic). The singular top-level aliases (`ls`, `get`,
-    `glob`, `raw-find`, `recover`, `compose`) are the pre-redesign spelling and
-    route to the same handler.
-    """
-    from sldb.cli.commands.legacy import LegacyCLI
-    legacy = LegacyCLI()
-    handlers["legacy"] = legacy.run
-    for alias in ("ls", "get", "glob", "raw-find", "recover", "compose"):
-        handlers[alias] = _alias_to_legacy(legacy, "find" if alias == "raw-find" else alias)
-
-
-def _alias_to_legacy(legacy, name: str):
-    def _run(args):
-        args.legacy_command = name
-        return legacy.run(args)
-    return _run

@@ -28,31 +28,6 @@ Examples:
   sldb docs explore compose --source all
 """
 
-PREDICATES_HELP = """sldb predicates
-
-Manage the predicate vocabulary used by `[predicate:: [[target]]]` links.
-
-Definitions are persisted in the selected store. Each definition has a link name, a
-semantic axis, and an optional description. New stores include editable defaults.
-Unknown or removed predicates remain parseable and recover with axis `CUSTOM`.
-
-Examples:
-  sldb predicates add depends_on --axis DEPENDENCY --description "Declares a dependency." --store .sldb
-  sldb predicates list --store .sldb
-  sldb predicates show depends_on --store .sldb --format yaml
-  sldb predicates validate --store .sldb
-  sldb predicates validate depends_on --store .sldb --format json
-  sldb predicates remove depends_on --store .sldb
-  sldb docs recover doc.md --store .sldb --format json
-
-Subcommands:
-  add       Register a unique predicate name and axis
-  list      List definitions in text, JSON, or YAML
-  show      Show one definition
-  validate  Validate one definition or the complete registry
-  remove    Remove a definition; existing links then use `CUSTOM`
-"""
-
 MODELS_HELP = """sldb models
 
 Model contract commands.

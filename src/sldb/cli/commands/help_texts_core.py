@@ -13,7 +13,7 @@ document/section meaning.
 The store is addressable: every field, subfield and list item of every tracked doc has
 an address (`st.{Model}.doc.field.sub`, or `docs/doc/field/sub` on the `fields`
 surface) and you read, filter and update it by that address. You never open the
-Markdown by hand; SLDB re-renders it. See `sldb help legacy` and docs/addressability_model.md.
+Markdown by hand; SLDB re-renders it. See docs/addressability_model.md.
 
 Common workflows:
   sldb stores init --path .
@@ -33,15 +33,13 @@ Common workflows:
   sldb find "" --type doc --where 'status = "open"'
   sldb graph central --limit 10
   sldb graph path Book:book Book:other
-  sldb legacy get 'st.{Book}.book.title' --format text
-  sldb legacy find 'st.{Book+}' --where 'status = "open"'
+  sldb find 'st.{Book+}' --where 'status = "open"'
 
 Primary surfaces:
   help      Curated first-use guidance
   faq       Question-oriented onboarding answers
   stores    Store lifecycle and federation
   models    Model contracts and code generation
-  predicates Store-backed semantic link predicates
   docs      Tracked document workflows
   fields    Field inspection and mutation
   sections  Section context and navigation
@@ -53,8 +51,6 @@ Primary surfaces:
   explore   Deep markdown docs and docstring search
   selfdoc   Generate and check tracked CLI documentation from a parser
 
-Advanced:
-  legacy    Raw address surface: ls/get/glob/find over st.{Model}.doc.field, se.tag, gse.tag
 
-Use `sldb help <topic>` for focused help on: stores, models, predicates, docs, fields, sections, edges, graph, semantic, ast, find, faq, explore, legacy.
+Use `sldb help <topic>` for focused help on: stores, models, docs, fields, sections, edges, graph, semantic, ast, find, faq, explore.
 """

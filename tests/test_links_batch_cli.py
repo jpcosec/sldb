@@ -3,8 +3,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import yaml
-
 from sldb.cli import main as cli_main
 
 MODELS = '''from pydantic import Field
@@ -85,30 +83,6 @@ def test_recover_all_and_glob(tmp_path, capsys):
     extra = _doc(tmp_path, "suelto", "[[tampoco]]")
     assert cli_main(["docs", "recover", "--glob", str(extra), *base]) == 1
 
-
-def test_predicates_export_and_sync_roundtrip(tmp_path, capsys):
-    base = _store(tmp_path)
-    out = tmp_path / "predicates.yaml"
-    assert cli_main(["predicates", "export", "--file", str(out), *base]) == 0
-    exported = yaml.safe_load(out.read_text("utf-8"))
-    assert exported["implements"]["axis"] == "HOW"
-    exported["mio"] = {"axis": "what", "description": "propio"}
-    exported["implements"]["description"] = "cambiada"
-    out.write_text(yaml.safe_dump(exported), "utf-8")
-    capsys.readouterr()
-    assert cli_main(["predicates", "sync", "--file", str(out), *base]) == 0
-    assert "created: mio" in capsys.readouterr().out
-    assert cli_main(["predicates", "sync", "--file", str(out), *base]) == 0
-    assert "created: -; updated: -; removed: -" in capsys.readouterr().out
-    cli_main(["predicates", "show", "mio", *base, "--format", "json"])
-    assert json.loads(capsys.readouterr().out)["axis"] == "WHAT"
-    out.write_text(yaml.safe_dump({"mio": exported["mio"]}), "utf-8")
-    assert cli_main(["predicates", "sync", "--file", str(out), *base]) == 0
-    assert cli_main(["predicates", "show", "implements", *base]) == 0
-    assert cli_main(["predicates", "sync", "--file", str(out), "--prune", *base]) == 0
-    capsys.readouterr()
-    cli_main(["predicates", "list", *base, "--format", "json"])
-    assert [p["name"] for p in json.loads(capsys.readouterr().out)["predicates"]] == ["mio"]
 
 
 def test_compose_render_links(tmp_path, capsys):

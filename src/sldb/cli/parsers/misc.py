@@ -6,7 +6,7 @@ def add_misc_commands(s: argparse._SubParsersAction) -> None:
 
 def _help(s):
     p = s.add_parser("help", help="Curated CLI help.")
-    p.add_argument("topic", nargs="?", help="stores, models, predicates, docs, fields, sections, ast, find, faq, explore, selfdoc, legacy")
+    p.add_argument("topic", nargs="?", help="stores, models, docs, fields, sections, ast, find, faq, explore, selfdoc")
 
 def _faq(s):
     p = s.add_parser("faq", help="Browse the first-use FAQ by question.")

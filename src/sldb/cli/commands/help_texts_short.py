@@ -15,7 +15,6 @@ Primary surfaces:
   faq       Question-oriented onboarding answers
   stores    Store lifecycle and federation
   models    Model contracts and code generation
-  predicates Store-backed semantic link predicates
   docs      Tracked document workflows
   fields    Field inspection and mutation
   sections  Section context and navigation
@@ -32,7 +31,6 @@ Other commands:
   mcp                         Serve the store to an MCP client over stdio (extra `mcp`)
   primitives-mcp              Serve the 24 catalog primitives over FastMCP with code mode (extra `mcp`)
   selfdoc                     Scan, sync, and check code-derived CLI reference
-  legacy                      Address surface: ls/get/glob/find over st.{Model}.doc.field
 
 A consumer package registers its own verbs with the global, repeatable
 `--extension MODULE:FUNCTION` (taken before the verb):
