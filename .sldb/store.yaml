@@ -2648,6 +2648,9 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-abrir-un-store-deja-tres-descriptores-tomados-para-siempre-la-cache-de-conexiones-sqlite-no-se-liber.md
 graph_backend: networkx
 policy: {}
 seeds:
