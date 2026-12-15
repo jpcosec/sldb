@@ -1,7 +1,8 @@
 """Tokens of the predicate language: literals, numbers, names, keywords and operators.
 
-A name may carry dots (`sldb.authority`, `tasks.0.title`): a field path for a leaf, or steps
-joined by `.` inside a quantifier's path (rules-language.md §8, H5 and H9).
+A name may carry dots (`sldb.authority`, `tasks.0.title`) and hyphens inside a segment
+(`extensions.x-clase`): a field path for a leaf, or steps joined by `.` inside a
+quantifier's path (rules-language.md §8, H5 and H9).
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ _TOKEN = re.compile(
     r"""(?:
         (?P<literal>"(?:[^"\\]|\\.)*")
       | (?P<number>-?\d+(?:\.\d+)?)
-      | (?P<ident>[A-Za-z_][\w.]*)
+      | (?P<ident>[A-Za-z_][\w.-]*)
       | (?P<op>!=|<=|>=|[=<>~()\[\],{}:^+.])
     )""",
     re.VERBOSE,

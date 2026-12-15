@@ -26,6 +26,20 @@ def _check_layout(kind: str, v: dict) -> None:
     # parametros reconocidos de kind graph: style layered|rings, ring_field para rings
     if v.get("style") not in (None, "layered", "rings"):
         raise ValueError(f"layout.style {v['style']!r} must be layered or rings")
+    if v.get("style") == "rings":
+        _check_rings(v)
+
+
+def _check_rings(v: dict) -> None:
+    """`style: rings` obliga `ring_field` no vacio y, si viene, `ring_order` lista de strings sin repetir."""
+    if not isinstance(v.get("ring_field"), str) or not v["ring_field"].strip():
+        raise ValueError("layout.ring_field is required (non-empty string) when layout.style is rings")
+    if "ring_order" in v and not _is_unique_str_list(v["ring_order"]):
+        raise ValueError("layout.ring_order must be a list of strings without repeats when present with style rings")
+
+
+def _is_unique_str_list(value: Any) -> bool:
+    return isinstance(value, list) and all(isinstance(item, str) for item in value) and len(set(value)) == len(value)
 
 
 def _layout_by(kind: str, by: Any) -> str:

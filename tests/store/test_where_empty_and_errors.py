@@ -40,6 +40,11 @@ def _doc(payload: dict) -> RuntimeDocument:
         ('status != ""', {}, False),
         ("has(status)", {"status": ""}, False),
         ('status = "open"', {"status": "open"}, True),
+        ('extensions.x-clase = "a"', {"extensions": {"x-clase": "a"}}, True),
+        ('extensions.x-clase = "a"', {"extensions": {"x-clase": "b"}}, False),
+        ('extensions.x-clase = "a"', {"extensions": {}}, False),
+        ("has(extensions.x-clase)", {"extensions": {"x-clase": "a"}}, True),
+        ("has(extensions.x-clase)", {"extensions": {}}, False),
     ],
 )
 def test_empty_literal_and_absent_field_semantics(predicate, payload, expected):
