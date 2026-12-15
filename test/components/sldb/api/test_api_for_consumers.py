@@ -21,6 +21,7 @@ from sldb.api import (
     compose_document,
     document_contract_hash,
     extract_payload,
+    extract_template_payload,
     forward_to_resident,
     index_generation,
     model_contract_changed,
@@ -31,13 +32,15 @@ from sldb.api import (
     split_markdown_nodes,
     store_project_root,
     unprepare_store,
+    validate_document,
 )
 from sldb.core.ast import AST_Handler
 from sldb.core.exceptions import SLDBError as CoreSLDBError
 from sldb.core.exceptions import SLDBRuleViolationError as CoreSLDBRuleViolationError
 from sldb.links.composer import compose_document as internal_compose_document
 from sldb.models.relation_type_doc import RelationTypeDoc as InternalRelationTypeDoc
-from sldb.runtime.validation import render_model_markdown
+from sldb.core import template_payload
+from sldb.runtime.validation import render_model_markdown, validate_model_input_roundtrip
 from sldb.store.graph.graph_io import load_graph
 from sldb.store.graph.language.contract_hash import contract_hash
 from sldb.store.graph.snapshot import GraphSnapshot
@@ -65,6 +68,21 @@ def test_render_payload_is_render_model_markdown(api_store):
     model_type = _ticket(api_store)
     assert render_payload(model_type, PAYLOAD) == render_model_markdown(model_type, PAYLOAD)
     assert extract_payload(model_type, render_payload(model_type, PAYLOAD))["title"] == "Broken login"
+
+
+def test_validate_document_is_validate_model_input_roundtrip(api_store):
+    model_type = _ticket(api_store)
+    markdown = render_payload(model_type, PAYLOAD)
+    assert validate_document(model_type, markdown) == validate_model_input_roundtrip(model_type, markdown)
+    assert validate_document(model_type, markdown)[0] is True
+
+
+def test_extract_template_payload_is_core_extract_payload(api_store):
+    model_type = _ticket(api_store)
+    markdown = render_payload(model_type, PAYLOAD)
+    template = model_type.__template__
+    assert extract_template_payload(template, markdown) == template_payload.extract_payload(template, markdown)
+    assert extract_template_payload(template, markdown)["title"] == PAYLOAD["title"]
 
 
 def test_errors_and_relation_type_doc_are_the_internal_ones():

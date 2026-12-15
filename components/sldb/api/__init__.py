@@ -34,6 +34,8 @@ from sldb.api.documents.selector import Selector
 from sldb.api.documents.document_reference import DocumentReference
 from sldb.api.documents.document_serialization import serialize_document
 from sldb.api.documents.extract_payload import extract_payload
+from sldb.api.documents.extract_template_payload import extract_template_payload
+from sldb.api.documents.validate_document import validate_document
 from sldb.api.documents.payload_path_reading import deep_get, ensure_list
 from sldb.api.documents.payload_path_writing import deep_delete, deep_set
 from sldb.api.documents.payload_save import save_document_payload
@@ -212,7 +214,7 @@ __all__ = [
     "edges_to", "edit_model_metadata", "edit_model_template", "template_anchors", "ensure_list", "extract_document_payload",
     "field_node_id", "file_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel",
-    "load_registered_model", "locate_model_source", "mark_document_stale", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_exists", "unprepare_store", "extract_payload",
+    "load_registered_model", "locate_model_source", "mark_document_stale", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_exists", "unprepare_store", "extract_payload", "extract_template_payload", "validate_document",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
     "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip", "render_payload", "split_markdown_nodes", "document_contract_hash", "compose_document", "model_semantic_tags", "model_contract_changed", "store_project_root", "index_generation", "forward_to_resident", "save_graph_snapshot", "SLDBError", "SLDBRuleViolationError", "RelationTypeDoc",
     "resolve_model_ref", "runtime_document", "save_document_payload", "search",

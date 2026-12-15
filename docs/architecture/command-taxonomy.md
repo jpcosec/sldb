@@ -54,9 +54,9 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| text_extract | 0a | lee | `extract_payload` | `extract` | `GET /extract` | — | |
+| text_extract | 0a | lee | `extract_payload`, `extract_template_payload` | `extract` | `GET /extract` | — | dup (api: por modelo y por plantilla) |
 | text_render | 0a | lee | `render_payload` | `render` | `GET /render` | — | simétrico a `text_extract` |
-| text_roundtrip_check | 0a | lee | — | `validate` | — | — | hueco: api; renombre (la CLI dice validate y lo que comprueba es la ida y vuelta) |
+| text_roundtrip_check | 0a | lee | `validate_document` | `validate` | — | — | renombre (la CLI dice validate y lo que comprueba es la ida y vuelta) |
 
 ### Documentos
 
