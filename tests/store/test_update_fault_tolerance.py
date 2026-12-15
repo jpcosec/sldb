@@ -174,7 +174,13 @@ def test_atomic_write_creates_parent_dirs(tmp_path):
 
 
 def _git(root: Path, *args: str) -> str:
-    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, capture_output=True, text=True, check=True).stdout
+    # Hermetic git: own identity (no global config) and the `sldb` next to this interpreter
+    # first on PATH, because the pre-commit hook `stores init` installs calls bare `sldb`
+    # and a foreign/older one on PATH (or none) would refuse every commit here.
+    env = {**os.environ, "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""),
+           "PYTHONPATH": _SRC, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+           "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, capture_output=True, text=True, check=True, env=env).stdout
 
 
 def _declare(store_path: Path) -> Path:
