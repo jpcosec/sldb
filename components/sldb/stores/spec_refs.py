@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from sldb.views.notations.spec_sync_constants import LABEL_KEY, STYLE_KEYS
+from sldb.stores.spec_sync_constants import LABEL_KEY, STYLE_KEYS
 from sldb.store.resolver import find_local_store
 
 

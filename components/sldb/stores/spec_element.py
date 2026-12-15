@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.views.notations.spec_refs import plain
-from sldb.views.notations.spec_sync_constants import _ELEMENT_OWN_FIELDS
+from sldb.stores.spec_refs import plain
+from sldb.stores.spec_sync_constants import _ELEMENT_OWN_FIELDS
 
 
 def _texts(eid: Any, el: dict) -> dict[str, str]:

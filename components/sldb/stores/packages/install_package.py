@@ -31,7 +31,7 @@ from sldb.stores.store_declaration import StoreDeclaration, declaration_path, lo
 from sldb.store.layout import store_exists
 
 
-def install_package(store: str | Path, declaration: PackageDeclaration, *, apply: bool = True) -> PackageInstallReport:
+def install_package(store: str | Path, declaration: PackageDeclaration, *, apply: bool = True, sync_notation_fn=None) -> PackageInstallReport:
     """Install `declaration` in the store at `store` (its project root or `.sldb` directory).
 
     Raises:
@@ -46,31 +46,27 @@ def install_package(store: str | Path, declaration: PackageDeclaration, *, apply
         return report
     _ensure_store(root, store_path)
     save_declaration(store_path, merged)
-    _apply(report, store_path, root, declaration)
+    _apply(report, store_path, root, declaration, sync_notation_fn)
     return report
 
 
-def _apply(report: PackageInstallReport, store_path: Path, root: Path, declaration: PackageDeclaration) -> None:
+def _apply(report: PackageInstallReport, store_path: Path, root: Path, declaration: PackageDeclaration, sync_notation_fn=None) -> None:
     """Build the store over the saved declaration and record in `report` what the build did."""
     built = build_store(store_path)
     absorb_scaffold(report, built)
     report.build = built
     relations = init_relations(store_path)
     report.relation_types_seeded = sorted({*relations.types_written, *relations.types_updated})
-    report.notations_synced = _sync_notations(store_path, root, declaration)
+    report.notations_synced = _sync_notations(store_path, root, declaration, sync_notation_fn)
     report.changed = report_changed(report, built)
 
 
-def _sync_notations(store_path: Path, root: Path, declaration: PackageDeclaration) -> list[str]:
-    """Synchronize each declared notation; the name synced is the notation's own."""
-    if not declaration.notations:
+def _sync_notations(store_path: Path, root: Path, declaration: PackageDeclaration, sync_notation_fn=None) -> list[str]:
+    """Synchronize each declared notation through `sync_notation_fn` (injected by the caller
+    that sits above `views`); without one, no notation is synced."""
+    if not declaration.notations or sync_notation_fn is None:
         return []
-    from sldb.views.notations.notation_sync import sync_notation
-
-    synced = []
-    for notation in declaration.notations:
-        synced.append(sync_notation(store_path, notation, pythonpath=str(root)).notation)
-    return synced
+    return [sync_notation_fn(store_path, notation, pythonpath=str(root)).notation for notation in declaration.notations]
 
 
 def _current(store: str | Path) -> tuple[Path, Path, StoreDeclaration]:

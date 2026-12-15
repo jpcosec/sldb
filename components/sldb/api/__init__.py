@@ -140,7 +140,7 @@ from sldb.stores.doc_ref_status import DocRefStatus
 from sldb.stores.doc_status import doc_exists, doc_status
 from sldb.stores.tracked_documents import tracked_documents
 from sldb.stores.ambiguous_document import AmbiguousDocument
-from sldb.stores.packages.install_package import install_package
+from sldb.api.install_package import install_package
 from sldb.stores.packages.package_declaration import PackageDeclaration
 from sldb.stores.packages.package_model import PackageModel
 from sldb.stores.packages.package_install_report import PackageInstallReport

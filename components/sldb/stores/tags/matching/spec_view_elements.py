@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from sldb.stores.tags.matching.atom_keys import label_key
 from sldb.stores.tags.matching.spec_view import SpecView
-from sldb.views.notations.spec_element import pairs
-from sldb.views.notations.spec_sync_constants import _ELEMENT_COLLECTIONS
+from sldb.stores.spec_element import pairs
+from sldb.stores.spec_sync_constants import _ELEMENT_COLLECTIONS
 
 
 def _element(eid: str, el: object) -> tuple[str, str, list[str], list[str]]:

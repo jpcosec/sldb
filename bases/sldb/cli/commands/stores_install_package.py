@@ -12,7 +12,7 @@ import sys
 from typing import Any
 
 from sldb.stores.packages.declaration_source import resolve_declaration
-from sldb.stores.packages.install_package import install_package
+from sldb.api.install_package import install_package
 from sldb.cli.output_format import emit
 
 

@@ -31,7 +31,7 @@ from sldb.views.notations.spec_catalog_sync import sync_catalog
 from sldb.views.notations.spec_edges import spec_edges
 from sldb.views.notations.spec_elements import spec_elements
 from sldb.views.notations.spec_notation import resolve_spec_notation
-from sldb.views.notations.spec_refs import edge_name, find_store, node_ref, relation_token, spec_style_kinds, stage_id, to_slash_ref
+from sldb.stores.spec_refs import edge_name, find_store, node_ref, relation_token, spec_style_kinds, stage_id, to_slash_ref
 from sldb.views.notations.spec_sync_report import format_notation_report, format_report, report_findings
 from sldb.views.notations.component_spec_constants import CONTAINS_RELATION, DEFAULT_EXCLUDED_RELATIONS, DEFAULT_NODE_TYPES, GraphFilter, NodeFields, SpecHeader
 from sldb.views.notations.component_spec_graph import component_spec_from_graph

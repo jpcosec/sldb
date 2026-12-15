@@ -9,8 +9,8 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from sldb.views.notations.spec_refs import node_ref, spec_style_kinds
-from sldb.views.notations.spec_sync_constants import _EDGE_COLLECTIONS, _ELEMENT_COLLECTIONS_SYNC
+from sldb.stores.spec_refs import node_ref, spec_style_kinds
+from sldb.stores.spec_sync_constants import _EDGE_COLLECTIONS, _ELEMENT_COLLECTIONS_SYNC
 from sldb.views.notations.sync_report import SyncReport
 
 _CATALOG_KEYS = ("category", "nav", "summary")

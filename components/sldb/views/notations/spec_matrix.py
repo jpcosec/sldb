@@ -8,8 +8,8 @@ from __future__ import annotations
 from typing import Any
 
 from sldb.views.notations.matrix_spans import component_spans
-from sldb.views.notations.spec_element import element
-from sldb.views.notations.spec_refs import stage_id
+from sldb.stores.spec_element import element
+from sldb.stores.spec_refs import stage_id
 
 
 def _stage_element(view: dict, stage: dict, order: int) -> dict:
