@@ -2649,6 +2649,10 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-se-borra-src-sldb-y-el-parche-pkgutil-cuando-deskops-specir-y-graph-ui-importan-structurednldoc-desd.md
+  - desk/tasks/task-sldb-api-exporta-en-la-raiz-los-15-nombres-que-deskops-toma-de-rutas-de-modulo.md
 graph_backend: networkx
 policy: {}
 seeds:
