@@ -22,6 +22,7 @@ from sldb.ports.process_caches import register_process_cache
 from sldb.ports.bounded_cache import BoundedCache
 
 DECLARATION_FILE = "store.yaml"
+ADMITTED_GRAPH_BACKENDS = ("networkx", "oxigraph")
 SCAFFOLD_KEYS = ("folders", "seeds")
 OPTIONAL_KEYS = (*SCAFFOLD_KEYS, "project_graph", "tag_models", "tag_namespaces", "code_root", "cors_origins")
 
@@ -36,7 +37,7 @@ class StoreDeclaration(BaseModel):
     generate: list[dict[str, Any]] = Field(default_factory=list, description="Generators run before tracking, e.g. `{command: selfdoc python-sync, args: [...]}`.")
     derived: list[str] = Field(default_factory=list, description="Project paths (directory prefixes) the generators write: derived, so not versioned and left out of a rebuild check's copy. `.sldb/core/` and `.sldb_cache/` always are.")
     include: list[dict[str, Any]] = Field(default_factory=list, description="`{model, glob, name_prefix?}` (each match tracked under its file stem, after the prefix) or `{model, paths: [path | {path, name}]}`.")
-    graph_backend: str = Field(default="networkx", description="Graph analysis backend; only `networkx` is admitted in this phase (docs/architecture/graph-backend.md).")
+    graph_backend: str = Field(default="networkx", description="Graph analysis backend (`networkx` or `oxigraph`, docs/architecture/graph-backend.md).")
     policy: dict[str, dict[str, str]] = Field(default_factory=dict, description="Model name (or `*`) -> finding code -> `ignore | allow | alert | error | reindex | hook: <command>` (docs/architecture/provenance.md §5).")
     folders: list[str] = Field(default_factory=list, description="Directories `stores scaffold` creates, relative to the project root (docs/architecture/store-declaration.md).")
     seeds: list[Seed] = Field(default_factory=list, description="Files `stores scaffold` writes from a declared source: `{path, mode, text | file | document, track}`.")
@@ -78,7 +79,7 @@ def load_declaration(store_path: Path) -> StoreDeclaration:
     path = declaration_path(store_path)
     if not path.is_file(): raise FileNotFoundError(f"{path} does not exist: run `sldb stores declare --write` first")
     definition = _definition(path)
-    if definition.get("graph_backend", "networkx") != "networkx": raise ValueError(f'graph_backend {definition["graph_backend"]} no admitido; admitidos: ["networkx"]')  # a backend this phase cannot run
+    if definition.get("graph_backend", "networkx") not in ADMITTED_GRAPH_BACKENDS: raise ValueError(f'graph_backend {definition["graph_backend"]} no admitido; admitidos: ["networkx", "oxigraph"]')  # a backend this phase cannot run
     return StoreDeclaration.model_validate(definition)
 
 

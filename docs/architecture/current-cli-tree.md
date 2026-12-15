@@ -31,7 +31,7 @@ sldb
 ├── edges
 │   └── init / rebuild / check / show / referrers / rewrite / unresolved / take / states-check
 ├── graph
-│   ├── list / get / query / similar / central / components / cycles / neighborhood / order / path / ingest-sldb
+│   ├── list / get / query / similar / central / components / cycles / neighborhood / order / path / ingest-sldb / sparql / export-rdf
 │   ├── project edges / nodes / missing
 │   └── snapshot save / load
 ├── mcp

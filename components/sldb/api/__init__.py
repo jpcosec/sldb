@@ -205,6 +205,7 @@ from sldb.anchors.code.code_facts import code_facts
 from sldb.ports.process_caches import forget_process_caches
 from sldb.edges.document_edges import document_edges
 from sldb.edges.graph.snapshot import snapshot_load
+from sldb.edges.graph.sparql import graph_export_rdf, graph_sparql
 from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
 from sldb.edges.project_graph.document_node import DocumentNode
 from sldb.edges.project_graph.file_node import FileNode
@@ -255,7 +256,7 @@ __all__ = [
     "list_views", "run_view", "export_static_site", "StaticSitePage", "StaticSiteReport",
     "TagNamespace", "add_semantic_equivalence", "add_semantic_parent", "remove_semantic_parent", "semantic_tag",
     "replace_text", "tag_check", "tag_folder", "tag_namespaces", "tag_tree",
-    "code_facts", "undeclared_frontmatter_keys", "find_structural_noise", "document_edges", "MissingProjectTarget", "is_record_text", "memoized_project_graph", "GraphSnapshot", "snapshot_load", "linked_rules", "rule_graph", "resolve_subject", "payload_findings", "declared_files", "indexed_documents",
+    "code_facts", "undeclared_frontmatter_keys", "find_structural_noise", "document_edges", "MissingProjectTarget", "is_record_text", "memoized_project_graph", "GraphSnapshot", "snapshot_load", "graph_export_rdf", "graph_sparql", "linked_rules", "rule_graph", "resolve_subject", "payload_findings", "declared_files", "indexed_documents",
     "DocumentNode", "FileNode", "ProjectGraphExtraction",
     "forget_process_caches",
     ]

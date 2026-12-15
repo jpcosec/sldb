@@ -10,8 +10,10 @@ from sldb.edges.graph import (
     collect_neighborhood,
     collect_neighborhood_by_direction,
     execute_query,
+    graph_export_rdf,
     graph_get,
     graph_list,
+    graph_sparql,
     ingest_sldb,
     save_graph,
     snapshot_load,
@@ -32,6 +34,7 @@ class GraphCLI:
         handlers = {
             "get": self._get, "list": self._list, "query": self._query, "neighborhood": self._neighborhood,
             "snapshot": self._snapshot, "ingest-sldb": self._ingest_sldb, "project": graph_project,
+            "sparql": self._sparql, "export-rdf": self._export_rdf,
         }
         handler = handlers.get(args.graph_command)
         return handler(args) if handler else GraphAnalysisCLI(backend=self.backend).run(args)
@@ -77,5 +80,22 @@ class GraphCLI:
         payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
         save_graph(ingest_sldb(payload), args.output)
         print(f"Saved graph snapshot to {args.output}")
+        return 0
+
+    def _sparql(self, args: Any) -> int:
+        query = Path(args.query_file_path).read_text(encoding="utf-8") if args.query_file_path else args.query
+        if not query or not str(query).strip():
+            raise ValueError("graph sparql requires a query or -f/--file")
+        result = graph_sparql(args.store, query, include_linked=not args.local, exclude_tags=args.exclude_tag, limit=args.limit, backend=self.backend)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+
+    def _export_rdf(self, args: Any) -> int:
+        text = graph_export_rdf(args.store, fmt=args.format, include_linked=not args.local, exclude_tags=args.exclude_tag, backend=self.backend)
+        if args.output:
+            Path(args.output).write_text(text, encoding="utf-8")
+            print(f"Saved RDF export to {args.output}")
+        else:
+            print(text, end="" if text.endswith("\n") else "\n")
         return 0
 

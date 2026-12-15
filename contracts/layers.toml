@@ -263,6 +263,7 @@ models.structured_doc` salió de `contracts/anillos_deuda.toml` por vencida.
 #   markdown-it-py  arboles (el analizador) y admin_del_store (store/section_rebuild.py)
 #   jinja2          proyeccion
 #   networkx        analisis_de_grafo (los demás la piden por su import perezoso)
+#   pyoxigraph      analisis_de_grafo (backend Oxigraph; import perezoso tras el extra `rdf`)
 #   tree-sitter     puertos (code/runtime.py la carga con importlib)
 #   ast             arboles, codigo_de_modelo y codigo_a_documentos
 #   argparse, click codigo_a_documentos
@@ -276,7 +277,7 @@ models.structured_doc` salió de `contracts/anillos_deuda.toml` por vencida.
 
 [axis_external]
 pervasive = ["pydantic", "pyyaml"]
-confined = ["markdown-it-py", "jinja2", "networkx", "tree-sitter", "tree-sitter-python", "ast", "argparse", "click", "mcp", "fastmcp"]
+confined = ["markdown-it-py", "jinja2", "networkx", "pyoxigraph", "tree-sitter", "tree-sitter-python", "ast", "argparse", "click", "mcp", "fastmcp"]
 
 [[axis]]
 id = "puertos"
@@ -1112,15 +1113,36 @@ paths = [
   "edges/graph/__init__.py",
   "edges/graph/analyze.py",
   "edges/graph/neighborhood.py",
+  "edges/graph/sparql.py",
   "edges/graph/traverse.py",
   "core/ir/graph_view.py",
   "store/graph/analysis",
   "store/graph/backend/__init__.py",
+  "store/graph/backend/lazy_oxigraph.py",
   "store/graph/backend/networkx_backend.py",
+  "store/graph/backend/oxigraph_backend.py",
+  "store/graph/backend/oxigraph_eval.py",
+  "store/graph/backend/oxigraph_scan.py",
+  "store/graph/backend/oxigraph_update.py",
   "store/graph/backend/protocol.py",
+  "store/graph/backend/rdf_doc_edges.py",
+  "store/graph/backend/rdf_documents.py",
+  "store/graph/backend/rdf_iris.py",
+  "store/graph/backend/rdf_literals.py",
+  "store/graph/backend/rdf_projection.py",
+  "store/graph/backend/rdf_schema.py",
+  "store/graph/backend/rdf_vocab.py",
+  "store/graph/backend/sparql_compiler.py",
+  "store/graph/backend/sparql_decode.py",
+  "store/graph/backend/sparql_exec.py",
+  "store/graph/backend/sparql_expr.py",
+  "store/graph/backend/sparql_leaves.py",
+  "store/graph/backend/sparql_paths.py",
+  "store/graph/backend/sparql_terms.py",
+  "store/graph/backend/sparql_top.py",
   "store/graph/neighborhood.py",
 ]
-external = ["networkx"]
+external = ["networkx", "pyoxigraph"]
 does = "caminos, ciclos, centralidad"
 
 [[axis]]

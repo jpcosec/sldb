@@ -47,7 +47,7 @@ EXPECTED_ALL = frozenset({
     "edges_holding", "edges_to", "edit_model_metadata", "edit_model_template",
     "ensure_list", "evaluate_projection_view", "events", "export_static_site",
     "extract_document_payload", "extract_payload", "extract_template_payload", "field_id", "field_node_id",
-    "file_node_id", "forward_to_resident", "frontmatter_mapping", "graph_snapshot_networkx",
+    "file_node_id", "forward_to_resident", "frontmatter_mapping", "graph_export_rdf", "graph_sparql", "graph_snapshot_networkx",
     "get_store_context", "has_rules", "index_generation", "indexed_entries",
     "indexed_model_bases", "indexed_payload", "indexed_payloads",
     "inherit_model", "init_relations", "init_store", "install_merge_driver",
@@ -97,6 +97,7 @@ def test_root_names_are_the_owner_module_objects():
     from sldb.anchors.code.code_facts import code_facts
     from sldb.edges.document_edges import document_edges
     from sldb.edges.graph.snapshot import snapshot_load
+    from sldb.edges.graph.sparql import graph_export_rdf, graph_sparql
     from sldb.edges.project_graph.frontmatter_mapping import is_record_text
     from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
     from sldb.edges.project_graph.document_node import DocumentNode
@@ -116,7 +117,7 @@ def test_root_names_are_the_owner_module_objects():
     from sldb.ports.process_caches import forget_process_caches
     from sldb.stores.rules.rules_on_transition import payload_findings
 
-    owners = {"code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents, "DocumentNode": DocumentNode, "FileNode": FileNode, "ProjectGraphExtraction": ProjectGraphExtraction, "forget_process_caches": forget_process_caches, "load_derived": load_derived, "save_derived": save_derived, "graph_snapshot_networkx": graph_snapshot_networkx}
+    owners = {"graph_export_rdf": graph_export_rdf, "graph_sparql": graph_sparql, "code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents, "DocumentNode": DocumentNode, "FileNode": FileNode, "ProjectGraphExtraction": ProjectGraphExtraction, "forget_process_caches": forget_process_caches, "load_derived": load_derived, "save_derived": save_derived, "graph_snapshot_networkx": graph_snapshot_networkx}
     for name, owner in owners.items():
         assert name in api.__all__, name
         assert getattr(api, name) is owner, name

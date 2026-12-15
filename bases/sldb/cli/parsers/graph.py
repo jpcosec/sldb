@@ -9,7 +9,7 @@ from sldb.cli.parsers.graph_project import add_project_commands
 
 
 def add_graph_group(s: argparse._SubParsersAction) -> None:
-    """Register `graph get|list|query|neighborhood|path|cycles|order|components|central|similar|snapshot|ingest-sldb|project`."""
+    """Register `graph get|list|query|neighborhood|path|cycles|order|components|central|similar|snapshot|ingest-sldb|project|sparql|export-rdf`."""
     p = s.add_parser("graph", help="Query, traverse and snapshot the store's graph.")
     sub = p.add_subparsers(dest="graph_command", required=True)
     _add_read_commands(sub)
@@ -17,6 +17,7 @@ def add_graph_group(s: argparse._SubParsersAction) -> None:
     _add_snapshot(sub)
     _add_ingest(sub)
     add_project_commands(sub)
+    _add_rdf(sub)
 
 
 def _add_read_commands(sub) -> None:
@@ -72,6 +73,18 @@ def _add_ingest(sub) -> None:
     p = sub.add_parser("ingest-sldb", help="Convert an sldb semantic export into node-link JSON.")
     p.add_argument("--input", required=True, help="The sldb_kgdb_semantic_export JSON file.")
     p.add_argument("--output", required=True, help="Where to write the node-link JSON.")
+
+
+def _add_rdf(sub) -> None:
+    sp = sub.add_parser("sparql", help="Run a read-only SPARQL 1.1 query over the RDF projection.")
+    sp.add_argument("query", nargs="?", help="SPARQL query string (omit when using -f/--file).")
+    sp.add_argument("-f", "--file", dest="query_file_path", help="Read SPARQL query from a file.")
+    sp.add_argument("--limit", type=int, default=None, help="Maximum SELECT rows to return.")
+    _read_args(sp)
+    ex = sub.add_parser("export-rdf", help="Export the store's edge index as RDF.")
+    ex.add_argument("--format", choices=["trig", "nquads", "turtle", "nt"], default="trig", help="RDF serialization format (default trig).")
+    ex.add_argument("--output", help="Write output to a file instead of stdout.")
+    _read_args(ex)
 
 
 def _read_args(p: argparse.ArgumentParser) -> None:

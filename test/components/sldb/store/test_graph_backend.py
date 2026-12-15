@@ -197,6 +197,14 @@ def test_explicit_networkx_is_accepted(tmp_path: Path):
     assert isinstance(backend_for(store), NetworkXBackend)
 
 
+def test_explicit_oxigraph_is_accepted(tmp_path: Path):
+    from sldb.edges.graph.analyze import backend_for
+    from sldb.store.graph.backend import OxigraphBackend
+
+    store = _declared(tmp_path, "version: 1\ngraph_backend: oxigraph\n")
+    assert isinstance(backend_for(store), OxigraphBackend)
+
+
 def test_another_graph_backend_fails_with_the_defined_message(tmp_path: Path):
     import pytest
 
@@ -205,4 +213,4 @@ def test_another_graph_backend_fails_with_the_defined_message(tmp_path: Path):
     store = _declared(tmp_path, "version: 1\ngraph_backend: neo4j\n")
     with pytest.raises(ValueError) as caught:
         backend_for(store)
-    assert str(caught.value) == 'graph_backend neo4j no admitido; admitidos: ["networkx"]'
+    assert str(caught.value) == 'graph_backend neo4j no admitido; admitidos: ["networkx", "oxigraph"]'

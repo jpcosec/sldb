@@ -77,13 +77,17 @@ graph_backend: networkx
 
 - **Ausente**: se usa `networkx` (también si el store no tiene declaración).
 - **`"networkx"`**: aceptado.
+- **`"oxigraph"`**: aceptado (`OxigraphBackend`, requiere el extra `rdf` / `pyoxigraph` para la
+  proyección RDF y SPARQL 1.1; delega `analyze` en `networkx`).
 - **Cualquier otro valor**: el store falla al cargar la declaración con el mensaje exacto
-  `graph_backend <valor> no admitido; admitidos: ["networkx"]`.
+  `graph_backend <valor> no admitido; admitidos: ["networkx", "oxigraph"]`.
 
-La resolución vive en `src/sldb/api/graph/analyze.py` (`backend_for`, que llama a
-`declared_graph_backend` en `src/sldb/api/stores/store_declaration.py` y pasa el nombre a
-`make_backend` en `src/sldb/store/graph/backend/__init__.py`). Así el paquete `store` no
-importa nada de `sldb.api`.
+La resolución vive en `components/sldb/stores/declared_store.py` (`backend_for`, que llama a
+`declared_graph_backend` en `components/sldb/stores/store_declaration.py` y pasa el nombre a
+`make_backend` en `components/sldb/store/graph/backend/__init__.py`). Así el paquete `store` no
+importa nada de `sldb.api`. `sldb graph sparql` y `sldb graph export-rdf` (API:
+`graph_sparql` y `graph_export_rdf` en `sldb.edges.graph.sparql`, reexportadas en `sldb.api`)
+proyectan el índice de aristas a RDF y ejecutan SPARQL 1.1 de solo lectura sobre esa proyección.
 
 Para tests y para futuros motores, un llamador de Python puede inyectar una instancia:
 `graph_path(..., backend=motor)`, `GraphAnalysisCLI(backend=motor)` o

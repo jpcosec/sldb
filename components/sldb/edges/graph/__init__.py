@@ -15,6 +15,7 @@ from sldb.edges.graph.analyze import (
 from sldb.edges.graph.execute import execute_query, graph_get, graph_list, query_snapshot
 from sldb.edges.graph.neighborhood import collect_neighborhood, collect_neighborhood_by_direction
 from sldb.edges.graph.snapshot import ingest_sldb, snapshot_load, snapshot_save
+from sldb.edges.graph.sparql import graph_export_rdf, graph_sparql
 from sldb.edges.graph.traverse import (
     bare,
     children,
