@@ -16,8 +16,8 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from sldb.api.edges.edge_reading import load_edge_index
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.declared_store import declared_graph_backend
+from sldb.stores.open_store import open_store
+from sldb.stores.declared_store import declared_graph_backend
 from sldb.core.exceptions import SLDBGraphArgumentError
 from sldb.store.graph.backend import GraphBackend, make_backend
 

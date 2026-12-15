@@ -12,7 +12,7 @@ from pathlib import Path
 
 from sldb.schema.model_drafts.model_source import ModelSource
 from sldb.schema.model_registry.model_reference import resolve_model_ref
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelError
 from sldb.store.io import load_store_index
 

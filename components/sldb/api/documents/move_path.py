@@ -8,7 +8,7 @@ from sldb.api.documents.move_path_apply import apply_plan
 from sldb.api.documents.move_path_plan import build_plan
 from sldb.api.documents.move_path_report import MovePathReport
 from sldb.api.documents.transaction import transaction
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 
 
 def move_path(store: str | Path | None, source: str | Path, destination: str | Path, *, dry_run: bool = False, pythonpath: str | None = None) -> MovePathReport:

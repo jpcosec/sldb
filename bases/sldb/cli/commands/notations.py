@@ -15,7 +15,7 @@ from sldb.api import (
     sync_palette,
 )
 from sldb.views.notations.notation_listing import list_notations
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.cli.commands.notations_from_graph import from_graph
 from sldb.cli.commands.notations_spec_sync import is_spec_sync, spec_sync
 from sldb.cli.commands.notations_validate import validate

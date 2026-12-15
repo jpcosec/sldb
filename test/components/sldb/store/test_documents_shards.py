@@ -142,7 +142,7 @@ def test_hash_b_is_order_independent(tmp_path: Path):
 
 def _declare(store: Path) -> None:
     """The store's `store.yaml`, as `stores declare` writes it: the sources the index is built from."""
-    from sldb.api.stores.apply_declaration import DeclaredStore
+    from sldb.stores.apply_declaration import DeclaredStore
 
     declared = DeclaredStore.at(store)
     declared.save_declaration(declared.declare())

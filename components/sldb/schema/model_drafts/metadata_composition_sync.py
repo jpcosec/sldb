@@ -13,7 +13,7 @@ from sldb.schema.model_drafts.template_literals import (
 )
 from sldb.schema.model_drafts.template_sections import append_section, remove_field_section
 from sldb.schema.model_registry.load_registered_model import load_registered_model
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 
 
 def composition_delta(source, store: str | Path | None, model_name: str, pythonpath: str | None, compositions: dict | None) -> tuple[set[str], set[str]]:

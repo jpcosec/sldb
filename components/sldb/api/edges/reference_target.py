@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import NamedTuple
 
 from sldb.api.edges.project_graph.project_graph import ProjectGraph
-from sldb.api.stores.doc_ref import matches_doc_ref
-from sldb.api.stores.indexed_documents import indexed_documents
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.doc_ref import matches_doc_ref
+from sldb.stores.indexed_documents import indexed_documents
+from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBDocumentTargetError
 
 

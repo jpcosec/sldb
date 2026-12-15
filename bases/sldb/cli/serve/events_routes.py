@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.events import events
+from sldb.stores.events import events
 from sldb.cli.serve.params import query_params
 from sldb.cli.serve.responses import handle_cors_headers, send_json
 from sldb.core.exceptions import SLDBError

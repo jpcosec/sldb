@@ -125,8 +125,8 @@ def test_worktree_without_any_repo_store_never_takes_superior_store(tmp_path, mo
 
 
 def test_open_store_from_worktree_uses_main_checkout_store(tmp_path, monkeypatch):
-    from sldb.api.stores.open_store import open_store
-    from sldb.api.stores.store_context import get_store_context
+    from sldb.stores.open_store import open_store
+    from sldb.stores.store_context import get_store_context
 
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     main, worktree = _repo_with_worktree(tmp_path)

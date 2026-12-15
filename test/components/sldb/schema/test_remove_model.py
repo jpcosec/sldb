@@ -26,7 +26,7 @@ from sldb.store.diagnostics import diagnose_store
 from sldb.store.io import index_db, index_documents, invalidate_index_cache, load_store_index
 from sldb.store.io.shards import shard_exists
 from sldb.store.layout import edges_model_shard_path, models_index_relpath, project_root
-from sldb.api.stores.store_declaration import declaration_path, load_declaration
+from sldb.stores.store_declaration import declaration_path, load_declaration
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_remove_model_test_models"
@@ -97,7 +97,7 @@ def _gone_with_a_document(store) -> tuple[Path, str]:
 def test_untracking_works_while_another_model_does_not_import(store):
     sp, py = _gone_with_a_document(store)
     api.untrack_document(sp, "kept", py)
-    from sldb.api.stores.store_findings import diagnosis_findings
+    from sldb.stores.store_findings import diagnosis_findings
 
     found = diagnosis_findings(diagnose_store(sp, api.resolve_model_ref, project_root(sp), py))
     assert [(f.code, f.subject) for f in found] == [("store/model-unresolved", "GoneDoc")], "only the class that is gone"

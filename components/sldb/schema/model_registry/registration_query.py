@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store.io import load_store_index
 from sldb.store.models.model_entry import ModelEntry
 

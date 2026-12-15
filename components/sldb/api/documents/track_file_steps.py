@@ -11,8 +11,8 @@ from sldb.api.documents.track_checks import canonical_text, refuse_unfit
 from sldb.api.documents.transaction_state import active_state
 from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.schema.model_registry.model_reference import resolve_model_ref
-from sldb.api.stores.declaration_sync import declare_tracked, project_relative
-from sldb.api.stores.open_store import open_store
+from sldb.stores.declaration_sync import declare_tracked, project_relative
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBError
 from sldb.store.ops import track_document
 from sldb.store.source_read import read_source_text, refuse_unreadable

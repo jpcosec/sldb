@@ -7,7 +7,7 @@ from typing import Any
 
 import yaml
 
-from sldb.api.stores.store_context import get_store_context
+from sldb.stores.store_context import get_store_context
 from sldb.cli.commands.compose_checks import check_composed, flag_error
 from sldb.cli.commands.links_all import batch_requested, recover_all
 from sldb.cli.utils import write_text

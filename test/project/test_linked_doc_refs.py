@@ -14,7 +14,7 @@ from sldb.api import doc_status, init_store, link_store, store_links
 from sldb.api.records.resolve import resolve_runtime_doc
 from sldb.cli import main as sldb_main
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBStoreError
-from sldb.api.stores.doc_ref import split_doc_ref
+from sldb.stores.doc_ref import split_doc_ref
 
 MODEL_SRC = (
     "from sldb.models import StructuredNLDoc\nfrom pydantic import Field\n\n"

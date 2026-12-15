@@ -116,7 +116,7 @@ def test_a_new_process_reads_the_composed_index_from_disk_and_a_moved_store_reco
 
 
 def test_run_view_on_an_unbuilt_store_says_to_build_it_instead_of_unknown_view(linked) -> None:
-    from sldb.api.stores.store_skeleton import write_empty_store
+    from sldb.stores.store_skeleton import write_empty_store
 
     a, _ = linked
     write_empty_store(a)  # declared with models, but its index holds none: `store/unbuilt`

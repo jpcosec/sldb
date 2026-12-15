@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
-from sldb.api.stores.doc_ref import LOCAL, matches_doc_ref, qualifier
-from sldb.api.stores.store_links import find_link
+from sldb.stores.doc_ref import LOCAL, matches_doc_ref, qualifier
+from sldb.stores.store_links import find_link
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.layout import project_root
 from sldb.store.source_guard import unread_line
@@ -24,7 +24,7 @@ def refuse_missing(store_path: Path, alias: str | None, ref: str, doc_ref: str, 
 def _refuse_unread(store_path: Path, alias: str | None, ref: str) -> None:
     """A tracked document the read guard refuses is not loaded (`store.query`): when `ref` names
     one, fail with its finding (`store/path-outside-root`, `store/symlink-not-read`), not as unknown."""
-    from sldb.api.stores.declared_includes import tracked_rows
+    from sldb.stores.declared_includes import tracked_rows
 
     scoped = store_path if alias is None else Path(find_link(store_path, alias)["resolved"])
     root = project_root(scoped)
@@ -39,7 +39,7 @@ def _refuse_invalid(ref: str, invalid: list[tuple[str, str, str, str]], scoped: 
     the tracked rows, since a rejected document carries only its path and model)."""
     if not invalid:
         return
-    from sldb.api.stores.declared_includes import tracked_rows
+    from sldb.stores.declared_includes import tracked_rows
 
     names = {path: name for _model, path, name in tracked_rows(scoped, project_root(scoped))}
     for path, model, message, _store in invalid:
@@ -53,7 +53,7 @@ def _refuse_unresolved(ref: str, unresolved: list, scoped: Path) -> None:
     its chained cause, e.g. the missing dependency) instead of as unknown."""
     if not unresolved:
         return
-    from sldb.api.stores.declared_includes import tracked_rows
+    from sldb.stores.declared_includes import tracked_rows
 
     rows = tracked_rows(scoped, project_root(scoped))
     for model, _model_ref, store_name, _store_path, reason in unresolved:

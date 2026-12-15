@@ -25,7 +25,7 @@ BatchValidator = Callable[[list[Any], Any], list[dict[str, Any]]]
 
 def discover_extensions() -> list[Extension]:
     """The MCP extension of every installed `sldb.plugins` package that carries one."""
-    from sldb.api.packages.discovery import discover_mcp_extensions
+    from sldb.stores.packages.discovery import discover_mcp_extensions
 
     return discover_mcp_extensions()
 

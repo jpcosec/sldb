@@ -1,6 +1,6 @@
 from typing import Any
 from sldb.api.documents.document_payload import runtime_document
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store.layout import project_root
 
 def resolve_runtime_doc(store_arg: str | None, doc_ref: str, pythonpath: str | None) -> dict[str, Any]:

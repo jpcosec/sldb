@@ -9,7 +9,7 @@ from __future__ import annotations
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store.edge_index.edge_evidence import stamp
 from sldb.store.edge_index.federation import federated_stores, qualify_id
 from sldb.store.edge_index.node_ids import doc_node_id, model_node_id

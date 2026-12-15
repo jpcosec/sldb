@@ -182,7 +182,7 @@ def test_un_padre_declarado_a_mano_y_una_equivalencia_sobreviven_a_borrar_la_cac
         shutil.rmtree(cache_dir(store))
         shutil.rmtree(store / "core")
         invalidate_index_cache()
-        from sldb.api.stores.open_store import open_store
+        from sldb.stores.open_store import open_store
         open_store(str(store))
         rebuild_semantic_indexes(store, root, api.resolve_model_ref, str(tmp_path))
         dag = load_semantic_dag(store)

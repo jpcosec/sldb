@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from sldb.api.corpus.corpus import Corpus
+from sldb.stores.corpus.corpus import Corpus
 from sldb.cli.serve.corpus_projection import HTTP_PROJECTION
 from sldb.cli.serve.params import query_params
 from sldb.cli.serve.rank_request import RankRequest

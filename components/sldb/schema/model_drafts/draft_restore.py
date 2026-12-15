@@ -9,7 +9,7 @@ import contextlib
 from collections.abc import Iterator
 from pathlib import Path
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 
 
 def store_index_files(store: str | Path | None) -> list[Path]:

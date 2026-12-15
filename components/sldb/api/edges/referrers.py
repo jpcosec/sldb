@@ -28,8 +28,8 @@ from sldb.api.edges.reference_target import Target, node_of, resolve_target
 from sldb.api.edges.referrer_frontmatter import _in_frontmatter, document_paths, frontmatter_lines
 from sldb.api.edges.rewrite_mentions import mention_hits
 from sldb.api.edges.rewrite_values import schema_hits
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.open_store import open_store
+from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBStoreError
 
 Hit = tuple[Referrer, str | None]

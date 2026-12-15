@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.api.stores.build_store import build_store
-from sldb.api.stores.store_declaration import StoreDeclaration, save_declaration
+from sldb.stores.build_store import build_store
+from sldb.stores.store_declaration import StoreDeclaration, save_declaration
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.store.io import index_documents
 
@@ -113,7 +113,7 @@ def test_stale_checked_once_runs_scan_once(tmp_path: Path, monkeypatch):
         api.add_model(store, f"{mod_name}:NoteItem")
         api.create_document(store, "NoteItem", "notes/n1.md", {"id": "n1", "title": "N1"}, "n1")
 
-        import sldb.api.stores.stale_refresh as sr
+        import sldb.stores.stale_refresh as sr
 
         calls = 0
         orig = sr.refresh_stale

@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.declared_store import declared_store
+from sldb.stores.declared_store import declared_store
 from sldb.cli.commands.stores_build_check import copy_path, check_build
 from sldb.cli.output_format import emit
 from sldb.core.finding import Finding

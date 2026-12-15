@@ -69,7 +69,7 @@ def _entry(store: Path, name: str) -> DocumentEntry:
 
 def _declare(store: Path) -> None:
     """The store's `store.yaml`, as `stores declare` writes it: the sources the index is built from."""
-    from sldb.api.stores.apply_declaration import DeclaredStore
+    from sldb.stores.apply_declaration import DeclaredStore
 
     declared = DeclaredStore.at(store)
     declared.save_declaration(declared.declare())
@@ -246,7 +246,7 @@ def test_processes_that_find_no_index_at_once_build_it_once(store: Path):
     project = store.parent
     script = (
         "from pathlib import Path\n"
-        "import sldb.api.stores.index_build\n"
+        "import sldb.stores.index_build\n"
         "from sldb.store.io import load_store_index\n"
         f"print(len(load_store_index(Path({str(store)!r})).models))\n"
     )

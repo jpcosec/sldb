@@ -17,7 +17,7 @@ def exit_after_apply(findings: list, sp: Any, args: Any) -> int:
 
 def _apply(findings: list, sp: Any, pythonpath: str | None, fmt: str) -> None:
     """`--apply`: what the policy answers (reindex, hooks), run and listed."""
-    from sldb.api.stores.apply_findings import apply_findings
+    from sldb.stores.apply_findings import apply_findings
 
     ran = apply_findings(findings, sp, pythonpath)
     if fmt in ("json", "yaml"):

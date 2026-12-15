@@ -15,10 +15,10 @@ from pathlib import Path
 
 from sldb import api
 from sldb.api import Corpus, FieldProjection, field_id
-from sldb.api.corpus.field_projection import default_field_text
+from sldb.stores.corpus.field_projection import default_field_text
 from sldb.store.hashing import hash_field_map_of
 from sldb.store.runtime_cache import invalidate_runtime_cache
-from sldb.api.corpus.field_projection import split_field_id
+from sldb.stores.corpus.field_projection import split_field_id
 
 MODULE = "field_index_models"
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.store_argument import store_path_of
+from sldb.stores.store_argument import store_path_of
 from sldb.links.composer import compose_document as _compose_document
 
 

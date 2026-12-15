@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 import yaml
 
-from sldb.api.stores.store_context import get_store_context
+from sldb.stores.store_context import get_store_context
 from sldb.api.documents.create_document import create_document
 from sldb.api.documents.track_document_file import track_document_file
 from sldb.api.documents.payload_save import save_document_payload

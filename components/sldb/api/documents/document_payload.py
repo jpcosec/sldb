@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from sldb.schema.model_registry.model_reference import resolve_model_ref
-from sldb.api.stores.doc_ref import matches_doc_ref, split_doc_ref
-from sldb.api.stores.store_links import find_link
+from sldb.stores.doc_ref import matches_doc_ref, split_doc_ref
+from sldb.stores.store_links import find_link
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.query import load_runtime_documents
 from sldb.api.documents.missing_target import refuse_missing
@@ -22,7 +22,7 @@ from sldb.api.documents.missing_target import refuse_missing
 def runtime_document(store_path: Path, pythonpath: str | None, doc_ref: str) -> Any:
     """The RuntimeDocument of one doc; unknown or ambiguous refs raise SLDBDocumentTargetError.
 
-    `alias:ref` reads only the store directly linked under `alias` (see `sldb.api.stores.doc_ref`);
+    `alias:ref` reads only the store directly linked under `alias` (see `sldb.stores.doc_ref`);
     a bare ref reads only the local store. The load is tolerant (`accepted_only`): a document
     its model rejects does not abort resolving a sound neighbour, and when the ref names the
     rejected document itself the error names its path and the model's rejection, because no

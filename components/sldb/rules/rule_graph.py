@@ -19,7 +19,7 @@ from sldb.api.edges.edge_reading import load_edge_index
 from sldb.api.graph.analyze import backend_for
 from sldb.rules.rule_reach import needs_linked
 from sldb.rules.rule_graph_type import RuleGraph
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store.edge_index.node_ids import bare, kind
 from sldb.store.graph.backend.index_view import authored_relations
 

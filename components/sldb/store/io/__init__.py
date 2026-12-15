@@ -77,7 +77,7 @@ def invalidate_index_cache() -> None:
 
 
 #: Builds the SQLite index of a store that has none, `(store_path) -> bool` (True when it built
-#: one). Registered by the operations layer (`sldb.api.stores.index_build`), which owns the build:
+#: one). Registered by the operations layer (`sldb.stores.index_build`), which owns the build:
 #: a linked store read before any open of its own (a fresh clone, where `.sldb/core` is not in
 #: git) gets its index from its sources instead of falling back to the YAML it no longer has.
 BUILD_MISSING_INDEX: list = []

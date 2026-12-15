@@ -2,7 +2,7 @@
 (`store_index.yaml`, `models/<M>.yaml`, `documents/<M>/<doc>.yaml`) and may have no `store.yaml`.
 
 Since 2026-12-07 nothing migrates that layout: `open_store` finds no SQLite index and builds it
-from the sources (`sldb.api.stores.index_build`). With no declaration, the model registry and
+from the sources (`sldb.stores.index_build`). With no declaration, the model registry and
 the document roster are read from the old YAML; every hash is recomputed from the Markdown,
 never copied from it.
 
@@ -15,7 +15,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store.io import (
     index_db,
     load_documents_index,
@@ -93,7 +93,7 @@ def test_untrack_removes_the_legacy_shard_file_and_rebuild_index_does_not_resurr
     YAML file of a pre-SQLite store: `stores rebuild-index` reads its roster from those
     files, so a file left behind resurrects the document (and, once its Markdown is gone,
     reports it `store/missing`)."""
-    from sldb.api.stores.rebuild_index import rebuild_index
+    from sldb.stores.rebuild_index import rebuild_index
     from sldb.cli import main as cli_main
     from sldb.store.layout import documents_shard_path
 

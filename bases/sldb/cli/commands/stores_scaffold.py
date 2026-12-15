@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.stores.ensure_merge_driver import ensure_merge_driver
-from sldb.api.stores.scaffold_report import ScaffoldReport
-from sldb.api.stores.scaffold_store import scaffold_store
-from sldb.api.stores.declared_store import declared_store
+from sldb.stores.ensure_merge_driver import ensure_merge_driver
+from sldb.stores.scaffold_report import ScaffoldReport
+from sldb.stores.scaffold_store import scaffold_store
+from sldb.stores.declared_store import declared_store
 from sldb.cli.output_format import emit
 
 

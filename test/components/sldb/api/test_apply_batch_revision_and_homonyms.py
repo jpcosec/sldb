@@ -63,8 +63,8 @@ def test_doc_version_refreshes_a_document_edited_outside_the_api(api_store):
 
 
 def test_doc_version_of_an_unchanged_document_reads_and_reindexes_nothing(api_store, monkeypatch):
-    import sldb.api.stores.stale_scan as stale_scan
-    import sldb.api.stores.update_store_indexes as update_indexes
+    import sldb.stores.stale_scan as stale_scan
+    import sldb.stores.update_store_indexes as update_indexes
 
     calls = {"reads": 0, "refreshes": 0}
     real_read = stale_scan.read_source_text

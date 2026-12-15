@@ -7,9 +7,9 @@ import json
 import pytest
 
 import sldb.api as api
-from sldb.api.stores.policy import Policy
-from sldb.api.stores.policy_subject import Subject
-from sldb.api.stores.store_declaration import StoreDeclaration, save_declaration
+from sldb.stores.policy import Policy
+from sldb.stores.policy_subject import Subject
+from sldb.stores.store_declaration import StoreDeclaration, save_declaration
 from sldb.cli import main as cli_main
 from sldb.models.provenance_block import attach_block
 from sldb.store.io import invalidate_index_cache

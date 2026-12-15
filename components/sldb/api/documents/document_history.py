@@ -13,7 +13,7 @@ from typing import Any
 
 from sldb.api.documents.document_history_versions import changed_fields, version_facts
 from sldb.api.documents.document_payload import runtime_document
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.ports.git import git_output
 
 _DEPTH = 200

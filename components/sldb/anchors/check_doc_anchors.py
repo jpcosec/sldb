@@ -11,7 +11,7 @@ from functools import cache, partial
 from pathlib import Path
 
 from sldb.api.edges.edge_reading import model_type_of
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelError
 from sldb.core.finding import Finding, alert
 from sldb.models.anchor_state import AnchorState

@@ -10,7 +10,7 @@ def model_fields(opts: dict[str, str]) -> list[Any]:
     """Resolve `--model` in `--store` (with `--pythonpath`) to its field descriptions."""
     from sldb.schema.model_registry.load_registered_model import load_registered_model
     from sldb.schema.describe_field import describe_model_fields
-    from sldb.api.stores.store_context import get_store_context
+    from sldb.stores.store_context import get_store_context
 
     store_path, _root = get_store_context(opts.get("--store"), mode="readonly")
     model_type = load_registered_model(store_path, opts["--model"], opts.get("--pythonpath")).model_type

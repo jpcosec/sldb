@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.schema.model_registry.model_reference import resolve_model_ref
-from sldb.api.stores.store_check import all_findings, check_report, derived_prefixes, structural_noise
+from sldb.stores.store_check import all_findings, check_report, derived_prefixes, structural_noise
 from sldb.cli.commands.store_check import diag_payload
 from sldb.store.diagnostics import diagnose_store
 

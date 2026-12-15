@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.declaration_sync import declare_model
+from sldb.stores.declaration_sync import declare_model
 from sldb.models.structured_doc import StructuredNLDoc
 from sldb.store.io import load_store_index, save_documents_index, save_models_index, store_lock
 from sldb.store.layout import documents_index_relpath, models_index_relpath

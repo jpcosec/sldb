@@ -35,7 +35,7 @@ def _renamed_store(tmp_path: Path, name: str) -> tuple[Path, Path]:
 
     The index rows are keyed by the store directory's name, so what travels with the rename is
     the store's source, its `store.yaml`: the renamed store's index is built from it on open."""
-    from sldb.api.stores.apply_declaration import DeclaredStore
+    from sldb.stores.apply_declaration import DeclaredStore
 
     root = tmp_path / "kb"
     root.mkdir()

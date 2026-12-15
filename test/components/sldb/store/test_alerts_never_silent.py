@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from sldb.api.stores.store_findings import diagnosis_findings
+from sldb.stores.store_findings import diagnosis_findings
 from sldb.cli import main as cli_main
 from sldb.store.diagnostics import diagnose_store
 from sldb.api import resolve_model_ref

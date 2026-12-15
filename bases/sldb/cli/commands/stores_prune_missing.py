@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.stores.prune_missing_includes import prune_missing_includes
+from sldb.stores.prune_missing_includes import prune_missing_includes
 from sldb.cli.output_format import emit
 
 

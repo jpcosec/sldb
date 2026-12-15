@@ -185,7 +185,7 @@ def _git(root: Path, *args: str) -> str:
 
 def _declare(store_path: Path) -> Path:
     """The store's `store.yaml`, as `stores declare` writes it."""
-    from sldb.api.stores.apply_declaration import DeclaredStore
+    from sldb.stores.apply_declaration import DeclaredStore
 
     declared = DeclaredStore.at(store_path)
     declared.save_declaration(declared.declare())

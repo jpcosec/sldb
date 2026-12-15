@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store import semantic as store_semantic
 from sldb.store import semantic_parents
 from sldb.store.edge_rebuild import refresh_store_edges
