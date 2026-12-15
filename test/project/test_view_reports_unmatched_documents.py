@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from sldb.api import evaluate_projection_view, resolve_documents, resolve_view
-from sldb.api.notations import ViewError
+from sldb.views.notations import ViewError
 from sldb.cli.serve.http_server import build_handler
 from test_notation_view_and_routes import (
     _create_sample_spec_and_nodes,
@@ -59,7 +59,7 @@ def test_resolve_documents_stays_strict(test_store: Path):
 def test_resolve_view_gaps_and_strict(test_store: Path, monkeypatch: pytest.MonkeyPatch):
     _create_sample_spec_and_nodes(test_store)
     assert resolve_view(test_store, "spec1")["gaps"] == []
-    mod = sys.modules["sldb.api.notations.resolve_view"]
+    mod = sys.modules["sldb.views.notations.resolve_view"]
     original = mod.resolve_documents
     # the spec lists, besides its nodes, a document no glyph matches
     monkeypatch.setattr(mod, "resolve_documents", lambda store, ref, refs, **kw: original(store, ref, [*refs, GAP], **kw))

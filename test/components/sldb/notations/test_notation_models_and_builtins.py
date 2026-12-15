@@ -387,8 +387,8 @@ def test_refs_helper_functions():
 
 
 def test_api_notations_exports():
-    import sldb.api.notations as api_notations
-    from sldb.api.notations import (
+    import sldb.views.notations as api_notations
+    from sldb.views.notations import (
         ActivityDiagram,
         AmbiguousPathError,
         AnyDiagram,
@@ -412,8 +412,8 @@ def test_api_notations_exports():
         resolve_style,
         split_fragment,
     )
-    from sldb.api.notations.catalog_paths import resolve_catalog_path as _resolve_catalog_path
-    from sldb.api.notations.catalog_paths import split_fragment as _split_fragment
+    from sldb.views.notations.catalog_paths import resolve_catalog_path as _resolve_catalog_path
+    from sldb.views.notations.catalog_paths import split_fragment as _split_fragment
     from sldb.models.notation.diagram_specs import ActivityDiagram as _ActivityDiagram
     from sldb.models.notation.diagram_specs import ClassDiagram as _ClassDiagram
     from sldb.models.notation.diagram_specs import ComponentDiagram as _ComponentDiagram
@@ -466,7 +466,7 @@ def test_api_notations_exports():
 
 def test_api_notations_exports_the_notation_files_palettes_and_errors():
     """What a notation-styling consumer imports, reachable from the public door."""
-    import sldb.api.notations as door
+    import sldb.views.notations as door
     import sldb.notations as inner
 
     names = ["SHAPES", "NotationSpec", "PaletteSpec", "load_notation", "notation_palette", "check_palette", "contrast", "resolve_color",

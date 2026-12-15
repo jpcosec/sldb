@@ -4,7 +4,7 @@ Portado de spec2viz `tests/test_catalog_notation.py` con el minimo cambio: la CL
 spec2viz pasa a `sldb notations sync` (`catalog sync --config` -> `--catalog`, `catalog validate`
 -> `--catalog --check`, `diagram sync SPEC` -> `--spec SPEC`, `notation sync FILE` ->
 `--notation FILE`), las excepciones salen de `sldb.notations.exceptions` y el resolvedor de
-`sldb.api.notations`.
+`sldb.views.notations`.
 """
 import shutil
 from pathlib import Path
@@ -102,7 +102,7 @@ def test_catalog_validate_and_sync_give_typed_errors(tmp_path, capsys, value, er
 
 
 def test_catalog_validate_passes_and_resolver_raises_typed_errors(tmp_path, capsys):
-    from sldb.api.notations import resolve_spec_notation
+    from sldb.views.notations import resolve_spec_notation
 
     config = _project(tmp_path, "notations/flow-own.yml")
     rc, output = _run(capsys, "--catalog", str(config), "--check", "--store", str(tmp_path / ".sldb"))

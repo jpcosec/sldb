@@ -8,7 +8,7 @@ import pytest
 
 import sldb.api as api
 from sldb.api import resolve_view, sync_notation, sync_palette
-from sldb.api.notations import load_spec, sync_spec, validate_spec
+from sldb.views.notations import load_spec, sync_spec, validate_spec
 from sldb.notations.notation_spec import NotationSpec
 
 _GLYPH = {"id": "box", "title": "Box", "model": "SpecNodeDoc", "shape": "class-box", "label": "{title}"}

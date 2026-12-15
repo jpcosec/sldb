@@ -1,4 +1,4 @@
-"""Comprobacion de que un `where` parsea: un puerto que `sldb.api.notations` conecta al parser."""
+"""Comprobacion de que un `where` parsea: un puerto que `sldb.views.notations` conecta al parser."""
 
 from __future__ import annotations
 

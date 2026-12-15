@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 
-from sldb.api.views import list_views, run_view
+from sldb.views import list_views, run_view
 from sldb.cli.serve.params import query_params
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 

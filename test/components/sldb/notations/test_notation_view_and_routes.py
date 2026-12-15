@@ -28,7 +28,7 @@ from sldb.api import (
     sync_notation,
     sync_palette,
 )
-from sldb.api.notations.notation_view import (
+from sldb.views.notations.notation_view import (
     ViewError,
     flatten,
     fragment_kind,

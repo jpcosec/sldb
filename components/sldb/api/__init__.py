@@ -65,7 +65,7 @@ from sldb.models.notation_models import (
     SpecNodeDoc,
     ViewDoc,
 )
-from sldb.api.notations import (
+from sldb.views.notations import (
     evaluate_projection_view,
     list_projection_views,
     resolve_documents,
@@ -74,9 +74,9 @@ from sldb.api.notations import (
     sync_notation,
     sync_palette,
 )
-from sldb.api.views import export_static_site, list_views, run_view
-from sldb.api.views.static_site_page import StaticSitePage
-from sldb.api.views.static_site_report import StaticSiteReport
+from sldb.views import export_static_site, list_views, run_view
+from sldb.views.static_site_page import StaticSitePage
+from sldb.views.static_site_report import StaticSiteReport
 from sldb.api.edges.unresolved_references import unresolved_references
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 from sldb.api.edges.edge_serialization import serialize_edge_node_record, serialize_edge_node_records, serialize_edge_record, serialize_edge_records

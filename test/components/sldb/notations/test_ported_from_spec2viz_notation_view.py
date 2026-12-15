@@ -1,5 +1,5 @@
 """Portado de spec2viz tests/test_notation_view.py: `resolve_view`, el unico interprete del
-contrato de notacion, contra un store real, con `sldb.api.notations`.
+contrato de notacion, contra un store real, con `sldb.views.notations`.
 
 Los specs del repo de spec2viz (docs/architecture/vistas.yml y docs/architecture/spec2viz/*.yml)
 estan copiados con su nombre y ruta original en tests/notations/fixtures/; los de
@@ -20,7 +20,7 @@ import pytest
 import yaml
 
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, ViewError, flatten, fragments_of, lookup, render_template, resolve_view, sync_catalog
+from sldb.views.notations import SpecSync, ViewError, flatten, fragments_of, lookup, render_template, resolve_view, sync_catalog
 from sldb.cli import main
 from synthetic_notations import write_all, write_notation
 

@@ -65,7 +65,7 @@ def _declared_standard(target: str, store: str | None) -> dict[str, Any] | None:
 
         std = load_notation(target).standard
         return std.model_dump() if std else None
-    from sldb.api.notations.notation_listing import notation_standards
+    from sldb.views.notations.notation_listing import notation_standards
     from sldb.api.stores.open_store import open_store
 
     return notation_standards(open_store(store or None, mode="readonly").store_path, None).get(f"NotationDoc:{target}")

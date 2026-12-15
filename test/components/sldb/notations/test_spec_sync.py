@@ -1,7 +1,7 @@
 """`SpecSync`: el spec como namespace sobre el store sldb (SpecDoc, SpecNodeDoc, RelationDoc).
 
 Portado de spec2viz `tests/test_sldb_sync.py` con el minimo cambio: imports de
-`sldb.api.notations`, la CLI click `spec2viz diagram sync` pasa a `sldb notations sync --spec`,
+`sldb.views.notations`, la CLI click `spec2viz diagram sync` pasa a `sldb notations sync --spec`,
 el spec invalido se valida con `validate=load_spec` (el cargador de sldb, D3), el desajuste de
 notacion es `NotationMismatchError` de sldb y la parte de `SldbAtomResolver.edges_of` (superficie
 de spec2viz, no migrada) se comprueba con `edges_to` de sldb.
@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, catalog_entries, edge_name, find_store, load_spec, relation_token, resolve_view, spec_edges, spec_elements, to_slash_ref
+from sldb.views.notations import SpecSync, catalog_entries, edge_name, find_store, load_spec, relation_token, resolve_view, spec_edges, spec_elements, to_slash_ref
 from sldb.cli import main
 from sldb.notations.exceptions import NotationMismatchError
 from synthetic_notations import write_notation

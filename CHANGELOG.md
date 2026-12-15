@@ -4,6 +4,7 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- `refactor(polylith)`: `sldb.api.views` y `sldb.api.notations` pasan al componente `sldb.views` (`sldb.views.notations`; tests en `test/components/sldb/views`). El brick previo `sldb.notations` no cambia. `sldb.api` lo reexporta sin cambiar su conjunto público.
 - `refactor(polylith)`: `sldb.api.anchors`, `sldb.api.code` y `sldb.api.segments` pasan al componente `sldb.anchors` (`sldb.anchors.code`, `sldb.anchors.segments`; tests en `test/components/sldb/anchors`); `sldb.api` lo reexporta sin cambiar su conjunto público.
 - `refactor(polylith)`: `sldb.api.tags`, `sldb.api.semantic` y `sldb.api.matching` pasan al componente `sldb.tags` (`sldb.tags.semantic`, `sldb.tags.matching`; tests en `test/components/sldb/tags`); `sldb.api` lo reexporta sin cambiar su conjunto público.
 - `refactor(polylith)`: `sldb.api.rules` pasa al componente `sldb.rules` (`components/sldb/rules`, tests en `test/components/sldb/rules`); `sldb.api` lo reexporta sin cambiar su conjunto público (fijado por `test_api_surface_contract.py`).

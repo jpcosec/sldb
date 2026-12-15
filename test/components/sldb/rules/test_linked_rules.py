@@ -113,7 +113,7 @@ def test_a_views_shared_rules_evaluate_the_owners_rule(world: World) -> None:
     """`row_findings` over a view's `SharedRules` applies linked rules too: `applies` asks
     the graph for the inherited models by owner (`owned_by`), which the shared wrapper
     must delegate instead of raising `AttributeError`."""
-    from sldb.api.views.view_rules import SharedRules, row_findings
+    from sldb.views.view_rules import SharedRules, row_findings
 
     world.rule(world.pkg, CLOSED)
     world.doc(world.repo, "ItemDoc", "open-item", {"title": "open", "status": "open"})
