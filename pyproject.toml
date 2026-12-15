@@ -89,6 +89,12 @@ dev-mode-dirs = ["src", "components", "bases"]
 "bases/sldb/selfdoc" = "sldb/selfdoc"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src", "components", "bases", "."]
+testpaths = ["test"]
+pythonpath = [
+    "src", "components", "bases", ".",
+    "test/components/sldb/api", "test/components/sldb/store",
+    "test/components/sldb/notations", "test/bases/sldb/cli",
+    "test/bases/sldb/mcp", "test/project", "test/project/security",
+    "test/project/segments", "test/project/fixtures",
+]
 asyncio_default_fixture_loop_scope = "function"

@@ -159,7 +159,7 @@ cycle_weight = "store→api: 1 arista diferida · api→store: 195 aristas"
 repaired = """
 Hecho (2026-10-18). `describe_field` y sus piezas (kinds, descriptor, description) bajaron a
 `models/field_schema/`, que el almacén y las operaciones ven; `api/schema` las reexporta. El
-almacén las lee por su costura `store/model_contract.py`, y `tests/test_store_seams.py`
+almacén las lee por su costura `store/model_contract.py`, y `test/project/test_store_seams.py`
 rechaza cualquier import del almacén hacia `api`, `cli` o `selfdoc`.
 """
 
@@ -186,7 +186,7 @@ Hecho: el renderizador solo usaba `StructuredNLDoc` para anotar tipos, así que 
 import bajó a un bloque `if TYPE_CHECKING:` (con `from __future__ import annotations`
 ya presente) y la arista desapareció en ejecución. `check_layers.py` deja de contar
 los bloques `TYPE_CHECKING` como arista: ciclos contados 4 → 2, aristas 47 → 46, y
-`tests/test_core_no_importa_models.py` fija que ningún módulo de `core` vuelva a
+`test/project/test_core_no_importa_models.py` fija que ningún módulo de `core` vuelva a
 importar `models` fuera de `TYPE_CHECKING`. La entrada `core/renderer.py →
 models.structured_doc` salió de `contracts/anillos_deuda.toml` por vencida.
 """
@@ -1883,20 +1883,21 @@ superficies derivadas y Markdown es la única autorada por diseño.
 function = "auditoria"
 missing_in = ["puertos", "errores", "grafo", "consulta", "arboles", "anclaje", "proyeccion", "sosten", "accion", "modelos_base", "documentos", "lotes", "modelos", "codigo_de_modelo", "relaciones", "semantica", "reglas", "analisis_de_grafo", "grafo_de_proyecto", "enlaces", "notacion", "codigo_a_documentos", "similitud", "varios_stores", "git_encima", "admin_del_store", "mcp"]
 evidence = """
-Las pruebas están agrupadas por paquete (`tests/api`, `tests/store`, `tests/mcp`,
-`tests/ports`…) y hay más de 50 archivos sueltos en la raíz de `tests/`. Un módulo es una
-lista de rutas que cruza paquetes, así que ninguna carpeta de pruebas corresponde a un módulo.
+Las pruebas están agrupadas por brick (`test/components/sldb/api`, `test/components/sldb/store`,
+`test/bases/sldb/mcp`, `test/components/sldb/ports`…) y las que cruzan bricks viven en
+`test/project/`. Un módulo es una lista de rutas que cruza paquetes (y bricks), así que ninguna
+carpeta de pruebas corresponde a un módulo.
 """
 criterion = """
-`tests/<unidad>/` corre sola y pasa, sin cargar las otras unidades. Hoy es
-imposible: las pruebas no están agrupadas por unidad.
+`test/<unidad>/` corre sola y pasa, sin cargar las otras unidades. Hoy es
+imposible: las pruebas están agrupadas por brick, no por unidad.
 """
 
 [[unit_gap]]
 function = "regulacion"
 missing_in = ["puertos", "errores", "grafo", "consulta", "arboles", "anclaje", "proyeccion", "sosten", "accion", "modelos_base", "documentos", "lotes", "modelos", "codigo_de_modelo", "relaciones", "semantica", "reglas", "analisis_de_grafo", "grafo_de_proyecto", "enlaces", "notacion", "codigo_a_documentos", "similitud", "varios_stores", "git_encima", "admin_del_store", "mcp"]
 evidence = """
-Las reglas mecanizadas viven en `tests/test_clean_code_rules.py` y recorren `src/` entero.
+Las reglas mecanizadas viven en `test/project/test_clean_code_rules.py` y recorren `src/` entero.
 Ninguna unidad tiene una regla que le aplique solo a ella.
 """
 criterion = "cada unidad declara sus reglas y algo las verifica solo contra ella"
