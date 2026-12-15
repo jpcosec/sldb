@@ -1,6 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from jinja2 import Environment
 from sldb.core.segments.sentinel_decoder import decode_sentinels, strip_with_offsets
 from sldb.core.ast import AST_Handler
@@ -9,8 +9,10 @@ from sldb.core.renderer_engine.list import ListRenderer
 from sldb.core.renderer_engine.payload_call import render_payload_of
 from sldb.core.renderer_engine.table import TableRenderer
 from sldb.core.renderer_engine.yaml import YamlRenderer
-from sldb.models.structured_doc import StructuredNLDoc
 from sldb.core.node import SLDBNode
+
+if TYPE_CHECKING:
+    from sldb.models.structured_doc import StructuredNLDoc
 
 class SLDBRenderer:
     """Renders a StructuredNLDoc back into Markdown using its template."""

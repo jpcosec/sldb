@@ -12,7 +12,9 @@ Qué rechaza:
 - un paquete sin capa asignada — para que agregar uno obligue a decidir dónde va
 
 Qué no ve: imports dentro de un mismo paquete, e imports construidos con
-`importlib`. Son el límite declarado de esta puerta.
+`importlib`. Tampoco cuenta los imports bajo `if TYPE_CHECKING:`: nunca se
+ejecutan, solo anotan tipos, así que no son una arista en ejecución.
+Son el límite declarado de esta puerta.
 
     python tools/check_layers.py
     python tools/check_layers.py --graph    # el grafo, para leerlo
@@ -34,6 +36,24 @@ CONTRACT = ROOT / "contracts" / "layers.toml"
 #: Un import de `sldb.<paquete>`, en cualquier forma: arriba del archivo o
 #: diferido dentro de una función.
 IMPORT = re.compile(r"^(\s*)(?:from|import)\s+sldb\.([a-z_]+)", re.M)
+TYPE_CHECKING = re.compile(r"^(\s*)if\s+(?:typing\.)?TYPE_CHECKING\b")
+
+
+def _sin_type_checking(text: str) -> str:
+    """El texto con cada bloque `if TYPE_CHECKING:` en blanco (líneas conservadas)."""
+    lines, tc_indent = [], None
+    for line in text.splitlines():
+        indent = len(line) - len(line.lstrip())
+        match = TYPE_CHECKING.match(line)
+        if match:
+            tc_indent = len(match.group(1))
+        elif tc_indent is not None and line.strip() and indent > tc_indent:
+            lines.append("")
+            continue
+        elif tc_indent is not None and line.strip():
+            tc_indent = None
+        lines.append(line)
+    return "\n".join(lines)
 
 
 def load_contract() -> tuple[dict[str, int], dict]:
@@ -51,7 +71,7 @@ def scan() -> tuple[dict[str, set[str]], list[dict]]:
     for path in sorted(SRC.rglob("*.py")):
         parts = path.relative_to(SRC).parts
         src_pkg = parts[0] if len(parts) > 1 else "<root>"
-        text = path.read_text(encoding="utf-8", errors="ignore")
+        text = _sin_type_checking(path.read_text(encoding="utf-8", errors="ignore"))
         for match in IMPORT.finditer(text):
             indent, dst_pkg = match.group(1), match.group(2)
             if dst_pkg == src_pkg:

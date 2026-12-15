@@ -126,10 +126,6 @@ file = "core/renderer.py"
 module = "core.renderer_engine.payload_call"
 
 [[import]]
-file = "core/renderer.py"
-module = "models.structured_doc"
-
-[[import]]
 file = "core/segments/__init__.py"
 module = "core.segments.sentinel_decoder"
 

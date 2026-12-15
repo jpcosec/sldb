@@ -175,6 +175,22 @@ Hecho el 2026-11-30: `selfdoc` importa `resolve_model_ref` de
 deskops y graph_ui.
 """
 
+[[done]]
+id = "R6"
+edge = "core → models"
+at = "src/sldb/core/renderer.py#L12"
+imports = "models.structured_doc.StructuredNLDoc"
+cycle_weight = "core→models: 1 arista · models→core: 4 aristas"
+repaired = """
+Hecho: el renderizador solo usaba `StructuredNLDoc` para anotar tipos, así que el
+import bajó a un bloque `if TYPE_CHECKING:` (con `from __future__ import annotations`
+ya presente) y la arista desapareció en ejecución. `check_layers.py` deja de contar
+los bloques `TYPE_CHECKING` como arista: ciclos contados 4 → 2, aristas 47 → 46, y
+`tests/test_core_no_importa_models.py` fija que ningún módulo de `core` vuelva a
+importar `models` fuera de `TYPE_CHECKING`. La entrada `core/renderer.py →
+models.structured_doc` salió de `contracts/anillos_deuda.toml` por vencida.
+"""
+
 # ---------------------------------------------------------------------------
 # Ejes: un eje es un módulo
 #

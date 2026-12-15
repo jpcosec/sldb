@@ -4,6 +4,7 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- `refactor(core)`: ningún módulo de `sldb.core` importa `sldb.models` en ejecución. El renderizador solo necesitaba `StructuredNLDoc` para anotar tipos: el import bajó a `TYPE_CHECKING` y `tools/check_layers.py` dejó de contar esos bloques como arista (ciclos contados 4 → 2, aristas 47 → 46; queda registrada como R6 en `contracts/layers.toml`). `tests/test_core_no_importa_models.py` lo fija.
 - `feat(notations)`: un layout con `style: rings` exige `layout.ring_field` (string no vacío) y, si trae `layout.ring_order`, debe ser una lista de strings sin repetidos; la gramática `where` acepta guiones dentro de un segmento de ruta, así que `extensions.x-clase = "a"` selecciona el documento. Tests: `tests/notations/test_layout_rings.py`, `tests/store/test_where_empty_and_errors.py`.
 - `feat(notations)`: `GlyphSpec` suma `stroke_style` (`solid|dashed|open`, defecto `solid`); una notación suma `encodings` (`{field, property: shape|fill|stroke|stroke_style, map}`) que se aplican sobre el glifo base en la vista resuelta —precedencia glifo explícito > encoding > paleta— para mapear cada eje a una propiedad sin un glifo por combinación, y la leyenda los declara; `layout.ring_order` admite entradas lista como sectores de un mismo anillo (p. ej. `[[0a, 0b], 1, 2]`) y el layout resuelto lleva `rings` con el índice de anillo y el sector de cada valor, con `ring`/`sector` en cada nodo; `DiagramType` suma `rings`. Tests: `tests/notations/test_glyph_encodings_rings.py`.
 
