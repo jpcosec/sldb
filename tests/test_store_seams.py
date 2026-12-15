@@ -15,7 +15,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-STORE = Path(__file__).resolve().parents[1] / "src" / "sldb" / "store"
+STORE = Path(__file__).resolve().parents[1] / "components" / "sldb" / "store"
 SEAMS = {"exceptions.py", "runtime_codec.py", "unvalidated_runtime_codec.py", "model_contract.py", "query_engine/where_literal.py"} | {
     f"graph/language/{name}.py"
     for name in (
@@ -50,7 +50,7 @@ def test_nothing_in_the_store_imports_the_layers_above_it():
 
 
 def test_rule_doc_imports_the_rules_parser_from_core_not_from_the_store():
-    rule_doc = Path(__file__).resolve().parents[1] / "src" / "sldb" / "models" / "rule_doc.py"
+    rule_doc = Path(__file__).resolve().parents[1] / "components" / "sldb" / "models" / "rule_doc.py"
     imports = _imports(rule_doc)
     assert "sldb.core.rules_language.predicate_parser" in imports
     assert not [m for m in imports if m.startswith("sldb.store")]
