@@ -20,7 +20,7 @@ from typing import Any
 from collections.abc import Iterable
 from pathlib import Path
 
-from sldb.api.documents.transaction import Transaction
+from sldb.documents.transaction import Transaction
 from sldb.edges.project_graph.project_graph import ProjectGraph
 from sldb.edges.reference_target import Target, resolve_target
 from sldb.edges.referrers import Hit, document_paths, find_hits, graph_store, is_storeless, optional_graph

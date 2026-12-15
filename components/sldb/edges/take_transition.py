@@ -21,7 +21,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from sldb.api.documents.document_payload import runtime_document
+from sldb.documents.document_payload import runtime_document
 from sldb.edges.apply_effects import apply_effects
 from sldb.edges.edges_holding import transition
 from sldb.edges.state_machine import StateMachine, machine_of, taking
@@ -82,7 +82,7 @@ def _source(node: str, doc: Any, machine: StateMachine | None) -> str:
 
 
 def _take(store_path: Path, doc: Any, machine: StateMachine, edge: Any, result: TakenTransition, note: str | None, pythonpath: str | None, actor: str | None) -> TakenTransition:
-    from sldb.api.documents.payload_save import save_document_payload
+    from sldb.documents.payload_save import save_document_payload
 
     target, payload = _moved(doc, machine, edge, note)
     update = {"taken": True, "target": target, "relation": edge.relation, "attributes": dict(edge.metadata.get("attributes") or {})}

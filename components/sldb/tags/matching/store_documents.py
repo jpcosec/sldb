@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.documents.runtime_documents import load_runtime_documents
+from sldb.documents.runtime_documents import load_runtime_documents
 
 _SUMMARY_FIELDS = ("summary", "answer", "content", "purpose", "docstring", "goal", "description")
 

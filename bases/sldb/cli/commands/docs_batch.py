@@ -3,8 +3,8 @@ from __future__ import annotations
 import glob
 from pathlib import Path
 from typing import Any
-from sldb.api.documents.track_document_file import track_document_file
-from sldb.api.documents.untrack_document import untrack_document
+from sldb.documents.track_document_file import track_document_file
+from sldb.documents.untrack_document import untrack_document
 from sldb.stores.store_context import get_store_context
 from sldb.core.exceptions import SLDBError
 from sldb.links.tracked import tracked_documents

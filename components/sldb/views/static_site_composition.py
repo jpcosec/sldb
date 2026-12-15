@@ -14,8 +14,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.document_render import extract_document_payload
-from sldb.api.documents.select_documents import select_documents
+from sldb.documents.document_render import extract_document_payload
+from sldb.documents.select_documents import select_documents
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 
 ITEM_KEYS = ("diagrams", "items", "documents", "entries", "docs")

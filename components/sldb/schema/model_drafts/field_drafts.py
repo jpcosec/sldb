@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.documents.data_values import parse_data_value
+from sldb.documents.data_values import parse_data_value
 from sldb.schema.model_drafts.field_blocks import field_block, insert_field_block, remove_field_block
 from sldb.schema.model_drafts.model_draft import ModelDraft
 from sldb.schema.model_drafts.source_location import locate_model_source

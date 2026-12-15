@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.api.documents import payload_save, transaction_ops
+from sldb.documents import payload_save, transaction_ops
 from sldb.edges.project_graph import DocumentSurface, LineMentions, MentionPattern, ProjectGraphConfig
 from sldb.stores.declare_store import declare_store
 from sldb.stores.store_declaration import save_declaration

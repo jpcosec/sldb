@@ -2,7 +2,7 @@ import re
 from typing import Any
 
 from sldb.cli.commands.find_proxy import _RuntimeDocProxy
-from sldb.api.records import SearchRecord
+from sldb.documents.records import SearchRecord
 from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.query_engine.filter import _where_matches as core_where_matches
 

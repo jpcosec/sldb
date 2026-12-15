@@ -18,7 +18,7 @@ from pydantic import Field
 
 from sldb import StructuredNLDoc, api
 from sldb.api import add_model, describe_model, evaluate_projection_view, init_store
-from sldb.api.records import ast_for_target
+from sldb.documents.records import ast_for_target
 from sldb.core.exceptions import SLDBASTError
 from sldb.models.notation.diagram_specs.component import ComponentDiagram
 from sldb.runtime.validation import extract_model_data, render_model_markdown

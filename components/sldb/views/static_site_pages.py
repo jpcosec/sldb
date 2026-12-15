@@ -6,7 +6,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.document_render import extract_document_payload
+from sldb.documents.document_render import extract_document_payload
 from sldb.views.list_views import list_views
 from sldb.views.run_view import run_view
 from sldb.views.static_site_markdown import slug
