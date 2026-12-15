@@ -476,6 +476,7 @@ include:
   - desk/inbox/20261214-175519-alert-notations-view-projection-se-bloquea-a-s-mismo-crea-core-index-sqlite-relativo-al-cwd-y-lo-abre-otra-vez-por-ruta-absoluta.md
   - desk/inbox/20261214-180947-suggestion-notations-validate-no-encuentra-notaciones-del-store-y-las-aristas-de-una-vista-de-proyecci-n-no-reciben-estilo-del-link.md
   - desk/inbox/20261214-224339-suggestion-sldb-api-distingue-store-no-encontrado-y-no-preparado-sin-comparar-el-texto-del-error.md
+  - desk/inbox/20261215-000314-suggestion-notaci-n-de-anillos-lo-que-le-falta-a-sldb-para-declarar-piezas-html-sin-rodeos.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2644,6 +2645,10 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-la-notacion-valida-layout-rings-ring-field-obligatorio-ring-order-lista-de-strings-y-where-alcanza-c.md
+  - desk/tasks/task-un-glifo-toma-contorno-punteado-o-abierto-y-la-notacion-mapea-eje-a-propiedad-sin-producto-cruzado-d.md
 graph_backend: networkx
 policy: {}
 seeds:
