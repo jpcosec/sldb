@@ -2656,9 +2656,6 @@ include:
   - desk/tasks/task-surface-publica-su-nucleo-contrato-y-cliente-como-paquete-sin-react-con-evaluateview-y-el-ref-de-anc.md
   - desk/tasks/task-sldb-serve-ofrece-proponer-aplicar-y-deshacer-por-http-con-un-veredicto-comun-admite-cors-declarado.md
   - desk/tasks/task-sldb-api-suma-validate-document-y-extract-template-payload-para-deskops.md
-- model: TaskDebugDoc
-  paths:
-  - desk/tasks/task-sldb-anchors-check-usa-7-a-8-gb-de-memoria-y-corre-mas-de-una-hora-en-un-store-de-1-6-gb.md
 graph_backend: networkx
 policy: {}
 seeds:
