@@ -40,7 +40,7 @@ CONTRACT = ROOT / "contracts" / "identity.toml"
 #: Directorios y archivos de primer nivel que no se clasifican: son del entorno,
 #: no del sistema.
 EXEMPT = {
-    "src", "components", "bases", "workspace.toml", "tests", "docs", "tools", "scripts", "build", "dist", "uv.lock",
+    "src", "components", "bases", "workspace.toml", "tests", "test", "docs", "tools", "scripts", "build", "dist", "uv.lock",
     "pyproject.toml", "README.md", "CHANGELOG.md", "LICENSE", "standards.md",
     "propuesta",
     "AGENTS.md",  # AGENTS.md: guía de procedimientos para agentes (merge de .sldb); no es parte del sistema.
@@ -151,13 +151,13 @@ def main() -> int:
     declared_models = [m for group in contract["product"].get("models", {}).values()
                        for m in group]
     for model in declared_models:
-        if not (SRC / "models" / f"{model}.py").is_file():
+        if not any((root / "models" / f"{model}.py").is_file() for root in ROOTS):
             problems.append(
                 f"el contrato declara el modelo `{model}` y no existe en "
                 f"src/sldb/models/")
 
     # El inverso: un modelo que existe y el contrato no clasifica.
-    for path in sorted((SRC / "models").glob("*.py")):
+    for path in sorted(p for root in ROOTS for p in (root / "models").glob("*.py")):
         if path.stem not in {*declared_models, "__init__"}:
             problems.append(
                 f"el modelo `{path.stem}` existe y el contrato no lo clasifica")
