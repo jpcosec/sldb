@@ -2645,6 +2645,9 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-piloto-polylith-en-sldb-ports-como-componente-y-cli-como-base-medir-poly-test-diff.md
 graph_backend: networkx
 policy: {}
 seeds:
