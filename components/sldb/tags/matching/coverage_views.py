@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from statistics import mean
 
-from sldb.api.matching.coverage_elements import element_payload
-from sldb.api.matching.spec_view import SpecView
+from sldb.tags.matching.coverage_elements import element_payload
+from sldb.tags.matching.spec_view import SpecView
 
 
 def _summary(elements: list[dict]) -> dict:

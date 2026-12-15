@@ -7,7 +7,7 @@ imprime: imprime quien llama.
 
 from __future__ import annotations
 
-from sldb.api.matching.unknown_atom_error import UnknownAtomError
+from sldb.tags.matching.unknown_atom_error import UnknownAtomError
 from sldb.core.finding import Finding
 
 
