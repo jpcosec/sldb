@@ -4,7 +4,7 @@
  * (por ejemplo, un editor ProseMirror para los bloques Markdown) con `createRegistry`.
  */
 import type { ComponentType } from "react";
-import type { FieldSegment, SchemaField } from "../../core/contract";
+import type { FieldSegment, SchemaField } from "@sldb/surface-core/contract";
 import { BooleanToggle, NumberInput } from "./ScalarInputs";
 import { CodeField } from "./CodeField";
 import { EnumSelect } from "./EnumSelect";

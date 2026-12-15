@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { SldbClient } from "../core/client";
+import type { SldbClient } from "@sldb/surface-core/client";
 import type {
   AuthorityKind,
   CompositionPiece,
@@ -12,7 +12,7 @@ import type {
   ModelDescription,
   ResolvedNotationView,
   Segment,
-} from "../core/contract";
+} from "@sldb/surface-core/contract";
 import { SldbProvider } from "../react/context";
 import { ProsaWorkbenchView, type WorkbenchLens } from "./ProsaWorkbenchView";
 

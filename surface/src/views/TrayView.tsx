@@ -9,8 +9,8 @@
  * no disponible) y jamás se simula un ranking cuando el servidor no responde.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { GraphDocument } from "../core/contract";
-import { queryText, SUGGEST_THRESHOLD, similarityNotice } from "../core/similarity";
+import type { GraphDocument } from "@sldb/surface-core/contract";
+import { queryText, SUGGEST_THRESHOLD, similarityNotice } from "@sldb/surface-core/similarity";
 import {
   collectTray,
   groupByModel,
@@ -21,7 +21,7 @@ import {
   type Suggestion,
   type TrayEntry,
   type TrayReason,
-} from "../core/tray";
+} from "@sldb/surface-core/tray";
 import { useDocuments, useSchema, useSldb } from "../react/context";
 import "./tray-similarity.css";
 import { hrefFor } from "./router";

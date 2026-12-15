@@ -25,6 +25,7 @@ import type {
   ModelDraftOpResult,
   ModelValidationReport,
   ResolvedNotationView,
+  EvaluatedView,
   AuthorityKind,
 } from "./contract";
 
@@ -76,6 +77,8 @@ export interface SldbClient {
   cycles(limit?: number): Promise<string[][]>;
   /** SV02: Vista de notación resuelta (`GET /notations/view?spec=`). */
   notationView(spec: string): Promise<ResolvedNotationView>;
+  /** Vista de proyección evaluada (`GET /views/projection/evaluate?view=`). */
+  evaluateView(view: string): Promise<EvaluatedView>;
   /** SV04: Catálogo de modelos (`GET /models`). */
   modelsCatalog(): Promise<ModelCatalogEntry[]>;
   /** SV04: Descripción completa del contrato de un modelo (`GET /models/detail?model=`). */
@@ -170,6 +173,7 @@ export function createHttpClient(baseUrl: string, fetchImpl: FetchLike = (i, ini
     isolated: async () => (await request<{ isolated: string[] }>("/graph/isolated")).isolated,
     cycles: async (limit = 20) => (await request<{ cycles: string[][] }>(`/graph/cycles?limit=${limit}`)).cycles,
     notationView: (spec) => request<ResolvedNotationView>(`/notations/view?spec=${encodeURIComponent(spec.replace(/^SpecDoc:/, ""))}`),
+    evaluateView: (view) => request<EvaluatedView>(`/views/projection/evaluate?view=${encodeURIComponent(view)}`),
     modelsCatalog: async () => (await request<{ models: ModelCatalogEntry[] }>("/models")).models,
     describeModel: async (model) => {
       const res = await request<{ ok: boolean; model?: ModelDescription; error?: string }>(`/models/detail?model=${encodeURIComponent(model)}`);

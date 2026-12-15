@@ -4,11 +4,11 @@
  * Toda escritura va por el cliente (`/save` con `expected`, `POST /docs`) y recarga al terminar.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { actasFromDocuments, atomsFromDocuments, informesFromDocuments, relationTypesFromDocuments } from "../../core/atoms";
-import { respuestasFromDocuments, sourcesFromDocuments } from "../../core/caso";
-import { groupInfosFromDocuments, type GroupInfo } from "../../core/atom-groups";
-import type { Acta, Atom, Fuente, Respuesta, CreateDocumentResult, Edge, GraphDocument, Informe, Payload, RelationTypeSpec, SaveResult } from "../../core/contract";
-import { setAt } from "../../core/paths";
+import { actasFromDocuments, atomsFromDocuments, informesFromDocuments, relationTypesFromDocuments } from "@sldb/surface-core/atoms";
+import { respuestasFromDocuments, sourcesFromDocuments } from "@sldb/surface-core/caso";
+import { groupInfosFromDocuments, type GroupInfo } from "@sldb/surface-core/atom-groups";
+import type { Acta, Atom, Fuente, Respuesta, CreateDocumentResult, Edge, GraphDocument, Informe, Payload, RelationTypeSpec, SaveResult } from "@sldb/surface-core/contract";
+import { setAt } from "@sldb/surface-core/paths";
 import { useSldb } from "../../react/context";
 
 export type AtomStoreStatus = "loading" | "ok" | "error";

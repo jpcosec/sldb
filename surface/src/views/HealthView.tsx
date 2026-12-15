@@ -9,8 +9,8 @@
  * field son secciones que el modelo no declara. No es corrupción del documento.
  */
 import { useEffect, useState } from "react";
-import type { DocumentFinding, GraphNodeRef, HealthReport, LintProblem, StoresCheck, StructuralNoiseFinding } from "../core/contract";
-import { collectHealth, storeDivergences } from "../core/health";
+import type { DocumentFinding, GraphNodeRef, HealthReport, LintProblem, StoresCheck, StructuralNoiseFinding } from "@sldb/surface-core/contract";
+import { collectHealth, storeDivergences } from "@sldb/surface-core/health";
 import { useDocuments, useSchema, useSldb } from "../react/context";
 import { hrefFor } from "./router";
 

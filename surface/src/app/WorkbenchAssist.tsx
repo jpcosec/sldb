@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { createAssistantClient } from "../core/assistant";
-import type { AssistantClient, AssistantContext } from "../core/assistant";
+import { createAssistantClient } from "@sldb/surface-core/assistant";
+import type { AssistantClient, AssistantContext } from "@sldb/surface-core/assistant";
 import { AssistantDock } from "./AssistantDock";
 import { TourOverlay } from "./TourOverlay";
 import { TOUR_STEPS } from "./tour-steps";

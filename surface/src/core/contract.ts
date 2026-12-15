@@ -575,6 +575,75 @@ export interface ResolvedNotationView {
   };
 }
 
+/** Nodo de una vista de proyección evaluada (`GET /views/projection/evaluate`). */
+export interface EvaluatedViewNode {
+  id: string;
+  model: string;
+  name: string;
+  title: string;
+  payload: Payload;
+}
+
+export interface EvaluatedViewEdge {
+  source: string;
+  target: string;
+  relation_type: string;
+}
+
+/** Documento que ningún glifo de la notación empareja, en una vista evaluada. */
+export interface EvaluatedViewGap {
+  id: string;
+  model: string;
+}
+
+export interface EvaluatedViewLayout {
+  ring_field?: string;
+  ring_order?: unknown[];
+  rings?: { ring: number; values: unknown[]; sectors: { value: unknown; sector: number; ring: number }[] }[];
+  [key: string]: unknown;
+}
+
+/** Spec de componentes de la vista evaluada: la misma forma que escribe `notations from-graph`. */
+export interface EvaluatedViewSpec {
+  id: string;
+  title: string;
+  type: string;
+  version: string;
+  metadata: { description: string };
+  data: {
+    nodes: Record<string, { label: string; kind: string; contains?: string[]; [key: string]: unknown }>;
+    edges: { from: string; to: string; relation: string }[];
+  };
+}
+
+/** Bloque `notation` de una vista evaluada (ausente sin notación; `{error}` si no resolvió). */
+export interface EvaluatedViewNotation {
+  notation?: string;
+  palette?: string;
+  ink?: { light: string; dark: string } | null;
+  nodes?: Record<string, Record<string, unknown>>;
+  edges?: (Record<string, unknown> | null)[];
+  legend?: ResolvedNotationView["legend"];
+  skipped?: unknown[];
+  gaps?: EvaluatedViewGap[];
+  error?: string;
+}
+
+/**
+ * Vista de proyección evaluada: lo que devuelve `GET /views/projection/evaluate`
+ * (`evaluate_projection_view` en SLDB, con el `ok` del sobre de serve).
+ */
+export interface EvaluatedView {
+  ok?: boolean;
+  view: Payload;
+  nodes: EvaluatedViewNode[];
+  edges: EvaluatedViewEdge[];
+  layout: EvaluatedViewLayout;
+  spec: EvaluatedViewSpec;
+  gaps: EvaluatedViewGap[];
+  notation?: EvaluatedViewNotation;
+}
+
 export interface ModelCatalogEntry {
   name: string;
   model_ref: string;

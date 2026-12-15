@@ -272,6 +272,35 @@ export function lineLabel(selection: Pick<AnchorSelection, "startLine" | "endLin
     : `líneas ${selection.startLine}–${selection.endLine}`;
 }
 
+/** Elemento de grafo sobre el que puede anclar un ref: un nodo o una arista. */
+export type GraphElementKind = "node" | "edge";
+
+/** Un ref de ancla sobre un elemento de grafo, ya partido en su fuente y su elemento. */
+export interface GraphAnchorRef {
+  source: string;
+  elementKind: GraphElementKind;
+  id: string;
+}
+
+/** `<ruta del documento>#node/<id>` o `#edge/<id>`: la misma forma que el ref de texto (`#<sección>`). */
+export function graphAnchorRef(source: string, elementKind: GraphElementKind, id: string): string {
+  return `${source}#${elementKind}/${id}`;
+}
+
+/** Lo inverso de `graphAnchorRef`; `null` si el ref no tiene esa forma (fuente vacía o absoluta, elemento o id vacíos). */
+export function parseGraphAnchorRef(ref: string): GraphAnchorRef | null {
+  const hash = ref.indexOf("#");
+  if (hash <= 0) return null;
+  const source = ref.slice(0, hash);
+  if (source.startsWith("/") || source.split("/").includes("..")) return null;
+  const fragment = ref.slice(hash + 1);
+  const slash = fragment.indexOf("/");
+  const elementKind = fragment.slice(0, slash);
+  const id = slash >= 0 ? fragment.slice(slash + 1) : "";
+  if ((elementKind !== "node" && elementKind !== "edge") || !id || id.includes("#")) return null;
+  return { source, elementKind, id };
+}
+
 /** Menos caracteres que esto no dan un parecido con sentido: no se consulta. */
 export const MIN_DUPLICATE_QUERY_CHARS = 12;
 /** Espera tras el último cambio de selección antes de consultar. */

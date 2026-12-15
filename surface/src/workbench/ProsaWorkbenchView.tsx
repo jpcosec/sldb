@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { resolveFieldAuthority } from "../core/authority";
-import { SldbHttpError } from "../core/client";
+import { resolveFieldAuthority } from "@sldb/surface-core/authority";
+import { SldbHttpError } from "@sldb/surface-core/client";
 import type {
   AuthorityKind,
   CompositionPiece,
@@ -13,13 +13,13 @@ import type {
   ModelDescription,
   ResolvedNotationView,
   SegmentTableData,
-} from "../core/contract";
-import { canonicalRef, docRef, parseRef, qualifiedRef, refFor, sameDocument } from "../core/doc-ref";
-import { layoutSegments, type InlinePiece, type LayoutUnit } from "../core/layout";
-import { rootOf } from "../core/paths";
-import { buildWikiIndex, humanize, type WikiCreatable } from "../core/wiki-index";
+} from "@sldb/surface-core/contract";
+import { canonicalRef, docRef, parseRef, qualifiedRef, refFor, sameDocument } from "@sldb/surface-core/doc-ref";
+import { layoutSegments, type InlinePiece, type LayoutUnit } from "@sldb/surface-core/layout";
+import { rootOf } from "@sldb/surface-core/paths";
+import { buildWikiIndex, humanize, type WikiCreatable } from "@sldb/surface-core/wiki-index";
 import { useSchema, useSldb } from "../react/context";
-import { conImagen, markdownDeImagen } from "../core/imagenes";
+import { conImagen, markdownDeImagen } from "@sldb/surface-core/imagenes";
 import { AvisoGuardado } from "./AvisoGuardado";
 import { NuevaPagina } from "./NuevaPagina";
 import { WikiIndex } from "./WikiIndex";

@@ -4,15 +4,20 @@
   "version": "0.1.0",
   "description": "Superficie genérica para renderizar, editar, extraer y componer documentos SLDB.",
   "type": "module",
+  "workspaces": [
+    "packages/surface-core"
+  ],
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-layers.mjs && tsc -b && vite build",
+    "build:core": "npm run build --workspace=@sldb/surface-core",
+    "build": "npm run build:core && node scripts/check-layers.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "lint:layers": "node scripts/check-layers.mjs",
     "test": "node scripts/check-layers.mjs && vitest run",
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
+    "@sldb/surface-core": "*",
     "@codemirror/commands": "^6.8.0",
     "@codemirror/lang-markdown": "^6.3.2",
     "@codemirror/language": "^6.11.0",

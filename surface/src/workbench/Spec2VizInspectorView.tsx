@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import type { SldbClient } from "../core/client";
+import type { SldbClient } from "@sldb/surface-core/client";
 import type {
   Edge,
   GraphDocument,
   NotationLink,
   NotationNode,
   ResolvedNotationView,
-} from "../core/contract";
+} from "@sldb/surface-core/contract";
 import { NotationSvgCanvas, isAtomDocRef } from "./NotationSvgCanvas";
 import "./spec2viz.css";
 

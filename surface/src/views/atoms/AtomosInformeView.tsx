@@ -4,7 +4,7 @@
  * Los `nuevos` de Actualizar viven en el estado de la vista: no se persisten hasta aceptarlos.
  */
 import { useMemo, useState } from "react";
-import { acceptAtom, anchorState, excludeAtom, matchQuery, pinAtom, refreshSlot, SLOT_MODES, SLOT_NAMES, unexcludeAtom, unpinAtom, type SlotRefresh } from "../../core/atoms";
+import { acceptAtom, anchorState, excludeAtom, matchQuery, pinAtom, refreshSlot, SLOT_MODES, SLOT_NAMES, unexcludeAtom, unpinAtom, type SlotRefresh } from "@sldb/surface-core/atoms";
 import {
   buildPreview,
   nextVersion,
@@ -22,9 +22,9 @@ import {
   snapshotAtoms,
   type PreviewItem,
   type PreviewSection,
-} from "../../core/atom-report";
-import { SaveConflictError } from "../../core/client";
-import type { Atom, InformeSlot, SlotMode, SlotName } from "../../core/contract";
+} from "@sldb/surface-core/atom-report";
+import { SaveConflictError } from "@sldb/surface-core/client";
+import type { Atom, InformeSlot, SlotMode, SlotName } from "@sldb/surface-core/contract";
 import { useSldb } from "../../react/context";
 import { hrefFor } from "../router";
 import { useAtomStore } from "./useAtomStore";

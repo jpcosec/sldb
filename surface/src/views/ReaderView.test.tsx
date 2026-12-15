@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { SldbClient } from "../core/client";
-import { SldbHttpError } from "../core/client";
-import type { FieldRankHit, SchemaModel, SimilarityResult } from "../core/contract";
+import type { SldbClient } from "@sldb/surface-core/client";
+import { SldbHttpError } from "@sldb/surface-core/client";
+import type { FieldRankHit, SchemaModel, SimilarityResult } from "@sldb/surface-core/contract";
 import { SldbProvider } from "../react/context";
 import { ReaderView } from "./ReaderView";
 

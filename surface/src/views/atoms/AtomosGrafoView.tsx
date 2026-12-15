@@ -41,10 +41,10 @@ import {
   type LayoutNode,
   type Point,
   type View,
-} from "../../core/atom-graph";
-import { GROUP_MODEL, groupGid, groupPayload, groupSlug, groupsFromDocuments, isAlreadyExists, tagOfGroupGid } from "../../core/atom-groups";
-import { ATOM_MODEL, anchorState, groupTree, validRelationTypesBetween } from "../../core/atoms";
-import type { Atom, AtomKind, RelationTypeSpec } from "../../core/contract";
+} from "@sldb/surface-core/atom-graph";
+import { GROUP_MODEL, groupGid, groupPayload, groupSlug, groupsFromDocuments, isAlreadyExists, tagOfGroupGid } from "@sldb/surface-core/atom-groups";
+import { ATOM_MODEL, anchorState, groupTree, validRelationTypesBetween } from "@sldb/surface-core/atoms";
+import type { Atom, AtomKind, RelationTypeSpec } from "@sldb/surface-core/contract";
 import { useAtomStore } from "./useAtomStore";
 import "./atomos-grafo.css";
 
