@@ -2645,9 +2645,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-un-glifo-toma-contorno-punteado-o-abierto-y-la-notacion-mapea-eje-a-propiedad-sin-producto-cruzado-d.md
 graph_backend: networkx
 policy: {}
 seeds:
