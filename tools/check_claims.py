@@ -150,8 +150,10 @@ def subcommands() -> set[tuple[str, ...]]:
 def packages() -> set[str]:
     """Los módulos importables, por nombre completo."""
     names = set()
-    for path in (ROOT / "src" / "sldb").rglob("*.py"):
-        rel = path.relative_to(ROOT / "src").with_suffix("")
+    paths = [p for root in ("src", "components", "bases")
+             for p in (ROOT / root / "sldb").rglob("*.py")]
+    for path in paths:
+        rel = path.relative_to(ROOT / path.relative_to(ROOT).parts[0]).with_suffix("")
         parts = [p for p in rel.parts if p != "__init__"]
         for i in range(1, len(parts) + 1):
             names.add(".".join(parts[:i]))

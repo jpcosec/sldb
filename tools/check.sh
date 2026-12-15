@@ -9,7 +9,7 @@
 #   bash tools/check.sh --fast     solo las de segundos, para antes de un commit
 set -uo pipefail
 cd "$(dirname "$0")/.."
-export PYTHONPATH="${PYTHONPATH:-src}"
+export PYTHONPATH="${PYTHONPATH:-src:components:bases}"
 
 FAST=${1:-}
 FAILED=()
@@ -55,7 +55,7 @@ gate "anillos" python3 tools/check_axes.py --rings
 # Techo de tamaño de funciones y archivos, con la misma lista de deuda.
 gate "tamaño" python3 tools/check_axes.py --size
 
-# `git` se corre solo desde el eje `puertos` (src/sldb/ports/git.py).
+# `git` se corre solo desde el eje `puertos` (components/sldb/ports/git.py).
 gate "puertos" python3 tools/check_axes.py --ports
 
 # Una librería importa a otra solo si lo declara en `libs` de su eje (contracts/layers.toml).
