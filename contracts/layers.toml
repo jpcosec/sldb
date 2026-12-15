@@ -1061,7 +1061,7 @@ does = "etiquetas y su jerarquía"
 [[axis]]
 id = "reglas"
 ring = "lib"
-libs = ["admin_del_store", "analisis_de_grafo", "documentos", "lotes", "modelos", "modelos_base", "relaciones", "semantica", "varios_stores"]
+libs = ["admin_del_store", "documentos", "lotes", "modelos", "modelos_base", "relaciones", "semantica", "varios_stores"]
 paths = [
   "stores/documents/on_write_gate.py",
   "edges/apply_effects.py",
@@ -1199,7 +1199,7 @@ does = "grafo de un repositorio desde sus archivos"
 [[axis]]
 id = "enlaces"
 ring = "lib"
-libs = ["admin_del_store", "documentos"]
+libs = ["documentos"]
 paths = [
   "stores/documents/move_path_links.py",
   "anchors/segments/composition_piece.py",
@@ -1221,7 +1221,7 @@ does = "enlaces en el texto y transclusión"
 [[axis]]
 id = "notacion"
 ring = "lib"
-libs = ["admin_del_store", "analisis_de_grafo", "codigo_a_documentos", "documentos", "grafo_de_proyecto", "modelos_base", "reglas", "relaciones", "varios_stores"]
+libs = ["admin_del_store", "analisis_de_grafo", "codigo_a_documentos", "documentos", "grafo_de_proyecto", "modelos", "modelos_base", "reglas", "relaciones", "varios_stores"]
 paths = [
   "views/notations/__init__.py",
   "views/notations/catalog_paths.py",
@@ -1518,7 +1518,7 @@ does = "driver de merge, historia de un documento, política de gitignore"
 [[axis]]
 id = "admin_del_store"
 ring = "lib"
-libs = ["documentos", "git_encima", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "reglas", "relaciones", "semantica", "varios_stores"]
+libs = ["analisis_de_grafo", "documentos", "git_encima", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "reglas", "relaciones", "semantica", "varios_stores"]
 paths = [
   "stores/check_doc_anchors.py",
   "stores/corpus/corpus_audit.py",

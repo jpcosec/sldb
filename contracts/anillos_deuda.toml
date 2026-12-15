@@ -6,108 +6,104 @@
 # kernel (docs/spec/mecanismos/deuda-por-modulo.md): con la vara anterior eran 125 imports.
 
 [[import]]
-file = "api/anchors/__init__.py"
-module = "api.anchors.check_doc_anchors"
+file = "anchors/__init__.py"
+module = "stores.check_doc_anchors"
 
 [[import]]
-file = "api/anchors/__init__.py"
-module = "api.anchors.resolve_pointers"
+file = "anchors/__init__.py"
+module = "anchors.resolve_pointers"
 
 [[import]]
-file = "api/anchors/anchor_docs.py"
-module = "api.documents.create_document"
+file = "anchors/anchor_docs.py"
+module = "stores.documents.create_document"
 
 [[import]]
-file = "api/anchors/anchor_docs.py"
-module = "api.documents.payload_save"
+file = "anchors/anchor_docs.py"
+module = "stores.documents.payload_save"
 
 [[import]]
-file = "api/anchors/anchor_docs.py"
-module = "api.model_registry.model_reference"
+file = "anchors/anchor_stream.py"
+module = "stores.schema.model_registry.model_reference"
 
 [[import]]
-file = "api/anchors/anchor_docs.py"
-module = "store.query"
-
-[[import]]
-file = "api/anchors/reconnect.py"
+file = "anchors/reconnect.py"
 module = "code.scan"
 
 [[import]]
-file = "api/anchors/record_anchor.py"
+file = "anchors/record_anchor.py"
 module = "code.scan"
 
 [[import]]
-file = "api/documents/doc_anchor_pinning.py"
+file = "stores/documents/doc_anchor_pinning.py"
 module = "models.provenance_block"
 
 [[import]]
-file = "api/documents/doc_anchor_pinning.py"
+file = "stores/documents/doc_anchor_pinning.py"
 module = "store.model_contract"
 
 [[import]]
-file = "api/documents/heading_scan.py"
+file = "stores/documents/heading_scan.py"
 module = "core.contracts"
 
 [[import]]
-file = "api/edges/edge_evidence.py"
+file = "edges/edge_evidence.py"
 module = "store.edge_index.federation"
 
 [[import]]
-file = "api/edges/edge_reading.py"
-module = "api.model_registry.model_reference"
+file = "stores/edge_reading.py"
+module = "stores.schema.model_registry.model_reference"
 
 [[import]]
-file = "api/edges/referrers.py"
-module = "api.edges.project_graph.project_graph"
+file = "edges/referrers.py"
+module = "edges.project_graph.project_graph"
 
 [[import]]
-file = "api/edges/referrers.py"
-module = "api.edges.project_graph.store_project_graph"
+file = "edges/referrers.py"
+module = "edges.project_graph.store_project_graph"
 
 [[import]]
-file = "api/edges/referrers.py"
-module = "api.edges.referrer"
+file = "edges/referrers.py"
+module = "edges.referrer"
 
 [[import]]
-file = "api/edges/referrers.py"
-module = "api.edges.referrer_frontmatter"
+file = "edges/referrers.py"
+module = "edges.referrer_frontmatter"
 
 [[import]]
-file = "api/edges/referrers.py"
-module = "api.edges.rewrite_mentions"
+file = "edges/referrers.py"
+module = "edges.rewrite_mentions"
 
 [[import]]
-file = "api/edges/referrers.py"
-module = "api.edges.rewrite_values"
+file = "edges/referrers.py"
+module = "edges.rewrite_values"
 
 [[import]]
-file = "api/edges/reference_target.py"
-module = "api.stores.doc_ref"
+file = "edges/reference_target.py"
+module = "stores.doc_ref"
 
 [[import]]
-file = "api/records/extract.py"
-module = "api.records.utils"
+file = "stores/documents/records/extract.py"
+module = "stores.documents.records.utils"
 
 [[import]]
 file = "api/search.py"
-module = "api.records"
+module = "stores.documents.records"
 
 [[import]]
-file = "api/stores/open_store.py"
+file = "stores/open_store.py"
 module = "store.model_origin"
 
 [[import]]
-file = "api/stores/read_store.py"
+file = "stores/read_store.py"
 module = "store.model_origin"
 
 [[import]]
 file = "api/where.py"
-module = "api.graph.analyze"
+module = "stores.declared_store"
 
 [[import]]
 file = "api/where.py"
-module = "api.records.record_filters"
+module = "stores.documents.records.record_filters"
 
 [[import]]
 file = "code/sql_fingerprints.py"
@@ -271,20 +267,20 @@ module = "store.query_engine.store_prefix"
 # registrarse entre el 12 y el 13 (608d8a9cb, 353beba31, anchors_covering). Se anotan para
 # que la compuerta vuelva a pasar: no son deuda pagada, son deuda que no se había escrito.
 [[import]]
-file = "api/edges/reference_target.py"
-module = "api.edges.project_graph.project_graph"
+file = "edges/reference_target.py"
+module = "edges.project_graph.project_graph"
 
 [[import]]
-file = "api/anchors/anchor_status.py"
+file = "anchors/anchor_status.py"
 module = "code.scan"
 
 [[import]]
-file = "api/anchors/resolve_selection.py"
+file = "anchors/resolve_selection.py"
 module = "code.scan"
 
 [[import]]
-file = "api/anchors/__init__.py"
-module = "api.anchors.anchors_covering"
+file = "anchors/__init__.py"
+module = "anchors.anchors_covering"
 
 [[import]]
 file = "store/model_node.py"
@@ -296,3 +292,56 @@ module = "store.semantic_tags"
 [[import]]
 file = "store/edge_index/text_link_edges.py"
 module = "links.parser"
+
+# 2026-12-15 (Polylith): re-enlace de la deuda anterior a las rutas nuevas, entrada por
+# entrada contra la puerta en c24ab8749 (mismo conteo, sin regenerar): api/anchors paso a
+# anchors/, api/documents a stores/documents/, api/edges a edges/, api/records a
+# stores/documents/records/, api/stores a stores/ y api/model_registry a
+# stores/schema/model_registry/. `check_doc_anchors` bajo a stores/ y `backend_for` de
+# api/graph/analyze a stores/declared_store (045271ef2): esas dos entradas siguen al
+# modulo. `anchor_docs -> store.query` sale: el streaming por archivo (ac90d65c4) leyo los
+# documentos sin el runtime cache y usa directos store.codec y store.model_resolution.
+
+# Imports verdaderamente nuevos tras Polylith, declarados con su motivo:
+# - anchors/anchor_docs.py -> stores.store_declaration: ya era el unico fallo de anillos
+#   en c24ab8749 (import diferido en ref_root); no nace con Polylith, se anota al re-enlazar.
+# - anchors/anchor_stream.py -> store.codec / store.model_resolution: el streaming
+#   (ac90d65c4) reemplaza a store.query (ver arriba); son los dos imports directos nuevos.
+# - anchors/reconnect.py -> code.files: el mismo streaming busca por archivo
+#   (find_files + scan_file) en vez del arbol entero; mismo eje que el code.scan ya anotado.
+# - stores/open_store.py -> stores.stale_refresh: import al pie de open_store para que el
+#   barrido de stale se registre al importar el modulo, sin ciclo (f98191d86).
+[[import]]
+file = "anchors/anchor_docs.py"
+module = "stores.store_declaration"
+
+[[import]]
+file = "anchors/anchor_stream.py"
+module = "store.codec"
+
+[[import]]
+file = "anchors/anchor_stream.py"
+module = "store.model_resolution"
+
+[[import]]
+file = "anchors/reconnect.py"
+module = "code.files"
+
+[[import]]
+file = "stores/open_store.py"
+module = "stores.stale_refresh"
+
+# Tamano: estas tres funciones ya excedian el techo en c24ab8749 (43, 47 y 50 lineas
+# bajo api/documents/ y api/views/); no son deuda de Polylith. Se anotan con su tamano
+# actual para que la puerta impida que crezcan: payload_save sumo 2 lineas desde c24.
+[[size]]
+key = "stores/documents/payload_save.py::save_document_payload"
+lines = 45
+
+[[size]]
+key = "stores/documents/track_document_file.py::track_document_file"
+lines = 47
+
+[[size]]
+key = "views/export_static_site.py::export_static_site"
+lines = 50
