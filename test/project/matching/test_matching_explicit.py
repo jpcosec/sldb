@@ -12,8 +12,9 @@ import pytest
 import yaml
 
 from sldb.tags.matching import (
-    SpecView, UnknownAtomError, alias_candidates, atoms_from_documents, build_explicit_atoms, filter_atoms_payload, label_key, merge_atom, parse_atoms, raw_atoms_by_view, store_documents,
+    SpecView, UnknownAtomError, alias_candidates, atoms_from_documents, build_explicit_atoms, filter_atoms_payload, label_key, merge_atom, parse_atoms, raw_atoms_by_view,
 )
+from sldb.tags.matching.store_documents import store_documents
 
 
 def _atom(d: Path, atom_id: str, title: str, q="what"):

@@ -301,7 +301,7 @@ does = "excepciones y hallazgos compartidos"
 id = "grafo"
 ring = "k1"
 paths = [
-  "api/actor.py",
+  "documents/actor.py",
   "documents/doc_hashes.py",
   "edges/edge_evidence.py",
   "edges/edge_reading.py",
@@ -1688,7 +1688,7 @@ why = "leer y escribir fuentes; todavía depende de los modelos (etapa 3)"
 [[unit]]
 id = "anclaje"
 axes = ["anclaje"]
-needs = 10
+needs = 9
 needed_by = 11
 extractable_today = false
 why = "atar a fuentes; todavía depende de los modelos (etapa 3)"
@@ -1729,7 +1729,7 @@ why = "el centro equivocado de hoy: 14 módulos dependen de él, kernel incluido
 id = "documentos"
 axes = ["documentos"]
 needs = 18
-needed_by = 18
+needed_by = 19
 extractable_today = false
 why = "el más usado de las librerías y el que más usa"
 
@@ -1769,7 +1769,7 @@ why = "relaciones declaradas sobre documentos"
 id = "semantica"
 axes = ["semantica"]
 needs = 11
-needed_by = 9
+needed_by = 8
 extractable_today = false
 why = "etiquetas; la usan 9 módulos"
 
@@ -1872,7 +1872,7 @@ why = "compone admin_del_store, modelos y notacion para instalar lo que un paque
 [[unit]]
 id = "residente"
 axes = ["residente"]
-needs = 2
+needs = 3
 needed_by = 0
 extractable_today = false
 why = "cara: el residente y su cliente delgado; ningún otro módulo lo importa"

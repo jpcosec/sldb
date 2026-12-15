@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from sldb.api.actor import current_actor
+from sldb.documents.actor import current_actor
 from sldb.models.provenance import Provenance
 from sldb.models.provenance_block import attach_block, read_block, strip_block
 from sldb.store.source_guard import read_source_bytes

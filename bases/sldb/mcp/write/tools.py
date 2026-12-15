@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import sldb.api as api
-from sldb.api.actor import set_actor
+from sldb.documents.actor import set_actor
 from sldb.mcp.changes import Change, Proposal, Sealer, model_of
 from sldb.mcp.mutability import CONTENT, model_level, require, server_level
 from sldb.mcp.write import apply, pendings, propose

@@ -22,7 +22,7 @@ def main(argv: Any = None) -> int:
 
 def _take_actor(args: list) -> list:
     """The global `--actor <id>` (who signs every write), taken off the arguments."""
-    from sldb.api.actor import set_actor
+    from sldb.documents.actor import set_actor
     if "--actor" in args[:-1] and (i := args.index("--actor")) is not None:
         set_actor(args[i + 1]); return args[:i] + args[i + 2:]
     return args
