@@ -4,6 +4,7 @@ the file, a written or tracked document read at the next call, a corrupt or fore
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from sldb.api import select_documents, track_document_file
@@ -116,7 +117,6 @@ def test_a_rewrite_in_place_inside_one_clock_tick_is_seen_by_the_next_process(an
     assert read() == []
     before = _stamps(anchors_world.store)
     anchors_world.save("Review", "r1", {"title": "r", "subject": "doc:TaskDoc:b", "verdict": "accepted"})
-    import os
     for path, (atime, mtime) in before.items():  # the clock did not move
         os.utime(path, ns=(atime, mtime))
     assert read() == ["TaskDoc:b"]
