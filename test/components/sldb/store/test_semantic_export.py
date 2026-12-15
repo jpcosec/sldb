@@ -14,7 +14,7 @@ def _write_model(project: Path) -> str:
     (package / "__init__.py").write_text("", encoding="utf-8")
     (package / "models.py").write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class TaskDoc(StructuredNLDoc):\n"
         "    __template__ = '# ⸢rev•title⸥\\n\\n## Overview\\n\\n⸢rev•body⸥'\n"
         "    __semantics__ = {'domain': ['workflow', 'task'], 'system': 'desk'}\n"

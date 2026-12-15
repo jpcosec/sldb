@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from sldb import api
+import sldb.api as api
 from fixtures.kernel_eval.models import ReviewNoteDoc, SpecTaskDoc, WorkItemDoc
 
 MODEL_DEFS: tuple[str, ...] = (

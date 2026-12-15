@@ -13,7 +13,7 @@ import sys
 from hashlib import md5
 from pathlib import Path
 
-from sldb import api
+import sldb.api as api
 from sldb.api import Corpus, FieldProjection, field_id
 from sldb.stores.corpus.field_projection import default_field_text
 from sldb.store.hashing import hash_field_map_of
@@ -48,7 +48,7 @@ class BagOfWordsEmbedder:
 
 
 MODEL = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

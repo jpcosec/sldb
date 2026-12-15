@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.cli import main
 from sldb.core.exceptions import SLDBStoreError
 from move_repo import MODULE, build_repo, commit_all, field, git, snapshot, track, write

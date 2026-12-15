@@ -13,13 +13,13 @@ from __future__ import annotations
 import shutil
 import sys
 
-from sldb import api
+import sldb.api as api
 from sldb.store.io.shards import shard_exists
 from sldb.store.layout import cache_dir, edges_shard_path, sections_shard_path, semantic_shard_path
 
 MODULE = "sldb_runtime_wiped_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

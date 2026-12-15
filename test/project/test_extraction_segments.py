@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.anchors.segments import build_extraction_segments
 from sldb.core.segments.canonical_alignment import align, map_offset
 from sldb.core.segments.unmatched_runs import unmatched_runs

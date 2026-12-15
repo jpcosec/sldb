@@ -13,7 +13,8 @@ import sys
 import pytest
 from pydantic import Field
 
-from sldb import StructuredNLDoc, api
+from sldb.models.structured_doc import StructuredNLDoc
+import sldb.api as api
 from sldb.stores.documents.rewrite_loss import rewrite_loss
 from sldb.cli import main
 
@@ -42,7 +43,7 @@ MODULE = "sldb_rewrite_loss_models"
 @pytest.fixture
 def store(tmp_path):
     (tmp_path / f"{MODULE}.py").write_text('''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

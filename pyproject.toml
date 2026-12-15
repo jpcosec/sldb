@@ -63,12 +63,16 @@ dev = [
 
 # Polylith (tema loose): 9 componentes en `components/sldb/` y 4 bases en
 # `bases/sldb/` (ver workspace.toml y docs/architecture/polylith-piloto.md). En
-# `src/sldb` queda solo la raíz del paquete (`__init__.py` perezoso y `__main__.py`):
+# `src/sldb` queda solo la raíz del paquete (`__init__.py` perezoso):
 # un `__init__.py` de raíz no convive con las porciones namespace de los bricks en
 # el checkout editable sin `pkgutil.extend_path`, y ningún import de raíz cambia.
 # El hook de hatch-polylith-bricks suma los bricks al wheel bajo `sldb/<brick>`.
+# `__main__.py` vive en la raíz de la base cli (`bases/sldb/__main__.py`, fuera de
+# todo brick): en el checkout editable lo encuentra `extend_path` y en el wheel
+# lo suma el `force-include` de abajo, para que `python -m sldb` siga funcionando.
 [tool.hatch.build]
 packages = ["src/sldb"]
+force-include = { "bases/sldb/__main__.py" = "sldb/__main__.py" }
 dev-mode-dirs = ["src", "components", "bases"]
 
 [tool.hatch.build.hooks.polylith-bricks]

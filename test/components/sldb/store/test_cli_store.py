@@ -2,7 +2,7 @@ import json
 import pytest
 from pathlib import Path
 from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.cli import main as cli_main
 from sldb.store.io import index_db, load_semantic_dag, load_semantic_index, load_store_index, load_models_index, load_documents_index
 from sldb.store.layout import (

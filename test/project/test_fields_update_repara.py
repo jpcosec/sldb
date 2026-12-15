@@ -16,7 +16,7 @@ from sldb.store.runtime_cache import invalidate_runtime_cache
 MODULE = "sldb_fields_update_repara_models"
 
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Nota(StructuredNLDoc):

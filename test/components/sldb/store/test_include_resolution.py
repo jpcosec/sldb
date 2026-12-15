@@ -15,7 +15,7 @@ from sldb.cli import main as cli_main
 from sldb.store.io import invalidate_index_cache
 
 MODELS = """from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 class ParentDoc(StructuredNLDoc):
     __template__ = '# ⸢rev•title⸥'

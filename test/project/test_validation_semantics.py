@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.runtime.validation import Validator
 
 class MultiMarkerDoc(StructuredNLDoc):

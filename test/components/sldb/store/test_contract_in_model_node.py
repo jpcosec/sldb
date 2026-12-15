@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from pydantic import Field
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.api import add_model, init_store, resolve_model_ref, store_fingerprint, track_document_file, update_store_indexes
 from sldb.stores.store_check import check_store
 from sldb.runtime.validation import render_model_markdown
@@ -25,7 +25,7 @@ from sldb.store.runtime_cache import invalidate_runtime_cache
 MODULE = "sldb_contract_test_models"
 
 _ONE_FIELD = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):
@@ -35,7 +35,7 @@ class NoteDoc(StructuredNLDoc):
 
 # Same title field, same text on disk, but a second field the template now also reads.
 _TWO_FIELDS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):
@@ -48,7 +48,7 @@ Status: ⸢rev•status⸥""".strip()
 
 # Same fields, same template, same text on disk: only the class metadata moved.
 _FAMILY_A = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):
@@ -59,7 +59,7 @@ class NoteDoc(StructuredNLDoc):
 '''
 
 _FAMILY_B = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

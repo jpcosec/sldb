@@ -13,7 +13,7 @@ def _model_source(with_final_newline: bool) -> str:
     """A minimal valid model module, with or without a trailing newline."""
     parts = [
         "from pydantic import Field",
-        "from sldb import StructuredNLDoc",
+        "from sldb.models.structured_doc import StructuredNLDoc",
         "",
         "",
         "class T(StructuredNLDoc):",

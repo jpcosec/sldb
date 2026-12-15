@@ -210,7 +210,7 @@ def test_backend_eval_and_eval_predicate_give_the_same_findings():
 
 _TASK_MODULE = "sldb_go05_predicate_models"
 _TASK_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Task(StructuredNLDoc):
@@ -232,7 +232,7 @@ depends_on: ⸢rev•depends_on⸥
 def tasks(tmp_path):
     import sys
 
-    from sldb import api
+    import sldb.api as api
 
     (tmp_path / f"{_TASK_MODULE}.py").write_text(_TASK_MODELS, encoding="utf-8")
     sys.path.insert(0, str(tmp_path))
@@ -314,7 +314,7 @@ def test_a_path_in_a_facet_where_is_rejected_naming_it():
 
 
 def test_where_over_every_document_of_a_repo_model_extracts_nothing(tmp_path, monkeypatch):
-    from sldb import api
+    import sldb.api as api
     from sldb.api.where import where_findings
     from sldb.runtime.validation import Validator
     from sldb.store.edge_index.compose import invalidate_composed_edge_indexes

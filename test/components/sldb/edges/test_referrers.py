@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.edges.project_graph import DocumentSurface, LineMentions, MentionPattern, ProjectGraphConfig
 from sldb.edges.project_graph.project_graph import ProjectGraph
 from sldb.stores.declare_store import declare_store
@@ -27,7 +27,7 @@ from sldb.core.exceptions import SLDBDocumentTargetError
 
 MODULE = "sldb_gd22_reference_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Card(StructuredNLDoc):
@@ -205,7 +205,7 @@ def test_the_cli_prints_the_list_and_the_envelope_wraps_it(reference_world: Worl
 
 DESK_MODULE = "sldb_gd22_desk_models"
 DESK_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Atom(StructuredNLDoc):

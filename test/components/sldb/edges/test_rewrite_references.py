@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.documents import payload_save, transaction_ops
 from sldb.edges.project_graph import DocumentSurface, LineMentions, MentionPattern, ProjectGraphConfig
 from sldb.stores.declare_store import declare_store
@@ -231,7 +231,7 @@ def test_an_excluded_source_that_names_no_tracked_document_is_refused(desk: Desk
 
 TAGGED_MODULE = "sldb_gd67_rewrite_tag_models"
 TAGGED_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Card(StructuredNLDoc):

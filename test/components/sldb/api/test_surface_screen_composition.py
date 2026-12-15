@@ -15,7 +15,7 @@ import sldb.api as api
 
 MODULE = "sldb_surface_composition_test_models"
 MODELS_SOURCE = '''from pydantic import BaseModel, Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Panel(BaseModel):

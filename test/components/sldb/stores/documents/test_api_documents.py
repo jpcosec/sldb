@@ -179,7 +179,7 @@ def test_load_runtime_documents_raise_names_the_path_of_the_invalid_document(sto
 
 UNRESOLVED_MODULE = "sldb_doc_unresolved_check_models"
 _UNRESOLVED_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

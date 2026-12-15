@@ -95,7 +95,7 @@ def test_an_unterminated_literal_is_still_an_error(predicate):
 def setup(tmp_path):
     (tmp_path / "where_models.py").write_text(
         '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class MemoDoc(StructuredNLDoc):

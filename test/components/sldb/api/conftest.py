@@ -14,7 +14,7 @@ MODULE = "sldb_api_test_models"
 
 MODELS_SOURCE = '''from pydantic import Field
 from typing import Literal
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class TicketDoc(StructuredNLDoc):

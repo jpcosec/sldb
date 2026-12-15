@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.declare_store import declare_store
 from sldb.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
 from sldb.core.exceptions import SLDBRuleViolationError
@@ -23,7 +23,7 @@ from sldb.stores.rules import on_check_findings
 
 MODULE = "sldb_gd27b_scope_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class CrossroadDoc(StructuredNLDoc):

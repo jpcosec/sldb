@@ -14,7 +14,7 @@ import pytest
 
 from pydantic import Field
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.api import add_model, check_store, init_store, track_document_file
 from sldb.stores.documents.frontmatter_keys import (
     refuse_undeclared_frontmatter,
@@ -28,7 +28,7 @@ MODULE = "sldb_noise_test_models"
 # NoteDoc declares one heading; NoteWithSections inherits it and declares the two more
 # that the noisy document carries, as optrev so plain notes still validate.
 MODELS_SOURCE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

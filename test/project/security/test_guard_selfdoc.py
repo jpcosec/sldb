@@ -11,7 +11,7 @@ from audited import World, make_world
 
 REPO = Path(__file__).resolve().parents[3]
 PROJECT = f"""import shutil
-from sldb import api
+import sldb.api as api
 (root / 'src' / 'demo').mkdir(parents=True)
 (root / 'src' / 'demo' / 'm.py').write_text('def kept():\\n    \\"\\"\\"Kept.\\"\\"\\"\\n', encoding='utf-8')
 api.add_model(sp, 'sldb.models.relation_type_doc:RelationTypeDoc')

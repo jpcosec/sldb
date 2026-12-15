@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.cli import main
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.api.where import where_findings
@@ -30,7 +30,7 @@ from sldb.stores.rules import rules_on_check
 on_check_module = importlib.import_module("sldb.stores.rules.rules_on_check")
 MODULE = "sldb_go08_rule_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class X(StructuredNLDoc):

@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 
 MODEL_ROOT = Path("/home/jp/AntonIA/repos/AgentsKBs_worktrees/rebuild-kb-cobranza")
 MODULE = "kb_models.knowledge"

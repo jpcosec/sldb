@@ -7,13 +7,13 @@ import sys
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.runtime.validation import extract_model_data
 from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_campo_con_default_models"
 _BEFORE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Asistente(StructuredNLDoc):

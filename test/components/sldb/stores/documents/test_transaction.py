@@ -28,7 +28,7 @@ from sldb.stores.documents.move_document import move_document
 PROVENANCE = re.compile(rb"\A---\nsldb:\n(?:  .*\n)*---\n\n")
 REF_MODULE = "sldb_transaction_ref_models"
 REF_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

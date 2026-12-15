@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 
-from sldb import api
+import sldb.api as api
 from sldb.cli import main as cli_main
 
 from invalid_memo_store import store_with_invalid  # noqa: F401 - the fixture

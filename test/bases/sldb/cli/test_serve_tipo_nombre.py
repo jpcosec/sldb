@@ -33,7 +33,7 @@ def _build_store(tmp_path: Path) -> Path:
     module = tmp_path / f"{_MODULE}.py"
     module.write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class AlphaDoc(StructuredNLDoc):\n"
         '    __template__ = "# ⸢rev•title⸥"\n'
         '    title: str = Field(description="Title.")\n\n'

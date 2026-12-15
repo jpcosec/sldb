@@ -17,13 +17,13 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from sldb import api
+import sldb.api as api
 from sldb.edges.edge_effects import effects_of
 from sldb.store.query_engine.where_literal import brace_text
 
 MODULE = "sldb_edge_effects_test_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class State(StructuredNLDoc):

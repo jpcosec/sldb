@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.rules import explain_exit
 from sldb.stores.declare_store import declare_store
 from sldb.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
@@ -28,7 +28,7 @@ from sldb.stores.tags import tag_evaluations
 
 MODULE = "sldb_gd27_tag_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Anchor(StructuredNLDoc):

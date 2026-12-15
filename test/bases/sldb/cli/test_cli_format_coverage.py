@@ -14,12 +14,12 @@ import sys
 import pytest
 import yaml
 
-from sldb import api
+import sldb.api as api
 from sldb.cli import main
 
 MODULE = "sldb_format_coverage_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

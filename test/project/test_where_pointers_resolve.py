@@ -17,7 +17,7 @@ pytestmark = pytest.mark.skipif(not available(), reason="tree-sitter runtime not
 
 MODULE = "pointers_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

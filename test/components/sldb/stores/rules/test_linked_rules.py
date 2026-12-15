@@ -13,14 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.rules.rule_graph import rule_graph
 from sldb.stores.rules.rule_subjects import rules_of
 from sldb.core.exceptions import SLDBRuleViolationError
 
 MODULE = "sldb_linked_rules_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class ItemDoc(StructuredNLDoc):

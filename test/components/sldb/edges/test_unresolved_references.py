@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 
 MODULE = "sldb_unresolved_ref_test_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Pill(StructuredNLDoc):

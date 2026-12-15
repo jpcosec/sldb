@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.tags import semantic as sem
 from sldb.cli import main as cli_main
 from sldb.core.exceptions import SLDBStoreError
@@ -21,7 +21,7 @@ from sldb.store.semantic import rebuild_semantic_indexes
 
 MODULE = "sldb_semantic_write_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Spec(StructuredNLDoc):

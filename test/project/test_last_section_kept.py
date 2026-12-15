@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.runtime.validation import extract_model_data, render_model_markdown
 
 

@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.edges.graph import execute_query as api_execute_query
 from sldb.core.exceptions import SLDBGraphArgumentError, SLDBModelError
 from sldb.runtime.validation import Validator
@@ -29,7 +29,7 @@ from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_payload_projection_test_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Ticket(StructuredNLDoc):

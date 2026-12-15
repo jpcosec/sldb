@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from sldb import api
+import sldb.api as api
 
 MODULE = "sldb_view_ref_edge_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Target(StructuredNLDoc):

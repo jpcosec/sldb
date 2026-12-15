@@ -19,7 +19,7 @@ from sldb.core.exceptions import SLDBStoreError
 
 MODULE = "sldb_seed_test_models"
 MODELS_SOURCE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

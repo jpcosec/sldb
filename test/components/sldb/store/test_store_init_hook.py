@@ -20,7 +20,7 @@ from sldb.cli import main as cli
 
 MODULE = "sldb_hook_test_models"
 MODELS_SOURCE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

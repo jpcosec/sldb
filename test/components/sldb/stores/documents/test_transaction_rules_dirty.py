@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.core.exceptions import ConflictError
 from sldb.store.layout import cache_dir
 from test_rules_evaluation import World, world  # noqa: F401 - the fixture

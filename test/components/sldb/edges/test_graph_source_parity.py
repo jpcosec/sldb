@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.edge_reading import load_edge_index
 from sldb.edges.graph import snapshot_load, snapshot_save
 from sldb.store.export import export_semantic_payload
@@ -28,7 +28,7 @@ from sldb.store.graph.ingest_sldb import sldb_semantic_export_to_snapshot
 
 MODULE = "sldb_graph_source_parity_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Table(StructuredNLDoc):

@@ -13,7 +13,7 @@ import pytest
 from pydantic import Field
 
 import sldb.api as api
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.api import (
     SLDBError,
     SLDBRuleViolationError,

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.declare_store import declare_store
 from sldb.stores.store_declaration import load_declaration, save_declaration
 from sldb.cli import main
@@ -22,7 +22,7 @@ from sldb.core.exceptions import SLDBDocumentTargetError, SLDBRuleViolationError
 
 MODULE = "sldb_gd27_replace_models"
 MODELS = '''from pydantic import Field, model_validator
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

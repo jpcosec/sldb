@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.core.ast import AST_Handler
 from sldb.runtime import validation
 from sldb.store import section_rebuild

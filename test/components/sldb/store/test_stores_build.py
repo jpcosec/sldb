@@ -380,7 +380,7 @@ def test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_
     owner = tmp_path / "owner"
     owner.mkdir()
     (owner / "broken_link_owner_models.py").write_text(
-        'from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\nclass OwnerDoc(StructuredNLDoc):\n    __template__ = """# \u2e22rev\u2022title\u2e23"""\n    title: str = Field(description="Title.")\n',
+        'from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n\nclass OwnerDoc(StructuredNLDoc):\n    __template__ = """# \u2e22rev\u2022title\u2e23"""\n    title: str = Field(description="Title.")\n',
         encoding="utf-8",
     )
     assert cli_main(["stores", "init", "--path", str(owner)]) == 0
@@ -521,7 +521,7 @@ def _model_package(project, package, name="NoteDoc"):
     (project / package / "__init__.py").write_text("", encoding="utf-8")
     (project / package / "models.py").write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         f"class {name}(StructuredNLDoc):\n"
         "    __template__ = '# ⸢rev•title⸥'\n"
         "    title: str = Field(description='Title')\n",

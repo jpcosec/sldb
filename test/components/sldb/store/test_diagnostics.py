@@ -1,6 +1,6 @@
 from pathlib import Path
 from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.cli import main as cli_main
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.diagnostics import diagnose_store, DiagnosisNote

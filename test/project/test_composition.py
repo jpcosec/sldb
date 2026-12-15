@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.runtime.validation import render_model_markdown
 
 
@@ -66,7 +66,7 @@ class ComposedRitualDoc(StructuredNLDoc):
 def _load_composition_models(tmp_path: Path):
     module_path = tmp_path / "composition_models.py"
     module_path.write_text(
-        """from pydantic import Field\nfrom sldb import StructuredNLDoc\n\n\nclass ComposedTaskDoc(StructuredNLDoc):\n    __template__ = \"# ⸢rev•title⸥\\n\\nStatus: ⸢rev•status⸥\\n\\n## Goal\\n\\n⸢rev•goal⸥\"\n    title: str = Field(description=\"Task title.\")\n    status: str = Field(description=\"Task status.\")\n    goal: str = Field(description=\"Task goal.\")\n\n\nclass ComposedStepDoc(StructuredNLDoc):\n    __template__ = \"# ⸢rev•title⸥\\n\\n## Action\\n\\n⸢rev•action⸥\\n\\n## Outcome\\n\\n⸢rev•outcome⸥\"\n    title: str = Field(description=\"Step title.\")\n    action: str = Field(description=\"Step action.\")\n    outcome: str = Field(description=\"Step outcome.\")\n""",
+        """from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n\nclass ComposedTaskDoc(StructuredNLDoc):\n    __template__ = \"# ⸢rev•title⸥\\n\\nStatus: ⸢rev•status⸥\\n\\n## Goal\\n\\n⸢rev•goal⸥\"\n    title: str = Field(description=\"Task title.\")\n    status: str = Field(description=\"Task status.\")\n    goal: str = Field(description=\"Task goal.\")\n\n\nclass ComposedStepDoc(StructuredNLDoc):\n    __template__ = \"# ⸢rev•title⸥\\n\\n## Action\\n\\n⸢rev•action⸥\\n\\n## Outcome\\n\\n⸢rev•outcome⸥\"\n    title: str = Field(description=\"Step title.\")\n    action: str = Field(description=\"Step action.\")\n    outcome: str = Field(description=\"Step outcome.\")\n""",
         encoding="utf-8",
     )
     if str(tmp_path) not in sys.path:

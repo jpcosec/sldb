@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.core.exceptions import SLDBRuleViolationError
 
 MODULE = "sldb_on_delete_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class ItemDoc(StructuredNLDoc):

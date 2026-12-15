@@ -16,7 +16,8 @@ from pathlib import Path
 import pytest
 from pydantic import Field
 
-from sldb import StructuredNLDoc, api
+from sldb.models.structured_doc import StructuredNLDoc
+import sldb.api as api
 from sldb.api import add_model, describe_model, evaluate_projection_view, init_store
 from sldb.stores.documents.records import ast_for_target
 from sldb.core.exceptions import SLDBASTError
@@ -28,7 +29,7 @@ from test_notation_view_and_routes import _create_sample_spec_and_nodes, test_st
 
 RICH_MODULE = "sldb_wiki_gaps_models"
 _RICH_SOURCE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class SubDoc(StructuredNLDoc):

@@ -19,7 +19,7 @@ import pytest
 
 MODULE = "sldb_tracked_reads_guarded_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Memo(StructuredNLDoc):
@@ -36,7 +36,7 @@ status: ⸢rev•status⸥
 
 _SETUP = f"""
 from pathlib import Path
-from sldb import api
+import sldb.api as api
 root = Path.cwd()
 sp = api.init_store(root).store_path
 api.add_model(sp, "{MODULE}:Memo", str(root.parent))

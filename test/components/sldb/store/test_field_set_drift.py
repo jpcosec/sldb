@@ -20,7 +20,7 @@ from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_field_drift_models"
 _WITH = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):
@@ -59,7 +59,7 @@ def test_a_dropped_field_is_a_contract_move_that_update_fixes(tmp_path):
 
 
 _EXTRA = '''from pydantic import ConfigDict, Field, model_validator
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

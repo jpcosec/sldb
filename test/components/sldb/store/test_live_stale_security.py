@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.store_findings import diagnosis_findings
 from sldb.store import built_cache
@@ -32,7 +32,7 @@ from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_live_stale_security_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Memo(StructuredNLDoc):

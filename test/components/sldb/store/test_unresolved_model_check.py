@@ -20,7 +20,7 @@ from sldb.store.runtime_cache import invalidate_runtime_cache
 
 MODULE = "sldb_unresolved_check_models"
 _NOTE = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoteDoc(StructuredNLDoc):

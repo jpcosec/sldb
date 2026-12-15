@@ -9,7 +9,8 @@ from typing import Optional
 import pytest
 from pydantic import Field
 
-from sldb import StructuredNLDoc, api
+from sldb.models.structured_doc import StructuredNLDoc
+import sldb.api as api
 from sldb.cli import main as cli_main
 from sldb.runtime.validation import extract_model_data, render_model_markdown
 from sldb.store.runtime_cache import invalidate_runtime_cache
@@ -17,7 +18,7 @@ from sldb.store.runtime_cache import invalidate_runtime_cache
 MODULE = "sldb_rev_optrev_none_models"
 _MODEL = '''from typing import Optional
 from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class NoneDoc(StructuredNLDoc):

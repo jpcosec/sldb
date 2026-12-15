@@ -8,13 +8,13 @@ import sys
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.stores.documents import rewrite_loss as rewrite_module
 from sldb.stores.scan_rewrite_loss import scan_rewrite_loss
 
 MODULE = "sldb_scan_cache_models"
 _MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class Note(StructuredNLDoc):

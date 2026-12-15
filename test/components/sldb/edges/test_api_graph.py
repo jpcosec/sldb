@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from sldb import api
+import sldb.api as api
 from sldb.edges import graph as graph_api
 from sldb.store.graph import StructuredQuery, execute_query
 
 
 MODULE = "sldb_graph_test_models"
 MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class TaskDoc(StructuredNLDoc):

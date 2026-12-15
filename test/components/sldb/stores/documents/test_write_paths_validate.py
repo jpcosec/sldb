@@ -30,7 +30,7 @@ def _bookkeeping(path: Path) -> bool:
 
 
 MODELS = '''from pydantic import Field, model_validator
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class GuardedDoc(StructuredNLDoc):

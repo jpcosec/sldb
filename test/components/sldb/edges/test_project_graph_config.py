@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from sldb import api
+import sldb.api as api
 from sldb.edges.project_graph import DocumentSurface, ProjectGraph, ProjectGraphConfig, extract_file_nodes
 from sldb.stores.store_declaration import load_declaration
 from sldb.cli import main as cli_main

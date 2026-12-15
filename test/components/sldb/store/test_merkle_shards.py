@@ -26,7 +26,7 @@ def _write_model(project: Path) -> str:
     (package / "__init__.py").write_text("", encoding="utf-8")
     (package / "models.py").write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class Note(StructuredNLDoc):\n"
         "    __semantics__ = {'domain': ['notes']}\n"
         "    __template__ = '# ⸢rev•title⸥\\n\\n## Body\\n\\n⸢rev•body⸥'\n"

@@ -25,7 +25,7 @@ _MODULE = "kb_ruta_cardinalidad"
 def _build_store(tmp_path: Path) -> tuple[Path, str]:
     (tmp_path / f"{_MODULE}.py").write_text(
         "from pydantic import Field\n"
-        "from sldb import StructuredNLDoc\n\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
         "class Pagina(StructuredNLDoc):\n"
         '    __path_pattern__ = "paginas/{name}.md"\n'
         '    __cardinality__ = "many"\n'

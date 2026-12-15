@@ -54,7 +54,7 @@ def _run(store, cache: str, code: str) -> subprocess.CompletedProcess:
     if cache == "cold":
         shutil.rmtree(root / ".sldb_cache", ignore_errors=True)
         shutil.rmtree(os.environ["XDG_CACHE_HOME"], ignore_errors=True)
-    prelude = f"import sys\nsys.path[:0] = [{str(_SRC)!r}, {py!r}]\nfrom sldb import api\nsp, py = {str(sp)!r}, {py!r}\n"
+    prelude = f"import sys\nsys.path[:0] = [{str(_SRC)!r}, {py!r}]\nimport sldb.api as api\nsp, py = {str(sp)!r}, {py!r}\n"
     return subprocess.run([sys.executable, "-c", prelude + code], capture_output=True, text=True, cwd=root, timeout=300)
 
 

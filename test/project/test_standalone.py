@@ -4,15 +4,12 @@ import yaml
 from importlib.resources import files
 from pathlib import Path
 from pydantic import Field
-from sldb import (
-    StructuredNLDoc,
-    DataExtractor,
-    AST_Handler,
-    TemplateExtractor,
-    SLDBRenderer,
-    configure,
-    reset_config,
-)
+from sldb.core.ast import AST_Handler
+from sldb.core.data_extractor import DataExtractor
+from sldb.core.renderer import SLDBRenderer
+from sldb.core.renderer_engine.config import configure, reset_config
+from sldb.core.template_extractor import TemplateExtractor
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.core.exceptions import SLDBASTError
 from sldb.cli import main as cli_main
 from sldb.cli.examples.reference_bundle.guide_model import SLDBGuide
@@ -122,7 +119,7 @@ def _write_model_module(base_path: Path) -> str:
     module_path = base_path / "external_models.py"
     module_path.write_text(
         '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class SimpleDoc(StructuredNLDoc):

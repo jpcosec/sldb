@@ -90,7 +90,7 @@ def test_cli_from_graph_reports_dangling_edges_on_stderr(tmp_path, capsys):
 
 
 _REPO_MODEL = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class RepoDoc(StructuredNLDoc):
@@ -107,7 +107,7 @@ _REPOS = {"repo-a1": ("Alpha one", "system:a"), "repo-a2": ("Alpha two", "system
 
 
 def _repo_store(tmp_path):
-    from sldb import api
+    import sldb.api as api
 
     (tmp_path / "from_graph_repo_models.py").write_text(_REPO_MODEL, encoding="utf-8")
     root = tmp_path / "project"
