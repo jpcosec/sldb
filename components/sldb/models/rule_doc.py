@@ -4,7 +4,7 @@
 RuleDoc must say on its own is checked here, by its validators: `condition` and `where` parse
 in the language of docs/architecture/rules-language.md, `subject` is `model <= X` or a
 top-level conjunction of them, and `severity` and `moment` are in their vocabulary. Whether
-`X` names a registered model depends on the store, so the write checks it (`sldb.rules`).
+`X` names a registered model depends on the store, so the write checks it (`sldb.stores.rules`).
 """
 
 from __future__ import annotations

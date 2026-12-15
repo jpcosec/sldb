@@ -170,7 +170,7 @@ def test_un_padre_declarado_a_mano_y_una_equivalencia_sobreviven_a_borrar_la_cac
     index: deleting `.sldb_cache/` and `.sldb/core/` — what a fresh clone lacks — and rebuilding
     keeps the hand-written parent and equivalence, with only the hand-written part in the file."""
     try:
-        from sldb.tags import semantic as sem  # deferred: importing the api here registers the
+        from sldb.stores.tags import semantic as sem  # deferred: importing the api here registers the
         store, root = _hand_world(tmp_path)  # index build, which must not precede other files' tests
         sem.add_semantic_parent(store, "layer.topology", "type.knowledge")
         sem.add_semantic_equivalence(store, "type.knowledge.spec", "global.spec")

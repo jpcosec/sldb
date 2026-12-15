@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.documents.move_document import move_document
+from sldb.stores.documents.move_document import move_document
 from sldb.edges.edge_reading import model_type_of
 from sldb.ports.command_scope import command_scope
 from sldb.store import documents_hash

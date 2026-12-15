@@ -5,11 +5,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.documents.on_write_gate import collect_deferred_errors, deferring_rules
-from sldb.documents.payload_save import save_document_payload
-from sldb.documents.track_document_file import track_document_file
+from sldb.stores.documents.on_write_gate import collect_deferred_errors, deferring_rules
+from sldb.stores.documents.payload_save import save_document_payload
+from sldb.stores.documents.track_document_file import track_document_file
 from sldb.core.exceptions import SLDBRuleViolationError
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.declaration_sync import declare_tracked_many, project_relative
 from sldb.store.io.utils import StoreIOUtils
 from sldb.store.ops import flush_deferred_indexes
@@ -51,7 +51,7 @@ def _check_queued_rules(store, queued) -> None:
     refusal used to be; otherwise they raise, with the batch already written and flushed."""
     if not queued:
         return
-    from sldb.rules.rules_on_write import check_on_write_batch
+    from sldb.stores.rules.rules_on_write import check_on_write_batch
 
     try:
         check_on_write_batch(store, queued)

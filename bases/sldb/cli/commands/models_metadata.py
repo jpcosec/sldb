@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 import yaml
 
-from sldb.schema.model_drafts.metadata_drafts import edit_model_metadata
+from sldb.stores.schema.model_drafts.metadata_drafts import edit_model_metadata
 
 
 class ModelsMetadataCLI:

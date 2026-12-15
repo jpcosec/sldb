@@ -29,6 +29,6 @@ def test_find_rebuilding_the_records_does_not_open_it(world):
 
 
 def test_the_field_records_skip_it(world):
-    ran = world.api("from sldb.documents.records import query_field_records\nresult = query_field_records(str(sp), py, 'status')")
+    ran = world.api("from sldb.stores.documents.records import query_field_records\nresult = query_field_records(str(sp), py, 'status')")
     assert not world.outside_opened(ran) and not ran["error"]
     assert sorted(r["doc"] if "doc" in r else r.get("name") for r in ran["result"]) == ["a", "c"]

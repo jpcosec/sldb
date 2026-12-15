@@ -3,7 +3,7 @@ import json
 from sldb.cli.commands.find_filter import where_matches
 from typing import Any
 import yaml
-from sldb.documents.records import iter_search_records, search_records
+from sldb.stores.documents.records import iter_search_records, search_records
 from sldb.cli.warning_output import warn_rejected_documents
 
 class FindSectionsCLI:

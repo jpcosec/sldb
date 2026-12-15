@@ -14,7 +14,7 @@ import pytest
 
 from sldb.api import add_model, create_document, init_store, track_document_file
 from sldb.cli import main
-from sldb.rules import rules_on_write as rules_module
+from sldb.stores.rules import rules_on_write as rules_module
 from sldb.store import documents_hash
 from sldb.store import ops as store_ops
 

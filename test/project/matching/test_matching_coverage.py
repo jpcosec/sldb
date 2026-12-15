@@ -1,12 +1,12 @@
 """Cobertura de atomos por vista desde un snapshot de grafo con nodos `view`.
 
 Portado de spec2viz (`test_build_coverage_by_view_projects_snapshot_payload` de
-`tests/test_deskops.py`) contra `sldb.tags.matching.build_coverage_by_view`, con la vista como
+`tests/test_deskops.py`) contra `sldb.stores.tags.matching.build_coverage_by_view`, con la vista como
 `SpecView`; mas los casos sin snapshot y con snapshot ilegible (findings `matching/coverage-*`).
 """
 import json
 
-from sldb.tags.matching import SpecView, build_coverage_by_view
+from sldb.stores.tags.matching import SpecView, build_coverage_by_view
 
 ELEMENT = "diagram_element:view-1:node:runtime"
 

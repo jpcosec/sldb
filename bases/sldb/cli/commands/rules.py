@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from sldb.rules import explain_exit, rules_check, rules_explain
+from sldb.stores.rules import explain_exit, rules_check, rules_explain
 from sldb.cli import alert_sink
 from sldb.cli.output_format import emit
 from sldb.core.exceptions import SLDBError

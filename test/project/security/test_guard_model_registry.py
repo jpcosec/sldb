@@ -10,6 +10,6 @@ from audited import escape, make_world
 def test_models_update_does_not_open_the_symlink_and_names_it(tmp_path):
     world = make_world(tmp_path)
     escape(world, "b")
-    ran = world.api("from sldb.schema.model_registry.reindex_model import reindex_model\nreindex_model(sp, 'Memo', py)")
+    ran = world.api("from sldb.stores.schema.model_registry.reindex_model import reindex_model\nreindex_model(sp, 'Memo', py)")
     assert not world.outside_opened(ran)
     assert "store/path-outside-root" in ran["output"] and "Traceback" not in ran["output"]

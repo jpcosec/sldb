@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from sldb.documents.records.extract import extract_sections
-from sldb.documents.records.map_fields import _field_template_line_map, _map_fields_to_sections
+from sldb.stores.documents.records.extract import extract_sections
+from sldb.stores.documents.records.map_fields import _field_template_line_map, _map_fields_to_sections
 
 
 def test_normal_marker():

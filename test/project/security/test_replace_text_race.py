@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from sldb import api
-from sldb.documents import replace_text as replace_module
+from sldb.stores.documents import replace_text as replace_module
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBStoreError
 from sldb.store.source_read import refuse_unreadable
 

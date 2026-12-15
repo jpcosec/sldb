@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.documents.payload_path_reading import deep_get
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.documents.payload_path_reading import deep_get
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.query import load_runtime_documents
 

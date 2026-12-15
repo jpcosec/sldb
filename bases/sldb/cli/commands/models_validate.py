@@ -9,10 +9,10 @@ import yaml
 from sldb.core.exceptions import SLDBModelDraftError, SLDBModelEditError, SLDBModelError, SLDBValidationError
 from sldb.runtime.validation import validate_model_input_roundtrip
 from sldb.cli.commands.models_utils import registered_model_source, tracked_docs_for_model
-from sldb.schema.model_drafts.source_location import draft_path as get_draft_path
-from sldb.schema.model_drafts.draft_loading import load_model_from_path
-from sldb.schema.model_drafts.draft_validation import promote_model_draft
-from sldb.schema.model_drafts.draft_contract import validate_template_contract
+from sldb.stores.schema.model_drafts.source_location import draft_path as get_draft_path
+from sldb.stores.schema.model_drafts.draft_loading import load_model_from_path
+from sldb.stores.schema.model_drafts.draft_validation import promote_model_draft
+from sldb.stores.schema.model_drafts.draft_contract import validate_template_contract
 
 class ModelsValidateCLI:
     def validate(self, args: Any) -> int:

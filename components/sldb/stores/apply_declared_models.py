@@ -8,9 +8,9 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from sldb.schema.model_registry.add_model import add_model
-from sldb.schema.model_registry.inherit_model import inherit_model
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.add_model import add_model
+from sldb.stores.schema.model_registry.inherit_model import inherit_model
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.store_declaration import StoreDeclaration
 from sldb.core.exceptions import SLDBModelError
 from sldb.store.io import load_store_index

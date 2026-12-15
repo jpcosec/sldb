@@ -6,7 +6,7 @@ answers with, so a caller reads both the same way.
 """
 from __future__ import annotations
 from typing import Any
-from sldb.documents.select_documents import select_documents
+from sldb.stores.documents.select_documents import select_documents
 from sldb.cli.output_format import emit
 
 KEYS = ("ref", "prefix", "path_glob", "model", "where")

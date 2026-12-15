@@ -8,7 +8,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
-from sldb.schema.model_registry.load_registered_model import load_registered_model
+from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
 from sldb.stores.seed import Seed
 from sldb.core.exceptions import SLDBStoreError
 

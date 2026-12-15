@@ -3,7 +3,7 @@
 Prueba nueva de sldb (en spec2viz lo hacia el template en el navegador, `findAtomData`): no hay
 matcher propio, el ranking es `DocumentIndex.rank` sobre `Matcher`/`DifflibMatcher`.
 """
-from sldb.tags.matching import DocumentIndex, Matcher, alias_candidates, atom_index_items, rank_atoms
+from sldb.stores.tags.matching import DocumentIndex, Matcher, alias_candidates, atom_index_items, rank_atoms
 
 
 def _entry(title, atom_id, tags=(), body="b"):

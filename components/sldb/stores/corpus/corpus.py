@@ -17,8 +17,8 @@ from sldb.stores.corpus.field_corpus import FieldCorpusMixin
 from sldb.stores.corpus.field_projection import FieldProjection
 from sldb.stores.corpus.hit import Hit
 from sldb.stores.corpus.index_projection import IndexProjection
-from sldb.tags.matching.document_index import DocumentIndex
-from sldb.tags.matching.matcher import Matcher
+from sldb.stores.tags.matching.document_index import DocumentIndex
+from sldb.stores.tags.matching.matcher import Matcher
 
 
 class Corpus(FieldCorpusMixin):

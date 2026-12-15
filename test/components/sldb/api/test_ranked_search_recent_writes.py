@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 import sldb.api as api
-from sldb.documents.records import SearchRecord, ranked_search_records
+from sldb.stores.documents.records import SearchRecord, ranked_search_records
 from sldb.core.exceptions import ConflictError
 
 from .conftest import PAYLOAD

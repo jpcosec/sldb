@@ -28,7 +28,7 @@ def rewrite_absolute_refs(store_path: Path, project_root: Path, pythonpath: str 
 
 def _written(store_path: Path, pythonpath: str | None, entries: list[dict[str, Any]]) -> bool:
     """Write the rewritten payloads in one transaction; False when it failed (and restored every document)."""
-    from sldb.documents.transaction import transaction
+    from sldb.stores.documents.transaction import transaction
 
     try:
         with transaction(store_path, pythonpath) as tx:

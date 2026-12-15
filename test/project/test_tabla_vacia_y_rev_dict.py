@@ -12,8 +12,8 @@ import logging
 from pydantic import BaseModel, Field
 
 from sldb import StructuredNLDoc
-from sldb.documents.records.flatten import flatten_payload
-from sldb.documents.records.map_fields import _field_template_line_map
+from sldb.stores.documents.records.flatten import flatten_payload
+from sldb.stores.documents.records.map_fields import _field_template_line_map
 from sldb.runtime.validation import extract_model_data, render_model_markdown
 
 
@@ -173,7 +173,7 @@ def test_rev_dict_con_basemodel_no_emite_warning_de_campo_desconocido(caplog):
     # El payload aplanado trae las hojas del modelo anidado, no el campo.
     known = {name for name, _ in flatten_payload(payload)}
     assert "meta" not in known
-    with caplog.at_level(logging.WARNING, logger="sldb.documents.records.map_fields"):
+    with caplog.at_level(logging.WARNING, logger="sldb.stores.documents.records.map_fields"):
         result = _field_template_line_map(
             DictModelDoc.__template__, known_fields=known
         )

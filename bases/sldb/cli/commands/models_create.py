@@ -9,8 +9,8 @@ from typing import Any
 
 import yaml
 
-from sldb.schema.model_create.model_declaration import ModelDeclaration
-from sldb.schema.model_create.model_generation import render_model_module
+from sldb.stores.schema.model_create.model_declaration import ModelDeclaration
+from sldb.stores.schema.model_create.model_generation import render_model_module
 from sldb.cli.utils import write_text
 
 #: Options that may also come from the fields spec; the CLI option wins.

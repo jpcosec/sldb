@@ -7,9 +7,9 @@ from __future__ import annotations
 from contextlib import nullcontext
 from typing import Any
 
-from sldb.documents.replace_text import replace_text
-from sldb.documents.transaction import Transaction, transaction as open_transaction
-from sldb.documents.transaction_state import active_state
+from sldb.stores.documents.replace_text import replace_text
+from sldb.stores.documents.transaction import Transaction, transaction as open_transaction
+from sldb.stores.documents.transaction_state import active_state
 from sldb.edges.project_graph.project_graph import ProjectGraph
 from sldb.edges.reference_target import Target
 from sldb.edges.referrers import Hit

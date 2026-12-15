@@ -1,10 +1,10 @@
-"""Near names for a name that does not exist: `sldb.tags.matching`, not a matcher of our own."""
+"""Near names for a name that does not exist: `sldb.stores.tags.matching`, not a matcher of our own."""
 
 from __future__ import annotations
 
 from typing import Sequence
 
-from sldb.tags.matching import Matcher
+from sldb.stores.tags.matching import Matcher
 from sldb.mcp.signals.catalog import SUGGESTIONS
 
 

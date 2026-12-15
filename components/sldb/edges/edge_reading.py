@@ -31,7 +31,7 @@ def load_edge_index(store: str | Path | None, include_linked: bool = True, exclu
 def model_type_of(model_ref: str, root: Path) -> Any | None:
     """A store's model class for the stale check: imported as the rebuild imports it (the
     working directory, then the store's own root); None when it cannot be loaded."""
-    from sldb.schema.model_registry.model_reference import resolve_model_ref
+    from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
     from sldb.core.exceptions import SLDBModelError
 
     for candidate in (None, str(root)):

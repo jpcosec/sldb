@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.edges.edge_reading import model_type_of
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.read_store import read_store
 from sldb.stores.resolve_indexed_document import indexed_model_bases
 from sldb.stores.store_check import derived_prefixes

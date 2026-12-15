@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.documents.replace_text import replace_text
+from sldb.stores.documents.replace_text import replace_text
 from sldb.cli.output_format import emit
 
 

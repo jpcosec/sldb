@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.rules.rule_subjects import applies, resolve_rule, rules_of
-from sldb.rules.rules_check import rule_finding
+from sldb.stores.rules.rule_subjects import applies, resolve_rule, rules_of
+from sldb.stores.rules.rules_check import rule_finding
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.graph.backend.index_view import index_view
 from sldb.store.graph.language.predicate_api import node_finding

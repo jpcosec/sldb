@@ -12,8 +12,8 @@ from typing import Any
 
 def scan_rewrite_loss(store_path: Path, project_root: Path, pythonpath: str | None = None) -> list[dict[str, Any]]:
     """One `{document, model, path, lost}` per document whose rewrite would drop blocks."""
-    from sldb.documents.rewrite_loss import rewrite_loss
-    from sldb.schema.model_registry.model_reference import resolve_model_ref
+    from sldb.stores.documents.rewrite_loss import rewrite_loss
+    from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.query import load_runtime_documents
     from sldb.stores.scan_cache import cached_per_document
     from sldb.store.source_read import guarded_text

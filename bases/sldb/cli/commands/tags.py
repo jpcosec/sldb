@@ -1,4 +1,4 @@
-"""`sldb tags namespaces|tree|check`: thin printing wrappers over `sldb.tags`.
+"""`sldb tags namespaces|tree|check`: thin printing wrappers over `sldb.stores.tags`.
 
 `check` reports its findings exactly as `sldb rules check` does (`{"findings": [...]}` in JSON,
 one line each in text, the tally at the end) and exits 1 only when one is an error.
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.tags import tag_namespaces, tag_report, tag_tree
+from sldb.stores.tags import tag_namespaces, tag_report, tag_tree
 from sldb.cli import alert_sink
 from sldb.cli.output_format import emit
 from sldb.core.exceptions import SLDBError

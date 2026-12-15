@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from sldb import api
-from sldb.documents import rewrite_loss as rewrite_module
+from sldb.stores.documents import rewrite_loss as rewrite_module
 from sldb.stores.scan_rewrite_loss import scan_rewrite_loss
 
 MODULE = "sldb_scan_cache_models"

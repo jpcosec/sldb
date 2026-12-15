@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.documents.structural_noise import find_structural_noise
-from sldb.documents.structural_noise_report import StructuralNoiseReport
+from sldb.stores.documents.structural_noise import find_structural_noise
+from sldb.stores.documents.structural_noise_report import StructuralNoiseReport
 from sldb.store.source_read import guarded_text
 
 
@@ -26,7 +26,7 @@ def scan_structural_noise(store_path: Path, project_root: Path, pythonpath: str 
     Returns:
         One report per noisy document, in store order; empty when the store is clean.
     """
-    from sldb.schema.model_registry.model_reference import resolve_model_ref
+    from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.query import load_runtime_documents
 
     from sldb.stores.scan_cache import cached_per_document

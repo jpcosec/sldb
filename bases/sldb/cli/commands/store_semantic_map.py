@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.tags.semantic.dag_writes import add_semantic_equivalence
+from sldb.stores.tags.semantic.dag_writes import add_semantic_equivalence
 
 
 def semantic_map_store(args: Any) -> int:

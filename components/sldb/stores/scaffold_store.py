@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.documents.transaction import Transaction, transaction
+from sldb.stores.documents.transaction import Transaction, transaction
 from sldb.stores.scaffold_report import ScaffoldReport
 from sldb.stores.scaffold_sources import seed_bytes
 from sldb.stores.seed import Seed
