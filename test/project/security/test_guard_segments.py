@@ -7,7 +7,7 @@ import pytest
 
 from audited import escape, make_world
 
-SEGMENTS = "from sldb.api.segments import build_document_segments\nresult = build_document_segments(sp, py, {name!r}).canonical"
+SEGMENTS = "from sldb.anchors.segments import build_document_segments\nresult = build_document_segments(sp, py, {name!r}).canonical"
 
 
 @pytest.fixture
@@ -29,5 +29,5 @@ def test_the_segments_of_another_document_do_not_open_it(world):
 
 
 def test_a_canonical_check_on_a_path_swapped_after_loading_is_refused(world):
-    ran = world.api("from sldb.api.segments.build_document_segments import _read_stripped\nresult = _read_stripped(root, 'memos/b.md', '')")
+    ran = world.api("from sldb.anchors.segments.build_document_segments import _read_stripped\nresult = _read_stripped(root, 'memos/b.md', '')")
     assert not world.outside_opened(ran) and "store/path-outside-root" in ran["error"]

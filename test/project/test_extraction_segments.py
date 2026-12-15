@@ -12,7 +12,7 @@ from __future__ import annotations
 from pydantic import Field
 
 from sldb import StructuredNLDoc
-from sldb.api.segments import build_extraction_segments
+from sldb.anchors.segments import build_extraction_segments
 from sldb.core.segments.canonical_alignment import align, map_offset
 from sldb.core.segments.unmatched_runs import unmatched_runs
 from sldb.runtime.validation import render_model_markdown

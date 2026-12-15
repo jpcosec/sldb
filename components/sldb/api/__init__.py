@@ -9,12 +9,12 @@ CLI command does (`open_store`), returns a pydantic model instead of printing, a
 
 from __future__ import annotations
 
-from sldb.api.anchors.anchor_status import anchor_status
-from sldb.api.anchors.check_doc_anchors import check_doc_anchors
-from sldb.api.anchors.anchors_covering import anchors_covering
-from sldb.api.anchors.resolve_pointers import anchors_resolve, payload_tags, tag_reach
-from sldb.api.anchors.anchor_ref import parse_anchor_ref
-from sldb.api.anchors.resolve_selection import record_anchor_from_selection, resolve_selection
+from sldb.anchors.anchor_status import anchor_status
+from sldb.anchors.check_doc_anchors import check_doc_anchors
+from sldb.anchors.anchors_covering import anchors_covering
+from sldb.anchors.resolve_pointers import anchors_resolve, payload_tags, tag_reach
+from sldb.anchors.anchor_ref import parse_anchor_ref
+from sldb.anchors.resolve_selection import record_anchor_from_selection, resolve_selection
 from sldb.models.code_ref import parse_code_ref
 from sldb.api.documents.apply_batch import apply_batch, plan_batch
 from sldb.api.documents.batch_edges import EdgeRejection
@@ -135,7 +135,7 @@ from sldb.api.model_registry.registered_model import RegisteredModel
 from sldb.api.model_registry.reindex_model import reindex_model
 from sldb.api.schema.describe_field import describe_field, describe_model_fields
 from sldb.models.field_schema.description import FieldDescription
-from sldb.api.segments import CompositionPiece, CompositionSpec, DocumentSegments, FieldSegment, LiteralSegment, Segment, SourceRef, build_document_segments
+from sldb.anchors.segments import CompositionPiece, CompositionSpec, DocumentSegments, FieldSegment, LiteralSegment, Segment, SourceRef, build_document_segments
 from sldb.api.stores.doc_ref_status import DocRefStatus
 from sldb.api.stores.doc_status import doc_exists, doc_status
 from sldb.api.stores.tracked_documents import tracked_documents

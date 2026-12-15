@@ -11,9 +11,9 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
-from sldb.api.anchors import check_anchors
-from sldb.api.anchors.anchor_docs import anchor_documents
-from sldb.api.anchors.record_anchor import symbol_of
+from sldb.anchors import check_anchors
+from sldb.anchors.anchor_docs import anchor_documents
+from sldb.anchors.record_anchor import symbol_of
 from sldb.cli.serve.params import query_params
 from sldb.models.code_ref import parse_code_ref
 

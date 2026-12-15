@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import sldb.api as api
-from sldb.api.anchors import record_anchor, write_anchor
+from sldb.anchors import record_anchor, write_anchor
 from sldb.code.runtime import available
 from sldb.core.exceptions import SLDBStoreError
 from sldb.mcp.read import ReadTools

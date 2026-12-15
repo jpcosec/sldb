@@ -17,7 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.segments import build_document_segments, extract_markdown_segments
+from sldb.anchors.segments import build_document_segments, extract_markdown_segments
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBModelError, SLDBStoreError, SLDBValidationError
 
 JsonDict = dict[str, Any]

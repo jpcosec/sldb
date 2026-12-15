@@ -5,7 +5,7 @@ from pathlib import Path
 from pydantic import Field
 
 from sldb import StructuredNLDoc, api
-from sldb.api.segments import (
+from sldb.anchors.segments import (
     CompositionPiece,
     FieldRefResolver,
     FieldSegment,
