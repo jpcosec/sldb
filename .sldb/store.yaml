@@ -479,6 +479,7 @@ include:
   - desk/inbox/20261215-000314-suggestion-notaci-n-de-anillos-lo-que-le-falta-a-sldb-para-declarar-piezas-html-sin-rodeos.md
   - desk/inbox/20261215-023031-unclear-deskops-necesita-estas-piezas-en-sldb-api-para-dejar-de-importar-internos.md
   - desk/inbox/20261215-042319-suggestion-code-facts-de-js-lee-los-templates-htm-html-como-jsx-elementos-atributos-y-handlers.md
+  - desk/inbox/20261215-050407-suggestion-el-editor-de-grafo-de-graph-ui-como-caso-del-contrato-lo-que-le-falta-a-surface.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2652,6 +2653,8 @@ include:
   - desk/tasks/task-sldb-pasa-entero-a-polylith-9-componentes-4-bases-y-los-tests-por-brick-sin-el-parche-de-pkgutil.md
   - desk/tasks/task-sldb-api-suma-lo-que-deskops-importa-de-internos-render-payload-errores-relationtypedoc-compose-docu.md
   - desk/tasks/task-los-facts-de-js-leen-los-tagged-templates-html-htm-como-jsx-elementos-atributos-y-handlers.md
+  - desk/tasks/task-surface-publica-su-nucleo-contrato-y-cliente-como-paquete-sin-react-con-evaluateview-y-el-ref-de-anc.md
+  - desk/tasks/task-sldb-serve-ofrece-proponer-aplicar-y-deshacer-por-http-con-un-veredicto-comun-admite-cors-declarado.md
 graph_backend: networkx
 policy: {}
 seeds:
