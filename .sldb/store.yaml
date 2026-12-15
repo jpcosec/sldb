@@ -482,6 +482,7 @@ include:
   - desk/inbox/20261215-050407-suggestion-el-editor-de-grafo-de-graph-ui-como-caso-del-contrato-lo-que-le-falta-a-surface.md
   - desk/inbox/20261215-064812-unclear-deskops-lo-que-falta-en-sldb-api-adem-s-de-los-13-de-ember-int-stack.md
   - desk/inbox/20261215-112903-suggestion-las-cach-s-de-proceso-de-sldb-crecen-sin-l-mite-una-funci-n-en-sldb-api-para-vaciarlas-o-lru.md
+  - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2650,6 +2651,9 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-tras-polylith-stores-build-no-carga-los-modelos-del-proyecto-que-llegan-por-pythonpath-antonia-lab-6.md
 graph_backend: networkx
 policy: {}
 seeds:
