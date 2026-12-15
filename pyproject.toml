@@ -74,6 +74,9 @@ dev-mode-dirs = ["src", "components", "bases"]
 "components/sldb/ports" = "sldb/ports"
 "components/sldb/code" = "sldb/code"
 "components/sldb/notations" = "sldb/notations"
+"components/sldb/core" = "sldb/core"
+"components/sldb/models" = "sldb/models"
+"components/sldb/runtime" = "sldb/runtime"
 "bases/sldb/cli" = "sldb/cli"
 
 [tool.pytest.ini_options]
