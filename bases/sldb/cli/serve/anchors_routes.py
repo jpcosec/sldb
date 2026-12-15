@@ -1,7 +1,7 @@
 """``POST /anchors``, ``GET /anchors`` and ``GET /anchors/coverage`` of `sldb serve`.
 
 Write: body ``{ref, claim, path, name?}`` records the symbol ``ref`` names and writes
-its ``CodeAnchorDoc`` at ``path`` (under ``project_root``) through ``sldb.api.anchors``;
+its ``CodeAnchorDoc`` at ``path`` (under ``project_root``) through ``sldb.anchors``;
 or ``{source, selection, claim, path, name?}`` anchors on the node the selection
 resolves to, keeping its exact quote; answers ``{ok, name, path, ref, state}``
 (plus ``selection``/``quote``/``annotation`` in selection mode). Bad body, unknown
@@ -13,8 +13,8 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
-from sldb.api.anchors import anchor_coverage, check_anchors, record_anchor, record_anchor_from_selection, write_anchor
-from sldb.api.anchors.anchor_docs import ref_root
+from sldb.anchors import anchor_coverage, check_anchors, record_anchor, record_anchor_from_selection, write_anchor
+from sldb.anchors.anchor_docs import ref_root
 from sldb.cli.serve.responses import read_json_body
 from sldb.cli.serve.save_routes import SAVE_LOCK
 from sldb.models.code_ref import parse_code_ref

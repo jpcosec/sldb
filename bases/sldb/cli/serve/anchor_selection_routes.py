@@ -10,7 +10,7 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
-from sldb.api.anchors import resolve_selection
+from sldb.anchors import resolve_selection
 from sldb.cli.serve.params import query_params
 from sldb.cli.serve.responses import read_json_body
 

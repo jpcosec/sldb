@@ -119,7 +119,7 @@ def anchored(tmp_path, monkeypatch):
 
 
 def test_write_anchor_signs_with_its_actor_when_it_creates_and_when_it_re_records(anchored):
-    from sldb.api.anchors import record_anchor, write_anchor
+    from sldb.anchors import record_anchor, write_anchor
 
     root, store = anchored
     path = root / "anchors" / "one.md"
@@ -133,8 +133,8 @@ def test_write_anchor_signs_with_its_actor_when_it_creates_and_when_it_re_record
 
 
 def test_a_reconnection_is_signed_by_the_actor_it_is_given(anchored):
-    from sldb.api.anchors import record_anchor, write_anchor
-    from sldb.api.anchors.anchor_docs import anchor_documents, record_reconnection
+    from sldb.anchors import record_anchor, write_anchor
+    from sldb.anchors.anchor_docs import anchor_documents, record_reconnection
 
     root, store = anchored
     write_anchor(store, None, root / "anchors" / "one.md", record_anchor(root, "code:src/x.py::one"), "one returns x")

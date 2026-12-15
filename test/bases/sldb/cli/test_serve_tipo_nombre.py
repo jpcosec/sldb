@@ -18,7 +18,7 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from sldb.api.segments import build_document_segments
+from sldb.anchors.segments import build_document_segments
 from sldb.cli import main as cli_main
 from sldb.cli.serve.http_server import build_handler
 from sldb.core.exceptions import SLDBDocumentTargetError
