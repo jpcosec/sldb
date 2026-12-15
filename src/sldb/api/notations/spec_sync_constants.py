@@ -14,6 +14,7 @@ LABEL_KEY = "label"  # texto de la leyenda de un kind; viaja con el estilo pero 
 # activity y component_view_matrix no tienen coleccion de aristas: salen de los elementos.
 _EDGE_COLLECTIONS: dict[str, tuple[str, str | None, str]] = {
     "component": ("edges", "relation", "uses"),
+    "rings": ("edges", "relation", "depends_on"),
     # el protocolo es un atributo y el rotulo de la conexion, no un tipo de relacion: ":5432" y
     # "Postgres :5432" son la misma relacion `connects`
     "deployment": ("connections", None, "connects"),
@@ -45,7 +46,7 @@ _ELEMENT_COLLECTIONS = {
 }
 
 # las de deskops mas reflection
-_ELEMENT_COLLECTIONS_SYNC: dict[str, tuple[str, ...]] = {**_ELEMENT_COLLECTIONS, "reflection": ("nodes",), "class": ("classes", "packages")}
+_ELEMENT_COLLECTIONS_SYNC: dict[str, tuple[str, ...]] = {**_ELEMENT_COLLECTIONS, "reflection": ("nodes",), "rings": ("nodes",), "class": ("classes", "packages")}
 
 # campo que mejor describe una arista, para las notas del RelationDoc
 _EDGE_LABEL_FIELDS = ("label", "event", "on", "message", "protocol")

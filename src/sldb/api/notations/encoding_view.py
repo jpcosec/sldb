@@ -8,9 +8,9 @@ from sldb.api.notations.template_render import flatten, lookup
 
 
 def field_value(payload: dict[str, Any], field: str) -> Any:
-    """El valor de `field` en el payload, tambien dentro de `data` si no viene con prefijo."""
+    """El valor de `field` en el payload, tambien dentro de `data` (con o sin puntos)."""
     value = lookup(payload, field)
-    if value is None and "." not in field:
+    if value is None:
         value = lookup(payload.get("data") or {}, field)
     return value if value is not None else flatten(payload).get(field)
 

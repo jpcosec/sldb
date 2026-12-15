@@ -12,6 +12,7 @@ from sldb.api import resolve_documents, sync_notation, sync_palette
 from sldb.api.notations.node_view import node_view
 from sldb.api.notations.ring_layout import resolved_layout, ring_assignment
 from sldb.api.notations.store_docs import load_docs
+from sldb.api.notations import SpecSync, resolve_view
 from sldb.notations import DiagramType, NotationSpec
 
 
@@ -64,6 +65,15 @@ def test_dos_encodings_resuelven_cuatro_estilos_con_un_glifo_base():
         ("diamond", "#112233", "encoding"), ("diamond", "#445566", "encoding"),
         ("circle", "#112233", "encoding"), ("circle", "#445566", "encoding"),
     }
+
+
+def test_encoding_con_campo_punteado_busca_dentro_de_data():
+    # `extensions.clase` vive en `payload["data"]["extensions"]`: sin buscar la ruta
+    # dentro de `data`, ningun encoding punteado (ni el `ring_field`) resolvia nada.
+    encodings = [{"field": "extensions.clase", "property": "shape", "map": {"mecanismo": "diamond"}}]
+    node = node_view("SpecNodeDoc:n", {"title": "N", "data": {"extensions": {"clase": "mecanismo"}}},
+                     [_base_glyph()], [], encodings=encodings)
+    assert node["shape"] == "diamond"
 
 
 def test_el_glifo_explicito_manda_sobre_el_encoding():
@@ -137,3 +147,38 @@ def test_sync_escribe_encodings_y_stroke_style_en_el_store(tmp_path):
     assert docs["NotationDoc:demo-rings"]["payload"]["encodings"] == ENCODINGS
     assert docs["GlyphDoc:demo-rings.base"]["payload"]["stroke_style"] == "dashed"
     assert docs["NotationDoc:demo-rings"]["payload"]["diagram_type"] == "rings"
+
+
+def test_un_spec_rings_sincroniza_nodos_y_aristas_y_resuelve(tmp_path):
+    # El tipo `rings` ya es `DiagramType`, pero su sync no tenia colecciones: un spec
+    # `rings` sincronizaba sin nodos ni aristas (vista vacia) pese a la notacion valida.
+    project = tmp_path / "project"
+    project.mkdir()
+    api.init_store(project)
+    notation = {
+        "name": "demo-rings", "diagram_type": "rings",
+        "layout": {"kind": "graph", "style": "rings", "ring_field": "capa", "ring_order": [["0a", "0b"], 1]},
+        "glyphs": [{"id": "base", "model": "SpecNodeDoc", "shape": "box", "label": "{title}"}],
+        "links": [{"id": "dep", "relation": "depends_on", "draw": "line", "line": "solid", "target_end": "open-arrow"}],
+    }
+    notation_path = project / "demo-rings.yml"
+    notation_path.write_text(yaml.safe_dump(notation), encoding="utf-8")
+    spec = {
+        "id": "piezas", "title": "Piezas", "type": "rings", "version": "1",
+        "data": {
+            "nodes": {
+                "a": {"label": "A", "capa": "0a"},
+                "b": {"label": "B", "capa": "0b"},
+                "c": {"label": "C", "capa": 1},
+            },
+            "edges": [{"from": "c", "to": "a", "relation": "depends_on"}],
+        },
+    }
+    spec_path = project / "piezas.yml"
+    spec_path.write_text(yaml.safe_dump(spec), encoding="utf-8")
+    report = SpecSync(project / ".sldb", out_dir=project / "specs").sync(spec_path, notation=notation_path)
+    assert report.problems == [], report.problems
+    view = resolve_view(project / ".sldb", report.spec_id)
+    assert [n["label"] for n in view["nodes"]] == ["A", "B", "C"]
+    assert [(n["ring"], n["sector"]) for n in view["nodes"]] == [(0, 0), (0, 1), (1, 0)]
+    assert len(view["links"]) == 1 and view["links"][0]["relation"] == "depends_on"
