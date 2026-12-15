@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.stores.documents.track_document_file import track_document_file
+from sldb.stores.apply_includes_batch import track_includes_batch
 from sldb.stores.declare_store import declare_store
 from sldb.stores.declared_files import declared_files, rule_rows
 from sldb.stores.declared_includes import tracked_rows
@@ -71,8 +71,8 @@ def apply_includes(store_path: Path, root: Path, declaration: StoreDeclaration, 
 
         _write_rows(store_path, new)
         return [path for _, path, _ in new]
-    for model, path, name in new:
-        track_document_file(store_path, model, root / path, name, str(root), force=True)
+    if new:
+        track_includes_batch(store_path, root, new)
     return [path for _, path, _ in new]
 
 

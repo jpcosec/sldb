@@ -1516,6 +1516,7 @@ paths = [
   "stores/forward_to_resident.py",
   "stores/__init__.py",
   "stores/apply_declaration.py",
+  "stores/apply_includes_batch.py",
   "stores/apply_declared_models.py",
   "stores/apply_declared_predicates.py",
   "stores/apply_findings.py",
