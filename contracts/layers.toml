@@ -1753,7 +1753,7 @@ does = "lo que un paquete consumidor declara (modelos, predicados, notaciones, s
 id = "puertos"
 axes = ["puertos"]
 needs = 1
-needed_by = 13
+needed_by = 16
 extractable_today = false
 why = "lo llaman diez módulos; lo que importa de grafo es deuda de anillos"
 
@@ -1776,7 +1776,7 @@ why = "el centro: 23 módulos lo usan"
 [[unit]]
 id = "consulta"
 axes = ["consulta"]
-needs = 6  # medido 2026-11-30 (borrar y unificar): se borró store/query_engine/where_subject.py (reemplazado por payload_holds) y la fachada store/query_engine/rules.py; antes 7.
+needs = 7  # medido 2026-11-30 (borrar y unificar): se borró store/query_engine/where_subject.py (reemplazado por payload_holds) y la fachada store/query_engine/rules.py; antes 7.
 needed_by = 10
 extractable_today = false
 why = "el lenguaje de preguntas sobre el grafo"
@@ -1896,7 +1896,7 @@ why = "el único que carga networkx"
 [[unit]]
 id = "grafo_de_proyecto"
 axes = ["grafo_de_proyecto"]
-needs = 6
+needs = 7
 needed_by = 4
 extractable_today = false
 why = "punta: grafo de un repositorio"
@@ -1912,7 +1912,7 @@ why = "punta: enlaces en el texto"
 [[unit]]
 id = "notacion"
 axes = ["notacion"]
-needs = 14
+needs = 15
 needed_by = 5
 extractable_today = false
 why = "la librería más grande; contenido que va a specIR"

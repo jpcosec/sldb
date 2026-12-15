@@ -18,9 +18,11 @@ from sldb.stores.project_graph.file_exclusions import FileExclusions
 from sldb.edges.project_graph.project_graph import ProjectGraph
 from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.store.edge_index.shard_signature import shards_signature
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 Stat = tuple[str, int, int]
-_GRAPHS: dict[str, tuple["ReadSignature", ProjectGraph]] = {}
+_GRAPHS = register_process_cache("edges.project_graph.project_graph_memo._GRAPHS", BoundedCache(max_entries=8))
 
 
 def memoized_project_graph(store_path: Path, config: ProjectGraphConfig) -> ProjectGraph:

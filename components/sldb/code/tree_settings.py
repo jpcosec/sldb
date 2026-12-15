@@ -8,8 +8,10 @@ from typing import Any
 from sldb.code.files import find_files
 from sldb.code.py_statement_bindings import settings_literals
 from sldb.code.runtime import parse
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_SETTINGS_CACHE: dict[str, tuple[tuple[Any, ...], dict[str, str]]] = {}
+_SETTINGS_CACHE = register_process_cache("code.tree_settings._SETTINGS_CACHE", BoundedCache(max_entries=64))
 
 
 def _fingerprint(root: Path, rels: list[str]) -> tuple[Any, ...]:

@@ -22,6 +22,8 @@ from sldb.stores.rules.rule_graph_type import RuleGraph
 from sldb.stores.open_store import open_store
 from sldb.store.edge_index.node_ids import bare, kind
 from sldb.store.graph.backend.index_view import authored_relations
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 
 def rule_graph(store: str | Path | None, linked: bool | None = True) -> RuleGraph:
@@ -46,7 +48,7 @@ def reading(graph: RuleGraph, node: str) -> RuleGraph:
     return graph if graph.linked or node in graph.local or node in graph.relations else rule_graph(graph.store_path, True)
 
 
-_GRAPHS: dict[tuple[str, bool], tuple[Any, frozenset[str], frozenset[str], RuleGraph]] = {}
+_GRAPHS = register_process_cache("stores.rules.rule_graph._GRAPHS", BoundedCache(max_entries=16))
 
 
 def _loaded(index: Any, local: frozenset[str], relations: frozenset[str], store_path: Path, linked: bool) -> RuleGraph:

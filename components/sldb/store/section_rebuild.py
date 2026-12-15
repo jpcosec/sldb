@@ -8,6 +8,8 @@ from sldb.store.section_sync import process_model_sections
 from sldb.store.semantic import RebuildReport, _about_terms
 from sldb.store.section_paths import section_path, unique_slug
 from sldb.store.source_read import read_source_text
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 def _slugify(text: str) -> str:
     slug = re.sub(r"[^\w]+", "-", text.lower()).strip("-")
@@ -56,7 +58,7 @@ def _extend_section_spans(sections: list[dict], last_line: int) -> None:
         boundary = next((item.get("line_start") for item in sections[index + 1 :] if item["level"] <= section["level"] and item.get("line_start") is not None), None)
         section["line_end"] = boundary - 1 if boundary is not None else last_line
 
-_DOC_SECTIONS: dict[tuple, list[dict]] = {}   # (path, mtime, size) -> headings; a rebuild only parses what changed
+_DOC_SECTIONS = register_process_cache("store.section_rebuild._DOC_SECTIONS", BoundedCache(max_entries=8192), by_project_root=True)  # (path, mtime, size) -> headings
 
 
 def _file_signature(path: Path) -> tuple:

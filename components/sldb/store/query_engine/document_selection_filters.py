@@ -11,6 +11,7 @@ from typing import Any, Callable
 from sldb.store.edge_index.compose import compose_edge_index
 from sldb.store.graph.backend.index_view import index_view
 from sldb.store.graph.language.predicate_api import findings
+from sldb.ports.process_caches import register_process_cache
 
 _GLOB_TOKENS = re.compile(r"(\*\*/|\*\*|\*|\?)")
 _GLOB_REGEX = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}
@@ -50,6 +51,7 @@ def glob_regex(pattern: str) -> re.Pattern[str]:
     (`sub/**/*.md` is every `.md` under `sub/`, at any depth); `[seq]` as in `fnmatch`."""
     parts = [_GLOB_REGEX.get(token) or fnmatch.translate(token)[4:-3] for token in _GLOB_TOKENS.split(pattern) if token]
     return re.compile("".join(parts))
+register_process_cache("store.query_engine.document_selection_filters.glob_regex", glob_regex)
 
 
 def holding(store_path: Path, where: str, linked: bool, model_type_of: Callable[..., Any] | None) -> set[str]:

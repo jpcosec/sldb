@@ -10,8 +10,10 @@ from pathlib import Path
 from typing import Callable
 
 from sldb.store.edge_index.store_layer import StoreLayer
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_LAYERS: dict[tuple, StoreLayer] = {}
+_LAYERS = register_process_cache("store.edge_index.shared_layers._LAYERS", BoundedCache(max_entries=32))
 
 
 def shared_layer(path: Path, name: str | None, exclude_tags: frozenset[str], qualify: Callable) -> StoreLayer:

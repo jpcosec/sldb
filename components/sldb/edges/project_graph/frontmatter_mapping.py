@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import yaml
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 # frontmatter block -> parsed mapping (None when it is not one); a block is parsed once.
-_PARSED: dict[str, dict | None] = {}
-_PARSED_LIMIT = 20_000
+_PARSED = register_process_cache("edges.project_graph.frontmatter_mapping._PARSED", BoundedCache(max_entries=2048), clear_all_for_store=True)
 
 
 def frontmatter_mapping(text: str) -> dict | None:
@@ -26,8 +27,6 @@ def frontmatter_mapping(text: str) -> dict | None:
     if len(parts) != 2:
         return None
     if parts[0] not in _PARSED:
-        if len(_PARSED) >= _PARSED_LIMIT:
-            _PARSED.clear()
         _PARSED[parts[0]] = _parse_block(parts[0])
     return _PARSED[parts[0]]
 

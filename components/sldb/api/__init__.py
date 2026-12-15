@@ -200,6 +200,7 @@ from sldb.stores.corpus import (
     field_id,
 )
 from sldb.anchors.code.code_facts import code_facts
+from sldb.ports.process_caches import forget_process_caches
 from sldb.edges.document_edges import document_edges
 from sldb.edges.graph.snapshot import snapshot_load
 from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
@@ -254,4 +255,5 @@ __all__ = [
     "replace_text", "tag_check", "tag_folder", "tag_namespaces", "tag_tree",
     "code_facts", "undeclared_frontmatter_keys", "find_structural_noise", "document_edges", "MissingProjectTarget", "is_record_text", "memoized_project_graph", "GraphSnapshot", "snapshot_load", "linked_rules", "rule_graph", "resolve_subject", "payload_findings", "declared_files", "indexed_documents",
     "DocumentNode", "FileNode", "ProjectGraphExtraction",
+    "forget_process_caches",
     ]

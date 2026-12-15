@@ -7,6 +7,8 @@ from pathlib import Path
 
 from sldb.store.io.index_schema import db_path_of
 from sldb.store.layout import CACHE_DIR_NAME
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 _CORE_KINDS = {"store_index.yaml": "store_index", "models": "models", "documents": "documents"}
 
@@ -33,7 +35,7 @@ def _store_of_cache(cache: Path) -> Path:
     return others[0] if others else default
 
 
-_CORE_KEYS: dict[str, Key | None] = {}
+_CORE_KEYS = register_process_cache("store.io.index_key._CORE_KEYS", BoundedCache(max_entries=4096))
 
 
 def key_of(path: Path) -> Key | None:

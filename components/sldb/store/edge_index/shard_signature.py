@@ -5,8 +5,9 @@ still what the records say."""
 from __future__ import annotations
 
 from pathlib import Path
+from sldb.ports.process_caches import register_process_cache
 
-_REBUILDS: dict[str, int] = {}
+_REBUILDS = register_process_cache("store.edge_index.shard_signature._REBUILDS", {})
 
 
 def note_rebuild(store_path: Path) -> None:

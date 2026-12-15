@@ -10,12 +10,13 @@ from __future__ import annotations
 import importlib
 import os
 from typing import Any
+from sldb.ports.process_caches import register_process_cache
 
 _TSX = ("tsx", "tree_sitter_typescript", "language_tsx")
 GRAMMARS = {".py": ("python", "tree_sitter_python", "language"), ".ts": ("typescript", "tree_sitter_typescript", "language_typescript"),
             ".tsx": _TSX, ".js": _TSX, ".jsx": _TSX, ".sql": ("sql", "tree_sitter_sql", "language")}
 TS_SUFFIXES = (".ts", ".tsx", ".js", ".jsx")
-_RUNTIME: dict[str, tuple[Any, Any]] = {}
+_RUNTIME = register_process_cache("code.runtime._RUNTIME", {})
 
 
 class TreeSitterUnavailable(ImportError):

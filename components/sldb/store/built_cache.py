@@ -10,8 +10,10 @@ from pathlib import Path
 from typing import Any
 
 from sldb.store import user_cache
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_MEM: dict[str, dict] = {}
+_MEM = register_process_cache("store.built_cache._MEM", BoundedCache(max_entries=8))
 _IDENTITY = "_index_identity"
 
 

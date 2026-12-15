@@ -7,8 +7,10 @@ import os
 from importlib import import_module
 from pathlib import Path
 from typing import Any
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_EXTRACTED: dict[tuple, dict[str, Any]] = {}
+_EXTRACTED = register_process_cache("models.structured_doc_composition._EXTRACTED", BoundedCache(max_entries=2048), by_project_root=True)
 
 
 def format_field_value(val: Any, payload: dict[str, Any], template: str) -> str:
@@ -48,6 +50,5 @@ def extracted_composed_payload(model_type: Any, path: Path) -> dict[str, Any]:
         st = os.fstat(f.fileno())
         key = (model_type, str(path), st.st_mtime_ns, st.st_size)
         if (hit := _EXTRACTED.get(key)) is None:  # one operation renders the same refs several times
-            if len(_EXTRACTED) > 2048: _EXTRACTED.clear()
             hit = _EXTRACTED[key] = extract_model_data(model_type, f.read())
         return copy.deepcopy(hit)

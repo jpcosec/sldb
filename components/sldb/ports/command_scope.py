@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from typing import Any, Callable, Iterator, TypeVar
+from sldb.ports.process_caches import register_process_cache
 
 T = TypeVar("T")
 
@@ -35,7 +36,7 @@ def current() -> object | None:
     return _CURRENT[-1] if _CURRENT else None
 
 
-_MEMOS: dict[str, tuple[object, dict]] = {}
+_MEMOS = register_process_cache("ports.command_scope._MEMOS", {}, clear_all_for_store=True)
 
 
 def memo(name: str) -> dict | None:

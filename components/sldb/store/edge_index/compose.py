@@ -26,9 +26,11 @@ from sldb.store.edge_index.shard_merging import merge_store_contributions
 from sldb.store.edge_index.shard_signature import shards_signature
 from sldb.store.io.shard_cache import on_invalidate
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_COMPOSED: dict[tuple, tuple[tuple, EdgeIndex, list]] = {}
-_LAYERED: dict[tuple, LayeredComposition] = {}
+_COMPOSED = register_process_cache("store.edge_index.compose._COMPOSED", BoundedCache(max_entries=8))
+_LAYERED = register_process_cache("store.edge_index.compose._LAYERED", BoundedCache(max_entries=32))
 _RULES = OuterRules(qualify, composition_resolved, anchors.SUFFIX, anchors.field_states, anchors.nodes_current, anchors.store_classes, anchors.class_key, anchors.anchor_fields)
 
 

@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Any
 
 from sldb.store import user_cache
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_DISK: dict[str, dict] = {}
+_DISK = register_process_cache("store.runtime_cache_disk._DISK", BoundedCache(max_entries=8))
 _DIRTY: set[str] = set()
 
 

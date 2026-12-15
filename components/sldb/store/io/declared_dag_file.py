@@ -11,8 +11,10 @@ from sldb.store.io.semantic_dag_declared import data_of, hand_from_data, hand_of
 from sldb.store.io.utils import StoreIOUtils, yaml_dump, yaml_load
 from sldb.store.layout import declared_semantic_dag_path, semantic_dag_path
 from sldb.store.models import SemanticDAG
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_READ: dict[str, tuple[tuple[int, int, int], SemanticDAG]] = {}
+_READ = register_process_cache("store.io.declared_dag_file._READ", BoundedCache(max_entries=64))
 
 
 def state_of(path: Path) -> tuple[int, int, int] | None:

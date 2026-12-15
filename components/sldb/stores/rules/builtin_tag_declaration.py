@@ -7,8 +7,10 @@ from pathlib import Path
 
 from sldb.stores.store_declaration import declaration_path, load_declaration
 from sldb.stores.tag_namespace import TagNamespace
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_DECLARED: dict[str, tuple[tuple[int, int, int], dict[str, TagNamespace], set[str]]] = {}
+_DECLARED = register_process_cache("stores.rules.builtin_tag_declaration._DECLARED", BoundedCache(max_entries=64))
 
 
 def declared_tag_data(store_path: Path) -> tuple[dict[str, TagNamespace], set[str]]:

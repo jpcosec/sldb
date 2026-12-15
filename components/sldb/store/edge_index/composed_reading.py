@@ -9,6 +9,8 @@ from pathlib import Path
 from sldb.store.edge_index.composed_disk import disk_key, load_composed, save_composed
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.live_stale import ModelTypeOf, stale_of_facts
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 Stores = list[tuple[Path, str | None]]
 
@@ -72,11 +74,9 @@ def _fresh_copy(index: EdgeIndex, extra: list[str]) -> EdgeIndex:
     index._ensure_maps()
     copy = index.model_copy(update={"stale": index.stale + extra})
     copy.use_maps(index._out, index._in)
-    if len(_COPIES) > 16:
-        _COPIES.clear()
     _COPIES[id(index)] = (index, extra, copy)
     return copy
 
 
 #: id(kept index) -> (kept index, extra stale, the copy handed out for them).
-_COPIES: dict[int, tuple[EdgeIndex, list[str], EdgeIndex]] = {}
+_COPIES = register_process_cache("store.edge_index.composed_reading._COPIES", BoundedCache(max_entries=16), clear_all_for_store=True)

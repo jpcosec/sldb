@@ -9,8 +9,9 @@ from collections import OrderedDict
 from typing import Any
 
 import yaml
+from sldb.ports.process_caches import register_process_cache
 
-_PARSED: "OrderedDict[str, Any]" = OrderedDict()
+_PARSED = register_process_cache("core.yaml_text._PARSED", OrderedDict(), clear_all_for_store=True)
 _MAX = 256
 
 

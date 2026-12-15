@@ -13,6 +13,7 @@ from sldb.core.rules_language.predicate_ast import Predicate
 from sldb.core.rules_language.predicate_atoms import atom
 from sldb.core.rules_language.predicate_cursor import cursor, expect_op, fail, is_op, keyword, peek, span, take
 from sldb.core.rules_language.predicate_tokens import tokenize
+from sldb.ports.process_caches import register_process_cache
 
 __all__ = [
     "expression",
@@ -28,6 +29,7 @@ def parse_predicate(text: str) -> Predicate:
     if peek(cur).kind != "eof":
         fail(cur)
     return Predicate(text, root)
+register_process_cache("core.rules_language.predicate_parser.parse_predicate", parse_predicate)
 
 
 def expression(cur: list) -> tuple:

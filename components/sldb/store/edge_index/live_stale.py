@@ -21,10 +21,12 @@ from sldb.store.edge_index.live_facts import live_facts  # noqa: F401 - re-expor
 from sldb.store.hashing import hash_text
 from sldb.store.source_read import read_source_text
 from sldb.store.layout import project_root
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 #: (model_ref, the store's project root) -> the model class, or None when it cannot be loaded.
 ModelTypeOf = Callable[[str, Path], Any]
-_FILE_HASHES: dict[str, tuple[tuple[int, int], str]] = {}
+_FILE_HASHES = register_process_cache("store.edge_index.live_stale._FILE_HASHES", BoundedCache(max_entries=8192), by_project_root=True)
 
 
 def live_stale(store_path: Path, model_type_of: ModelTypeOf | None) -> list[str]:

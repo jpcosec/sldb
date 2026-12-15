@@ -9,9 +9,11 @@ import yaml
 
 from sldb.edges.project_graph.frontmatter_mapping import frontmatter_mapping
 from sldb.store.source_guard import aggregate_text
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 # path -> (lstat signature, metadata)
-_METADATA: dict[str, tuple[tuple[int, int, int, int] | None, dict[str, str]]] = {}
+_METADATA = register_process_cache("edges.project_graph.document_metadata._METADATA", BoundedCache(max_entries=8192), by_project_root=True)
 
 
 def document_metadata(path: Path, root: Path | None = None) -> dict[str, str]:

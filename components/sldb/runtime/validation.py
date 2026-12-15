@@ -15,6 +15,7 @@ from sldb.core.template_payload import extract_payload, render_markdown  # noqa:
 from sldb.models.structured_doc import StructuredNLDoc
 from sldb.runtime.validation_fields import reversible_field_names
 from sldb.runtime.validation_values import without_absent_defaults
+from sldb.ports.process_caches import register_process_cache
 
 class Validator:
     def __init__(self, model_type: type[StructuredNLDoc]):
@@ -88,6 +89,7 @@ def _recipes(template: str) -> list[dict[str, Any]]:
     """A template's extraction recipes: the template is stable per model, so it is split once
     (it used to be re-parsed on every extract and every validate)."""
     return TemplateExtractor().extract_nodes(AST_Handler().split_nodes(template))
+register_process_cache("runtime.validation._recipes", _recipes)
 
 def extract_model_data(m: type[StructuredNLDoc], md: str) -> dict[str, Any]: return Validator(m).extract(md)
 def extract_model_data_unvalidated(m: type[StructuredNLDoc], md: str) -> dict[str, Any]: return Validator(m).extract_unvalidated(md)

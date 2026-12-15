@@ -8,9 +8,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.store import documents_dirty_persist as persist
+from sldb.ports.process_caches import register_process_cache
 
-_DIRTY: dict[tuple[str, str, str], set[str]] = {}
-_LOADED: set[str] = set()
+_DIRTY = register_process_cache("store.documents_dirty._DIRTY", {})
+_LOADED = register_process_cache("store.documents_dirty._LOADED", set())
 _NAMESPACES = ("semantic", "sections", "edges")
 
 

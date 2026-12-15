@@ -26,10 +26,12 @@ from typing import Any
 
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
 from sldb.store.layout import project_root
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 _FORCE_SWEEP: set[str] = set()          # store paths whose next signature() re-stats every leaf
-_LAST_LEAVES: dict[str, tuple] = {}     # store path -> leaves signature() last actually swept
-_STAT_CACHE: dict[str, tuple[int, int]] = {}   # absolute doc path -> (mtime_ns, size), this operation
+_LAST_LEAVES = register_process_cache("store.runtime_cache_signature._LAST_LEAVES", BoundedCache(max_entries=64))
+_STAT_CACHE = register_process_cache("store.runtime_cache_signature._STAT_CACHE", BoundedCache(max_entries=8192), by_project_root=True)
 
 
 def trust_chain() -> bool:

@@ -22,10 +22,12 @@ from sldb.stores.edge_reading import load_edge_index
 from sldb.store.edge_index.node_ids import bare, kind, model_node_id
 from sldb.store.io import load_store_index
 from sldb.store.query import _linked_stores
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 RULE_MODEL = "RuleDoc"
 
-_RULES: dict[str, tuple[Any, list[dict[str, Any]]]] = {}
+_RULES = register_process_cache("stores.rules.linked_rules._RULES", BoundedCache(max_entries=32))
 
 
 def origins(store_path: Path) -> dict[str, frozenset[str]]:

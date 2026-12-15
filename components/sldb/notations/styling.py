@@ -7,6 +7,7 @@ from typing import Any
 
 from sldb.notations.color_resolution import resolve_color
 from sldb.notations.palette_files import load_palette
+from sldb.ports.process_caches import register_process_cache
 
 PROPERTIES = ("fill", "stroke", "font", "icon")
 _ALL_PROPERTIES = PROPERTIES + ("stroke_style",)
@@ -22,6 +23,7 @@ def _builtin_default() -> dict[str, Any]:
         "icon_set": palette.icon_set.model_dump(),
         "ink": palette.ink.model_dump(),
     }
+register_process_cache("notations.styling._builtin_default", _builtin_default)
 
 
 def _value(prop: str, raw: str, tokens: dict[str, Any], where: str) -> Any:

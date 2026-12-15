@@ -7,10 +7,12 @@ from pathlib import Path
 from typing import Any, Callable, TypeVar
 
 from sldb.store.io import index_db
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 T = TypeVar("T")
 
-_SHARDS: dict[str, tuple[int, Any]] = {}
+_SHARDS = register_process_cache("store.io.shard_cache._SHARDS", BoundedCache(max_entries=4096))
 #: Called whenever the cache is dropped (a rollback, a model's files removed): a reader that
 #: keeps parsed records by rev elsewhere (`sldb.store.edge_index.store_layer`) drops them too,
 #: since a rolled-back generation hands out the same revs again.

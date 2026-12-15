@@ -5,7 +5,7 @@ by one, and no composed edge index holding every payload is built or retained.""
 from __future__ import annotations
 
 import logging
-from functools import cache, partial
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -21,10 +21,10 @@ from sldb.store.io import load_store_index
 from sldb.store.layout import project_root
 from sldb.store.model_contract import doc_anchor, doc_anchor_fields
 from sldb.store.source_read import guarded_text
+from sldb.ports.process_caches import register_process_cache
 
 logger = logging.getLogger(__name__)
-_ALERTS = (AnchorState.CHANGED.value, AnchorState.LOST.value)
-Pending = tuple[str, str, str, str, Any]
+_ALERTS = (AnchorState.CHANGED.value, AnchorState.LOST.value); Pending = tuple[str, str, str, str, Any]
 
 
 def check_doc_anchors(store: str | Path | None, pythonpath: str | None = None) -> list[Finding]:
@@ -108,9 +108,10 @@ def _finding(pending: Pending, current: Any) -> Finding | None:
     return alert(f"anchors/{family}_{state}", subject, f"{field} -> {target}: {state} ({value})", "", path)
 
 
-@cache
+@lru_cache(maxsize=64)
 def _resolver(pythonpath: str | None):
     return model_type_of if pythonpath is None else partial(_with_pythonpath, pythonpath)
+register_process_cache("stores.check_doc_anchors._resolver", _resolver)
 
 
 def _with_pythonpath(pythonpath: str, model_ref: str, root: Path):

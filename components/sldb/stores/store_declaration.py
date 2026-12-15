@@ -18,6 +18,8 @@ from pydantic import AfterValidator, BaseModel, Field, SerializerFunctionWrapHan
 
 from sldb.stores.seed import Seed
 from sldb.stores.tag_namespace import TagNamespace, unique_namespaces
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 DECLARATION_FILE = "store.yaml"
 SCAFFOLD_KEYS = ("folders", "seeds")
@@ -80,7 +82,7 @@ def load_declaration(store_path: Path) -> StoreDeclaration:
     return StoreDeclaration.model_validate(definition)
 
 
-_READ: dict[str, tuple[tuple[int, int, int], dict]] = {}
+_READ = register_process_cache("stores.store_declaration._READ", BoundedCache(max_entries=64))
 
 
 def _definition(path: Path) -> dict:

@@ -26,9 +26,11 @@ from sldb.store.runtime_cache_signature import (
     leaf as _leaf,
     signature,
 )
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_STORES: dict[tuple, tuple[tuple, list]] = {}
-_DOCS: dict[tuple, Any] = {}
+_STORES = register_process_cache("store.runtime_cache._STORES", BoundedCache(max_entries=8))
+_DOCS = register_process_cache("store.runtime_cache._DOCS", BoundedCache(max_entries=8192, per_store=2048))
 
 
 def cached_store(s_path: Path, s_name: str, pythonpath: str | None, loader: Callable[[], list]) -> list:

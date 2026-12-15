@@ -7,6 +7,8 @@ from sldb.store.io.sections_index import SectionsIndexIO
 from sldb.store.io.semantic_dag import SemanticDAGIO
 from sldb.store.io.semantic_index import SemanticIndexIO
 from sldb.store.models import DocumentsIndex, ModelsIndex, SectionsIndex, SemanticDAG, SemanticIndex, StoreIndex
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
 def store_lock(store_path: Path, wait: bool = False):
     return StoreIOLock(store_path).acquire(wait)
@@ -21,7 +23,7 @@ def store_lock(store_path: Path, wait: bool = False):
 from sldb.store.io import index_db
 from sldb.store.layout import semantic_dag_path as _semantic_dag_path, store_index_path as _store_index_path
 
-_INDEXES: dict[str, tuple[int, object]] = {}
+_INDEXES = register_process_cache("store.io._INDEXES", BoundedCache(max_entries=512))
 
 
 def _fast_copy(index):

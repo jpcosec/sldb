@@ -21,8 +21,10 @@ from pydantic import ValidationError
 from sldb.store.codec import StoreCodec, default_codec
 from sldb.store.semantic_tags import collect_document_semantic_tags, flatten_model_semantics
 from sldb.store.source_read import read_source_text
+from sldb.ports.process_caches import register_process_cache
+from sldb.ports.bounded_cache import BoundedCache
 
-_DOC_TAGS: dict[tuple, list[str]] = {}
+_DOC_TAGS = register_process_cache("store.semantic_doc_tags._DOC_TAGS", BoundedCache(max_entries=8192), by_project_root=True)
 
 
 def _extract_tags(doc, doc_path: Path, model_type, m_name: str, codec: StoreCodec) -> list[str] | None:

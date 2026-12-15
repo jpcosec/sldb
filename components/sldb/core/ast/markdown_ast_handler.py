@@ -5,11 +5,12 @@ from markdown_it.token import Token
 from markdown_it.tree import SyntaxTreeNode
 from sldb.core.node import SLDBNode
 from .base_ast_handler import BaseASTHandler
+from sldb.ports.process_caches import register_process_cache
 
 #: The token streams of the texts parsed last, by text: one write parses the same document
 #: and the same templates several times (extract, render round trip, front matter, headings).
 #: A stream is only read (`SyntaxTreeNode` walks it), so the same one serves every parse.
-_PARSED: "OrderedDict[str, list[Token]]" = OrderedDict()
+_PARSED = register_process_cache("core.ast.markdown_ast_handler._PARSED", OrderedDict(), clear_all_for_store=True)
 _PARSED_MAX = 128
 _PARSER: list[MarkdownIt] = []
 

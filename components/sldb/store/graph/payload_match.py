@@ -19,6 +19,7 @@ from sldb.store.graph.facet_match import facet_value, resolve_field
 from sldb.store.graph.language.predicate_api import as_predicate
 from sldb.store.graph.language.predicate_ast import Predicate, leaf_fields, walk
 from sldb.store.graph.language.predicate_documents import payload_holds
+from sldb.ports.process_caches import register_process_cache
 
 PAYLOAD = "payload"
 
@@ -52,6 +53,7 @@ def facet_predicate(where: str) -> Predicate | str:
     if paths:
         raise SLDBGraphArgumentError(f"facet filter where {where!r}: a path does not apply to a facet ({', '.join(paths)})")
     return parsed
+register_process_cache("store.graph.payload_match.facet_predicate", facet_predicate)
 
 
 def where_fields(where: str) -> list[str]:
