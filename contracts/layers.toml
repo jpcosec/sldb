@@ -1688,7 +1688,7 @@ why = "leer y escribir fuentes; todavía depende de los modelos (etapa 3)"
 [[unit]]
 id = "anclaje"
 axes = ["anclaje"]
-needs = 9
+needs = 10
 needed_by = 11
 extractable_today = false
 why = "atar a fuentes; todavía depende de los modelos (etapa 3)"
@@ -1769,7 +1769,7 @@ why = "relaciones declaradas sobre documentos"
 id = "semantica"
 axes = ["semantica"]
 needs = 11
-needed_by = 8
+needed_by = 9
 extractable_today = false
 why = "etiquetas; la usan 9 módulos"
 
