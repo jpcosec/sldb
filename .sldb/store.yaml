@@ -2646,9 +2646,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskDebugDoc
-  paths:
-  - desk/tasks/task-los-tests-de-notations-serve-y-cli-que-fallan-en-main-vuelven-a-pasar-cada-uno-en-su-causa.md
 graph_backend: networkx
 policy: {}
 seeds:
