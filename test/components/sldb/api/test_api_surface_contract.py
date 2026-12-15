@@ -27,7 +27,7 @@ EXPECTED_ALL = frozenset({
     "PackageModel", "PaletteDoc", "ProjectGraph", "ProjectGraphConfig",
     "Referrer", "RegisteredModel", "RelationsInitReport", "RelationDoc",
     "RelationTypeDoc", "RewriteReport", "RollbackError", "RuntimeDocuments",
-    "SLDBError", "SLDBRuleViolationError", "SLDBStoreError",
+    "SLDBError", "SLDBModelError", "SLDBRuleViolationError", "SLDBStoreError",
     "SLDBStoreNotFoundError", "SLDBStoreNotPreparedError", "SLDBValidationError",
     "ScaffoldReport", "Seed", "Segment", "Selector", "SourceRef",
     "SpecDoc", "SpecNodeDoc", "StaticSitePage", "StaticSiteReport",

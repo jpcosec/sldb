@@ -113,7 +113,7 @@ from sldb.stores.tags.semantic import add_semantic_equivalence, add_semantic_par
 from sldb.stores.tags import tag_check, tag_folder, tag_namespaces, tag_tree
 from sldb.stores.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
 from sldb.stores.where_matches import where_matches
-from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBError, SLDBRuleViolationError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
+from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBError, SLDBModelError, SLDBRuleViolationError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
 from sldb.models.relation_doc import RelationDoc
 from sldb.models.relation_type_doc import RelationTypeDoc
 from sldb.stores.documents.render_payload import render_payload
@@ -237,7 +237,7 @@ __all__ = [
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel",
     "load_registered_model", "locate_model_source", "mark_document_stale", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_exists", "unprepare_store", "extract_payload", "extract_template_payload", "validate_document",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
-    "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip", "render_payload", "split_markdown_nodes", "document_contract_hash", "compose_document", "model_semantic_tags", "model_contract_changed", "store_project_root", "index_generation", "load_derived", "save_derived", "forward_to_resident", "save_graph_snapshot", "graph_snapshot_networkx", "SLDBError", "SLDBRuleViolationError", "RelationTypeDoc",
+    "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip", "render_payload", "split_markdown_nodes", "document_contract_hash", "compose_document", "model_semantic_tags", "model_contract_changed", "store_project_root", "index_generation", "load_derived", "save_derived", "forward_to_resident", "save_graph_snapshot", "graph_snapshot_networkx", "SLDBError", "SLDBModelError", "SLDBRuleViolationError", "RelationTypeDoc",
     "resolve_model_ref", "runtime_document", "save_document_payload", "search",
     "section_node_id", "serialize_document", "serialize_edge_node_records",
     "serialize_edge_records", "tag_node_id", "track_document_file", "untrack_document",
