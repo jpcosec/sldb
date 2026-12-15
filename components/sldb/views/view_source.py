@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.store_surroundings import unbuilt
+from sldb.stores.store_surroundings import unbuilt
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBStoreError
 from sldb.models.notation.view_doc import ViewDoc
 from sldb.runtime.validation import extract_model_data

@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.stores.store_declaration import declaration_path, load_declaration
-from sldb.api.stores.tag_namespace import TagNamespace
+from sldb.stores.store_declaration import declaration_path, load_declaration
+from sldb.stores.tag_namespace import TagNamespace
 
 _DECLARED: dict[str, tuple[tuple[int, int, int], dict[str, TagNamespace], set[str]]] = {}
 

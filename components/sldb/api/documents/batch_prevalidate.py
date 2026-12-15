@@ -13,7 +13,7 @@ from sldb.api.documents.document_lookup import find_doc
 from sldb.api.documents.payload_save_steps import model_class
 from sldb.api.documents.transaction_paths import default_document_path, inside
 from sldb.schema.model_registry.load_registered_model import load_registered_model
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import (
     ConflictError,
     SLDBError,

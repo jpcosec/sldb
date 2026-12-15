@@ -14,7 +14,7 @@ from sldb.api.edges.project_graph.project_graph import ProjectGraph
 from sldb.api.edges.reference_target import Target
 from sldb.api.edges.referrers import Hit
 from sldb.api.edges.rewrite_plan import Plan, planned_text, preexisting_findings
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.store_location import StoreLocation
 
 
 def write_planned(location: Any, pythonpath: str | None, transaction: Any, graph: Any, targets: tuple[Any, Any], plans: list, fields: dict, mentions: dict) -> None:

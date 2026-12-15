@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.stores.merge_driver import merge_driver
-from sldb.api.stores.merge_driver_install import install_merge_driver
-from sldb.api.stores.rebuild_index import locate_store, rebuild_index
+from sldb.stores.merge_driver import merge_driver
+from sldb.stores.merge_driver_install import install_merge_driver
+from sldb.stores.rebuild_index import locate_store, rebuild_index
 
 
 def rebuild_index_command(args: Any) -> int:

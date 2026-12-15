@@ -8,8 +8,8 @@ from sldb.api.edges.rebuild_edges import rebuild_edges
 from sldb.api.edges.builtin_relation_writes import register_builtin_predicates, write_builtin_relation_types
 from sldb.api.edges.relation_models import register_relation_models
 from sldb.api.edges.relations_init_report import RelationsInitReport
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.update_store_indexes import update_store_indexes
+from sldb.stores.open_store import open_store
+from sldb.stores.update_store_indexes import update_store_indexes
 
 
 def init_relations(store: str | Path | None, pythonpath: str | None = None) -> RelationsInitReport:

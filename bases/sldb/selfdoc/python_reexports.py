@@ -1,7 +1,7 @@
 """Import targets resolved through explicit re-export chains (spec section 4.1).
 
 `from sldb.api import open_store` binds a name that `sldb.api` itself only imports from
-`sldb.api.stores.open_store`. The binding's target is the definition at the end of that chain,
+`sldb.stores.open_store`. The binding's target is the definition at the end of that chain,
 followed through module-level imports only, with the chain kept as evidence (`via`). A lazy
 re-export (`__getattr__` over a name map of dotted targets) binds the same way. A star
 import, a cycle or a module outside the scan ends the chain unresolved: the last module, or an

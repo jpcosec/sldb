@@ -12,7 +12,7 @@ import pytest
 
 import sldb.api as api
 from sldb.anchors import check_anchors, record_anchor, write_anchor
-from sldb.api.stores.store_declaration import declaration_path, load_declaration, save_declaration
+from sldb.stores.store_declaration import declaration_path, load_declaration, save_declaration
 from sldb.cli import main as cli_main
 from sldb.code.runtime import available
 from sldb.models.anchor_state import AnchorState
@@ -70,7 +70,7 @@ def test_code_root_moves_only_code_refs_not_text_refs(world):
 
 
 def test_declare_keeps_the_authored_code_root(world):
-    from sldb.api.stores.declare_store import declare_store
+    from sldb.stores.declare_store import declare_store
 
     _root, sub, store = world
     assert declare_store(store, sub).code_root == "../.."

@@ -225,7 +225,7 @@ def test_a_hand_edit_is_absorbed_on_open_and_never_read_against_an_old_baseline(
     before = indexed_payload(store, "Note", "note-0")["source_hash"]
     (root / "note-0.md").write_text("# Opcache note 0\n\n## Body\n\nEdited behind sldb's back\n", encoding="utf-8")
     code = (
-        "from sldb.api.stores.open_store import open_store\n"
+        "from sldb.stores.open_store import open_store\n"
         "from sldb.api import indexed_payload\n"
         "open_store(store)\n"
         "print(indexed_payload(store, 'Note', 'note-0')['source_hash'])\n"

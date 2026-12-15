@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb.api.stores.store_check import check_store
+from sldb.stores.store_check import check_store
 from sldb.store.io import store_lock
 from sldb.store.io.shards import load_document_shard
 from sldb.store.layout import documents_shard_path

@@ -6,8 +6,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 from sldb.api.edges.edge_reading import load_edge_index
-from sldb.api.stores.doc_ref_status import DocRefStatus
-from sldb.api.stores.tracked_documents import tracked_documents
+from sldb.stores.doc_ref_status import DocRefStatus
+from sldb.stores.tracked_documents import tracked_documents
 from sldb.store.edge_index.edge_index import EdgeIndex
 
 

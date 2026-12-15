@@ -27,7 +27,7 @@ def declared_view(view: dict[str, Any], declared: tuple[str, tuple[Any, ...]] | 
 def unindexed(store_path: Path, node: str) -> dict[str, Any]:
     """A document the index does not hold yet: its family from the store's model registry
     (`indexed_model_bases`, no class imported), so `model <= Base` reads as for an indexed one."""
-    from sldb.api.stores.resolve_indexed_document import indexed_model_bases
+    from sldb.stores.resolve_indexed_document import indexed_model_bases
 
     model = node.rsplit(":", 1)[0].rsplit(":", 1)[-1]
     return view_node(node, model, {}, indexed_model_bases(store_path).get(model, []))

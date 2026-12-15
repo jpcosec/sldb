@@ -15,10 +15,10 @@ import yaml
 from sldb.api import Seed
 from sldb.api import build_store as api_build_store
 from sldb.api import prune_missing_includes
-from sldb.api.stores.apply_declaration import undeclared
-from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.declared_includes import tracked_rows
-from sldb.api.stores.store_declaration import load_declaration, save_declaration
+from sldb.stores.apply_declaration import undeclared
+from sldb.stores.declare_store import declare_store
+from sldb.stores.declared_includes import tracked_rows
+from sldb.stores.store_declaration import load_declaration, save_declaration
 from sldb.cli import main as cli_main
 from sldb.cli.commands.stores_build import build_store
 from sldb.cli.commands.stores_build_check import check_build
@@ -346,8 +346,8 @@ def test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_
     missing, and `stores add` can repair it (task: un vínculo declarado cuyo destino falta)."""
     import logging
 
-    from sldb.api.stores.apply_declared_models import apply_models
-    from sldb.api.stores.store_links import store_links
+    from sldb.stores.apply_declared_models import apply_models
+    from sldb.stores.store_links import store_links
     from sldb.ports.sqlite import forget
     from sldb.store.io import index_db
 
@@ -362,8 +362,8 @@ def test_a_declared_link_whose_store_is_absent_does_not_block_apply_models_list_
     for derived in (store / "core", store.parent / ".sldb_cache"):
         shutil.rmtree(derived, ignore_errors=True)
     invalidate_index_cache()
-    from sldb.api.stores.index_build import building
-    from sldb.api.stores.store_skeleton import write_empty_store
+    from sldb.stores.index_build import building
+    from sldb.stores.store_skeleton import write_empty_store
 
     capsys.readouterr()
     with caplog.at_level(logging.WARNING), building(store):  # as `build_index` applies the declaration
@@ -436,7 +436,7 @@ def test_a_rebuild_applying_a_local_model_does_not_reopen_the_store_being_built(
     """While the index is rebuilt, `add_model` (and every other nested open) must use the
     store being built, not resolve/open it again: `open_store`'s `store_exists` probe
     reopens the index the rebuild is writing ('database is locked' in the real case)."""
-    from sldb.api.stores.index_build import build_index
+    from sldb.stores.index_build import build_index
 
     store, root = _declared(tmp_path, capsys)
     _wipe_index(store)
@@ -445,8 +445,8 @@ def test_a_rebuild_applying_a_local_model_does_not_reopen_the_store_being_built(
         raise AssertionError("store_exists probed the index while it was being built")
 
     with monkeypatch.context() as mp:
-        mp.setattr("sldb.api.stores.open_store.store_exists", lambda _p: _boom(_p))
-        mp.setattr("sldb.api.stores.store_discovery.store_exists", lambda _p: _boom(_p))
+        mp.setattr("sldb.stores.open_store.store_exists", lambda _p: _boom(_p))
+        mp.setattr("sldb.stores.store_discovery.store_exists", lambda _p: _boom(_p))
         build_index(store, root)
     assert {m.name for m in load_store_index(store).models} == {"TaskDoc"}
     assert tracked_rows(store, root) == [("TaskDoc", "task.md", "task")]
@@ -472,7 +472,7 @@ def test_a_declared_store_that_was_not_built_is_built_on_its_next_open(tmp_path,
 
 def test_a_declared_store_left_empty_by_a_failed_build_fails_the_check(tmp_path, capsys):
     """Governance's case: the build stopped on a broken link after writing an empty index."""
-    from sldb.api.stores.store_skeleton import write_empty_store
+    from sldb.stores.store_skeleton import write_empty_store
 
     store, root = _declared(tmp_path, capsys)
     for derived in (store / "core", store.parent / ".sldb_cache"):

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from sldb.api.stores.store_check_summary import model_payloads
+from sldb.stores.store_check_summary import model_payloads
 from sldb.cli import alert_sink
 from sldb.cli.commands.store_check_report import print_report
 from sldb.core.finding import split

@@ -13,7 +13,7 @@ from sldb.api.documents.transaction_paths import (
     unsnapshotted_drift,
 )
 from sldb.rules.rule_cache import DIRTY, rules_dir
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.store_location import StoreLocation
 from sldb.core.finding import Finding
 from sldb.store import documents_dirty, documents_dirty_persist
 from sldb.store.io.rollback import RollbackError, restore_all, snapshot

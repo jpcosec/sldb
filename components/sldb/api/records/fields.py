@@ -2,7 +2,7 @@ from typing import Any
 from sldb.store.io import load_store_index, load_models_index, load_sections_index
 from sldb.store.layout import project_root
 from sldb.api.documents.invalid_document import InvalidDocument
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from .iter_records_helpers import _load_runtime_docs
 from .flatten import flatten_payload
 from .map_fields import _map_fields_to_sections

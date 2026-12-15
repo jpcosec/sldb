@@ -22,7 +22,7 @@ from typing import Any
 from sldb.api.documents.extract_payload import extract_payload
 from sldb.api.edges.state_machine import StateMachine, machine_of
 from sldb.api.edges.transition_edges import targets
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.finding import Finding
 from sldb.ports.git import git_output, git_stdout, toplevel
 from sldb.store.layout import project_root
@@ -58,7 +58,7 @@ def _machines(store_path: Path, pythonpath: str | None) -> list[tuple[str, type,
 
 def _changed_documents(store_path: Path, root: Path, top: Path, model: str, changed: set[str]) -> list[tuple[str, str]]:
     """`(Model:name, path from the git top)` of the model's own documents the range changed."""
-    from sldb.api.stores.resolve_indexed_document import indexed_payloads
+    from sldb.stores.resolve_indexed_document import indexed_payloads
 
     rows = [(row, (root / row["path"]).resolve().relative_to(top).as_posix()) for row in indexed_payloads(store_path, model) if row["model"] == model]
     return [(f"{model}:{row['name']}", rel) for row, rel in rows if rel in changed]

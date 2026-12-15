@@ -6,9 +6,9 @@ from __future__ import annotations
 import pytest
 import yaml
 
-from sldb.api.stores.merge_driver import merge_driver
-from sldb.api.stores.store_file_merge import merge_declaration_data
-from sldb.api.stores.include_merge import merge_includes
+from sldb.stores.merge_driver import merge_driver
+from sldb.stores.store_file_merge import merge_declaration_data
+from sldb.stores.include_merge import merge_includes
 
 BASE = {
     "version": 1,

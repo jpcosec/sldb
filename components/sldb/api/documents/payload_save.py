@@ -20,8 +20,8 @@ from sldb.api.documents.payload_save_steps import (
 )
 from sldb.api.documents.transaction_state import active_state
 from sldb.rules.rule_writes import refuse_unknown_family
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_fingerprint import require_store_hash
+from sldb.stores.open_store import open_store
+from sldb.stores.store_fingerprint import require_store_hash
 from sldb.store.io import store_lock
 
 

@@ -11,8 +11,8 @@ import pytest
 from pydantic import ValidationError
 
 import sldb.api as api
-from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.store_declaration import save_declaration
+from sldb.stores.declare_store import declare_store
+from sldb.stores.store_declaration import save_declaration
 from sldb.cli.commands.fields_save import save_payload
 from sldb.core.exceptions import SLDBError, SLDBPayloadSaveError, SLDBStoreError, SLDBValidationError
 from sldb.store.query import load_runtime_documents

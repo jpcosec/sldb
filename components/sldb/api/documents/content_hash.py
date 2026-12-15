@@ -7,7 +7,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.store_location import StoreLocation
 from sldb.models.provenance_block import strip_block
 from sldb.store.source_guard import read_source_bytes
 

@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from sldb.api.stores.store_skeleton import write_empty_store
+from sldb.stores.store_skeleton import write_empty_store
 from sldb.cli import main as cli_main
 from sldb.cli.error_types import error_type
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBModelError, SLDBStoreError

@@ -1,5 +1,5 @@
 """The document rows of the SQLite index (`sldb.store.io.index_db`) as more than records: the
-file state each was indexed from (stale detection, `sldb.api.stores.stale_refresh`) and the
+file state each was indexed from (stale detection, `sldb.stores.stale_refresh`) and the
 section level of the Merkle tree (`sldb.store.section_merkle`).
 
 Las consultas filtradas (`document_queries`), el payload de cada documento

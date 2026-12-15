@@ -16,7 +16,7 @@ import yaml
 
 from sldb import api
 from sldb.api.edges.project_graph import DocumentSurface, ProjectGraph, ProjectGraphConfig, extract_file_nodes
-from sldb.api.stores.store_declaration import load_declaration
+from sldb.stores.store_declaration import load_declaration
 from sldb.cli import main as cli_main
 from sldb.core.exceptions import SLDBStoreError
 from test_project_graph import CONFIG, declared_project, project, tracked_project  # noqa: F401 - fixtures
@@ -84,8 +84,8 @@ def test_store_yaml_refuses_a_project_graph_with_an_unknown_key_at_load(declared
 
 
 def test_a_store_without_project_graph_says_so(tracked_project: Path) -> None:  # noqa: F811
-    from sldb.api.stores.declare_store import declare_store
-    from sldb.api.stores.store_declaration import save_declaration
+    from sldb.stores.declare_store import declare_store
+    from sldb.stores.store_declaration import save_declaration
 
     store = tracked_project / ".sldb"
     save_declaration(store, declare_store(store, tracked_project))

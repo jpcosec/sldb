@@ -3,11 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 import sys
-from sldb.api.stores.init_store import StoreInitError, init_store as create_store
-from sldb.api.stores.ensure_merge_driver import ensure_merge_driver
-from sldb.api.stores.init_hook import ensure_init_hook
+from sldb.stores.init_store import StoreInitError, init_store as create_store
+from sldb.stores.ensure_merge_driver import ensure_merge_driver
+from sldb.stores.init_hook import ensure_init_hook
 from sldb.store.layout import store_exists
-from sldb.api.stores.branch_stores import branches_with_store
+from sldb.stores.branch_stores import branches_with_store
 
 def init_store(args: Any) -> int:
     root = Path(args.path).resolve()

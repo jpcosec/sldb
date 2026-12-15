@@ -1,7 +1,7 @@
 import logging
 from sldb.store.io import load_store_index
 from sldb.api.documents.invalid_document import InvalidDocument
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.api.records.search_record import SearchRecord
 from .iter_records_helpers import _load_model_sections, _load_runtime_docs, _build_store_records, _process_docs
 

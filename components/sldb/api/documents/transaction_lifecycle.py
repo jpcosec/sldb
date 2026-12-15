@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from sldb.api.documents.transaction_state import _OPEN, TransactionState, active_state
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_fingerprint import require_store_hash
+from sldb.stores.open_store import open_store
+from sldb.stores.store_fingerprint import require_store_hash
 from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 
 

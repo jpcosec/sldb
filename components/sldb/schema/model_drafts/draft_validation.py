@@ -13,7 +13,7 @@ from sldb.schema.model_drafts.draft_validation_report import DraftValidationRepo
 from sldb.schema.model_drafts.model_source import ModelSource
 from sldb.schema.model_drafts.source_location import locate_model_source
 from sldb.schema.model_registry.reindex_model import reindex_model
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelDraftError
 from sldb.store.io import load_store_index
 

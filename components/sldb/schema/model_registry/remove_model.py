@@ -8,9 +8,9 @@ from typing import Any
 from sldb.schema.model_registry.model_files import drop_model_files, forget_store_caches
 from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.schema.model_registry.model_registration import ModelRegistration
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_declaration import declaration_path
-from sldb.api.stores.undeclare_model import undeclare_model
+from sldb.stores.open_store import open_store
+from sldb.stores.store_declaration import declaration_path
+from sldb.stores.undeclare_model import undeclare_model
 from sldb.core.exceptions import SLDBModelError
 from sldb.store import documents_hash
 from sldb.store.derived_rebuild import rebuild_derived_indexes
@@ -62,7 +62,7 @@ def _declared_only(sp: Path, idx: Any, model_name: str) -> ModelRegistration | N
 def _undeclare(sp: Path, model_name: str) -> ModelRegistration | None:
     """Drop a model that only the declaration names (its class no longer imports, so a
     rebuild left it unregistered) from `.sldb/store.yaml`, with its include rules."""
-    from sldb.api.stores.store_declaration import declaration_path, load_declaration, save_declaration
+    from sldb.stores.store_declaration import declaration_path, load_declaration, save_declaration
 
     if not declaration_path(sp).is_file():
         return None

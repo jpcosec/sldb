@@ -9,7 +9,7 @@ from sldb.schema.model_create.model_declaration import ModelDeclaration
 from sldb.schema.model_create.model_source import ModelSource
 from sldb.schema.model_create.module_writing import write_module
 from sldb.schema.model_registry.load_registered_model import load_registered_model
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelError
 
 

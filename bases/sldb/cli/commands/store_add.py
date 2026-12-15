@@ -1,8 +1,8 @@
 """`sldb stores add`: CLI adapter over `sldb.api.link_store`."""
 from __future__ import annotations
 from typing import Any
-from sldb.api.stores.link_store import link_store
-from sldb.api.stores.unlink_store import unlink_store
+from sldb.stores.link_store import link_store
+from sldb.stores.unlink_store import unlink_store
 
 def add_store(args: Any) -> int:
     linked = link_store(args.store, args.path, args.name, replace=getattr(args, "replace", False), raw=str(args.path))

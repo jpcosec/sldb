@@ -44,7 +44,7 @@ def _cli_leaves() -> set[str]:
 def test_retired_api_names_are_gone():
     assert RETIRED_API.isdisjoint(sldb.api.__all__)
     assert all(not hasattr(sldb.api, name) for name in RETIRED_API)
-    assert importlib.util.find_spec("sldb.api.stores.migrate_layout") is None
+    assert importlib.util.find_spec("sldb.stores.migrate_layout") is None
 
 
 def test_retired_cli_leaves_are_gone():

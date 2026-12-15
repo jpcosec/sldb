@@ -48,7 +48,7 @@ class StoreDiagnosis:
         """Whether the diagnosis found no error: no tracked file gone or rejected by its model, every model importable.
 
         A stale root or roster, a moved contract and a changed document are the source moving
-        against the index: alerts, valid but to be looked at (`sldb.api.stores.store_findings`,
+        against the index: alerts, valid but to be looked at (`sldb.stores.store_findings`,
         docs/architecture/anchoring.md §4). What the store's surroundings break (links,
         structural noise) is judged by `stores check`, not here.
         """

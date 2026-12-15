@@ -1,0 +1,132 @@
+"""Make a store match its declaration: links, models, predicates, then the tracked files.
+
+Idempotent: what is already registered or tracked is left alone, so a rebuild of a current
+store writes nothing new. What the store has and the declaration does not is reported, never
+removed: a declaration is not a license to delete authored state.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from sldb.api.documents.track_document_file import track_document_file
+from sldb.stores.declare_store import declare_store
+from sldb.stores.declared_files import declared_files, rule_rows
+from sldb.stores.declared_includes import tracked_rows
+from sldb.stores.include_resolution import include_conflicts, store_bases
+from sldb.stores.link_store import record_store_link
+from sldb.stores.store_declaration import (
+    StoreDeclaration,
+    declaration_path,
+    load_declaration,
+    save_declaration,
+)
+from sldb.stores.store_location import StoreLocation
+from sldb.stores.unlink_store import drop_link
+from sldb.stores.unread_documents import warn_unread
+from sldb.store.io import load_store_index
+from sldb.store.layout import store_exists
+from sldb.store.link_path import resolve_link, resolve_link_path
+
+
+
+def apply_links(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
+    """Link each declared store that is not linked yet, or re-point one that moved.
+
+    A declared link whose store is absent (a sibling repository not checked out, as in a CI
+    runner) is left unlinked instead of failing the build; `missing_links` names it."""
+    current = {s.name: s.path for s in load_store_index(store_path).stores}
+    absent = {link["name"] for link in missing_links(root, declaration)}
+    changed = [link for link in declaration.links if current.get(link["name"]) != link["path"] and link["name"] not in absent]
+    for link in changed:
+        _record_declared(store_path, root, link, known=link["name"] in current)
+    return [link["name"] for link in changed]
+
+
+def missing_links(root: Path, declaration: StoreDeclaration) -> list[dict[str, str]]:
+    """Declared links whose store does not exist, as `{name, path}`: an alert, not an error."""
+    return [{"name": link["name"], "path": link["path"]} for link in declaration.links if not store_exists(resolve_link(root, link["name"], link["path"]))]
+
+
+def _record_declared(store_path: Path, root: Path, link: dict[str, str], known: bool) -> None:
+    """Record a declared link with its path as declared: where the store is on this machine
+    (that path, or the catalog's entry for its name) is resolved on every read, not stored."""
+    if known:
+        drop_link(store_path, link["name"])
+    record_store_link(store_path, root, resolve_link_path(root, link["path"]), link["name"], raw=link["path"])
+
+
+def apply_includes(store_path: Path, root: Path, declaration: StoreDeclaration, *, defer_index: bool = False) -> list[str]:
+    """Track every declared file the store does not track yet under its declared model and name.
+
+    A file already tracked under another model is not pending: the store holds it once, and a
+    narrower model chosen when it was tracked (`AtomAdrDoc` for a file a glob declares as
+    `AtomDoc`) is not undone by tracking it again under the broader one. `undeclared` names a
+    tracked model the declaration does not.
+    """
+    pending = pending_includes(store_path, root, declaration)
+    new = [row for row in pending if warn_unread(root, root / row[1], row[1]) is None and (root / row[1]).is_file()]  # a symlink or an escape: named, not tracked
+    if defer_index and new:
+        from sldb.stores.index_sources import _write_rows
+
+        _write_rows(store_path, new)
+        return [path for _, path, _ in new]
+    for model, path, name in new:
+        track_document_file(store_path, model, root / path, name, str(root), force=True)
+    return [path for _, path, _ in new]
+
+
+def pending_includes(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[tuple[str, str, str]]:
+    """`(model, path, name)` of each declared file whose path the store does not track yet."""
+    tracked = {path for _, path, _ in tracked_rows(store_path, root)}
+    return [row for row in declared_files(root, declaration, store_bases(store_path)) if row[1] not in tracked]
+
+
+def undeclared(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
+    """Tracked documents no include rule names: the declaration is missing them. A path in
+    conflict (`store/include-conflict`) is declared, only not resolved, so it is not listed."""
+    wanted = set(declared_files(root, declaration, store_bases(store_path)))
+    conflicted = {c["path"] for c in include_conflicts(store_path, root)}
+    return sorted(path for model, path, name in tracked_rows(store_path, root) if (model, path, name) not in wanted and path not in conflicted)
+
+
+def missing_declared(root: Path, declaration: StoreDeclaration) -> list[str]:
+    """Declared paths with no file: the declaration names something gone, and a build that
+    tracked around it silently would rebuild a different store."""
+    return sorted({path for _, _, path, _ in rule_rows(root, declaration) if not (root / path).is_file()})
+
+
+class DeclaredStore(StoreLocation):
+    """A store read and changed through its declaration, `.sldb/store.yaml`.
+
+    The operations that take a store's directory and its project root together are its
+    methods: `DeclaredStore.at(root / ".sldb").load_declaration()`.
+    """
+
+    def declaration_path(self) -> Path:
+        """Where the store's declaration lives."""
+        return declaration_path(self.store_path)
+
+    def load_declaration(self) -> StoreDeclaration:
+        """The store's declaration; a missing file is an error, not an empty store."""
+        return load_declaration(self.store_path)
+
+    def save_declaration(self, declaration: StoreDeclaration) -> Path:
+        """Write the declaration in a stable, reviewable order."""
+        return save_declaration(self.store_path, declaration)
+
+    def declare(self) -> StoreDeclaration:
+        """Links, models, predicates and include rules that reproduce the store as it is now."""
+        return declare_store(self.store_path, self.project_root)
+
+    def tracked_rows(self) -> list[tuple[str, str, str]]:
+        """`(model, path, name)` of every tracked document, sorted."""
+        return tracked_rows(self.store_path, self.project_root)
+
+    def pending_includes(self, declaration: StoreDeclaration) -> list[tuple[str, str, str]]:
+        """`(model, path, name)` of each declared file whose path the store does not track yet."""
+        return pending_includes(self.store_path, self.project_root, declaration)
+
+    def apply_includes(self, declaration: StoreDeclaration) -> list[str]:
+        """Track every declared file that is not tracked yet under its declared model and name."""
+        return apply_includes(self.store_path, self.project_root, declaration)

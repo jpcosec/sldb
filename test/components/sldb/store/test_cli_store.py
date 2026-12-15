@@ -297,7 +297,7 @@ def test_get_store_context_readonly_falls_back_to_global(tmp_path, monkeypatch):
 
 
 def test_store_alias_is_resolved_from_an_ancestor_registry(tmp_path, monkeypatch):
-    from sldb.api.stores.store_context import get_store_context
+    from sldb.stores.store_context import get_store_context
 
     parent = tmp_path / "parent"
     child = parent / "child"

@@ -6,7 +6,7 @@ import contextlib
 import io
 from typing import Any
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store.io import load_store_index
 
 

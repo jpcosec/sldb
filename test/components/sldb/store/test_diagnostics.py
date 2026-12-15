@@ -65,7 +65,7 @@ def test_benign_text_mutation(tmp_path):
 
 def test_data_mutation_is_an_alert_not_an_invalid_store(tmp_path):
     """The source moved against the index: valid, to be looked at (anchoring.md §4)."""
-    from sldb.api.stores.store_findings import diagnosis_findings
+    from sldb.stores.store_findings import diagnosis_findings
 
     _make_store(tmp_path)
     (tmp_path / "doc.md").write_text("# Different Title\n", encoding="utf-8")
@@ -76,7 +76,7 @@ def test_data_mutation_is_an_alert_not_an_invalid_store(tmp_path):
 
 
 def test_missing_document(tmp_path):
-    from sldb.api.stores.store_findings import diagnosis_findings
+    from sldb.stores.store_findings import diagnosis_findings
 
     _make_store(tmp_path)
     (tmp_path / "doc.md").unlink()
@@ -312,8 +312,8 @@ def test_json_carries_both_letter_and_semantic_keys(tmp_path, capsys, monkeypatc
 
 def test_missing_under_derived_is_one_alert_and_other_missing_stays_an_error(tmp_path):
     """3 tracked documents absent under `derived: [gen/]` -> one alert saying 3; the 1 outside is an error."""
-    from sldb.api.stores.store_check import all_findings, derived_prefixes
-    from sldb.api.stores.store_declaration import StoreDeclaration, save_declaration
+    from sldb.stores.store_check import all_findings, derived_prefixes
+    from sldb.stores.store_declaration import StoreDeclaration, save_declaration
 
     _make_store(tmp_path)
     (tmp_path / "gen").mkdir()

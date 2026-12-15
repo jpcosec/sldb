@@ -6,7 +6,7 @@ from pathlib import Path
 
 from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.api.edges.edge_reading import model_type_of
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.edge_index.compose import compose_edge_index
 from sldb.store.edge_index.edge_rebuild_report import EdgeRebuildReport

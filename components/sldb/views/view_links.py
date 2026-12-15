@@ -9,8 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.doc_ref import qualifier, split_doc_ref
-from sldb.api.stores.store_links import find_link
+from sldb.stores.doc_ref import qualifier, split_doc_ref
+from sldb.stores.store_links import find_link
 from sldb.views.view_rows import substituted
 
 

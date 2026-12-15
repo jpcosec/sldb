@@ -17,7 +17,7 @@ from typing import Any
 
 from sldb.rules.builtin_tag_declaration import declared_tag_data
 from sldb.rules.rule_graph_type import RuleGraph
-from sldb.api.stores.tag_namespace import TagNamespace
+from sldb.stores.tag_namespace import TagNamespace
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.semantic_tags import namespaced_tags
 

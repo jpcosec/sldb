@@ -15,7 +15,7 @@ from typing import Any
 
 from sldb.schema.model_drafts.draft_contract import validate_template_contract
 from sldb.schema.model_drafts.draft_document_check import DraftDocumentCheck
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelEditError, SLDBModelError, SLDBValidationError
 from sldb.api.documents.provenance_stamp import stamped_file
 from sldb.runtime.validation import extract_model_data, render_model_markdown, validate_model_data_roundtrip

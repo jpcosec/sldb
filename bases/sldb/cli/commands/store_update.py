@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 from sldb.cli.commands.docs_batch import prune_missing
-from sldb.api.stores.update_store_indexes import update_store_indexes
+from sldb.stores.update_store_indexes import update_store_indexes
 from sldb.store.semantic import RebuildReport
 
 def update_store(args: Any) -> int:

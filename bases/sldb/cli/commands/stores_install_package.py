@@ -11,8 +11,8 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-from sldb.api.packages.declaration_source import resolve_declaration
-from sldb.api.packages.install_package import install_package
+from sldb.stores.packages.declaration_source import resolve_declaration
+from sldb.stores.packages.install_package import install_package
 from sldb.cli.output_format import emit
 
 

@@ -15,7 +15,7 @@ from sldb.rules.rule_graph import rule_graph
 from sldb.rules.rule_graph_type import RuleGraph
 from sldb.rules.rule_subjects import RULE_MODEL, applies, rules_of, subject_in
 from sldb.rules.rules_check import rule_finding
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.finding import Finding
 from sldb.store.io import load_models_index, load_store_index
 from sldb.store.layout import project_root

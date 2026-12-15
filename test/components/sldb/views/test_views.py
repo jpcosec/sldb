@@ -146,7 +146,7 @@ def test_edges_add_the_incoming_and_outgoing_depends_on_ids(world: World) -> Non
 
 
 def test_a_declared_project_graph_maps_its_neighbours_reading_the_tracked_paths_once_per_view(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    from sldb.api.stores.store_declaration import load_declaration, save_declaration
+    from sldb.stores.store_declaration import load_declaration, save_declaration
     from sldb.views import view_reading
 
     mentions = {"kinds": ["item"], "patterns": [{"regex": r"\bItem:(?P<n>i\d+)\b", "target": "item:{n}"}], "role": "depends_on", "locator": "item"}

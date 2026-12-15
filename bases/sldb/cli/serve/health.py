@@ -19,7 +19,7 @@ _DECIDE = ("store/data-mutation", "store/missing")
 
 def health_payload(store_path: Path, project_root: Path, pythonpath: str) -> dict[str, Any]:
     """The store's verdict, its findings, and the single action they imply."""
-    from sldb.api.stores.store_check import check_store
+    from sldb.stores.store_check import check_store
 
     report = check_store(store_path, project_root, pythonpath)
     return {"status": "ok" if report["valid"] else "degraded", **_findings(report)}

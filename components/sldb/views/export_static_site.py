@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.views.static_site_files import build_files
 from sldb.views.static_site_item_document import ItemRenderer
 from sldb.views.static_site_pages import PageViews, load_cover, page_view_choices, resolve_pages

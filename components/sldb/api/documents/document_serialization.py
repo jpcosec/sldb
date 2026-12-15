@@ -35,7 +35,7 @@ def doc_version(doc: Any) -> str | None:
     """
     from pathlib import Path
 
-    from sldb.api.stores.stale_refresh import refresh_one
+    from sldb.stores.stale_refresh import refresh_one
     from sldb.store.layout import project_root
 
     store_path = Path(doc.store_path)

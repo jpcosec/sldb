@@ -28,8 +28,8 @@ from sldb.api.edges.rewrite_plan import planned_payload, planned_text
 from sldb.api.edges.rewrite_report import RewriteReport
 from sldb.api.edges.rewrite_write import write_planned
 from sldb.api.edges.storeless_references import rewrite_mentions_only
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.open_store import open_store
+from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBDocumentTargetError
 
 

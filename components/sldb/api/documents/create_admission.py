@@ -19,7 +19,7 @@ from sldb.runtime.validation import (
 def refuse_noise(model_type: type, markdown: str, name: str, store_path: Path | None = None) -> None:
     """Refuse a document whose headings (unless the store's policy allows them) or frontmatter
     keys the model never declares."""
-    from sldb.api.stores.policy import Policy
+    from sldb.stores.policy import Policy
 
     refuse_structural_noise(model_type, markdown, name, Policy.of_store(store_path) if store_path else None)
     refuse_undeclared_frontmatter(model_type, markdown, name)

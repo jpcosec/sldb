@@ -17,7 +17,7 @@ from sldb.api.documents.transaction_lifecycle import (
     opened_block,
 )
 from sldb.api.documents.transaction_state import TransactionState, active_state
-from sldb.api.stores.stale_refresh import stale_checked_once
+from sldb.stores.stale_refresh import stale_checked_once
 from sldb.store.io.lock import index_transaction
 from sldb.store.io.rollback import RollbackError
 

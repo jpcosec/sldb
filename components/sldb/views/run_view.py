@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.views.view_reading import ViewReading
 from sldb.views.view_rules import named_rules, row_findings
 from sldb.views.view_edges import row_neighbours

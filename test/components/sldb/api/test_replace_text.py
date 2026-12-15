@@ -15,8 +15,8 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.store_declaration import load_declaration, save_declaration
+from sldb.stores.declare_store import declare_store
+from sldb.stores.store_declaration import load_declaration, save_declaration
 from sldb.cli import main
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBRuleViolationError, SLDBStoreError, SLDBValidationError
 

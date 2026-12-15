@@ -19,7 +19,7 @@ import yaml
 
 from sldb import api
 from sldb.schema.model_registry.model_reference import resolve_model_ref
-from sldb.api.stores.store_findings import diagnosis_findings
+from sldb.stores.store_findings import diagnosis_findings
 from sldb.store import built_cache
 from sldb.store.diagnostics import diagnose_store
 from sldb.store.edge_index.cache_keys import edge_cache_key

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from sldb.api.documents.move_path_remap import Remap
 from sldb.api.documents.transaction_paths import inside
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBStoreError
 
 

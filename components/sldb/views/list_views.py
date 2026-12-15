@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.views.view_nodes import view_nodes
 from sldb.views.view_source import bare_name, qualified_name, read_view_node, readable_view_node, view_node
 from sldb.core.exceptions import SLDBValidationError

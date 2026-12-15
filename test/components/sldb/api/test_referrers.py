@@ -20,8 +20,8 @@ import pytest
 from sldb import api
 from sldb.api.edges.project_graph import DocumentSurface, LineMentions, MentionPattern, ProjectGraphConfig
 from sldb.api.edges.project_graph.project_graph import ProjectGraph
-from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.store_declaration import save_declaration
+from sldb.stores.declare_store import declare_store
+from sldb.stores.store_declaration import save_declaration
 from sldb.cli import main
 from sldb.core.exceptions import SLDBDocumentTargetError
 

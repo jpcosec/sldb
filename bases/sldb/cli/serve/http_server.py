@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from sldb.api.stores.store_context import get_store_context
+from sldb.stores.store_context import get_store_context
 from sldb.cli.serve.auth import is_authorized
 from sldb.cli.serve.cors import CorsSetting, resolve_cors_origins
 from sldb.cli.serve.responses import send_json

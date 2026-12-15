@@ -10,7 +10,7 @@ from typing import Any
 from sldb.rules.builtin_tag_rules import PREFIX, evaluate, in_scope, payload_of, tag_rules, tag_scope
 from sldb.rules.rule_graph import rule_graph
 from sldb.rules.rule_graph_type import RuleGraph
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.finding import Finding
 from sldb.store.semantic_tags import namespaced_tags
 

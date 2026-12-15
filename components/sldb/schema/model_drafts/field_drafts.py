@@ -20,7 +20,7 @@ from sldb.schema.model_drafts.template_literals import (
 )
 from sldb.schema.model_drafts.template_sections import append_section, remove_field_section, section_for_field
 from sldb.schema.model_registry.load_registered_model import load_registered_model
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 
 
 def add_model_field(store: str | Path | None, model_name: str, field_name: str, field_type: str = "str", description: str = "", default: str | None = None, pythonpath: str | None = None) -> ModelDraft:
