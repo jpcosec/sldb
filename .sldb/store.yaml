@@ -478,6 +478,7 @@ include:
   - desk/inbox/20261214-224339-suggestion-sldb-api-distingue-store-no-encontrado-y-no-preparado-sin-comparar-el-texto-del-error.md
   - desk/inbox/20261215-000314-suggestion-notaci-n-de-anillos-lo-que-le-falta-a-sldb-para-declarar-piezas-html-sin-rodeos.md
   - desk/inbox/20261215-023031-unclear-deskops-necesita-estas-piezas-en-sldb-api-para-dejar-de-importar-internos.md
+  - desk/inbox/20261215-042319-suggestion-code-facts-de-js-lee-los-templates-htm-html-como-jsx-elementos-atributos-y-handlers.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2650,6 +2651,7 @@ include:
   paths:
   - desk/tasks/task-sldb-pasa-entero-a-polylith-9-componentes-4-bases-y-los-tests-por-brick-sin-el-parche-de-pkgutil.md
   - desk/tasks/task-sldb-api-suma-lo-que-deskops-importa-de-internos-render-payload-errores-relationtypedoc-compose-docu.md
+  - desk/tasks/task-los-facts-de-js-leen-los-tagged-templates-html-htm-como-jsx-elementos-atributos-y-handlers.md
 graph_backend: networkx
 policy: {}
 seeds:
