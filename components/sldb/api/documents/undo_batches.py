@@ -10,7 +10,7 @@ from sldb.api.documents.batch_run import run_batch
 from sldb.api.documents.nothing_to_undo import NothingToUndo
 from sldb.api.documents.transaction import transaction
 from sldb.api.documents.undo_report import UndoReport
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store import write_journal
 from sldb.store.io import store_lock
 

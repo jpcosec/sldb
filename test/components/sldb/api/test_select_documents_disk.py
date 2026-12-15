@@ -125,8 +125,8 @@ def test_a_rewrite_in_place_inside_one_clock_tick_is_seen_by_the_next_process(an
 
 def test_a_store_build_leaves_no_disk_cache_of_the_old_state(store: Path) -> None:
     from sldb.api import build_store
-    from sldb.api.stores.declare_store import declare_store
-    from sldb.api.stores.store_declaration import save_declaration
+    from sldb.stores.declare_store import declare_store
+    from sldb.stores.store_declaration import save_declaration
 
     _rows(store)
     cache = store.parent / ".sldb_cache"

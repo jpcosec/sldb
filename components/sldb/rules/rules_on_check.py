@@ -20,7 +20,7 @@ from sldb.rules.rule_graph_type import RuleGraph
 from sldb.rules.rule_subjects import applies, rules_of
 from sldb.rules.rules_check import rule_finding
 from sldb.rules.rules_on_transition import has_rules
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.finding import Finding
 from sldb.store.io import store_lock
 

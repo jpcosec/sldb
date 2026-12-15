@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.api.edges.referrer import Referrer
-from sldb.api.stores.indexed_documents import indexed_documents
+from sldb.stores.indexed_documents import indexed_documents
 
 
 def document_paths(store_path: Path) -> dict[str, str]:

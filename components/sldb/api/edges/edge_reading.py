@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Iterable
 
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store.edge_index.compose import compose_edge_index
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.models import EdgeNodeRecord, EdgeRecord

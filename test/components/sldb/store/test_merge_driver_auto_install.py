@@ -5,8 +5,8 @@ import subprocess
 
 from sldb.api import build_store, check_store, init_store
 from sldb.cli import main as cli
-from sldb.api.stores.store_declaration import save_declaration
-from sldb.api.stores.declare_store import declare_store
+from sldb.stores.store_declaration import save_declaration
+from sldb.stores.declare_store import declare_store
 
 LINES = [".sldb/core/store_index.yaml merge=sldb", ".sldb/core/models/*.yaml merge=sldb", ".sldb/store.yaml merge=sldb"]
 
@@ -83,7 +83,7 @@ def test_check_reports_a_missing_driver_until_it_is_installed(tmp_path):
     found = next(f for f in report["alerts"] if f["code"] == "merge-driver-missing")
     assert found["fix"] == "sldb stores merge-driver --install"
     assert report["ok"] is True
-    from sldb.api.stores.merge_driver_install import install_merge_driver
+    from sldb.stores.merge_driver_install import install_merge_driver
 
     install_merge_driver(root / ".sldb")
     assert "merge-driver-missing" not in _codes(root)[0]
@@ -95,7 +95,7 @@ def test_a_git_failure_only_warns(tmp_path, capsys, monkeypatch):
     def boom(_store):
         raise RuntimeError("git exploded")
 
-    monkeypatch.setattr("sldb.api.stores.ensure_merge_driver.install_merge_driver", boom)
+    monkeypatch.setattr("sldb.stores.ensure_merge_driver.install_merge_driver", boom)
     assert cli(["stores", "init", "--path", str(root)]) == 0
     assert "could not install the sldb merge driver" in capsys.readouterr().err
     assert (root / ".sldb").is_dir()

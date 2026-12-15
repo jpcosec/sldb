@@ -7,7 +7,7 @@ from typing import Any
 
 from sldb.rules.builtin_tag_findings import store_findings
 from sldb.rules.builtin_tag_rules import tag_rules
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.finding import Finding
 
 

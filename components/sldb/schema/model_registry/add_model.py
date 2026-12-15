@@ -8,7 +8,7 @@ from pathlib import Path
 from sldb.schema.model_registry.model_index_writes import relative_model_path, write_new_model_indexes
 from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.schema.model_registry.model_registration import ModelRegistration
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelError
 from sldb.store.io import load_store_index
 from sldb.store.layout import documents_index_relpath, models_index_relpath

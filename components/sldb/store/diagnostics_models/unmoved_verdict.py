@@ -1,5 +1,5 @@
 """The verdict of a document whose file has not moved since the SQLite index hashed it: clean,
-without opening it (`stores check` reads only what moved, as `sldb.api.stores.stale_refresh`)."""
+without opening it (`stores check` reads only what moved, as `sldb.stores.stale_refresh`)."""
 
 from __future__ import annotations
 

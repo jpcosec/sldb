@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any
 from sldb.cli import alert_sink
-from sldb.api.stores.store_context import get_store_context
+from sldb.stores.store_context import get_store_context
 from sldb.cli.commands.store_check_apply import exit_after_apply
 
 __all__ = ["check_store", "diag_payload"]
@@ -31,7 +31,7 @@ def _diagnose(sp: Any, root: Any, args: Any) -> tuple[Any, list]:
     Filtering happens after computing the report, without changing the diagnosis: only findings
     whose subject is one of those models or one of its documents are reported (and judged by the
     exit code / `--apply`); the diagnosis shown is scoped to them too."""
-    from sldb.api.stores.store_check import all_findings, derived_prefixes
+    from sldb.stores.store_check import all_findings, derived_prefixes
     from sldb.store.diagnostics import diagnose_store
     from sldb.schema.model_registry.model_reference import resolve_model_ref
     res = diagnose_store(sp, resolve_model_ref, root, pythonpath=args.pythonpath, derived=derived_prefixes(sp))
@@ -63,7 +63,7 @@ def _only_models(res: Any, models: list[str]) -> Any:
 
 def _unbuilt(sp: Any, fmt: str) -> bool:
     """A declared store with no index cannot be diagnosed: say so, as the error it is."""
-    from sldb.api.stores.store_surroundings import unbuilt
+    from sldb.stores.store_surroundings import unbuilt
     from sldb.store.layout import store_exists
 
     found = None if store_exists(sp) else unbuilt(sp)

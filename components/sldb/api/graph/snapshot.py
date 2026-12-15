@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Iterable
 
 from sldb.api.edges.edge_reading import load_edge_index
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.store.edge_index.federation import federated_stores
 from sldb.store.export import export_semantic_payload
 from sldb.store.graph.convert import snapshot_from_index

@@ -7,8 +7,8 @@ from pathlib import Path
 from sldb.api.edges.project_graph.project_graph import ProjectGraph
 from sldb.api.edges.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.api.edges.project_graph.project_graph_memo import memoized_project_graph
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_declaration import load_declaration
+from sldb.stores.open_store import open_store
+from sldb.stores.store_declaration import load_declaration
 from sldb.core.exceptions import SLDBStoreError
 
 

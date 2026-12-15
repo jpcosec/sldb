@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.stores.store_declaration import declaration_path
+from sldb.stores.store_declaration import declaration_path
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store import documents_hash
 from sldb.store.io.index_db import DB_NAME

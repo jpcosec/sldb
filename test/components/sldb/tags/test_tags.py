@@ -19,8 +19,8 @@ from pydantic import ValidationError
 
 from sldb import api
 from sldb.rules import explain_exit
-from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
+from sldb.stores.declare_store import declare_store
+from sldb.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
 from sldb.cli import main
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBRuleViolationError, SLDBStoreError
 from sldb.rules import on_check_findings
@@ -333,7 +333,7 @@ def test_a_build_indexes_every_declared_file_and_then_reports_the_rules_they_bre
     file is tracked and the findings come after, never a half-built index."""
     import shutil
 
-    from sldb.api.stores.declared_includes import tracked_rows
+    from sldb.stores.declared_includes import tracked_rows
     from sldb.store.io import invalidate_index_cache
 
     placed.orphan("n2", ["area:c"])

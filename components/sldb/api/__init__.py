@@ -98,7 +98,7 @@ from sldb.schema.model_create.field_decl import FieldDecl
 from sldb.schema.model_create.model_generation import render_model_module
 from sldb.schema.model_registry.models_catalog import models_catalog
 from sldb.schema.model_registry.load_registered_model import registered_model
-from sldb.api.stores.store_context import get_store_context
+from sldb.stores.store_context import get_store_context
 from sldb.api.documents.data_values import parse_data_value
 from sldb.schema.model_create.model_declaration import ModelDeclaration
 from sldb.schema.model_create.model_check import ModelCheck
@@ -117,9 +117,9 @@ from sldb.api.documents.document_contract_hash import document_contract_hash
 from sldb.api.documents.compose_document import compose_document
 from sldb.schema.model_registry.model_semantic_tags import model_semantic_tags
 from sldb.schema.model_registry.model_contract_changed import model_contract_changed
-from sldb.api.stores.store_project_root import store_project_root
-from sldb.api.stores.index_generation import index_generation
-from sldb.api.stores.forward_to_resident import forward_to_resident
+from sldb.stores.store_project_root import store_project_root
+from sldb.stores.index_generation import index_generation
+from sldb.stores.forward_to_resident import forward_to_resident
 from sldb.api.graph.save_graph_snapshot import save_graph_snapshot
 from sldb.api.documents.document_serialization import doc_version
 from sldb.schema.model_registry.describe_model import describe_model
@@ -134,49 +134,49 @@ from sldb.schema.model_registry.reindex_model import reindex_model
 from sldb.schema.describe_field import describe_field, describe_model_fields
 from sldb.models.field_schema.description import FieldDescription
 from sldb.anchors.segments import CompositionPiece, CompositionSpec, DocumentSegments, FieldSegment, LiteralSegment, Segment, SourceRef, build_document_segments
-from sldb.api.stores.doc_ref_status import DocRefStatus
-from sldb.api.stores.doc_status import doc_exists, doc_status
-from sldb.api.stores.tracked_documents import tracked_documents
-from sldb.api.stores.ambiguous_document import AmbiguousDocument
-from sldb.api.packages.install_package import install_package
-from sldb.api.packages.package_declaration import PackageDeclaration
-from sldb.api.packages.package_model import PackageModel
-from sldb.api.packages.package_install_report import PackageInstallReport
-from sldb.api.stores.build_store import build_store
-from sldb.api.stores.prune_missing_includes import prune_missing_includes
-from sldb.api.stores.scaffold_report import ScaffoldReport
-from sldb.api.stores.scaffold_store import scaffold_store
-from sldb.api.stores.seed import Seed
-from sldb.api.stores.store_declaration import StoreDeclaration
-from sldb.api.stores.tag_namespace import TagNamespace
-from sldb.api.stores.indexed_documents import indexed_entries, indexed_payload
-from sldb.api.stores.resolve_indexed_document import indexed_model_bases, indexed_payloads, resolve_indexed_document
-from sldb.api.stores.init_store import init_store
-from sldb.api.stores.link_store import link_store
-from sldb.api.stores.unlink_store import unlink_store
+from sldb.stores.doc_ref_status import DocRefStatus
+from sldb.stores.doc_status import doc_exists, doc_status
+from sldb.stores.tracked_documents import tracked_documents
+from sldb.stores.ambiguous_document import AmbiguousDocument
+from sldb.stores.packages.install_package import install_package
+from sldb.stores.packages.package_declaration import PackageDeclaration
+from sldb.stores.packages.package_model import PackageModel
+from sldb.stores.packages.package_install_report import PackageInstallReport
+from sldb.stores.build_store import build_store
+from sldb.stores.prune_missing_includes import prune_missing_includes
+from sldb.stores.scaffold_report import ScaffoldReport
+from sldb.stores.scaffold_store import scaffold_store
+from sldb.stores.seed import Seed
+from sldb.stores.store_declaration import StoreDeclaration
+from sldb.stores.tag_namespace import TagNamespace
+from sldb.stores.indexed_documents import indexed_entries, indexed_payload
+from sldb.stores.resolve_indexed_document import indexed_model_bases, indexed_payloads, resolve_indexed_document
+from sldb.stores.init_store import init_store
+from sldb.stores.link_store import link_store
+from sldb.stores.unlink_store import unlink_store
 from sldb.schema.model_registry.registration_query import is_model_registered, registered_models
-from sldb.api.stores.linked_store import LinkedStore
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores import stale_refresh as _stale_refresh  # noqa: F401  registers the index build and the stale sweep on open_store
-from sldb.api.stores.stale_refresh import stale_checked_once
-from sldb.api.stores.read_store import read_store, store_exists, unprepare_store
-from sldb.api.stores.store_check import check_store
-from sldb.api.stores.store_changes import store_changes
-from sldb.api.stores.events import events
+from sldb.stores.linked_store import LinkedStore
+from sldb.stores.open_store import open_store
+from sldb.stores import stale_refresh as _stale_refresh  # noqa: F401  registers the index build and the stale sweep on open_store
+from sldb.stores.stale_refresh import stale_checked_once
+from sldb.stores.read_store import read_store, store_exists, unprepare_store
+from sldb.stores.store_check import check_store
+from sldb.stores.store_changes import store_changes
+from sldb.stores.events import events
 from sldb.models.subscription_doc import SubscriptionDoc
-from sldb.api.stores.recent_writes import recent_writes
-from sldb.api.stores.store_fingerprint import require_store_hash, store_fingerprint
-from sldb.api.stores.store_links import store_links
+from sldb.stores.recent_writes import recent_writes
+from sldb.stores.store_fingerprint import require_store_hash, store_fingerprint
+from sldb.stores.store_links import store_links
 from sldb.store.catalog import catalog_store
 from sldb.api.edges.project_graph.frontmatter_mapping import frontmatter_mapping
 from sldb.links.sections import strip_frontmatter
-from sldb.api.stores.store_location import StoreLocation
-from sldb.api.stores.apply_declaration import DeclaredStore
-from sldb.api.stores.merge_driver_install import install_merge_driver
+from sldb.stores.store_location import StoreLocation
+from sldb.stores.apply_declaration import DeclaredStore
+from sldb.stores.merge_driver_install import install_merge_driver
 from sldb.rules.rules_on_transition import has_rules
 from sldb.store.edge_index.federation import federated_stores
-from sldb.api.stores.store_update_report import StoreUpdateReport
-from sldb.api.stores.update_store_indexes import update_store_indexes
+from sldb.stores.store_update_report import StoreUpdateReport
+from sldb.stores.update_store_indexes import update_store_indexes
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.edge_rebuild_report import EdgeRebuildReport
 from sldb.store.edge_index.node_ids import anchor_node_id, bare, doc_node_id, field_node_id, file_node_id, kind, model_node_id, relation_type_node_id, section_node_id, tag_node_id
@@ -184,7 +184,7 @@ from sldb.store.models.edge_node_record import EdgeNodeRecord
 from sldb.store.models.edge_record import EdgeRecord
 from sldb.store.models.document_hashes import DocumentHashes
 from sldb.store.models.store_fingerprint import StoreFingerprint
-from sldb.api.corpus import (
+from sldb.stores.corpus import (
     Corpus,
     CorpusEntry,
     FieldEntry,

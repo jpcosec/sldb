@@ -13,8 +13,8 @@ from sldb.api.documents.move_path_remap import Remap
 from sldb.api.documents.move_path_report import MovePathReport
 from sldb.api.documents.move_path_resolve import resolve_move
 from sldb.api.documents.runtime_documents import load_runtime_documents
-from sldb.api.stores.indexed_documents import indexed_documents
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.indexed_documents import indexed_documents
+from sldb.stores.store_location import StoreLocation
 from sldb.store.layout import cache_dir
 
 

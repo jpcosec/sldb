@@ -20,7 +20,7 @@ from sldb.api.documents.frontmatter_keys import (
     refuse_undeclared_frontmatter,
     undeclared_frontmatter_keys,
 )
-from sldb.api.stores.scan_structural_noise import scan_structural_noise
+from sldb.stores.scan_structural_noise import scan_structural_noise
 from sldb.core.exceptions import SLDBValidationError
 
 MODULE = "sldb_noise_test_models"

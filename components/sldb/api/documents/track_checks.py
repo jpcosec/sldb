@@ -7,7 +7,7 @@ import difflib
 from pathlib import Path
 from sldb.api.documents.frontmatter_keys import refuse_undeclared_frontmatter
 from sldb.api.documents.refuse_structural_noise import refuse_structural_noise
-from sldb.api.stores.policy import Policy
+from sldb.stores.policy import Policy
 from sldb.core.exceptions import SLDBValidationError
 from sldb.runtime.validation import (
     extract_model_data,

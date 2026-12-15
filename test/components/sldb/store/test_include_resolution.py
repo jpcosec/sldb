@@ -7,10 +7,10 @@ import sys
 import pytest
 
 from sldb.api import build_store
-from sldb.api.stores.declared_includes import tracked_rows
-from sldb.api.stores.resolve_indexed_document import resolve_indexed_document
-from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
-from sldb.api.stores.update_store_indexes import update_store_indexes
+from sldb.stores.declared_includes import tracked_rows
+from sldb.stores.resolve_indexed_document import resolve_indexed_document
+from sldb.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
+from sldb.stores.update_store_indexes import update_store_indexes
 from sldb.cli import main as cli_main
 from sldb.store.io import invalidate_index_cache
 

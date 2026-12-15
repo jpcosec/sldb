@@ -13,7 +13,7 @@ from typing import Any
 import yaml
 
 from sldb.api import load_edge_index, load_runtime_documents
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.views.notations import GraphFilter, NodeFields, SpecHeader, component_spec_from_graph, document_ref, component_spec_from_python, index_graph, load_node_link_graph, write_component_spec
 from sldb.views.notations.component_spec_findings import dangling_edges
 from sldb.cli.alert_sink import report

@@ -1499,8 +1499,8 @@ def test_project_graph_endpoints_answer_what_the_cli_prints(declared_project: Pa
 
 
 def test_project_graph_endpoints_need_a_declared_project_graph(tmp_path: Path) -> None:
-    from sldb.api.stores.declare_store import declare_store
-    from sldb.api.stores.store_declaration import save_declaration
+    from sldb.stores.declare_store import declare_store
+    from sldb.stores.store_declaration import save_declaration
 
     store = _build_store(tmp_path)
     save_declaration(store, declare_store(store, tmp_path))

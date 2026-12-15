@@ -18,9 +18,9 @@ from sldb.api.edges.project_graph import (
     MissingTargetKind, ProjectGraph, ProjectGraphConfig, ReferenceField, SectionMentions,
     extract_document_nodes, extract_file_nodes,
 )
-from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.store_declaration import save_declaration
-from sldb.api.stores.tracked_documents import tracked_documents
+from sldb.stores.declare_store import declare_store
+from sldb.stores.store_declaration import save_declaration
+from sldb.stores.tracked_documents import tracked_documents
 from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
 
 MODULE = "sldb_project_graph_test_models"

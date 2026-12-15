@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from sldb.api import add_model, create_document
-from sldb.api.stores.init_hook import MARKER
+from sldb.stores.init_hook import MARKER
 from sldb.cli import main as cli
 
 MODULE = "sldb_hook_test_models"

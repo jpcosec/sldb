@@ -12,8 +12,8 @@ from typing import Any
 
 from sldb.api.documents.selector import Selector
 from sldb.api.edges.edge_reading import model_type_of
-from sldb.api.stores.doc_ref import split_doc_ref
-from sldb.api.stores.open_store import open_store
+from sldb.stores.doc_ref import split_doc_ref
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import AmbiguousSelectionError, SLDBDocumentTargetError
 from sldb.store.query_engine.document_selection import select_rows
 

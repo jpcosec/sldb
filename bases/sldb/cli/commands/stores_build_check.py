@@ -23,9 +23,9 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from sldb.api.stores.declared_includes import tracked_rows
-from sldb.api.stores.store_declaration import load_declaration
-from sldb.api.stores.unread_documents import unread_declared
+from sldb.stores.declared_includes import tracked_rows
+from sldb.stores.store_declaration import load_declaration
+from sldb.stores.unread_documents import unread_declared
 from sldb.cli.commands.stores_link_alert import link_missing_alert
 from sldb.core.finding import alert, error
 from sldb.ports.git import unignored_files

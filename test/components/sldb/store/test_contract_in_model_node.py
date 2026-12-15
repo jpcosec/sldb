@@ -15,7 +15,7 @@ from pydantic import Field
 
 from sldb import StructuredNLDoc
 from sldb.api import add_model, init_store, resolve_model_ref, store_fingerprint, track_document_file, update_store_indexes
-from sldb.api.stores.store_check import check_store
+from sldb.stores.store_check import check_store
 from sldb.runtime.validation import render_model_markdown
 from sldb.store.hashing import hash_model_contract, hash_model_layer
 from sldb.store.io import invalidate_index_cache, load_models_index, load_store_index

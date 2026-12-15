@@ -7,8 +7,8 @@ import shutil
 from pathlib import Path
 
 from sldb.api import add_model, init_store, track_document_file
-from sldb.api.stores.declare_store import declare_store
-from sldb.api.stores.store_declaration import load_declaration, save_declaration
+from sldb.stores.declare_store import declare_store
+from sldb.stores.store_declaration import load_declaration, save_declaration
 from sldb.cli import main
 
 REPO = Path(__file__).resolve().parents[4]

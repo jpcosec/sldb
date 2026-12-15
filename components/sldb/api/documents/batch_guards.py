@@ -8,7 +8,7 @@ from typing import Any
 
 from sldb.api.documents.content_hash import document_content_hash
 from sldb.schema.model_registry.model_reference import resolve_model_ref
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import ConflictError
 from sldb.store.query import load_runtime_documents
 

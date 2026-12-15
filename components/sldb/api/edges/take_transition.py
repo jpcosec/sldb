@@ -26,7 +26,7 @@ from sldb.api.edges.apply_effects import apply_effects
 from sldb.api.edges.edges_holding import transition
 from sldb.api.edges.state_machine import StateMachine, machine_of, taking
 from sldb.api.edges.transition_edges import bare_state, eligible, state_node, waiting
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBDocumentTargetError
 
 

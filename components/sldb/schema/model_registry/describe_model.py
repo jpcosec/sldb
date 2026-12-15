@@ -10,7 +10,7 @@ from sldb.schema.model_registry.model_field_summary import ModelFieldSummary
 from sldb.schema.model_registry.model_class_attrs import draft_status, model_class_attrs
 from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.models.field_schema.kinds import annotation_name
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelError
 from sldb.models.structured_doc import StructuredNLDoc
 from sldb.store.io import load_documents_index, load_models_index, load_store_index

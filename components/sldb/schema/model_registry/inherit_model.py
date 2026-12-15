@@ -9,8 +9,8 @@ from sldb.store.model_import_root import import_root
 from sldb.schema.model_registry.model_import import add_import_roots
 from sldb.schema.model_registry.model_reference import resolve_model_ref, same_model_class
 from sldb.schema.model_registry.model_registration import ModelRegistration
-from sldb.api.stores.declaration_sync import declare_model
-from sldb.api.stores.open_store import open_store
+from sldb.stores.declaration_sync import declare_model
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelError, SLDBStoreError
 from sldb.store.derived_rebuild import rebuild_derived_indexes
 from sldb.store.io import load_models_index, load_store_index, save_models_index, save_store_index, store_lock

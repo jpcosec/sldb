@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.corpus.index_projection import IndexProjection
+from sldb.stores.corpus.index_projection import IndexProjection
 
 
 def all_strings(payload: dict[str, Any]) -> str:

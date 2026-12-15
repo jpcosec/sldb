@@ -19,7 +19,7 @@ from sldb.schema.model_registry.load_registered_model import load_registered_mod
 from sldb.rules.builtin_tag_rules import tag_rules
 from sldb.rules.rules_on_transition import has_rules
 from sldb.rules.rules_on_write import on_write_errors
-from sldb.api.stores.store_location import StoreLocation
+from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 from sldb.runtime.validation import validate_model_data_roundtrip, validate_model_input_roundtrip
 from sldb.store.source_guard import aggregate_text

@@ -9,7 +9,7 @@ from typing import Any
 
 def init_hook_check_command(args: Any) -> int:
     """1 (and the refusal on stderr) when a staged tracked document changed without sldb; 0 otherwise."""
-    from sldb.api.stores.staged_hand_edits import hand_edit_message, staged_hand_edits
+    from sldb.stores.staged_hand_edits import hand_edit_message, staged_hand_edits
 
     edited = staged_hand_edits(Path(args.store).resolve() if args.store else Path.cwd() / ".sldb")
     if edited:

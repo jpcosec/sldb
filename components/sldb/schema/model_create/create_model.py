@@ -14,7 +14,7 @@ from sldb.schema.model_create.model_declaration import ModelDeclaration
 from sldb.schema.model_create.model_generation import generate_model
 from sldb.schema.model_registry.add_model import add_model
 from sldb.schema.model_registry.model_registration import ModelRegistration
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 
 DEFAULT_PACKAGE = "sldb_generated"
 

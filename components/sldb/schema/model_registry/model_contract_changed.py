@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.schema.model_registry.load_registered_model import load_registered_model
-from sldb.api.stores.store_argument import store_path_of
+from sldb.stores.store_argument import store_path_of
 from sldb.store.io import load_models_index, load_store_index
 from sldb.store.layout import project_root
 from sldb.store.model_node import contract_moved

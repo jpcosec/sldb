@@ -11,7 +11,7 @@ import contextlib
 import io
 from pathlib import Path
 
-from sldb.api.stores.store_declaration import StoreDeclaration
+from sldb.stores.store_declaration import StoreDeclaration
 from sldb.core.exceptions import SLDBStoreError
 
 

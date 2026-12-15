@@ -1,4 +1,4 @@
-"""`sldb docs exists REF`: CLI adapter over `sldb.api.stores.doc_status`.
+"""`sldb docs exists REF`: CLI adapter over `sldb.stores.doc_status`.
 
 The exit code carries the answer so callers need not parse text: 0 ok, 1 missing,
 2 ambiguous, 5 link-missing or link-broken (the reference cannot be checked here).
@@ -6,7 +6,7 @@ The exit code carries the answer so callers need not parse text: 0 ok, 1 missing
 from __future__ import annotations
 import json
 from typing import Any
-from sldb.api.stores.doc_status import doc_status
+from sldb.stores.doc_status import doc_status
 
 EXIT_CODES = {"ok": 0, "missing": 1, "ambiguous": 2, "link-missing": 5, "link-broken": 5}
 

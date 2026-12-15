@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from sldb.schema.model_registry.model_lineage import model_base_names, model_family
 from sldb.schema.model_registry.model_reference import resolve_model_ref
-from sldb.api.stores.declaration_sync import declare_model
+from sldb.stores.declaration_sync import declare_model
 from sldb.store import documents_hash
 from sldb.models.provenance_block import index_block
 from sldb.store.hashing import hash_documents_index, hash_fields_with_map, hash_text

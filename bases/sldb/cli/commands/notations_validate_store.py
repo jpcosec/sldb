@@ -11,7 +11,7 @@ _STORE_MODELS = {"notation": "NotationDoc", "palette": "PaletteDoc"}
 def _resolved_store(store: str | None) -> str | None:
     """The path `--store` names, or the store discovered from the cwd (like `notations list`); None if there is none."""
     try:
-        from sldb.api.stores.open_store import open_store
+        from sldb.stores.open_store import open_store
 
         return str(open_store(store or None, mode="readonly").store_path)
     except Exception:

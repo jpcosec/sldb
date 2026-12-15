@@ -18,7 +18,7 @@ def test_store_check_yaml_format(tmp_path, capsys):
 
 def _own_store(tmp_path, monkeypatch) -> None:
     """Run from a project with its own store: the repo's store is derived and may not be built."""
-    from sldb.api.stores.store_skeleton import write_empty_store
+    from sldb.stores.store_skeleton import write_empty_store
 
     write_empty_store(tmp_path / ".sldb")
     monkeypatch.chdir(tmp_path)

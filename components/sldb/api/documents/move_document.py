@@ -10,7 +10,7 @@ from sldb.api.documents.relocate_file import relocate_file
 from sldb.api.documents.track_document_file import track_document_file
 from sldb.api.documents.transaction_paths import inside
 from sldb.api.documents.untrack_document import untrack_document
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.io import load_store_index
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.documents.payload_save import save_document_payload
-from sldb.api.stores.open_store import open_store
+from sldb.stores.open_store import open_store
 from sldb.models.code_ref import parse_code_ref
 from sldb.store.layout import project_root
 
@@ -36,7 +36,7 @@ def anchor_documents(store: str | Path | None, pythonpath: str | None) -> list[A
 
 def ref_root(store_path: Path, ref: str) -> Path:
     """Where `ref` resolves: the store's declared `code_root` for a `code:` ref, else the project root."""
-    from sldb.api.stores.store_declaration import declaration_path, load_declaration
+    from sldb.stores.store_declaration import declaration_path, load_declaration
 
     declared = load_declaration(store_path).code_root if parse_code_ref(ref) and declaration_path(store_path).is_file() else None
     return (project_root(store_path) / declared).resolve() if declared else project_root(store_path)

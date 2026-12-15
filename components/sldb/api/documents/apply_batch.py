@@ -24,8 +24,8 @@ from sldb.api.documents.batch_edges import batch_edge_violations
 from sldb.api.documents.batch_report import BatchReport
 from sldb.api.documents.batch_run import plan_changes, run_batch
 from sldb.api.documents.transaction import transaction
-from sldb.api.stores.open_store import open_store
-from sldb.api.stores.store_fingerprint import require_store_hash
+from sldb.stores.open_store import open_store
+from sldb.stores.store_fingerprint import require_store_hash
 from sldb.store import write_journal
 from sldb.store.io import store_lock
 

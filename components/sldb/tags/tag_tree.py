@@ -22,7 +22,7 @@ from typing import Any
 from sldb.rules.builtin_tag_rules import anchors_of, in_scope, payload_of, tag_rules, tag_scope
 from sldb.rules.rule_graph import rule_graph
 from sldb.rules.rule_graph_type import RuleGraph
-from sldb.api.stores.tag_namespace import TagNamespace
+from sldb.stores.tag_namespace import TagNamespace
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.semantic_tags import namespaced_tags
 
