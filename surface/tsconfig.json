@@ -14,7 +14,12 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "types": ["node", "vite/client", "vitest/globals", "@testing-library/jest-dom"],
-    "noEmit": true
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@sldb/surface-core": ["./src/core/index.ts"],
+      "@sldb/surface-core/*": ["./src/core/*"]
+    }
   },
   "include": ["src", "vite.config.ts", "assistant"]
 }

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import type { DocumentSegments } from "../core/contract";
-import type { SldbClient } from "../core/client";
-import { FieldColors } from "../core/colors";
-import { fieldRoots } from "../core/layout";
+import type { DocumentSegments } from "@sldb/surface-core/contract";
+import type { SldbClient } from "@sldb/surface-core/client";
+import { FieldColors } from "@sldb/surface-core/colors";
+import { fieldRoots } from "@sldb/surface-core/layout";
 import { SldbProvider } from "./context";
 import { DocumentSurface, type SurfaceEditing } from "./DocumentSurface";
 import sap from "../core/__fixtures__/sap.segments.json";

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { SldbClient } from "../core/client";
-import type { GraphDocument, NotationNode, ResolvedNotationView } from "../core/contract";
-import { parseScreenComposition } from "../core/screen-composition";
+import type { SldbClient } from "@sldb/surface-core/client";
+import type { GraphDocument, NotationNode, ResolvedNotationView } from "@sldb/surface-core/contract";
+import { parseScreenComposition } from "@sldb/surface-core/screen-composition";
 import { ScreenCompositionView } from "./ScreenCompositionView";
 
 /** Un paquete sintético siembra esta composición como documento del store (categorías con

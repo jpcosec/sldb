@@ -17,7 +17,7 @@
  * bloquea ni altera el guardado, y sin respuesta NO se inventa ninguna heurística.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FieldRankHit, SchemaField, SimilarityResult } from "../core/contract";
+import type { FieldRankHit, SchemaField, SimilarityResult } from "@sldb/surface-core/contract";
 import {
   anchorIdFor,
   buildPayload,
@@ -36,10 +36,10 @@ import {
   splitByAnchors,
   type AnchorSelection,
   type SessionAnchor,
-} from "../core/anchors";
-import { SldbHttpError } from "../core/client";
+} from "@sldb/surface-core/anchors";
+import { SldbHttpError } from "@sldb/surface-core/client";
 import { useSchema, useSldb } from "../react/context";
-import { fieldLabel } from "../core/similarity";
+import { fieldLabel } from "@sldb/surface-core/similarity";
 import { hrefFor } from "./router";
 import "./reader-similarity.css";
 

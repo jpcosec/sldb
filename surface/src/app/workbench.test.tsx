@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { parseWorkbenchHash, formatWorkbenchHash } from "./workbench-router";
 import { WorkbenchShell, lensTargetView } from "./WorkbenchShell";
-import type { SldbClient } from "../core/client";
+import type { SldbClient } from "@sldb/surface-core/client";
 
 function createFakeWorkbenchClient(): SldbClient {
   const fake = {

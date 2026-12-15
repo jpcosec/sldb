@@ -1,6 +1,6 @@
 /** Navegación: documentos del store agrupados por modelo, y la entrada a extracción. */
 import { useMemo, useState } from "react";
-import type { GraphDocument } from "../core/contract";
+import type { GraphDocument } from "@sldb/surface-core/contract";
 import { useDocuments } from "../react/context";
 import { hrefFor, type Route } from "./router";
 import { ThemeToggle } from "./ThemeToggle";

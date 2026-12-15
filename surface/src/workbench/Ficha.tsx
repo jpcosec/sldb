@@ -7,9 +7,9 @@
  * manda a `POST /save`; el contrato del modelo lo valida SLDB y su rechazo lo muestra `AvisoGuardado`.
  */
 import React, { useEffect, useState } from "react";
-import type { FieldSegment } from "../core/contract";
-import type { FrontmatterRow } from "../core/layout";
-import { rootOf } from "../core/paths";
+import type { FieldSegment } from "@sldb/surface-core/contract";
+import type { FrontmatterRow } from "@sldb/surface-core/layout";
+import { rootOf } from "@sldb/surface-core/paths";
 
 const ROTULOS: Record<string, string> = {
   lun: "Lunes",

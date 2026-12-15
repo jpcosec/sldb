@@ -1,5 +1,5 @@
 {
-  "description": "Contrato de capas para @sldb/surface. Ningún paquete puede importar de una capa superior.",
+  "description": "Contrato de capas para @sldb/surface. Ningún paquete puede importar de una capa superior. La capa L0 (src/core) se publica como el paquete @sldb/surface-core (surface/packages/surface-core); el resto de surface la importa por ese nombre, nunca por ruta relativa.",
   "layers": [
     {
       "level": 0,

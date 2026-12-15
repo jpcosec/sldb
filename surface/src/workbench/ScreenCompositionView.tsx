@@ -10,10 +10,10 @@
  * en línea y solo para lectura, con el aviso de que no se edita: no monta los editores.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import type { SldbClient } from "../core/client";
-import type { Edge, GraphDocument } from "../core/contract";
-import type { ScreenComposition, ScreenCompositionItem } from "../core/screen-composition";
-import { atomsLinkedToItem } from "../core/screen-composition";
+import type { SldbClient } from "@sldb/surface-core/client";
+import type { Edge, GraphDocument } from "@sldb/surface-core/contract";
+import type { ScreenComposition, ScreenCompositionItem } from "@sldb/surface-core/screen-composition";
+import { atomsLinkedToItem } from "@sldb/surface-core/screen-composition";
 import { Spec2VizInspectorView } from "./Spec2VizInspectorView";
 import { SourceAnchoringView, bareId } from "./SourceAnchoringView";
 

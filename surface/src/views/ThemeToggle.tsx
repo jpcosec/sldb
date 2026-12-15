@@ -1,6 +1,6 @@
 /** Tema de la hoja: automático (el del sistema), claro u oscuro. */
 import { useState } from "react";
-import { readTheme, storeTheme, THEMES, type Theme } from "../core/theme";
+import { readTheme, storeTheme, THEMES, type Theme } from "@sldb/surface-core/theme";
 
 const LABEL: Record<Theme, string> = { auto: "Auto", light: "Claro", dark: "Oscuro" };
 

@@ -1,7 +1,7 @@
 /** Documento: render editable (Documento) o armado de composiciones (Composición). */
 import { useMemo, useState } from "react";
-import { FieldColors } from "../core/colors";
-import { fieldRoots } from "../core/layout";
+import { FieldColors } from "@sldb/surface-core/colors";
+import { fieldRoots } from "@sldb/surface-core/layout";
 import { useSchema } from "../react/context";
 import { DocumentSurface, type SurfaceEditing } from "../react/DocumentSurface";
 import { Legend } from "../react/Legend";

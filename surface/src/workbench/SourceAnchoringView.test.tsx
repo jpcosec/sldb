@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { SldbClient } from "../core/client";
-import type { GraphDocument } from "../core/contract";
+import type { SldbClient } from "@sldb/surface-core/client";
+import type { GraphDocument } from "@sldb/surface-core/contract";
 import { computeCoverage } from "./anchoring-coverage";
 import {
   SourceAnchoringView,
@@ -11,7 +11,7 @@ import {
   rankSources,
   storedOffsets,
 } from "./SourceAnchoringView";
-import type { Edge } from "../core/contract";
+import type { Edge } from "@sldb/surface-core/contract";
 
 const BODY = "Alfa beta gamma delta epsilon zeta eta theta iota kappa lambda.";
 const docs: GraphDocument[] = [

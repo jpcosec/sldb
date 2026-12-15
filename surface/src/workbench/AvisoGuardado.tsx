@@ -4,7 +4,7 @@
  * del servidor queda como detalle cuando no se reconoce el rechazo y siempre en la lente Fierros.
  */
 import React from "react";
-import { leerRechazo } from "../core/rechazo";
+import { leerRechazo } from "@sldb/surface-core/rechazo";
 import { rotulo } from "./Ficha";
 
 export const AvisoGuardado: React.FC<{

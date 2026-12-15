@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { SldbClient } from "../core/client";
-import type { GraphDocument, RankHit, RankParams, SimilarityResult } from "../core/contract";
+import type { SldbClient } from "@sldb/surface-core/client";
+import type { GraphDocument, RankHit, RankParams, SimilarityResult } from "@sldb/surface-core/contract";
 import { SldbProvider } from "../react/context";
 import { TrayView } from "./TrayView";
 

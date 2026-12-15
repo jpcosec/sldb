@@ -3,10 +3,10 @@
  * Cualquier superficie hermana puede montar esto con su propio cliente o editores.
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { GraphDocument, SchemaField, SchemaModel } from "../core/contract";
-import type { SldbClient } from "../core/client";
-import type { SubirImagen } from "../core/imagenes";
-import { rootOf } from "../core/paths";
+import type { GraphDocument, SchemaField, SchemaModel } from "@sldb/surface-core/contract";
+import type { SldbClient } from "@sldb/surface-core/client";
+import type { SubirImagen } from "@sldb/surface-core/imagenes";
+import { rootOf } from "@sldb/surface-core/paths";
 import { defaultEditors, type EditorRegistry } from "./editors/registry";
 
 interface SldbContextValue {

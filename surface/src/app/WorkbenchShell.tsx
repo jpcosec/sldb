@@ -1,17 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { createHttpClient, type SldbClient } from "../core/client";
-import type { GraphDocument, ModelCatalogEntry } from "../core/contract";
-import type { AssistantClient } from "../core/assistant";
-import { canonicalRef, docRef, findDocument, parseRef } from "../core/doc-ref";
-import { storeTitle } from "../core/wiki-index";
+import { createHttpClient, type SldbClient } from "@sldb/surface-core/client";
+import type { GraphDocument, ModelCatalogEntry } from "@sldb/surface-core/contract";
+import type { AssistantClient } from "@sldb/surface-core/assistant";
+import { canonicalRef, docRef, findDocument, parseRef } from "@sldb/surface-core/doc-ref";
+import { storeTitle } from "@sldb/surface-core/wiki-index";
 import { WorkbenchAssist } from "./WorkbenchAssist";
 import { SldbProvider } from "../react/context";
-import type { SubirImagen } from "../core/imagenes";
+import type { SubirImagen } from "@sldb/surface-core/imagenes";
 import { ProsaWorkbenchView, type WorkbenchLens } from "../workbench/ProsaWorkbenchView";
 import { Spec2VizInspectorView } from "../workbench/Spec2VizInspectorView";
 import { SourceAnchoringView, isNamedSourceModel, rankSources } from "../workbench/SourceAnchoringView";
 import { ModelStudioView } from "../workbench/ModelStudioView";
-import { parseScreenComposition } from "../core/screen-composition";
+import { parseScreenComposition } from "@sldb/surface-core/screen-composition";
 import { ScreenCompositionView } from "../workbench/ScreenCompositionView";
 import {
   formatWorkbenchHash,

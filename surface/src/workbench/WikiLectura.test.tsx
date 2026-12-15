@@ -5,8 +5,8 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { SldbHttpError, type SldbClient } from "../core/client";
-import type { DocumentSegments, FieldSegment, GraphDocument, ModelCatalogEntry, ModelDescription, SchemaResponse, Segment } from "../core/contract";
+import { SldbHttpError, type SldbClient } from "@sldb/surface-core/client";
+import type { DocumentSegments, FieldSegment, GraphDocument, ModelCatalogEntry, ModelDescription, SchemaResponse, Segment } from "@sldb/surface-core/contract";
 import { SldbProvider } from "../react/context";
 import { ProsaWorkbenchView, type WorkbenchLens } from "./ProsaWorkbenchView";
 

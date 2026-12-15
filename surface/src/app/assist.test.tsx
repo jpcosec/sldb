@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { splitLines } from "../core/assistant";
-import type { AssistantClient, AssistantEvent, AssistantSendRequest } from "../core/assistant";
+import { splitLines } from "@sldb/surface-core/assistant";
+import type { AssistantClient, AssistantEvent, AssistantSendRequest } from "@sldb/surface-core/assistant";
 import { applyEvent } from "./AssistantDock";
 import type { ChatTurn } from "./AssistantDock";
 import { placeCard } from "./TourOverlay";

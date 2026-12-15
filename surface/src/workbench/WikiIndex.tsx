@@ -4,7 +4,7 @@
  * Los grupos y rótulos los arma `core/wiki-index` con lo que entrega el store.
  */
 import React from "react";
-import type { WikiCreatable, WikiGroup } from "../core/wiki-index";
+import type { WikiCreatable, WikiGroup } from "@sldb/surface-core/wiki-index";
 
 export const WikiIndex: React.FC<{
   groups: WikiGroup[];

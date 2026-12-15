@@ -1,7 +1,7 @@
 import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
-import { createHttpClient } from "./core/client";
-import { crearSubidaDeImagenes } from "./core/imagenes";
+import { createHttpClient } from "@sldb/surface-core/client";
+import { crearSubidaDeImagenes } from "@sldb/surface-core/imagenes";
 import { SldbProvider } from "./react/context";
 import { WorkbenchShell } from "./app/WorkbenchShell";
 import "./styles/paper-tokens.css";

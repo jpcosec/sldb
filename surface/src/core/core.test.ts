@@ -89,6 +89,22 @@ describe("cliente", () => {
     expect(fetchImpl).toHaveBeenNthCalledWith(2, "/sldb/edges?id=AtomDoc%3Aa1", undefined);
   });
 
+  it("evaluateView pide GET /views/projection/evaluate?view= y devuelve la vista evaluada", async () => {
+    const evaluated = {
+      ok: true,
+      view: { name: "grafo" },
+      nodes: [{ id: "AtomDoc:a1", model: "AtomDoc", name: "a1", title: "A1", payload: {} }],
+      edges: [{ source: "AtomDoc:a1", target: "AtomDoc:a2", relation_type: "cita" }],
+      layout: {},
+      spec: { id: "grafo", title: "grafo", type: "component", version: "1.0", metadata: { description: "" }, data: { nodes: {}, edges: [] } },
+      gaps: [],
+    };
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(evaluated), { status: 200 }));
+    const client = createHttpClient("/sldb", fetchImpl);
+    expect(await client.evaluateView("ViewDoc:grafo")).toEqual(evaluated);
+    expect(fetchImpl).toHaveBeenCalledWith("/sldb/views/projection/evaluate?view=ViewDoc%3Agrafo", undefined);
+  });
+
   it("createDocument hace POST /docs y traduce errores", async () => {
     const ok = vi.fn(async () => new Response(JSON.stringify({ ok: true, id: "AtomDoc:a7", version: "v1" }), { status: 200 }));
     const res = await createHttpClient("/sldb", ok).createDocument("AtomDoc", "a7", { kind: "hecho" });

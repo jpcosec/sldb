@@ -4,7 +4,7 @@
  * `GET /notations/view` o `segment.projection`. El único cálculo propio es la
  * disposición geométrica por niveles (`layoutNotation`), derivada solo de `view.links`.
  */
-import type { NotationLink, NotationNode, ResolvedNotationView } from "../core/contract";
+import type { NotationLink, NotationNode, ResolvedNotationView } from "@sldb/surface-core/contract";
 
 export interface NotationSvgCanvasProps {
   view: ResolvedNotationView;
