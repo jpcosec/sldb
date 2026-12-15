@@ -363,3 +363,4 @@
 {"task_id": "task-el-lote-de-apply-includes-no-deja-registrado-un-documento-que-las-reglas-on-write-rechazan", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-backend-de-grafo-oxigraph-con-sparql-1-1-portado-a-polylith-desde-el-trabajo-sin-commitear-del-check", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-stores-build-olvida-los-documentos-registrados-cuyo-archivo-ya-no-esta-en-disco", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-el-indice-compuesto-deja-de-ser-un-json-suelto-en-sldb-cache-vive-en-el-indice-sqlite-o-se-compone-e", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
