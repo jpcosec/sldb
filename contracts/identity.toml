@@ -260,7 +260,7 @@ action = "derivar o borrar"
 # ---------------------------------------------------------------------------
 
 [[boundary_debt]]
-at = "src/sldb/cli/commands/lint.py#L8"
+at = "bases/sldb/cli/commands/lint.py#L8"
 names = "desk/"
 what = """
 `ALLOWED_PREFIXES` lista los prefijos de ruta que el verificador acepta, y entre
@@ -273,7 +273,7 @@ del proyecto que usa la biblioteca, no de la biblioteca.
 """
 
 [[boundary_debt]]
-at = "src/sldb/cli/selfdoc_inspect.py#L53"
+at = "bases/sldb/cli/selfdoc_inspect.py#L53"
 names = "knowledge/"
 what = """
 Detecta renombres comparando contra `knowledge/symbols/`, que es la carpeta de

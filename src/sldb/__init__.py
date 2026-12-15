@@ -7,6 +7,12 @@ extractor and pydantic.
 
 from importlib import import_module
 
+# Piloto Polylith (tema loose): `sldb` vive en tres raíces —`src/`, `components/` y
+# `bases/`— y este paquete regular solo ve la primera. `extend_path` suma las porciones
+# `sldb/` que haya en el resto del `sys.path`, para que `sldb.ports` y `sldb.cli` se
+# importen igual en el checkout y en el wheel instalado (una sola raíz ahí: no suma nada).
+__path__ = __import__("pkgutil").extend_path(__path__, __name__)
+
 _EXPORTS = {
     "StructuredNLDoc": "sldb.models.structured_doc",
     "AST_Handler": "sldb.core.ast",

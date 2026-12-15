@@ -30,8 +30,8 @@ dependencies = [
 sldb = "sldb.resident.cli:main"
 
 [build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling", "hatch-polylith-bricks"]
+build-backend = "hatchling.build"
 
 [project.optional-dependencies]
 click = [
@@ -58,18 +58,23 @@ dev = [
     "build>=1.2",
     "pytest>=8.0",
     "pytest-cov>=5.0",
+    "polylith-cli",
 ]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+# Piloto Polylith: el resto de `sldb` sigue en `src/`; `ports` es un componente y
+# `cli` una base (ver workspace.toml y docs/architecture/polylith-piloto.md). El hook
+# de hatch-polylith-bricks suma los bricks al wheel como `sldb/ports` y `sldb/cli`.
+[tool.hatch.build]
+packages = ["src/sldb"]
+dev-mode-dirs = ["src", "components", "bases"]
 
-[tool.setuptools.package-data]
-sldb = []
-"sldb.assets.skills" = ["*.md"]
-"sldb.examples.reference_bundle" = ["*.md", "*.yaml"]
-"sldb.notations.palettes" = ["*.yml"]
+[tool.hatch.build.hooks.polylith-bricks]
+
+[tool.polylith.bricks]
+"components/sldb/ports" = "sldb/ports"
+"bases/sldb/cli" = "sldb/cli"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "."]
+pythonpath = ["src", "components", "bases", "."]
 asyncio_default_fixture_loop_scope = "function"
