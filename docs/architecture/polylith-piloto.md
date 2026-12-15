@@ -150,3 +150,108 @@ son bricks. Orden propuesto:
   brick, el camino es `poly diff --bricks` + mapa brick→`tests/<brick>`, que
   hoy existe solo para `ports` y `cli` (los tests están agrupados por
   paquete, no por unidad: la deuda `auditoria` ya declarada en el contrato).
+
+## Migración completa (2026-12-15, rama `ember/polylith-full`)
+
+La migración entera se hizo por pasos, cada uno commiteado con su suite
+acotada en verde y empujado: (a) `code` y `notations` a componentes;
+(b) `core`, `models` y `runtime`; (c) `store` y `links`; (d) `api` sin
+partirlo; (e) `mcp`, `resident` y `selfdoc` a bases (`cli` ya era base);
+(f) `assets` y `examples` al brick que los usa; (g) tests por brick;
+(h) esta medición. Todo con `git mv`; ningún import de paquete cambió
+(las únicas rutas nuevas son los datos de `sldb init`, ahora
+`sldb.cli.assets.skills` y `sldb.cli.examples.reference_bundle`, y los
+imports entre tests, que pasan al módulo bare de su brick).
+
+Resultado: 9 componentes (`ports`, `code`, `notations`, `core`,
+`models`, `runtime`, `store`, `links`, `api`) y 4 bases (`cli`, `mcp`,
+`resident`, `selfdoc`) bajo el namespace `sldb`, tema loose. Los tests
+viven donde python-polylith los reconoce: `test/components/sldb/<brick>`
+y `test/bases/sldb/<base>`; lo que cruza bricks o es de arquitectura
+queda en `test/project/` (con `fixtures`, `eval`, `perf`, `security`,
+`segments`, `matching`) y el `conftest` raíz en `test/conftest.py`.
+
+### Lo medido
+
+| Comando | Resultado | Tiempo |
+|---|---|---|
+| `poly info` | 9 componentes, 4 bases, 1 development, los 13 bricks en verde | 0,3 s |
+| `poly check` | exit 0, sin salida (los ciclos `models↔runtime` y `links↔store` quedan como aviso informativo de `poly deps`, igual que en `check_layers`) | 0,3 s |
+| `poly diff --since HEAD --bricks --short` tras tocar solo código de `ports` | `ports` | — |
+| `poly test diff --since HEAD --short` tras tocar solo código de `ports` | vacío (0 bricks) | — |
+| `poly test diff --since HEAD --short` tras tocar solo un test de `ports` | `ports` | — |
+| `pytest test/components/sldb/ports` | 12 passed | 1,9 s |
+| `pytest -q -n 4` (suite entera, esta rama) | 4126 passed, 17 failed, 41 skipped, 1 xfailed en la primera corrida; tras corregir 3 rutas de tests que leían `tests/...` (catálogo de `spec_catalog_sync`, fixtures de gobernabilidad y el `pythonpath` del proceso externo de `test_serve_cache_externo`), las áreas afectadas re-corren en verde y quedan 4140 passed con solo los 3 fallos preexistentes de `origin/main` | 763 s |
+| `pytest -q -n 4` (`origin/main`, worktree limpio) | 4140 passed, 3 failed, 41 skipped, 1 xfailed | 893 s |
+| `tools/check_layers.py` y `tools/check_axes.py` | salida idéntica a `origin/main` (diff vacío, incluidos los 2 ciclos contados y las notas de deuda) | — |
+| `bash tools/check.sh --fast` | mismas puertas en fallo en ambas ramas (`núcleo aislado identidad anillos tamaño`, preexistentes); la única diferencia en la salida son los prefijos de ruta en los tracebacks (`components/sldb/...` en vez de `src/sldb/...`). `check_identity.py` se adaptó a las tres raíces para que su salida también sea idéntica | — |
+| wheel (`python -m build`) | trae los 13 bricks bajo `sldb/` con sus datos (`cli/assets/skills/sldb.md`, `cli/examples/reference_bundle/…`, `notations/palettes/default.yml`); instalado en un venv limpio: `from sldb import StructuredNLDoc`, `sldb --help` y `python -m sldb --help` funcionan | — |
+
+Los 3 fallos preexistentes, iguales en ambas ramas y con la misma
+causa: 2 de `test_check_axes_anillos.py` (import hacia
+`api.stores.store_declaration` fuera de la lista de deuda) y 1 de
+gobernabilidad (`test_the_report_is_the_same_for_the_same_input`
+necesita el módulo externo `cohesion`, que no está en el repo).
+
+Notas de la medición:
+
+1. **`poly test diff` sigue sin reaccionar a cambios de código fuente**
+   (solo a cambios en los tests), como ya midió el piloto. Tras tocar
+   `ports` (fuente) el selector que responde es `poly diff --bricks`
+   (`ports`); tras tocar un test de `ports`, `poly test diff` también
+   selecciona `ports`. El criterio «`poly test diff` tras tocar `ports`
+   selecciona un subconjunto» se cumple tocando tests, no tocando
+   fuente: es el comportamiento de la herramienta, no de este árbol.
+2. **`poly check` ahora sí ve el sistema entero**: los 13 bricks, con
+   el grafo completo entre ellos (incluidos los dos ciclos que
+   `check_layers` ya contaba como deuda).
+3. La selección útil por brick queda: `poly diff --since HEAD --bricks`
+   → `pytest test/components/sldb/<brick>` (o `test/bases/sldb/<base>`).
+
+### El bloqueo: la raíz `sldb` no puede ser namespace puro sin perder su API
+
+Queda sin cumplir un punto del Done When: **sigue existiendo
+`src/sldb/`**, reducido a `__init__.py` y `__main__.py`, y el
+`pkgutil.extend_path` del piloto sigue ahí. No es un resto sin mover:
+es la raíz del paquete, y hay una razón mecánica, verificada en
+árboles mínimos fuera del repo:
+
+- Los 13 bricks son porciones namespace de `sldb` en dos raíces
+  (`components/`, `bases/`). Si cualquier porción lleva un
+  `__init__.py`, Python lo toma como paquete regular y **tapa** las
+  demás porciones (PEP 420): `sldb.cli` deja de encontrarse aunque
+  `components` vaya primero en `sys.path`. Lo mismo pasa con el
+  finder editable de hatchling declarando la raíz como `packages`
+  y los bricks como `dev-mode-dirs`: gana la raíz regular.
+- La raíz lleva los reexportes perezosos públicos
+  (`from sldb import StructuredNLDoc`, `SLDBRenderer`, …; 251 usos
+  entre tests y código) y hace funcionar `python -m sldb`. Sin
+  `__init__.py` no hay dónde ponerlos: un namespace package no
+  ejecuta código.
+- En el wheel no hay problema (una sola raíz): el `__init__.py`
+  viaja en `src/sldb` y todo funciona, como se midió arriba. El
+  problema es solo el checkout editable, donde las porciones viven
+  en raíces distintas.
+
+Opciones para cerrarlo, a decisión de JP (no se inventó un rodeo
+fuera de la herramienta):
+
+1. **Aceptar el parche** (estado actual): `src/sldb/__init__.py`
+   suma las porciones con `pkgutil.extend_path`. Es el mecanismo
+   estándar de la stdlib para esto; en el wheel no suma nada.
+2. **Soltar la API de raíz**: borrar el `__init__.py` perezoso,
+   reescribir los ~251 usos internos y de tests a las rutas
+   canónicas (`sldb.models.structured_doc`, `sldb.api`, …) y asumir
+   la ruptura para consumidores externos de `from sldb import …`.
+   Contradice el «ningún import cambia» de la tarea.
+3. **Cambiar de backend** a setuptools con `package_dir` por brick
+   (su finder editable mapea cada paquete a su raíz, raíz regular
+   incluida): abandona `hatch-polylith-bricks`, que la tarea pedía.
+4. **`__init__.py` solo en el wheel** (force-include desde una
+   carpeta de packaging): editable y wheel quedan con APIs
+   distintas, lo peor de ambos.
+
+Salvo este punto, el Done When se cumple: `uv pip install -e .` y el
+wheel funcionan, `poly check` pasa viendo los 13 bricks, la suite
+entera da los mismos fallos que `origin/main`, y `check_layers` y
+`check_axes` dan lo mismo que en main.
