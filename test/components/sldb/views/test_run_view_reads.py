@@ -99,20 +99,19 @@ def forget_process() -> None:
     invalidate_shard_cache()
 
 
-def test_a_new_process_reads_the_composed_index_from_disk_and_a_moved_store_recomposes(linked, monkeypatch) -> None:
+def test_a_new_process_recomposes_the_same_view_and_a_moved_store_changes_it(linked, monkeypatch) -> None:
     a, add_b_note = linked
     first = api.run_view(a, "local")
     composed = []
     original = compose.LayeredComposition.compose
     monkeypatch.setattr(compose.LayeredComposition, "compose", lambda *args: composed.append(1) or original(*args))
     forget_process()
-    assert api.run_view(a, "local") == first and composed == []
+    assert api.run_view(a, "local") == first and composed  # nothing composed on disk: a new process composes again
+    before = len(composed)
     add_b_note("moves B")
     forget_process()
-    api.run_view(a, "wide")
-    api.run_view(a, "wide")
-    forget_process()
-    assert api.run_view(a, "wide")["sections"] and len(composed) == 1
+    wide = api.run_view(a, "wide")
+    assert wide["sections"] and len(composed) > before
 
 
 def test_run_view_on_an_unbuilt_store_says_to_build_it_instead_of_unknown_view(linked) -> None:
@@ -152,4 +151,4 @@ def test_a_view_read_inside_a_failed_transaction_leaves_no_composed_file_and_rol
             raise RuntimeError("boom")
     assert not list(composed.glob("*.json"))
     assert api.run_view(a, "local")["sections"]
-    assert list(composed.glob("*.json"))  # outside a transaction it is kept as before
+    assert not list(composed.glob("*.json"))  # nothing composed is kept on disk, inside a transaction or not
