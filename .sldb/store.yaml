@@ -2627,9 +2627,6 @@ include:
   paths:
   - path: docs/architecture/bootstrap-model-set.md
     name: plan-bootstrap-model-set
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
