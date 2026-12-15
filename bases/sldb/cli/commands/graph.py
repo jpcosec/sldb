@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from sldb.api.graph import (
+from sldb.edges.graph import (
     collect_neighborhood,
     collect_neighborhood_by_direction,
     execute_query,

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.edges.edge_effects import effects_of
+from sldb.edges.edge_effects import effects_of
 from sldb.views.view_rules import row_findings
 from sldb.store.graph.language.predicate_documents import payload_holds
 

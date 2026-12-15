@@ -18,7 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.edges.edge_reading import load_edge_index
+from sldb.edges.edge_reading import load_edge_index
 from sldb.store.edge_index.node_ids import bare, kind, model_node_id
 from sldb.store.io import load_store_index
 from sldb.store.query import _linked_stores

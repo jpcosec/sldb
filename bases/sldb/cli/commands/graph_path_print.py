@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from sldb.api.graph import graph_path, graph_paths
+from sldb.edges.graph import graph_path, graph_paths
 
 
 def print_path(args: Any, backend: Any, relations: object, index: dict) -> int:

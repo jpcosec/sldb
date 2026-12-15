@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.edges.referrers import referrers
-from sldb.api.edges.rewrite_references import rewrite_references
+from sldb.edges.referrers import referrers
+from sldb.edges.rewrite_references import rewrite_references
 from sldb.cli.output_format import emit
 
 
@@ -46,7 +46,7 @@ def _change_line(item: dict[str, Any]) -> str:
 
 def edges_take(args: Any) -> int:
     """Take a transition of `args.document` (`sldb.api.take_transition`); 0 when one was taken, 1 when none holds."""
-    from sldb.api.edges.take_transition import take_transition
+    from sldb.edges.take_transition import take_transition
 
     report = take_transition(args.store, args.document, args.relation, args.note, args.pythonpath, dry_run=args.dry_run).model_dump()
     emit(report, args.format, _taken_text(report))
@@ -66,7 +66,7 @@ def _taken_text(report: dict[str, Any]) -> str:
 
 def edges_states_check(args: Any) -> int:
     """Check the state moves of `args.since..args.until` (`state_history_check`); 1 when one broke the machine."""
-    from sldb.api.edges.state_history_check import state_history_check
+    from sldb.edges.state_history_check import state_history_check
 
     found = state_history_check(args.store, args.since, args.until, args.pythonpath)
     emit([f.as_dict() for f in found], args.format, "\n".join(f.line() for f in found) or f"PASS: every state moved in {args.since}..{args.until} by a transition")

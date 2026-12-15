@@ -7,14 +7,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from sldb.api.graph.analyze import (
+from sldb.edges.graph.analyze import (
     graph_central,
     graph_components,
     graph_cycles,
     graph_isolated,
     graph_path,
 )
-from sldb.api.graph.neighborhood import collect_neighborhood
+from sldb.edges.graph.neighborhood import collect_neighborhood
 from sldb.cli.serve.params import optional_int, query_params, require_param, require_params
 
 

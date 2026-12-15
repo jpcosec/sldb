@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from sldb.api.edges.document_edges import document_edges
+from sldb.edges.document_edges import document_edges
 from sldb.cli.serve.edges_routes import dispatch_edge
 from sldb.cli.serve.params import query_params
 

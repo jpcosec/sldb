@@ -11,8 +11,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from sldb.api.edges.edge_reading import load_edge_index
-from sldb.api.graph.analyze import backend_for
+from sldb.edges.edge_reading import load_edge_index
+from sldb.edges.graph.analyze import backend_for
 from sldb.api.records.record_filters import RecordFilters
 from sldb.stores.open_store import open_store
 from sldb.store.edge_index.node_ids import bare, kind

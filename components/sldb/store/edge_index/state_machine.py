@@ -1,4 +1,4 @@
-"""A model's `__state_machine__`, read and checked (the declaration; `sldb.api.edges.state_machine`
+"""A model's `__state_machine__`, read and checked (the declaration; `sldb.edges.state_machine`
 enforces it and `take_transition` moves it).
 
 The words are SCXML's (W3C State Chart XML): a document is in one state at a time, it leaves it

@@ -14,8 +14,8 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 
-from sldb.api.edges.referrers import referrers
-from sldb.api.edges.rewrite_references import rewrite_references
+from sldb.edges.referrers import referrers
+from sldb.edges.rewrite_references import rewrite_references
 from sldb.cli.serve.params import query_params, require_param
 from sldb.cli.serve.responses import read_json_body
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBError
