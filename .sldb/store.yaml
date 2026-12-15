@@ -2655,6 +2655,7 @@ include:
   - desk/tasks/task-los-facts-de-js-leen-los-tagged-templates-html-htm-como-jsx-elementos-atributos-y-handlers.md
   - desk/tasks/task-surface-publica-su-nucleo-contrato-y-cliente-como-paquete-sin-react-con-evaluateview-y-el-ref-de-anc.md
   - desk/tasks/task-sldb-serve-ofrece-proponer-aplicar-y-deshacer-por-http-con-un-veredicto-comun-admite-cors-declarado.md
+  - desk/tasks/task-api-se-parte-en-componentes-por-dominio-y-queda-como-fachada-que-reexporta.md
 graph_backend: networkx
 policy: {}
 seeds:
