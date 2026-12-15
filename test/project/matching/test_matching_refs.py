@@ -14,8 +14,9 @@ import pytest
 import sldb.api
 from sldb.tags.matching import (
     STRUCTURAL_RELATIONS, SpecView, StoreReader, UnknownAtomError, attach_atom_edges, build_atoms_by_view, build_explicit_atoms,
-    build_explicit_refs, collect_explicit_refs, store_documents,
+    build_explicit_refs, collect_explicit_refs,
 )
+from sldb.tags.matching.store_documents import store_documents
 
 
 def _view(store, refs=None, atoms=None):
@@ -63,7 +64,7 @@ def test_view_without_store_warns_per_ref():
 
 
 def test_edges_of_keeps_declared_edges_both_ways_and_drops_structural(matching_store):
-    raw = {e.relation for e in [*sldb.edges_from(matching_store, "AtomDoc:atom-y"), *sldb.edges_to(matching_store, "AtomDoc:atom-y")]}
+    raw = {e.relation for e in [*sldb.api.edges_from(matching_store, "AtomDoc:atom-y"), *sldb.api.edges_to(matching_store, "AtomDoc:atom-y")]}
     assert raw & STRUCTURAL_RELATIONS  # el indice si las tiene
     reader = StoreReader()
     edges = reader.edges_of(matching_store, "AtomDoc:atom-y")
