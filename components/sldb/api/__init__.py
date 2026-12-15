@@ -154,7 +154,7 @@ from sldb.stores.scaffold_store import scaffold_store
 from sldb.stores.seed import Seed
 from sldb.stores.store_declaration import StoreDeclaration
 from sldb.stores.tag_namespace import TagNamespace
-from sldb.stores.indexed_documents import indexed_entries, indexed_payload
+from sldb.stores.indexed_documents import indexed_documents, indexed_entries, indexed_payload
 from sldb.stores.resolve_indexed_document import indexed_model_bases, indexed_payloads, resolve_indexed_document
 from sldb.stores.init_store import init_store
 from sldb.stores.link_store import link_store
@@ -173,12 +173,12 @@ from sldb.stores.recent_writes import recent_writes
 from sldb.stores.store_fingerprint import require_store_hash, store_fingerprint
 from sldb.stores.store_links import store_links
 from sldb.store.catalog import catalog_store
-from sldb.edges.project_graph.frontmatter_mapping import frontmatter_mapping
+from sldb.edges.project_graph.frontmatter_mapping import frontmatter_mapping, is_record_text
 from sldb.links.sections import strip_frontmatter
 from sldb.stores.store_location import StoreLocation
 from sldb.stores.apply_declaration import DeclaredStore
 from sldb.stores.merge_driver_install import install_merge_driver
-from sldb.stores.rules.rules_on_transition import has_rules
+from sldb.stores.rules.rules_on_transition import has_rules, payload_findings
 from sldb.store.edge_index.federation import federated_stores
 from sldb.stores.store_update_report import StoreUpdateReport
 from sldb.stores.update_store_indexes import update_store_indexes
@@ -199,6 +199,18 @@ from sldb.stores.corpus import (
     IndexProjection,
     field_id,
 )
+from sldb.anchors.code.code_facts import code_facts
+from sldb.edges.document_edges import document_edges
+from sldb.edges.graph.snapshot import snapshot_load
+from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
+from sldb.edges.project_graph.project_graph_memo import memoized_project_graph
+from sldb.store.graph.snapshot import GraphSnapshot
+from sldb.stores.declared_files import declared_files
+from sldb.stores.documents.frontmatter_keys import undeclared_frontmatter_keys
+from sldb.stores.documents.structural_noise import find_structural_noise
+from sldb.stores.rules.linked_rules import linked_rules
+from sldb.stores.rules.rule_graph import rule_graph
+from sldb.stores.rules.rule_subjects import resolve_subject
 
 __all__ = [
     "Corpus", "CorpusEntry", "FieldEntry", "FieldHit", "FieldProjection",
@@ -237,4 +249,5 @@ __all__ = [
     "list_views", "run_view", "export_static_site", "StaticSitePage", "StaticSiteReport",
     "TagNamespace", "add_semantic_equivalence", "add_semantic_parent", "remove_semantic_parent", "semantic_tag",
     "replace_text", "tag_check", "tag_folder", "tag_namespaces", "tag_tree",
+    "code_facts", "undeclared_frontmatter_keys", "find_structural_noise", "document_edges", "MissingProjectTarget", "is_record_text", "memoized_project_graph", "GraphSnapshot", "snapshot_load", "linked_rules", "rule_graph", "resolve_subject", "payload_findings", "declared_files", "indexed_documents",
     ]

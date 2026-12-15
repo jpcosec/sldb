@@ -1,8 +1,9 @@
 """Contrato de la fachada `sldb.api` al partirla en componentes por dominio.
 
 El conjunto de nombres de `__all__` es el de la base `origin/ember/int-stack`
-(f316c5f21, con `validate_document` y `extract_template_payload`): ningún
-consumidor cambia su import aunque los módulos internos pasen de
+(f316c5f21, con `validate_document` y `extract_template_payload`), más los
+nombres públicos sumados después, cada uno el mismo objeto que en su módulo
+dueño: ningún consumidor cambia su import aunque los módulos internos pasen de
 `sldb.api.<dominio>.*` a `sldb.<dominio>.*`.
 """
 
@@ -76,6 +77,7 @@ EXPECTED_ALL = frozenset({
     "transition_findings", "undo_batches", "unlink_store", "unprepare_store",
     "unresolved_references", "update_store_indexes", "validate_document", "validate_model_draft",
     "MovePathReport", "federated_stores", "project_graph", "prune_missing_includes", "referrers", "refuse_unknown_family", "resolve_indexed_document", "run_view", "split_markdown_nodes", "untrack_document", "where_matches",
+    "code_facts", "undeclared_frontmatter_keys", "find_structural_noise", "document_edges", "MissingProjectTarget", "is_record_text", "memoized_project_graph", "GraphSnapshot", "snapshot_load", "linked_rules", "rule_graph", "resolve_subject", "payload_findings", "declared_files", "indexed_documents",
 })
 
 # Importados en la base y usables como `sldb.api.<nombre>` aunque fuera de `__all__`.
@@ -87,6 +89,29 @@ EXPECTED_EXTRA_PUBLIC = frozenset({
 def test_api_all_is_the_base_set():
     assert len(api.__all__) == len(set(api.__all__))
     assert frozenset(api.__all__) == EXPECTED_ALL
+
+
+def test_root_names_are_the_owner_module_objects():
+    from sldb.anchors.code.code_facts import code_facts
+    from sldb.edges.document_edges import document_edges
+    from sldb.edges.graph.snapshot import snapshot_load
+    from sldb.edges.project_graph.frontmatter_mapping import is_record_text
+    from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
+    from sldb.edges.project_graph.project_graph_memo import memoized_project_graph
+    from sldb.store.graph.snapshot import GraphSnapshot
+    from sldb.stores.declared_files import declared_files
+    from sldb.stores.documents.frontmatter_keys import undeclared_frontmatter_keys
+    from sldb.stores.documents.structural_noise import find_structural_noise
+    from sldb.stores.indexed_documents import indexed_documents
+    from sldb.stores.rules.linked_rules import linked_rules
+    from sldb.stores.rules.rule_graph import rule_graph
+    from sldb.stores.rules.rule_subjects import resolve_subject
+    from sldb.stores.rules.rules_on_transition import payload_findings
+
+    owners = {"code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents}
+    for name, owner in owners.items():
+        assert name in api.__all__, name
+        assert getattr(api, name) is owner, name
 
 
 def test_api_public_names_are_the_base_set():
