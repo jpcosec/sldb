@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from sldb.api.stores.doc_ref import LINK_NAME, LOCAL
-from sldb.core.exceptions import SLDBStoreError
+from sldb.core.exceptions import SLDBStoreError, SLDBStoreNotFoundError
 from sldb.store.layout import store_exists
 from sldb.store.models.store_index import StoreIndex
 
@@ -13,7 +13,7 @@ from sldb.store.models.store_index import StoreIndex
 def check_other_exists(other: Path) -> None:
     """Refuse to link a directory that holds no store."""
     if not store_exists(other):
-        raise SLDBStoreError(f"No store at {other}")
+        raise SLDBStoreNotFoundError(f"No store at {other}")
 
 
 def check_not_self(store_path: Path, other: Path) -> None:

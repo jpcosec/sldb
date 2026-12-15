@@ -4,6 +4,8 @@ from .sldb_model_draft_error import SLDBModelDraftError
 from .sldb_model_edit_error import SLDBModelEditError
 from .sldb_validation_error import SLDBValidationError
 from .sldb_store_error import SLDBStoreError
+from .sldb_store_not_found_error import SLDBStoreNotFoundError
+from .sldb_store_not_prepared_error import SLDBStoreNotPreparedError
 from .sldb_conflict_error import ConflictError
 from .sldb_ast_error import SLDBASTError
 from .sldb_link_error import SLDBLinkError
@@ -24,6 +26,8 @@ __all__ = [
     "SLDBModelEditError",
     "SLDBValidationError",
     "SLDBStoreError",
+    "SLDBStoreNotFoundError",
+    "SLDBStoreNotPreparedError",
     "ConflictError",
     "SLDBASTError",
     "SLDBLinkError",

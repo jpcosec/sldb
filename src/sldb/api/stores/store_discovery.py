@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from sldb.core.exceptions import SLDBStoreError
+from sldb.core.exceptions import SLDBStoreNotFoundError
 from sldb.store.io import load_store_index
 from sldb.store.layout import project_root, store_exists
 from sldb.store.link_path import resolve_link
@@ -22,11 +22,11 @@ logger = logging.getLogger(__name__)
 def _handle_global_store(global_store: Path, mode: str, cwd: Path) -> Path:
     """Fall back to the global store in readonly mode; otherwise explain how to get a store."""
     if not global_store.exists():
-        raise SLDBStoreError(f"No local .sldb store found from {cwd}. No global store exists at {global_store}. Run 'sldb stores init --path .' to create one, or pass --store PATH.")
+        raise SLDBStoreNotFoundError(f"No local .sldb store found from {cwd}. No global store exists at {global_store}. Run 'sldb stores init --path .' to create one, or pass --store PATH.")
     if mode == "readonly":
         logger.warning("No local .sldb store; falling back to global store at %s", global_store)
         return global_store
-    raise SLDBStoreError(f"No local .sldb store found from {cwd}. A global store exists at {global_store}. Pass --store {global_store} to use it, or run 'sldb stores init --path .' to create a local store.")
+    raise SLDBStoreNotFoundError(f"No local .sldb store found from {cwd}. A global store exists at {global_store}. Pass --store {global_store} to use it, or run 'sldb stores init --path .' to create a local store.")
 
 
 def _find_default_store(mode: str) -> Path:
@@ -43,7 +43,7 @@ def _resolve_linked_path(linked_path: str, local_root: Path, store_arg: str) -> 
     """Absolute path of a linked store entry, which must exist."""
     resolved = resolve_link(local_root, store_arg, linked_path)
     if not store_exists(resolved):
-        raise SLDBStoreError(f"Linked store '{store_arg}' does not exist at {resolved}.")
+        raise SLDBStoreNotFoundError(f"Linked store '{store_arg}' does not exist at {resolved}.")
     return resolved
 
 

@@ -108,7 +108,7 @@ from sldb.api.semantic import add_semantic_equivalence, add_semantic_parent, rem
 from sldb.api.tags import tag_check, tag_folder, tag_namespaces, tag_tree
 from sldb.api.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
 from sldb.api.where import where_matches
-from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBStoreError, SLDBValidationError, WherePredicateError
+from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
 from sldb.models.relation_doc import RelationDoc
 from sldb.api.documents.document_serialization import doc_version
 from sldb.api.model_registry.describe_model import describe_model
@@ -211,7 +211,7 @@ __all__ = [
     "DocRefStatus", "doc_exists", "doc_status", "tracked_documents", "AmbiguousDocument", "indexed_entries", "indexed_model_bases", "indexed_payload", "indexed_payloads", "resolve_indexed_document", "store_links", "catalog_store", "frontmatter_mapping", "strip_frontmatter",
     "WherePredicateError", "apply_effects", "take_transition", "TakenTransition", "state_history_check", "edges_blocked", "edges_holding", "refuse_unknown_family", "rules_check", "rules_explain", "transition_findings", "remove_model", "where_matches", "inherit_model", "is_model_registered", "registered_models",
     "StructuredNLDoc", "UnresolvedReference", "unresolved_references",
-    "BatchReport", "ConflictError", "EdgeRejection", "SLDBStoreError", "SLDBValidationError", "RelationDoc", "doc_version", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",
+    "BatchReport", "ConflictError", "EdgeRejection", "SLDBStoreError", "SLDBStoreNotFoundError", "SLDBStoreNotPreparedError", "SLDBValidationError", "RelationDoc", "doc_version", "RollbackError", "Transaction", "apply_batch", "plan_batch", "NothingToUndo", "UndoReport", "undo_batches", "move_path", "MovePathReport", "transaction",
     "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store", "prune_missing_includes",
     "install_package", "PackageDeclaration", "PackageModel", "PackageInstallReport",
     "ProjectGraph", "ProjectGraphConfig", "project_graph",

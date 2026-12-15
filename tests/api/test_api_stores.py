@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb.api import extract_payload, link_store, open_store, read_store, store_exists, store_is_prepared, track_document_file, update_store_indexes
+from sldb.api import extract_payload, link_store, open_store, read_store, store_exists, store_is_prepared, track_document_file, unprepare_store, update_store_indexes
 from sldb.api.stores.indexed_documents import indexed_documents
 from sldb.runtime.validation import extract_model_data
 from sldb.store.io import load_documents_index, load_models_index, load_semantic_index
@@ -15,7 +15,7 @@ from sldb.store.io.utils import yaml_dump
 from sldb.store.layout import legacy_semantic_index_path, legacy_store_index_path
 from sldb.cli import main as cli_main
 from sldb.api.stores.store_context import get_store_context
-from sldb.core.exceptions import SLDBStoreError
+from sldb.core.exceptions import SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError
 from sldb.store.io import index_db, load_store_index
 
 from tests.api.conftest import MODULE, PAYLOAD
@@ -32,7 +32,7 @@ def test_open_store_resolves_store_and_project_root(api_store):
 def test_open_store_without_store_outside_any_project_raises(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    with pytest.raises(SLDBStoreError, match="init --path"):
+    with pytest.raises(SLDBStoreNotFoundError, match="init --path"):
         open_store(None)
 
 
@@ -48,7 +48,7 @@ def test_link_store_records_link_and_refuses_duplicates(api_store, tmp_path):
 
 
 def test_link_store_refuses_a_directory_without_store(api_store, tmp_path):
-    with pytest.raises(SLDBStoreError, match="No store at"):
+    with pytest.raises(SLDBStoreNotFoundError, match="No store at"):
         link_store(api_store.store, tmp_path / "nowhere" / ".sldb", "ghost")
 
 
@@ -151,7 +151,7 @@ def test_read_store_refuses_an_unprepared_store_and_leaves_it_unmigrated(tmp_pat
     store = _legacy_store(tmp_path)
     before = _snapshot(store.parent)
     assert not store_is_prepared(store)
-    with pytest.raises(SLDBStoreError, match="store not prepared: run `sldb stores update`"):
+    with pytest.raises(SLDBStoreNotPreparedError, match="store not prepared: run `sldb stores update`"):
         read_store(store)
     assert _snapshot(store.parent) == before
     assert legacy_store_index_path(store).exists() and not index_db.has_store(store)  # nothing migrated into the index
@@ -217,17 +217,29 @@ def test_store_exists_is_true_for_a_declared_store_without_its_index_and_false_f
 
 def test_read_store_says_not_found_when_the_store_directory_does_not_exist(tmp_path):
     store = tmp_path / ".sldb"
-    with pytest.raises(SLDBStoreError, match=r"^store not found: ") as error:
+    with pytest.raises(SLDBStoreNotFoundError, match=r"^store not found: ") as error:
         read_store(store)
+    assert isinstance(error.value, SLDBStoreError) and not isinstance(error.value, SLDBStoreNotPreparedError)
     assert str(store.resolve()) in str(error.value) and "not prepared" not in str(error.value)
     assert not store.exists()
+    with pytest.raises(SLDBStoreNotFoundError, match=r"^store not found: "):
+        unprepare_store(store)
 
 
 def test_read_store_says_not_prepared_when_the_store_exists_without_its_index(tmp_path):
     store = tmp_path / ".sldb"
     store.mkdir()
-    with pytest.raises(SLDBStoreError, match=r"^store not prepared: run `sldb stores update` \("):
+    with pytest.raises(SLDBStoreNotPreparedError, match=r"^store not prepared: run `sldb stores update` \(") as error:
         read_store(store)
+    assert isinstance(error.value, SLDBStoreError) and not isinstance(error.value, SLDBStoreNotFoundError)
+
+
+def test_store_error_subclasses_are_exported_from_sldb_api():
+    import sldb.api as api
+
+    assert issubclass(SLDBStoreNotFoundError, SLDBStoreError) and issubclass(SLDBStoreNotPreparedError, SLDBStoreError)
+    assert api.SLDBStoreNotFoundError is SLDBStoreNotFoundError and api.SLDBStoreNotPreparedError is SLDBStoreNotPreparedError
+    assert {"SLDBStoreNotFoundError", "SLDBStoreNotPreparedError"} <= set(api.__all__)
 
 
 def test_read_store_sees_a_document_added_by_another_open_store(api_store):

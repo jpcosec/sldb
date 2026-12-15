@@ -255,6 +255,8 @@ paths = [
   "core/exceptions/sldb_payload_save_error.py",
   "core/exceptions/sldb_rule_violation_error.py",
   "core/exceptions/sldb_store_error.py",
+  "core/exceptions/sldb_store_not_found_error.py",
+  "core/exceptions/sldb_store_not_prepared_error.py",
   "core/exceptions/sldb_validation_error.py",
   "core/exceptions/store_error.py",
   "core/exceptions/where_predicate_error.py",

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from sldb.api.stores.store_discovery import _find_default_store, _resolve_store_arg
 from sldb.api.stores.store_location import StoreLocation
-from sldb.core.exceptions import SLDBStoreError
+from sldb.core.exceptions import SLDBStoreNotFoundError, SLDBStoreNotPreparedError
 from sldb.store.documents_hash import new_operation as new_documents_hash_operation
 from sldb.store.layout import project_root
 from sldb.store.layout import store_exists as _layout_store_exists
@@ -54,13 +54,13 @@ def unprepare_store(store: str | Path | None = None) -> StoreLocation:
         The resolved store directory and its project root.
 
     Raises:
-        SLDBStoreError: "store not found: <path>" when no store is there.
+        SLDBStoreNotFoundError: "store not found: <path>" when no store is there.
     """
     from sldb.store.io import index_db
 
     store_path = _resolve_store_arg(str(store)) if store else _find_default_store("default")
     if not _layout_store_exists(store_path) and not index_db.db_path_of(store_path).is_file():
-        raise SLDBStoreError(f"{NOT_FOUND}: {store_path}")
+        raise SLDBStoreNotFoundError(f"{NOT_FOUND}: {store_path}")
     index_db.unprepare(store_path)
     _forget_operation_caches(store_path)
     return StoreLocation(store_path=store_path, project_root=project_root(store_path))
@@ -81,16 +81,17 @@ def read_store(store: str | Path | None = None) -> StoreLocation:
         The resolved store directory and its project root.
 
     Raises:
-        SLDBStoreError: "store not found: <path>" when no store can be found or its directory
-            does not exist, and "store not prepared: run `sldb stores update` (<path>)" when the
-            store exists but has no index or its layout is not canonical.
+        SLDBStoreNotFoundError: "store not found: <path>" when no store can be found or its
+            directory does not exist, and SLDBStoreNotPreparedError: "store not prepared:
+            run `sldb stores update` (<path>)" when the store exists but has no index or its
+            layout is not canonical. Both are `SLDBStoreError` subclasses.
     """
     store_path = _resolve_store_arg(str(store)) if store else _find_default_store("readonly")
     root = project_root(store_path)
     if not Path(store_path).is_dir():
-        raise SLDBStoreError(f"{NOT_FOUND}: {store_path}")
+        raise SLDBStoreNotFoundError(f"{NOT_FOUND}: {store_path}")
     if not store_is_prepared(store_path):
-        raise SLDBStoreError(f"{NOT_PREPARED} ({store_path})")
+        raise SLDBStoreNotPreparedError(f"{NOT_PREPARED} ({store_path})")
     add_owner_import_roots(store_path)  # inherited models import from their owner
     new_operation(store_path)
     new_documents_hash_operation(store_path)
