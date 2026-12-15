@@ -27,7 +27,7 @@ from sldb.cli.serve.schema import store_schema
 from sldb.cli.serve.sections_routes import dispatch_sections
 from sldb.cli.serve.similar_routes import similar_payload
 from sldb.cli.serve.segments_routes import extract_segments_response
-from sldb.cli.serve.changes_routes import dispatch_changes
+from sldb.cli.serve.changes_routes import CHANGE_ROUTES, dispatch_changes
 from sldb.cli.serve.graph_payload import graph_payload
 from sldb.cli.serve.stores_routes import dispatch_stores
 from sldb.cli.serve.notations_routes import dispatch_notations, dispatch_projection_views
@@ -118,7 +118,7 @@ def _anchors_get(handler: BaseHTTPRequestHandler, route: str, store_path: Path, 
 
 
 def _pre_save_post(handler: BaseHTTPRequestHandler, route: str, store_path: Path, project_root: Path, pythonpath: str) -> tuple[dict[str, Any], int] | None:
-    if route in ("/changes/propose", "/changes/apply", "/changes/undo"): return dispatch_changes(handler, route, store_path)
+    if route in CHANGE_ROUTES: return dispatch_changes(handler, route, store_path)
     if route == "/anchors/resolve-selection": return dispatch_anchor_resolve(handler, project_root)
     if route == "/anchors": return dispatch_anchor_write(handler, store_path, project_root, pythonpath)
     return None

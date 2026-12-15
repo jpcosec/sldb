@@ -739,6 +739,9 @@ tabla con las rutas del código, en las dos direcciones.
 | `POST /notations/resolve` | body `{notation, docs, relations, spec_style}` | `{ok, ...}`: los documentos con la notación aplicada |
 | `POST /views/projection/evaluate` | body `{view}` o `{ref}` | `{ok, ...}`: la vista evaluada |
 | `POST /views/projection/save` | body `{name, view}` | `{ok, ...}`: la vista guardada |
+| `POST /changes/propose` | body `{changes: [...], checks?}` | veredicto `{ok, status: accepted\|rejected\|conflict, reason, version, plan, batch, rejections}` sin escribir: la misma operación que la primitiva MCP de proponer; **422** `rejected` si un cambio no valida |
+| `POST /changes/apply` | body `{plan}` (o `{batch}` o `{changes}`) y `version` (o `expected_store_hash`) | veredicto con `applied`, `batch` y `alerts`; **409** `conflict` si `version` ya no es la del store, **422** `rejected` si el store lo rechaza, **400** si el pedido está mal formado o el plan no existe |
+| `POST /changes/undo` | body `{steps?, batch?}` | veredicto con `undone`, `applied` y `remaining`: deshace como la primitiva MCP; **422** `rejected` si no queda nada que deshacer |
 | `POST /save` | body `{doc, payload}` o `{changes: [...]}` (con `expected` → **409** en conflicto) | `{ok, doc}` o `{ok, saved}`; un lote se aplica entero o se revierte |
 
 ### Primitivos sueltos
