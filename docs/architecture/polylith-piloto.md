@@ -1,9 +1,12 @@
 # Piloto Polylith en sldb: ports como componente, cli como base
 
-Piloto (tema loose, namespace `sldb`): `sldb.ports` es ahora un componente en
-`components/sldb/ports` y `sldb.cli` una base en `bases/sldb/cli`. El resto de
-`sldb` sigue en `src/sldb`. Ningún import cambió: `sldb.ports…` y `sldb.cli…`
-se importan igual. La configuración vive en `workspace.toml` y el empaquetado
+Piloto (tema loose, namespace `sldb`): `sldb.ports` es un componente en
+`components/sldb/ports` y `sldb.cli` una base en `bases/sldb/cli`. Ya no queda
+nada en `src/sldb`: `sldb` es un paquete namespace (PEP 420) formado por las
+porciones de `components/` y `bases/`, sin `__init__.py` de raíz ni
+reexportes — los nombres públicos se piden a `sldb.api` o al módulo dueño
+(`from sldb import …` dejó de funcionar). `sldb.ports…` y `sldb.cli…` se
+importan igual que siempre. La configuración vive en `workspace.toml` y el empaquetado
 usa hatchling + `hatch-polylith-bricks`, con los bricks declarados en
 `[tool.polylith.bricks]` de `pyproject.toml`.
 
@@ -258,6 +261,16 @@ fuera de la herramienta):
 4. **`__init__.py` solo en el wheel** (force-include desde una
    carpeta de packaging): editable y wheel quedan con APIs
    distintas, lo peor de ambos.
+
+**Resuelto (2026-12-15)**: los consumidores externos migraron a
+`from sldb.api import StructuredNLDoc`, se borró `src/sldb` entero (la raíz
+perezosa y su `pkgutil.extend_path`) y `sldb` quedó como namespace package:
+en el editable, Hatch suma `components/` y `bases/` vía `dev-mode-dirs`; en
+el wheel, el hook de `hatch-polylith-bricks` suma los bricks bajo `sldb/`
+(`packages = []` a propósito: ningún `.py` entra por ahí, para no duplicar
+al hook) y el `force-include` lleva `sldb/__main__.py`. Opción 2 de arriba,
+ejecutada. `test/project/test_no_from_sldb_import.py` exige cero imports
+desde la raíz.
 
 Salvo este punto, el Done When se cumple: `uv pip install -e .` y el
 wheel funcionan, `poly check` pasa viendo los 13 bricks, la suite

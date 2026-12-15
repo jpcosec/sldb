@@ -11,7 +11,7 @@ from pathlib import Path
 from sldb_bench.environment import SLDB_SRC
 from sldb.ports.git import dirty_paths, head_sha
 
-_PROBE = "import sldb, deskops; print(sldb.__file__); print(deskops.__file__)"
+_PROBE = "import sldb, deskops; print(list(sldb.__path__)[0]); print(deskops.__file__)"
 
 
 def bench_meta(desks: dict[str, Path], deskops: str) -> dict:

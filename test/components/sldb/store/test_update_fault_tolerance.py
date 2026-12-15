@@ -10,7 +10,7 @@ from sldb.cli import main as cli_main
 from pathlib import Path
 
 
-_SRC = str(Path(__file__).resolve().parents[4] / "src")
+_SRC = os.pathsep.join([str(Path(__file__).resolve().parents[4] / "components"), str(Path(__file__).resolve().parents[4] / "bases")])
 
 
 def _setup_store(root: Path) -> Path:
@@ -73,7 +73,7 @@ def test_store_update_skips_missing_doc(tmp_path, capsys):
 
 _LOCK_HOLDER_SCRIPT = """\
 import os, sys, time
-sys.path.insert(0, sys.argv[1])
+sys.path[:0] = sys.argv[1].split(os.pathsep)
 from pathlib import Path
 from sldb.store.io import store_lock
 sp = Path(sys.argv[2])

@@ -17,9 +17,9 @@ from pathlib import Path
 
 # Inyectar sldb
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "sldb" / "src"))
+sys.path[:0] = [str(REPO_ROOT / "components"), str(REPO_ROOT / "bases")]
 
-from sldb import api
+import sldb.api as api
 from sldb.models.notation_models import (
     GlyphDoc,
     LinkDoc,

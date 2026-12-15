@@ -13,9 +13,7 @@ from typing import Any, Iterator
 
 import pytest
 
-import sldb
-
-SRC = Path(sldb.__file__).resolve().parents[1]
+SRC = os.pathsep.join([str(Path(__file__).resolve().parents[4] / "components"), str(Path(__file__).resolve().parents[4] / "bases")])
 HERE = Path(__file__).resolve().parents[0]
 CACHE = ".sldb_cache"
 TOOL_TIMEOUT = 300

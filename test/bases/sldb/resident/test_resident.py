@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-SRC = Path(__file__).resolve().parents[4] / "src"
+SRC = os.pathsep.join([str(Path(__file__).resolve().parents[4] / "components"), str(Path(__file__).resolve().parents[4] / "bases")])
 
 APP = textwrap.dedent(
     """
@@ -284,11 +284,17 @@ def test_the_client_imports_neither_pydantic_nor_the_library():
     assert done.stdout.strip() == "[]"
 
 
-def test_lazy_package_still_exports_its_names():
-    import sldb
+def test_root_is_a_namespace_without_reexports():
+    from importlib import import_module
 
-    assert sldb.StructuredNLDoc.__name__ == "StructuredNLDoc"
+    sldb = import_module("sldb")
+    assert sldb.__file__ is None  # paquete namespace: sin `__init__.py` de raíz
     from sldb.core.renderer import SLDBRenderer
     from sldb.core.renderer_engine.config import configure  # noqa: F401
+    from sldb.models.structured_doc import StructuredNLDoc
+
+    assert StructuredNLDoc.__name__ == "StructuredNLDoc"
+    with pytest.raises(AttributeError):
+        sldb.StructuredNLDoc  # noqa: B018
     with pytest.raises(AttributeError):
         sldb.not_a_name  # noqa: B018

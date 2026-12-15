@@ -46,14 +46,13 @@ def _key(doc: Any, text: str, contracts: dict[str, str]) -> str:
 def _reader() -> str:
     """The sldb that reads the documents: its version, and a fingerprint of the code that
     extracts and renders them (a development checkout keeps one version across fixes)."""
-    import sldb
-    from sldb.store.package_version import package_version
+    from sldb.store import package_version as _pv
 
-    base = Path(sldb.__file__).parent
+    base = Path(_pv.__file__).resolve().parent.parent  # la porción `sldb` de este checkout/instalación
     files = sorted(p for d in ("core", "runtime", "models") for p in (base / d).rglob("*.py"))
     files += [base / "api" / "documents" / "rewrite_loss.py", base / "api" / "documents" / "structural_noise.py"]
     stamp = "|".join(f"{p.relative_to(base)}:{p.stat().st_size}:{p.stat().st_mtime_ns}" for p in files if p.exists())
-    return f"{package_version()}:{hashlib.sha256(stamp.encode()).hexdigest()[:16]}"
+    return f"{_pv.package_version()}:{hashlib.sha256(stamp.encode()).hexdigest()[:16]}"
 
 
 def _file(store_path: Path, kind: str) -> Path | None:

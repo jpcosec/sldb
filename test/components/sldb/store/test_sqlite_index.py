@@ -240,8 +240,6 @@ def test_processes_that_find_no_index_at_once_build_it_once(store: Path):
     import subprocess
     import sys
 
-    import sldb
-
     shutil.rmtree(store / "core")
     project = store.parent
     script = (
@@ -250,7 +248,7 @@ def test_processes_that_find_no_index_at_once_build_it_once(store: Path):
         "from sldb.store.io import load_store_index\n"
         f"print(len(load_store_index(Path({str(store)!r})).models))\n"
     )
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(Path(sldb.__file__).parent.parent), str(project)])}
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([os.pathsep.join([str(Path(__file__).resolve().parents[4] / "components"), str(Path(__file__).resolve().parents[4] / "bases")]), str(project)])}
     import time
 
     # Held while the processes start, so they all reach the empty index together.

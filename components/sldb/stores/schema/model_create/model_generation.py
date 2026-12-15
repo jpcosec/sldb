@@ -49,7 +49,7 @@ def _require_working(module_text: str, name: str) -> None:
 def resolve_base(sp: Path, base: str | None, pythonpath: str) -> tuple[tuple[str, str], str | None, set[str]]:
     """The base's (module, class), the head of its template and the field names it brings."""
     if base is None:
-        return ("sldb", "StructuredNLDoc"), None, set()
+        return ("sldb.models.structured_doc", "StructuredNLDoc"), None, set()
     cls = load_registered_model(sp, base, pythonpath).model_type
     head = str(getattr(cls, "__template__", "")).strip() or None
     return (cls.__module__, cls.__name__), head, set(cls.model_fields.keys())

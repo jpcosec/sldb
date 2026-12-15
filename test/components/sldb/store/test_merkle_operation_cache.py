@@ -181,9 +181,8 @@ def _in_new_process(store: Path, code: str) -> str:
     script = f"from pathlib import Path\nfrom sldb.store import documents_hash\nstore = Path({str(store)!r})\n{code}"
     import os
 
-    import sldb
-
-    env = {**os.environ, "PYTHONPATH": str(Path(sldb.__file__).parent.parent)}  # the sldb under test, not an installed one
+    _root = Path(__file__).resolve().parents[4]
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(_root / "components"), str(_root / "bases")])}  # the sldb under test, not an installed one
     done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True, env=env)
     return done.stdout.strip()
 

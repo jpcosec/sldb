@@ -15,7 +15,7 @@ from sldb.views.notations import save_projection_view, sync_notation, sync_palet
 sys.path.insert(0, str(Path(__file__).parents[0]))
 from test_notation_view_and_routes import _create_sample_spec_and_nodes, write_notation  # noqa: E402
 
-SRC = Path(__file__).resolve().parents[4] / "src"
+SRC = Path(__file__).resolve().parents[4] / "components"
 
 VIEW = {"id": "entities_view", "name": "entities_view", "title": "E",
         "nodes": [{"model": "SpecNodeDoc", "where": 'kind = "entity"'}], "relations": ["association"],

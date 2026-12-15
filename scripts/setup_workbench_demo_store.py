@@ -16,10 +16,11 @@ from pathlib import Path
 
 # Asegurar sldb en sys.path
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "sldb" / "src"))
+sys.path[:0] = [str(REPO_ROOT / "components"), str(REPO_ROOT / "bases")]
 
 from pydantic import Field
-from sldb import StructuredNLDoc, api
+import sldb.api as api
+from sldb.models.structured_doc import StructuredNLDoc
 from sldb.api.segments import FieldRefResolver, build_document_segments
 from sldb.models.notation_models import (
     GlyphDoc,
@@ -36,7 +37,7 @@ def create_demo_models_file(models_path: Path):
     """Escribe los modelos en workbench_demo/models.py."""
     content = '''from __future__ import annotations
 from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 class FuenteDoc(StructuredNLDoc):
     """Documento de fuente original de solo lectura."""

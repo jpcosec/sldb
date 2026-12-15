@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).parents[2]
 # Piloto Polylith: `sldb` vive en src/, components/ y bases/; las reglas siguen
 # aplicando al paquete entero, dondequiera que viva cada archivo.
-SRC_DIRS = [ROOT / "src", ROOT / "components", ROOT / "bases"]
+SRC_DIRS = [ROOT / "components", ROOT / "bases"]
 
 def get_python_files():
     for src_dir in SRC_DIRS:

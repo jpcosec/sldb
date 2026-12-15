@@ -18,7 +18,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "components"))
+sys.path.insert(0, str(ROOT / "bases"))
 sys.path.insert(0, str(ROOT / "test" / "bases" / "sldb" / "mcp"))
 
 from sldb.cli.primcli import COMMANDS, main  # noqa: E402
@@ -140,7 +141,7 @@ def test_against_a_real_store_read_patch_and_level_refusal(prim_store: Path) -> 
 
 
 def test_black_box_subprocess(prim_store: Path) -> None:
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT / "components"), str(ROOT / "bases")])}
     done = subprocess.run(
         [sys.executable, "-m", "sldb.cli.primcli", "--store", str(prim_store), "documents_read", "--arg", "doc=Item:i2"],
         cwd=prim_store.parent, env=env, capture_output=True, text=True, timeout=120,

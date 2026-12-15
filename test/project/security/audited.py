@@ -43,7 +43,7 @@ for n, body in (("a", "See [[b]] and [[c]].\\n\\n![[b]]"), ("b", "B body."), ("c
     api.create_document(sp, "Memo", root / "memos" / f"{{n}}.md", {{"title": n, "status": "open", "body": body}}, n, str(root.parent))
 """
 SECRET = "---\nstatus: secret\n---\n\n# outside secret\n\nSECRET-BODY\n"
-SRC = Path(__file__).resolve().parents[3] / "src"
+SRC = os.pathsep.join([str(Path(__file__).resolve().parents[3] / "components"), str(Path(__file__).resolve().parents[3] / "bases")])
 
 _HOOK = r"""
 import json, os, sys

@@ -60,7 +60,7 @@ index = load_edge_index(store, include_linked=False)
 print(json.dumps({"opened": opened, "stale": index.stale}))
 """
 
-_SRC = Path(__file__).resolve().parents[4] / "src"
+_SRC = Path(__file__).resolve().parents[4] / "components"
 
 
 @pytest.fixture

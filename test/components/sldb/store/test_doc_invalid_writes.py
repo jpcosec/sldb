@@ -24,7 +24,7 @@ from sldb.store.io.index_documents import contents
 
 from invalid_memo_store import store_with_invalid  # noqa: F401 - the fixture
 
-_SRC = Path(__file__).resolve().parents[4] / "src"
+_SRC = Path(__file__).resolve().parents[4] / "components"
 _TX = "with api.transaction(sp, py) as tx:\n    api.replace_text(sp, 'c', '# c', '# c2', transaction=tx, pythonpath=py)\n"
 
 

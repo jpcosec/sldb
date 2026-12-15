@@ -12,7 +12,7 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC_DIRS = [ROOT / "src", ROOT / "components", ROOT / "bases"]
+SRC_DIRS = [ROOT / "components", ROOT / "bases"]
 # Module globals that are state, not a recomputable cache: locks held, guards
 # for a build in progress here, an open transaction, callbacks, and the registry
 # itself. Emptying them from outside would corrupt the work they guard.

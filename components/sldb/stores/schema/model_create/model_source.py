@@ -23,7 +23,7 @@ class ModelSource:
     name: str
     fields: tuple[FieldDecl, ...]
     template: str | None = None
-    base: tuple[str, str] = ("sldb", "StructuredNLDoc")
+    base: tuple[str, str] = ("sldb.models.structured_doc", "StructuredNLDoc")
     containment: dict[str, list[str]] | None = None
     references: list[str] | None = None
     compositions: dict[str, dict] | None = None
@@ -50,7 +50,7 @@ class ModelSource:
         check_field_names("containment", containment, known, name)
         check_field_names("references", references, known, name)
         check_compositions(compositions, known, template)
-        base = base or ("sldb", "StructuredNLDoc")
+        base = base or ("sldb.models.structured_doc", "StructuredNLDoc")
         return ModelSource(name, decls, template, base, containment, references, compositions, semantics, authority, family)
 
     @property

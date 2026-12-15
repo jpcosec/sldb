@@ -12,7 +12,7 @@ class CheckDoc(StructuredNLDoc):
     title: str = Field(description="Document title.")
 
 
-_PYTHONPATH = str(Path(__file__).parents[4] / "src")
+_PYTHONPATH = str(Path(__file__).parents[4] / "components")
 _MODULE_REF = f"{CheckDoc.__module__}:{CheckDoc.__name__}"
 
 

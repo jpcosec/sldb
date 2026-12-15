@@ -103,10 +103,9 @@ def test_a_rewrite_in_place_inside_one_clock_tick_is_seen_by_the_next_process(an
 
     from test_doc_anchors import ACCEPTED
 
-    import sldb
-
-    own_src = str(Path(sldb.__file__).resolve().parent.parent)  # the sldb under test, not an editable install of another checkout
-    code = ("import sys, json; sys.path[:0] = [sys.argv[2], sys.argv[4]]; from sldb.api import select_documents\n"
+    _root = Path(__file__).resolve().parents[5]
+    own_src = os.pathsep.join([str(_root / "components"), str(_root / "bases")])  # the sldb under test, not an editable install of another checkout
+    code = ("import os, sys, json; sys.path[:0] = [sys.argv[2], *sys.argv[4].split(os.pathsep)]; from sldb.api import select_documents\n"
             "print(json.dumps([r['export_id'] for r in select_documents(sys.argv[1], {'model': 'TaskDoc', 'where': sys.argv[3]})]))")
 
     def read() -> list[str]:

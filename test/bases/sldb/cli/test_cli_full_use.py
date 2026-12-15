@@ -30,7 +30,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src"
+SRC = os.pathsep.join([str(ROOT / "components"), str(ROOT / "bases")])
 TAXONOMY = ROOT / "docs" / "architecture" / "command-taxonomy.md"
 MODEL = "guide_model:SLDBGuide"
 DOC = "docs/guia.md"

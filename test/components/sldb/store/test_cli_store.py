@@ -10,7 +10,7 @@ from sldb.store.layout import (
     store_index_path,
 )
 
-_SRC = str(Path(__file__).parents[4] / "src")
+_SRC = str(Path(__file__).parents[4] / "components")
 
 
 class SimpleBook(StructuredNLDoc):

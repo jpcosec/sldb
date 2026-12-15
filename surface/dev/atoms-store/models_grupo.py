@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from sldb import StructuredNLDoc
+from sldb.models.structured_doc import StructuredNLDoc
 
 
 class GrupoDoc(StructuredNLDoc):

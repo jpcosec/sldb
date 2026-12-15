@@ -61,19 +61,19 @@ dev = [
     "polylith-cli",
 ]
 
-# Polylith (tema loose): 9 componentes en `components/sldb/` y 4 bases en
-# `bases/sldb/` (ver workspace.toml y docs/architecture/polylith-piloto.md). En
-# `src/sldb` queda solo la raíz del paquete (`__init__.py` perezoso):
-# un `__init__.py` de raíz no convive con las porciones namespace de los bricks en
-# el checkout editable sin `pkgutil.extend_path`, y ningún import de raíz cambia.
+# Polylith (tema loose): componentes en `components/sldb/` y bases en
+# `bases/sldb/`, ninguna raíz `src/sldb`: `sldb` es un paquete namespace
+# (PEP 420) formado por esas dos porciones, sin `__init__.py` de raíz ni
+# reexportes: los nombres públicos viven en `sldb.api` o en su módulo dueño.
 # El hook de hatch-polylith-bricks suma los bricks al wheel bajo `sldb/<brick>`.
-# `__main__.py` vive en la raíz de la base cli (`bases/sldb/__main__.py`, fuera de
-# todo brick): en el checkout editable lo encuentra `extend_path` y en el wheel
-# lo suma el `force-include` de abajo, para que `python -m sldb` siga funcionando.
+# `__main__.py` vive en `bases/sldb/__main__.py`: en el checkout editable lo
+# encuentra el espacio namespace y en el wheel lo suma el `force-include`.
 [tool.hatch.build]
-packages = ["src/sldb"]
+packages = []
 force-include = { "bases/sldb/__main__.py" = "sldb/__main__.py" }
-dev-mode-dirs = ["src", "components", "bases"]
+dev-mode-dirs = ["components", "bases"]
+# `packages` vacío a propósito: ningún .py va por ahí; los bricks entran al
+# wheel por el hook (`force_include`) y al editable por `dev-mode-dirs`.
 
 [tool.hatch.build.hooks.polylith-bricks]
 
@@ -99,7 +99,7 @@ dev-mode-dirs = ["src", "components", "bases"]
 [tool.pytest.ini_options]
 testpaths = ["test"]
 pythonpath = [
-    "src", "components", "bases", ".",
+    "components", "bases", ".",
     "test/components/sldb/api", "test/components/sldb/anchors", "test/components/sldb/views", "test/components/sldb/stores", "test/components/sldb/edges", "test/components/sldb/stores/documents", "test/components/sldb/stores/schema", "test/components/sldb/stores/rules", "test/components/sldb/stores/tags",
     "test/components/sldb/store",
     "test/components/sldb/notations", "test/bases/sldb/cli",

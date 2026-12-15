@@ -28,7 +28,7 @@ from fixtures.kernel_eval.corpus import build_synthetic_workspace
 from fixtures.kernel_eval.models import SpecTaskDoc, WorkItemDoc
 
 SLDB_ROOT = Path(__file__).resolve().parents[3]
-SLDB_SRC = SLDB_ROOT / "src"
+SLDB_SRC = SLDB_ROOT / "components"
 KIMUN_ROOT = Path("/home/jp/proyectos/kimun")
 KIMUN_BIN = KIMUN_ROOT / "bin" / "kimun"
 KIMUN_POD = KIMUN_ROOT / "pods" / "treesitter" / "target" / "release" / "pod-kimun-treesitter"

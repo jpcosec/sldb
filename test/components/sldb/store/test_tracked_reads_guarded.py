@@ -61,7 +61,7 @@ with open(os.environ["AUDIT_OUT"], "w") as out:
     json.dump({"opened": opened, "code": code, "message": message}, out)
 """
 
-_SRC = Path(__file__).resolve().parents[4] / "src"
+_SRC = Path(__file__).resolve().parents[4] / "components"
 _SECRET = "---\nstatus: secret\n---\n\n# outside secret\n"
 
 
