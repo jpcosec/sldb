@@ -2648,7 +2648,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-piloto-polylith-en-sldb-ports-como-componente-y-cli-como-base-medir-poly-test-diff.md
-  - desk/tasks/task-core-deja-de-importar-models-se-corta-el-ciclo-core-models-que-polylith-no-admite.md
 graph_backend: networkx
 policy: {}
 seeds:
