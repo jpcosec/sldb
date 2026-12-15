@@ -2653,6 +2653,8 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-se-borra-src-sldb-y-el-parche-pkgutil-cuando-deskops-specir-y-graph-ui-importan-structurednldoc-desd.md
+  - desk/tasks/task-sldb-api-da-el-snapshot-de-grafo-en-formato-networkx-como-payload-no-solo-como-archivo.md
+  - desk/tasks/task-el-indice-compuesto-deja-de-ser-un-json-suelto-en-sldb-cache-vive-en-el-indice-sqlite-o-se-compone-e.md
 graph_backend: networkx
 policy: {}
 seeds:
