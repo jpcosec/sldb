@@ -30,7 +30,9 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src" / "sldb"
+# Piloto Polylith: `sldb` vive en tres raíces (src/, components/, bases/); el paquete
+# de un archivo es su primer componente bajo cualquiera de las tres.
+ROOTS = [ROOT / "src" / "sldb", ROOT / "components" / "sldb", ROOT / "bases" / "sldb"]
 CONTRACT = ROOT / "contracts" / "layers.toml"
 
 #: Un import de `sldb.<paquete>`, en cualquier forma: arriba del archivo o
@@ -68,20 +70,21 @@ def scan() -> tuple[dict[str, set[str]], list[dict]]:
     """Las aristas entre paquetes, y cada import individual con su ubicación."""
     edges: dict[str, set[str]] = defaultdict(set)
     details = []
-    for path in sorted(SRC.rglob("*.py")):
-        parts = path.relative_to(SRC).parts
-        src_pkg = parts[0] if len(parts) > 1 else "<root>"
-        text = _sin_type_checking(path.read_text(encoding="utf-8", errors="ignore"))
-        for match in IMPORT.finditer(text):
-            indent, dst_pkg = match.group(1), match.group(2)
-            if dst_pkg == src_pkg:
-                continue
-            edges[src_pkg].add(dst_pkg)
-            details.append({
-                "from": src_pkg, "to": dst_pkg,
-                "at": f"{path.relative_to(ROOT)}#L{text[:match.start()].count(chr(10)) + 1}",
-                "deferred": bool(indent),
-            })
+    for base in ROOTS:
+        for path in sorted(base.rglob("*.py")):
+            parts = path.relative_to(base).parts
+            src_pkg = parts[0] if len(parts) > 1 else "<root>"
+            text = _sin_type_checking(path.read_text(encoding="utf-8", errors="ignore"))
+            for match in IMPORT.finditer(text):
+                indent, dst_pkg = match.group(1), match.group(2)
+                if dst_pkg == src_pkg:
+                    continue
+                edges[src_pkg].add(dst_pkg)
+                details.append({
+                    "from": src_pkg, "to": dst_pkg,
+                    "at": f"{path.relative_to(ROOT)}#L{text[:match.start()].count(chr(10)) + 1}",
+                    "deferred": bool(indent),
+                })
     return edges, details
 
 

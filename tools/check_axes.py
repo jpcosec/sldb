@@ -75,6 +75,33 @@ def load() -> dict:
     return tomllib.loads(CONTRACT.read_text(encoding="utf-8"))
 
 
+def _roots() -> list[Path]:
+    """Piloto Polylith: `sldb` vive en tres raíces; las rutas del contrato son lógicas
+    (`ports/git.py`) y se resuelven en cualquiera de las tres. Si `SRC` no está bajo
+    una de esas raíces (los fixtures de test lo apuntan a un árbol mínimo), es la única."""
+    if SRC.parent.name not in ("src", "components", "bases"):
+        return [SRC]
+    base = SRC.parent.parent
+    return [base / d / SRC.name for d in ("src", "components", "bases")]
+
+
+def source_files() -> list[Path]:
+    return sorted(p for root in _roots() for p in root.rglob("*.py"))
+
+
+def rel_of(path: Path) -> Path:
+    return next(path.relative_to(r) for r in _roots() if path.is_relative_to(r))
+
+
+def read_rel(rel: str) -> str:
+    return next((r / rel).read_text(encoding="utf-8", errors="ignore")
+                for r in _roots() if (r / rel).is_file())
+
+
+def find_declared(declared: str) -> Path | None:
+    return next((r / declared for r in _roots() if (r / declared).exists()), None)
+
+
 def owner_map(axes: list[dict]) -> tuple[dict[str, str], set[str]]:
     """Qué eje reclama cada archivo, y qué ejes declaran una carpeta entera.
 
@@ -87,15 +114,17 @@ def owner_map(axes: list[dict]) -> tuple[dict[str, str], set[str]]:
     wildcard: set[str] = set()
     for axis in axes:
         for declared in axis["paths"]:
-            target = SRC / declared
+            target = find_declared(declared)
+            if target is None:
+                continue
             if target.suffix == ".py":
                 if target.is_file():
-                    owner[str(target.relative_to(SRC))] = axis["id"]
+                    owner[str(rel_of(target))] = axis["id"]
                 continue
             wildcard.add(axis["id"])
             for path in target.rglob("*.py"):
                 if path.is_file():
-                    owner[str(path.relative_to(SRC))] = axis["id"]
+                    owner[str(rel_of(path))] = axis["id"]
     return owner, wildcard
 
 
@@ -108,11 +137,13 @@ def duplicate_claims(axes: list[dict]) -> dict[str, list[str]]:
     claims: dict[str, list[str]] = defaultdict(list)
     for axis in axes:
         for declared in axis["paths"]:
-            target = SRC / declared
+            target = find_declared(declared)
+            if target is None:
+                continue
             files = [target] if target.suffix == ".py" else sorted(target.rglob("*.py"))
             for path in files:
                 if path.is_file():
-                    ids = claims[str(path.relative_to(SRC))]
+                    ids = claims[str(rel_of(path))]
                     if axis["id"] not in ids:
                         ids.append(axis["id"])
     return {rel: ids for rel, ids in claims.items() if len(ids) > 1}
@@ -127,7 +158,7 @@ def coupling(owner: dict[str, str]) -> dict[tuple[str, str], int]:
     """
     edges: dict[tuple[str, str], int] = defaultdict(int)
     for rel, axis in owner.items():
-        text = (SRC / rel).read_text(encoding="utf-8", errors="ignore")
+        text = read_rel(rel)
         for match in re.finditer(r"from sldb\.([\w.]+) import", text):
             base = match.group(1).replace(".", "/")
             for candidate in (f"{base}.py", f"{base}/__init__.py"):
@@ -164,7 +195,7 @@ def import_edges(owner: dict[str, str]) -> list[tuple[str, str, str]]:
     """
     out: list[tuple[str, str, str]] = []
     for rel in sorted(owner):
-        tree = ast.parse((SRC / rel).read_text(encoding="utf-8", errors="ignore"))
+        tree = ast.parse(read_rel(rel))
         skip = _type_checking_lines(tree)
         pkg = rel.split("/")[:-1]
         for node in ast.walk(tree):
@@ -201,7 +232,7 @@ def size_offenders(rels: list[str]) -> dict[str, int]:
     """Archivos y funciones sobre el techo: clave `archivo` o `archivo::calificado`."""
     found: dict[str, int] = {}
     for rel in rels:
-        text = (SRC / rel).read_text(encoding="utf-8", errors="ignore")
+        text = read_rel(rel)
         if (n := len(text.splitlines())) > MAX_FILE_LINES:
             found[rel] = n
         stack: list[str] = []
@@ -258,7 +289,7 @@ def git_calls(rels: list[str]) -> dict[str, int]:
     """Llamadas a `subprocess` cuyo comando empieza con `git`, por archivo (con `ast`)."""
     found: dict[str, int] = {}
     for rel in rels:
-        tree = ast.parse((SRC / rel).read_text(encoding="utf-8", errors="ignore"))
+        tree = ast.parse(read_rel(rel))
         bare = {a.asname or a.name for n in ast.walk(tree)
                 if isinstance(n, ast.ImportFrom) and n.module == "subprocess" for a in n.names}
         for node in ast.walk(tree):
@@ -279,8 +310,7 @@ def ports_problems(owner: dict[str, str], debt: dict[str, dict[str, int]]) -> li
     Se mira la carpeta y no el eje: el eje `puertos` puede crecer con otras interfaces hacia
     afuera, y eso no les da permiso para correr git.
     """
-    rels = sorted(str(p.relative_to(SRC)) for p in SRC.rglob("*.py")
-                  if not str(p.relative_to(SRC)).startswith(PORTS_DIR))
+    rels = sorted(str(r) for p in source_files() if not str(r := rel_of(p)).startswith(PORTS_DIR))
     return debt_problems(git_calls(rels), debt["git"], "llamada a git fuera de los puertos")
 
 
@@ -365,8 +395,7 @@ def write_debt(axes: list[dict], owner: dict[str, str]) -> None:
         lines += ["[[import]]", f'file = "{f}"', f'module = "{m}"', ""]
     for key, n in sorted(size_offenders(sorted(owner)).items()):
         lines += ["[[size]]", f'key = "{key}"', f"lines = {n}", ""]
-    outside = sorted(str(p.relative_to(SRC)) for p in SRC.rglob("*.py")
-                     if not str(p.relative_to(SRC)).startswith(PORTS_DIR))
+    outside = sorted(str(r) for p in source_files() if not str(r := rel_of(p)).startswith(PORTS_DIR))
     for rel, n in sorted(git_calls(outside).items()):
         lines += ["[[git]]", f'file = "{rel}"', f"calls = {n}", ""]
     DEBT.write_text("\n".join(lines), encoding="utf-8")
@@ -539,7 +568,7 @@ def main() -> int:
     # Una ruta declarada y ausente: el mapa habla de algo que ya no existe.
     for axis in axes:
         for declared in axis["paths"]:
-            if not (SRC / declared).exists():
+            if find_declared(declared) is None:
                 problems.append(
                     f"el eje `{axis['id']}` declara `{declared}` y no existe")
 
@@ -550,8 +579,8 @@ def main() -> int:
 
     # Un archivo que ningún eje reclama: una capacidad nueva sin declarar, o un
     # archivo que cambió de sitio sin que el mapa lo siguiera.
-    for path in sorted(SRC.rglob("*.py")):
-        rel = path.relative_to(SRC)
+    for path in source_files():
+        rel = rel_of(path)
         if (rel.parts[0] in UNMAPPED or rel.name == "__init__.py"
                 or str(rel) in UNMAPPED_FILES):
             continue
@@ -578,7 +607,7 @@ def main() -> int:
         for rel, axis in sorted(owner.items()):
             if axis in owners:
                 continue
-            if pattern.search((SRC / rel).read_text(encoding="utf-8", errors="ignore")):
+            if pattern.search(read_rel(rel)):
                 problems.append(
                     f"{rel}: el eje `{axis}` usa `{dep}`, declarada de "
                     f"`{', '.join(sorted(owners))}`")
@@ -590,7 +619,7 @@ def main() -> int:
             continue
         inside = {r for r, a in owner.items() if a == axis["id"]}
         for rel in sorted(inside):
-            text = (SRC / rel).read_text(encoding="utf-8", errors="ignore")
+            text = read_rel(rel)
             for match in re.finditer(r"from sldb\.([\w.]+) import", text):
                 base = match.group(1).replace(".", "/")
                 hit = next((owner.get(c) for c in (f"{base}.py", f"{base}/__init__.py")

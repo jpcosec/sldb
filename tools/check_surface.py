@@ -73,7 +73,9 @@ def declared(contract: dict) -> set[str]:
     names = {s for door in contract["surface"]["door"]
              for s in door.get("examples", [])}
     names |= set(contract["surface"]["multi_consumer"])
-    for init in (ROOT / "src" / "sldb").rglob("__init__.py"):
+    inits = [p for root in ("src", "components", "bases")
+             for p in (ROOT / root / "sldb").rglob("__init__.py")]
+    for init in inits:
         text = init.read_text(encoding="utf-8", errors="ignore")
         if match := re.search(r"__all__\s*=\s*\[(.*?)\]", text, re.S):
             names |= set(re.findall(r"['\"]([A-Za-z_]\w*)['\"]", match.group(1)))
