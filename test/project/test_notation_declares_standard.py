@@ -68,6 +68,6 @@ def test_store_notation_lists_and_validates_with_its_standard(tmp_path, capsys):
 
 
 def test_list_without_standards_has_no_key(tmp_path):
-    from sldb.api.notations.notation_listing import list_notations
+    from sldb.views.notations.notation_listing import list_notations
 
     assert "standards" not in list_notations(tmp_path, None)

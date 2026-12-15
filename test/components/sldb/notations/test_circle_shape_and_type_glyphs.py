@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, resolve_view
+from sldb.views.notations import SpecSync, resolve_view
 from sldb.notations import SHAPES, load_notation
 
 NOTATION = {

@@ -44,7 +44,7 @@ def _resolve_projection(store_path: Path, pythonpath: str | None, val: Any) -> d
 
 def _call_resolver(store_path: Path, pythonpath: str | None, ref: str) -> dict[str, Any]:
     try:
-        from sldb.api.notations import evaluate_projection_view, resolve_view
+        from sldb.views.notations import evaluate_projection_view, resolve_view
 
         if ref.startswith("SpecDoc:"):
             return resolve_view(store_path, ref, pythonpath=pythonpath)

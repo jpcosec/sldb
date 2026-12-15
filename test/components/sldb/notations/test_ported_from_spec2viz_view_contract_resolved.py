@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, render_keyword, resolve_view
+from sldb.views.notations import SpecSync, render_keyword, resolve_view
 from synthetic_notations import write_notation
 
 FIXTURES = Path(__file__).parents[3] / "project" / "fixtures" / "specs"

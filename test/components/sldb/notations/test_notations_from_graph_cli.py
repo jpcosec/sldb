@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import yaml
 
-from sldb.api.notations import load_spec, validate_spec
+from sldb.views.notations import load_spec, validate_spec
 from sldb.cli import main
 from test_component_spec_graph import EDGES, NODES, PY_GRAPH, _node_link, _validated
 

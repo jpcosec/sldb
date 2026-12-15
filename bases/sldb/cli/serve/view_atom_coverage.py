@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.notations.projection_filters import is_selected
+from sldb.views.notations.projection_filters import is_selected
 from sldb.cli.serve.atom_coverage import SPEC_MODEL, SPEC_NODE_MODEL, JsonDict, coverage_of, declared_atoms, existing_refs, store_documents
 from sldb.cli.serve.spec_atom_coverage import spec_atom_refs
 

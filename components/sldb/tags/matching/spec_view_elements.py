@@ -2,7 +2,7 @@
 
 Migrado de `spec2viz.deskops` (`_spec_elements`, `collect_explicit_atoms`, `collect_explicit_refs`);
 las colecciones por tipo y la lectura de una colección (mapa o lista) se reutilizan de
-`sldb.api.notations`. Se indexa por etiqueta e id normalizados porque el template solo ve el
+`sldb.views.notations`. Se indexa por etiqueta e id normalizados porque el template solo ve el
 texto del nodo renderizado.
 """
 
@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from sldb.tags.matching.atom_keys import label_key
 from sldb.tags.matching.spec_view import SpecView
-from sldb.api.notations.spec_element import pairs
-from sldb.api.notations.spec_sync_constants import _ELEMENT_COLLECTIONS
+from sldb.views.notations.spec_element import pairs
+from sldb.views.notations.spec_sync_constants import _ELEMENT_COLLECTIONS
 
 
 def _element(eid: str, el: object) -> tuple[str, str, list[str], list[str]]:

@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from sldb.api.notations import component_spec_from_python, validate_spec, write_component_spec
+from sldb.views.notations import component_spec_from_python, validate_spec, write_component_spec
 from sldb.cli import main
 from sldb.code.runtime import available
 from sldb.models.notation.diagram_specs.component import ComponentDiagram
@@ -103,7 +103,7 @@ def test_write_component_spec_and_cli_python(tree, tmp_path, capsys):
 
 
 def test_without_code_extra_returns_the_alert_and_writes_nothing(tree, tmp_path, monkeypatch, capsys):
-    import sldb.api.notations.component_spec_python as gen
+    import sldb.views.notations.component_spec_python as gen
 
     monkeypatch.setattr(gen, "available", lambda: False)
     spec, findings = component_spec_from_python(tree)

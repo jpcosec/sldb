@@ -1,6 +1,6 @@
 """Portado de spec2viz tests/test_style_palette.py: formas builtin, paleta accesible como documento
 del store, colores e iconos en glifos y links, style.kinds del spec y una sola precedencia
-(glifo > spec > paleta), contra `sldb.notations` y `sldb.api.notations`.
+(glifo > spec > paleta), contra `sldb.notations` y `sldb.views.notations`.
 
 Las fixtures de spec2viz/tests/fixtures que usa (component.kinds.yml, component.styled.yml,
 deployment.runtime.yml) ya existian identicas en tests/fixtures/specs/.
@@ -27,7 +27,7 @@ import yaml
 
 import sldb.api as sldb_api
 import sldb.notations as notations_pkg
-from sldb.api.notations import SpecSync, load_spec, resolve_documents, resolve_view, validate_spec
+from sldb.views.notations import SpecSync, load_spec, resolve_documents, resolve_view, validate_spec
 from sldb.cli import main
 from sldb.notations import SHAPES, PaletteSpec, check_palette, contrast, load_notation, load_palette, resolve_color, resolve_style
 from synthetic_notations import write_notation

@@ -1,5 +1,5 @@
 """Portado de spec2viz tests/test_notation.py: gramatica del YAML de notacion, builtins y su
-sincronizacion al store, contra `sldb.notations` y `sldb.api.notations`.
+sincronizacion al store, contra `sldb.notations` y `sldb.views.notations`.
 
 Casos no portados (o portados en parte), con su motivo:
 - test_cli_list_and_validate, parte `notation validate`: sldb no tiene un comando
@@ -16,7 +16,7 @@ import pytest
 import yaml
 
 import sldb.api as sldb_api
-from sldb.api.notations import NotationSync
+from sldb.views.notations import NotationSync
 from sldb.cli import main
 from sldb.notations import DiagramType, NotationSpec, load_notation
 from synthetic_notations import write_all, write_notation
@@ -102,7 +102,7 @@ def test_minimal_notation_defaults():
 def test_invalid_notations_are_rejected(changes, message):
     # el mensaje de `diagram_type` en spec2viz era "not a spec2viz diagram type"; aqui solo se
     # exige "diagram type" (el nombre del paquete no es contrato). El parser de `where` lo conecta
-    # el import de sldb.api.notations de arriba.
+    # el import de sldb.views.notations de arriba.
     with pytest.raises(Exception) as excinfo:
         NotationSpec.model_validate(_with(**changes))
     assert message in str(excinfo.value)

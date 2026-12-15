@@ -26,7 +26,7 @@ def _check_palette(target: str) -> None:
 
 
 def _check_spec(target: str) -> None:
-    from sldb.api.notations.spec_models import load_spec, validate_spec
+    from sldb.views.notations.spec_models import load_spec, validate_spec
 
     validate_spec(load_spec(target))
 

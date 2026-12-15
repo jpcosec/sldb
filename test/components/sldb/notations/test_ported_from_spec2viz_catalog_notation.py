@@ -18,7 +18,7 @@ import pytest
 import yaml
 
 import sldb.api as sldb_api
-from sldb.api.notations import resolve_spec_notation
+from sldb.views.notations import resolve_spec_notation
 from sldb.cli import main
 from sldb.notations.exceptions import NotationMismatchError, UnknownNotationError
 from synthetic_notations import write_notation

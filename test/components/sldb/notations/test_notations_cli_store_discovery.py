@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 from sldb import api
-from sldb.api.notations import save_projection_view, sync_notation, sync_palette
+from sldb.views.notations import save_projection_view, sync_notation, sync_palette
 
 sys.path.insert(0, str(Path(__file__).parents[0]))
 from test_notation_view_and_routes import _create_sample_spec_and_nodes, write_notation  # noqa: E402

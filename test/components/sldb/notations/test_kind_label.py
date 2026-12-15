@@ -3,8 +3,8 @@ hasta la entrada de kind de la leyenda resuelta, sin ser una propiedad visual.""
 
 from __future__ import annotations
 
-from sldb.api.notations import spec_style_kinds
-from sldb.api.notations.legend import legend
+from sldb.views.notations import spec_style_kinds
+from sldb.views.notations.legend import legend
 from sldb.notations import resolve_style
 from sldb.notations.kind_style import KindStyle
 

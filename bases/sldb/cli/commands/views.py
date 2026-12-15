@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.views import list_views, run_view
+from sldb.views import list_views, run_view
 from sldb.cli.output_format import emit
 from sldb.core.exceptions import SLDBError
 
