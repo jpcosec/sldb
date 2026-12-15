@@ -1715,6 +1715,7 @@ paths = [
   "stores/packages/__init__.py",
   "stores/packages/discovery.py",
   "stores/packages/declaration_source.py",
+  "api/install_package.py",
   "stores/packages/install_package.py",
   "stores/packages/package_merge.py",
   "stores/packages/install_report.py",
@@ -1843,7 +1844,7 @@ why = "una forma de usar proyección y documentos"
 id = "modelos"
 axes = ["modelos"]
 needs = 11
-needed_by = 12  # medido 2026-11-30 (borrar y unificar): se borraron puentes y código sin usuarios (borrar-y-unificar.md, paso 1); antes 13.
+needed_by = 13  # medido 2026-11-30 (borrar y unificar): se borraron puentes y código sin usuarios (borrar-y-unificar.md, paso 1); antes 13.
 extractable_today = false
 why = "registro y esquema; lo usan 13 módulos"
 
@@ -1874,7 +1875,7 @@ why = "etiquetas; la usan 9 módulos"
 [[unit]]
 id = "reglas"
 axes = ["reglas"]
-needs = 15
+needs = 14
 needed_by = 7
 extractable_today = false
 why = "reglas y política sobre consulta y documentos; la máquina de estados lee la historia de git por el puerto (states-check)"
@@ -1883,7 +1884,7 @@ why = "reglas y política sobre consulta y documentos; la máquina de estados le
 id = "analisis_de_grafo"
 axes = ["analisis_de_grafo"]
 needs = 5
-needed_by = 5
+needed_by = 4
 extractable_today = false
 why = "el único que carga networkx"
 
@@ -1906,7 +1907,7 @@ why = "punta: enlaces en el texto"
 [[unit]]
 id = "notacion"
 axes = ["notacion"]
-needs = 13
+needs = 14
 needed_by = 5
 extractable_today = false
 why = "la librería más grande; contenido que va a specIR"
@@ -1946,8 +1947,8 @@ why = "lo que se hace con git por encima del puerto"
 [[unit]]
 id = "admin_del_store"
 axes = ["admin_del_store"]
-needs = 16
-needed_by = 14
+needs = 17
+needed_by = 15
 extractable_today = false
 why = "punta: compone casi todo lo demás"
 
