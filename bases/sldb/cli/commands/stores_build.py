@@ -45,10 +45,10 @@ def declare_command(args: Any) -> int:
     return 0
 
 
-def build_store(store: Path, root: Path) -> dict[str, Any]:
+def build_store(store: Path, root: Path, pythonpath: str | None = None) -> dict[str, Any]:
     """`sldb.api.build_store` with the CLI's generators; `root` is the store's project
     (kept for the callers that pass it: `stores build --check`)."""
-    return api_build_store(store, apply=True, generate=run_generators)
+    return api_build_store(store, apply=True, generate=run_generators, pythonpath=pythonpath)
 
 
 def build_command(args: Any) -> int:
@@ -67,7 +67,7 @@ def _keep_without_check() -> int:
 
 def _build_in_place(args: Any) -> int:
     store, root = declared_store(args.store)
-    report = build_store(store, root)
+    report = build_store(store, root, getattr(args, "pythonpath", None))
     ensure_merge_driver(store)
     emit(report, args.format, _summary(report))
     return 1 if report["undeclared"] or report["missing"] or report["include_conflicts"] or report.get("rule_errors") else 0

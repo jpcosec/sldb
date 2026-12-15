@@ -9,7 +9,7 @@ system: sldb
 command_path: stores build
 synopsis: Rebuild the store from .sldb/store.yaml, the tracked Markdown and the models.
 tags: []
-provenance: parser:sldb.cli.parser:build_parser#stores build; contract-sha256:b6f1d432dcd3c9d6f0212e1ad6fe098ca213b5526f8feca565bc15813b1abdef
+provenance: parser:sldb.cli.parser:build_parser#stores build; contract-sha256:b643f6386516a92115a2080e77b46e9dad171bb47b15064f2a0049c6bd083087
 ---
 
 # stores build
@@ -85,6 +85,19 @@ Not documented.
     },
     {
       "names": [
+        "--pythonpath"
+      ],
+      "required": false,
+      "default": "null",
+      "choices": null,
+      "nargs": null,
+      "value_type": null,
+      "action": "argparse._StoreAction",
+      "const": "null",
+      "help": "Project path"
+    },
+    {
+      "names": [
         "--format"
       ],
       "required": false,
@@ -107,4 +120,4 @@ Not documented.
 
 ## Usage
 
-usage: sldb stores build [-h] [--store STORE] [--check] [--format {text,json,yaml}]
+usage: sldb stores build [-h] [--store STORE] [--check] [--pythonpath PYTHONPATH] [--format {text,json,yaml}]

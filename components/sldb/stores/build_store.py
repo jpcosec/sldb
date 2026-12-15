@@ -30,7 +30,7 @@ from sldb.stores.prune_missing_includes import prune_candidates, prune_missing_d
 Generate = Callable[[Path, Path, StoreDeclaration], list[str]]
 
 
-def build_store(store: str | Path | None, *, apply: bool = True, generate: Generate | None = None) -> dict[str, Any]:
+def build_store(store: str | Path | None, *, apply: bool = True, generate: Generate | None = None, pythonpath: str | None = None) -> dict[str, Any]:
     """Apply the declaration to the store (created when absent) and report it.
 
     Args:
@@ -39,6 +39,8 @@ def build_store(store: str | Path | None, *, apply: bool = True, generate: Gener
             empty, `predicates_changed` false, and `scaffold`, `undeclared`, `missing` and
             `pruned` say what is pending.
         generate: Runs the declaration's generators, `(store, root, declaration) -> commands run`.
+        pythonpath: Directory to import the declared models from, ahead of the root each
+            model's declared `path` implies (e.g. a project module in a subfolder).
 
     Returns:
         `links`, `models`, `predicates_changed`, `tracked`, `generated`, `undeclared`,
@@ -56,13 +58,13 @@ def build_store(store: str | Path | None, *, apply: bool = True, generate: Gener
     store_path, root = declared_store(store)
     declaration = load_declaration(store_path)
     if not apply:
-        return _planned(store_path, root, declaration)
-    return _built(store_path, root, declaration, generate)
+        return _planned(store_path, root, declaration, pythonpath)
+    return _built(store_path, root, declaration, generate, pythonpath)
 
 
-def _built(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, Any]:
+def _built(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None, pythonpath: str | None = None) -> dict[str, Any]:
     with building(store_path):  # the build below is the index's build: opening the store must not start another
-        return _build_steps(store_path, root, declaration, generate)
+        return _build_steps(store_path, root, declaration, generate, pythonpath)
 
 
 def _tracked_into(report: dict[str, Any], tracked_info: dict[str, Any]) -> list[str]:
@@ -78,39 +80,39 @@ def _ensure_store(store_path: Path) -> None:
         write_empty_store(store_path, built=False)
 
 
-def _build_steps(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, Any]:
+def _build_steps(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None, pythonpath: str | None = None) -> dict[str, Any]:
     _ensure_store(store_path)
-    report = {"links": apply_links(store_path, root, declaration), "models": apply_models(store_path, root, declaration),
+    report = {"links": apply_links(store_path, root, declaration), "models": apply_models(store_path, root, declaration, pythonpath),
               "predicates_changed": apply_predicates(store_path, declaration)}
-    new_paths = _tracked_into(report, _track(store_path, root, declaration, generate))
-    update_store_indexes(store_path, str(root))
+    new_paths = _tracked_into(report, _track(store_path, root, declaration, generate, pythonpath))
+    update_store_indexes(store_path, pythonpath or str(root))
     pruned = prune_missing_documents(store_path, root, declaration)  # after the generators: a file they recreated is on disk again
     drop_disk_caches(store_path)  # legacy loose caches (composed/*.json, document rows) are gone; nothing composed is kept on disk
-    report.update(_pending(store_path, root, declaration, apply=True, pruned=pruned))
+    report.update(_pending(store_path, root, declaration, apply=True, pruned=pruned, pythonpath=pythonpath))
     report["rule_errors"] = new_rule_errors(store_path, root, new_paths)
     return report
 
 
-def _track(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, list]:
+def _track(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None, pythonpath: str | None = None) -> dict[str, list]:
     """Sources first (generators read them), then what the generators wrote."""
     with deferring_errors() as findings:
         tracked = apply_includes(store_path, root, declaration, defer_index=True)
         if generate is not None and tracked:
-            update_store_indexes(store_path, str(root))
+            update_store_indexes(store_path, pythonpath or str(root))
         generated = generate(store_path, root, declaration) if generate is not None else []
         tracked += apply_includes(store_path, root, declaration, defer_index=True)
     return {"tracked": tracked, "generated": generated, "rule_errors": findings, "_new_paths": tracked}
 
 
-def _planned(store_path: Path, root: Path, declaration: StoreDeclaration) -> dict[str, Any]:
+def _planned(store_path: Path, root: Path, declaration: StoreDeclaration, pythonpath: str | None = None) -> dict[str, Any]:
     report: dict[str, Any] = {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": []}
-    report.update(_pending(store_path, root, declaration, apply=False))
+    report.update(_pending(store_path, root, declaration, apply=False, pythonpath=pythonpath))
     report["rule_errors"] = []
     return report
 
 
-def _pending(store_path: Path, root: Path, declaration: StoreDeclaration, apply: bool, pruned: list[str] | None = None) -> dict[str, Any]:
-    missing = {"undeclared": undeclared(store_path, root, declaration) if store_exists(store_path) else [], "missing": missing_declared(root, declaration), "pruned": prune_candidates(store_path, root, declaration) if pruned is None else pruned, "links_missing": missing_links(root, declaration), "models_missing": missing_models(store_path, root, declaration)}
+def _pending(store_path: Path, root: Path, declaration: StoreDeclaration, apply: bool, pruned: list[str] | None = None, pythonpath: str | None = None) -> dict[str, Any]:
+    missing = {"undeclared": undeclared(store_path, root, declaration) if store_exists(store_path) else [], "missing": missing_declared(root, declaration), "pruned": prune_candidates(store_path, root, declaration) if pruned is None else pruned, "links_missing": missing_links(root, declaration), "models_missing": missing_models(store_path, root, declaration, pythonpath)}
     return {**missing, "scaffold": scaffold_store(store_path, apply=apply).lists(), "include_conflicts": _conflicts(store_path, root)}
 
 

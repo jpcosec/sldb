@@ -754,3 +754,60 @@ def test_selfdoc_check_on_the_kept_copy_equals_the_one_after_an_in_place_build(t
 
     assert got == expected
     assert (got[1]["changed"] != []) is stale
+
+
+def test_import_root_de_un_modulo_suelto_en_una_subcarpeta(tmp_path):
+    """`modelos:Termino` con el archivo en `wiki-spec/_construccion/modelos.py` importa desde
+    esa carpeta, no desde la raíz: sin eso `stores build` salta el modelo del proyecto."""
+    from sldb.store.model_import_root import import_root
+
+    assert import_root(tmp_path, "t259modelos:CosaDoc", "wiki-spec/_construccion/t259modelos.py") == tmp_path / "wiki-spec" / "_construccion"
+    assert import_root(tmp_path, "pkg.modelos:CosaDoc", "src/pkg/modelos.py") == tmp_path / "src"
+    assert import_root(tmp_path, "pkg.modelos:CosaDoc", "pkg/modelos.py") == tmp_path
+
+
+def test_build_carga_un_modelo_propio_pasado_por_pythonpath(tmp_path, capsys):
+    """Un modelo del proyecto en una subcarpeta (cargado con `--pythonpath`) no se pierde al
+    reconstruir el índice: `stores build` trackea todos sus documentos y `models show` lo encuentra."""
+    root = tmp_path / "project"
+    construccion = root / "wiki-spec" / "_construccion"
+    construccion.mkdir(parents=True)
+    (construccion / "t259modelos.py").write_text(
+        "from pydantic import Field\n"
+        "from sldb.models.structured_doc import StructuredNLDoc\n\n"
+        "class CosaDoc(StructuredNLDoc):\n"
+        "    __template__ = '# ⸢rev•title⸥\\n\\n## Overview\\n\\n⸢rev•body⸥'\n"
+        "    title: str = Field(description='Title')\n"
+        "    body: str = Field(description='Body')\n",
+        encoding="utf-8",
+    )
+    (root / "docs").mkdir()
+    for stem in ("uno", "dos"):
+        (root / "docs" / f"{stem}.md").write_text("# Cosa\n\n## Overview\n\nBody\n", encoding="utf-8")
+    try:
+        assert cli_main(["stores", "init", "--path", str(root)]) == 0
+        store = root / ".sldb"
+        assert cli_main(["models", "add", "t259modelos:CosaDoc", "--store", str(store), "--pythonpath", str(construccion)]) == 0
+        for stem in ("uno", "dos"):
+            assert cli_main(["docs", "track", str(root / "docs" / f"{stem}.md"), "--model", "CosaDoc", "--store", str(store), "--pythonpath", str(construccion)]) == 0
+        capsys.readouterr()
+        for derived in (store / "core", root / ".sldb_cache"):
+            shutil.rmtree(derived, ignore_errors=True)
+        invalidate_index_cache()
+        sys.modules.pop("t259modelos", None)
+        assert cli_main(["stores", "build", "--store", str(store), "--pythonpath", str(construccion), "--format", "json"]) == 0
+        report = json.loads(capsys.readouterr().out)
+        assert report["models"] == ["CosaDoc"] and report["models_missing"] == []
+        assert sorted(report["tracked"]) == ["docs/dos.md", "docs/uno.md"]
+        assert sorted(tracked_rows(store, root)) == [("CosaDoc", "docs/dos.md", "dos"), ("CosaDoc", "docs/uno.md", "uno")]
+        assert cli_main(["models", "show", "CosaDoc", "--store", str(store), "--pythonpath", str(construccion)]) == 0
+        assert "CosaDoc" in capsys.readouterr().out
+        for derived in (store / "core", root / ".sldb_cache"):
+            shutil.rmtree(derived, ignore_errors=True)
+        invalidate_index_cache()
+        sys.modules.pop("t259modelos", None)
+        api_report = api_build_store(store, pythonpath=str(construccion))
+        assert api_report["models"] == ["CosaDoc"] and api_report["models_missing"] == []
+        assert sorted(api_report["tracked"]) == ["docs/dos.md", "docs/uno.md"]
+    finally:
+        sys.modules.pop("t259modelos", None)

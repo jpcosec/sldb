@@ -21,7 +21,7 @@ from sldb.store.model_origin import linked_store
 logger = logging.getLogger(__name__)
 
 
-def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[str]:
+def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration, pythonpath: str | None = None) -> list[str]:
     """Register the declared models that are missing: local ones first, then the inherited.
 
     An inherited model whose origin store is not linked here (its declared link is
@@ -35,7 +35,7 @@ def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration) ->
     """
     registered = {m.name for m in load_store_index(store_path).models}
     missing = sorted((m for m in declaration.models if m["name"] not in registered), key=lambda m: bool(m.get("origin")))
-    return [model["name"] for model in missing if (_inherit(store_path, model) if model.get("origin") else _add_local(store_path, root, model))]
+    return [model["name"] for model in missing if (_inherit(store_path, model) if model.get("origin") else _add_local(store_path, root, model, pythonpath))]
 
 
 def _inherit(store_path: Path, model: dict[str, Any]) -> bool:
@@ -47,9 +47,9 @@ def _inherit(store_path: Path, model: dict[str, Any]) -> bool:
     return True
 
 
-def _add_local(store_path: Path, root: Path, model: dict[str, Any]) -> bool:
+def _add_local(store_path: Path, root: Path, model: dict[str, Any], pythonpath: str | None = None) -> bool:
     """Register a local model; False (and a warning) when its `model_ref` no longer imports."""
-    pythonpath = str(import_root(root, model["model_ref"], model.get("path", "")))
+    pythonpath = pythonpath or str(import_root(root, model["model_ref"], model.get("path", "")))
     try:
         add_model(store_path, model["model_ref"], pythonpath, canonical=bool(model.get("canonical")))
     except SLDBModelError as exc:
@@ -58,18 +58,18 @@ def _add_local(store_path: Path, root: Path, model: dict[str, Any]) -> bool:
     return True
 
 
-def missing_models(store_path: Path, root: Path, declaration: StoreDeclaration) -> list[dict[str, str]]:
+def missing_models(store_path: Path, root: Path, declaration: StoreDeclaration, pythonpath: str | None = None) -> list[dict[str, str]]:
     """Declared local models not registered whose `model_ref` cannot be imported, as
     `{name, model_ref}`: an alert, not an error (the `build/model-missing` skip above)."""
     registered = {m.name for m in load_store_index(store_path).models} if store_exists(store_path) else set()
     local = [m for m in declaration.models if not m.get("origin") and m["name"] not in registered]
-    return [{"name": m["name"], "model_ref": m["model_ref"]} for m in local if not _imports(root, m)]
+    return [{"name": m["name"], "model_ref": m["model_ref"]} for m in local if not _imports(root, m, pythonpath)]
 
 
-def _imports(root: Path, model: dict[str, Any]) -> bool:
+def _imports(root: Path, model: dict[str, Any], pythonpath: str | None = None) -> bool:
     """Whether a declared local model's `model_ref` still imports."""
     try:
-        resolve_model_ref(model["model_ref"], str(import_root(root, model["model_ref"], model.get("path", ""))))
+        resolve_model_ref(model["model_ref"], pythonpath or str(import_root(root, model["model_ref"], model.get("path", ""))))
     except SLDBModelError:
         return False
     return True
