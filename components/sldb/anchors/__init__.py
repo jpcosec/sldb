@@ -13,44 +13,18 @@ For a consumer that opens files only after its own guards: `anchors_covering` re
 anchors covering a document from the store index, without opening bodies; `anchor_status`
 gives one anchor's state from its payload and source text the caller already read;
 `payload_tags`, `tag_reach` and `parse_code_ref` are the tag and reference helpers;
-`parse_anchor_ref` gives the source file and node of a code or text reference."""
+`parse_anchor_ref` gives the source file and node of a code or text reference.
+"""
 
-from importlib import import_module
+from sldb.anchors.anchor_docs import write_anchor
+from sldb.anchors.anchor_ref import parse_anchor_ref
+from sldb.anchors.anchor_status import anchor_status
+from sldb.anchors.check_anchors import anchor_coverage, check_anchors
+from sldb.anchors.check_doc_anchors import check_doc_anchors
+from sldb.anchors.record_anchor import record_anchor
+from sldb.anchors.resolve_selection import record_anchor_from_selection, resolve_selection
+from sldb.anchors.anchors_covering import anchors_covering
+from sldb.anchors.resolve_pointers import anchors_resolve, payload_tags, tag_reach
+from sldb.models.code_ref import parse_code_ref
 
-# Reexportes perezosos (PEP 562): importar un submodulo de este paquete no arrastra
-# los demas, asi un proceso que entra por un brick no cierra ciclos sobre modulos a
-# medio inicializar (la fachada sldb.api si los carga, en su orden).
-
-_EXPORTS = {
-    "write_anchor": ("sldb.anchors.anchor_docs", "write_anchor"), 
-    "parse_anchor_ref": ("sldb.anchors.anchor_ref", "parse_anchor_ref"), 
-    "anchor_status": ("sldb.anchors.anchor_status", "anchor_status"), 
-    "anchor_coverage": ("sldb.anchors.check_anchors", "anchor_coverage"), 
-    "check_anchors": ("sldb.anchors.check_anchors", "check_anchors"), 
-    "check_doc_anchors": ("sldb.anchors.check_doc_anchors", "check_doc_anchors"), 
-    "record_anchor": ("sldb.anchors.record_anchor", "record_anchor"), 
-    "record_anchor_from_selection": ("sldb.anchors.resolve_selection", "record_anchor_from_selection"), 
-    "resolve_selection": ("sldb.anchors.resolve_selection", "resolve_selection"), 
-    "anchors_covering": ("sldb.anchors.anchors_covering", "anchors_covering"), 
-    "anchors_resolve": ("sldb.anchors.resolve_pointers", "anchors_resolve"), 
-    "payload_tags": ("sldb.anchors.resolve_pointers", "payload_tags"), 
-    "tag_reach": ("sldb.anchors.resolve_pointers", "tag_reach"), 
-    "parse_code_ref": ("sldb.models.code_ref", "parse_code_ref"), 
-}
-__all__ = ['anchor_coverage', 'anchor_status', 'anchors_covering', 'anchors_resolve', 'check_anchors', 'check_doc_anchors', 'parse_anchor_ref', 'parse_code_ref', 'payload_tags', 'record_anchor', 'record_anchor_from_selection', 'resolve_selection', 'tag_reach', 'write_anchor']
-
-
-def __getattr__(name: str):
-    found = _EXPORTS.get(name)
-    if found is None:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    module, attr = found
-    value = getattr(import_module(module), attr, None)
-    if value is None:
-        value = getattr(import_module(f"{module}.{attr}"), attr)
-    globals()[name] = value
-    return value
-
-
-def __dir__() -> list[str]:
-    return sorted([*globals(), *__all__])
+__all__ = ["anchor_coverage", "anchor_status", "anchors_covering", "anchors_resolve", "check_anchors", "check_doc_anchors", "parse_anchor_ref", "parse_code_ref", "payload_tags", "record_anchor", "record_anchor_from_selection", "resolve_selection", "tag_reach", "write_anchor"]

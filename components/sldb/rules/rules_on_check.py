@@ -11,7 +11,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.anchors.check_doc_anchors import check_doc_anchors
 from sldb.rules.builtin_tag_findings import store_findings
 from sldb.rules.dirty_set import read_dirty, stamps_of, wide, write_dirty
 from sldb.rules.rule_cache import prune, read_results, rule_hash, write_results
@@ -28,6 +27,10 @@ from sldb.store.io import store_lock
 def on_check_findings(store: str | Path | None, pythonpath: str | None = None) -> list[Finding]:
     """The findings `stores check` adds: the `on_check` rules', the built-in tag namespace
     family's (GD27, not cached), then `check_doc_anchors`'."""
+    # Diferido: anchors importa documents.payload_save, y entrar por documents cerraba un ciclo
+    # sobre un modulo a medio inicializar al cargar el paquete rules.
+    from sldb.anchors.check_doc_anchors import check_doc_anchors
+
     store_path = open_store(store, mode="readonly").store_path
     rules = rules_on_check(store_path) if has_rules(store_path) else []
     return rules + store_findings(store_path) + check_doc_anchors(store_path, pythonpath)

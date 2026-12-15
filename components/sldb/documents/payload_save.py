@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 from sldb.documents.doc_anchor_pinning import pin_payload
-from sldb.documents.on_write_gate import queue_rule_check
 from sldb.documents.document_reference import DocumentReference
 from sldb.documents.lossy_overwrite import refuse_lossy_overwrite
 from sldb.documents.payload_save_steps import (
@@ -18,7 +17,6 @@ from sldb.documents.payload_save_steps import (
     save_document_indexes,
     write_rendered_document,
 )
-from sldb.documents.transaction_state import active_state
 from sldb.rules.rule_writes import refuse_unknown_family
 from sldb.stores.open_store import open_store
 from sldb.stores.store_fingerprint import require_store_hash
@@ -60,6 +58,8 @@ def save_document_payload(store: str | Path | None, model_name: str, document_na
             `transaction(defer_reindex=True)` both are deferred
             to its commit whether this is set or not.
     """
+    from sldb.documents.transaction_state import active_state
+
     state = active_state(store)
     location = state.location if state is not None else open_store(store)
     if expected_store_hash is not None and state is None:
@@ -80,6 +80,8 @@ def _saved(location: Any, model_name: str, document_name: str, payload: dict[str
 
 def _on_write(store_path: Path, state: Any, m_entry: Any, doc_entry: Any, model_type: Any, payload: dict[str, Any], deferred: bool) -> list[dict[str, Any]]:
     """The `on_write` alerts now; or, in a deferred transaction, queue the write for its commit."""
+    from sldb.documents.on_write_gate import queue_rule_check
+
     node = f"{m_entry.name}:{doc_entry.name}"
     if not deferred and queue_rule_check(model_type, node, payload):
         return []

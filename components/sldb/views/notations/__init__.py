@@ -147,7 +147,15 @@ __all__ = [
 ]
 
 # `sldb.notations` es vocabulario (capa 0) y no puede importar `sldb.api`: le conectamos el parser.
-from sldb.api.where import where_matches as _where_matches
 from sldb.notations.where_check import connect_where_check as _connect_where_check
+
+
+def _where_matches(expression, _ignored):
+    # Diferido: importar la fachada aca arrastraba todos los bricks y cerraba un ciclo
+    # cuando la entrada era un modulo de otro brick (p. ej. stores.corpus).
+    from sldb.api.where import where_matches
+
+    return where_matches(expression, {})
+
 
 _connect_where_check(lambda expression: _where_matches(expression, {}))

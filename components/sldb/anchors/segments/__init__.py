@@ -1,42 +1,23 @@
 """Document segments: the boundary types for a document seen as editable spans."""
 
-from importlib import import_module
+from sldb.anchors.segments.build_document_segments import build_document_segments
+from sldb.anchors.segments.build_extraction_segments import build_extraction_segments
+from sldb.anchors.segments.composition_piece import CompositionPiece
+from sldb.anchors.segments.composition_spec import CompositionSpec
+from sldb.anchors.segments.document_segments import DocumentSegments
+from sldb.anchors.segments.extract_markdown_segments import extract_markdown_segments
+from sldb.anchors.segments.extracted_field import ExtractedField
+from sldb.anchors.segments.extraction_segments import ExtractionSegments
+from sldb.anchors.segments.field_ref_resolver import FieldRefResolver
+from sldb.anchors.segments.field_segment import FieldSegment
+from sldb.anchors.segments.literal_segment import LiteralSegment
+from sldb.anchors.segments.segment import Segment
+from sldb.anchors.segments.source_ref import SourceRef
+from sldb.anchors.segments.text_range import TextRange
 
-# Reexportes perezosos (PEP 562): importar un submodulo de este paquete no arrastra
-# los demas, asi un proceso que entra por un brick no cierra ciclos sobre modulos a
-# medio inicializar (la fachada sldb.api si los carga, en su orden).
-
-_EXPORTS = {
-    
-    "build_document_segments": ("sldb.anchors.segments.build_document_segments", "build_document_segments"), 
-    "build_extraction_segments": ("sldb.anchors.segments.build_extraction_segments", "build_extraction_segments"), 
-    "CompositionPiece": ("sldb.anchors.segments.composition_piece", "CompositionPiece"), 
-    "CompositionSpec": ("sldb.anchors.segments.composition_spec", "CompositionSpec"), 
-    "DocumentSegments": ("sldb.anchors.segments.document_segments", "DocumentSegments"), 
-    "extract_markdown_segments": ("sldb.anchors.segments.extract_markdown_segments", "extract_markdown_segments"), 
-    "ExtractedField": ("sldb.anchors.segments.extracted_field", "ExtractedField"), 
-    "ExtractionSegments": ("sldb.anchors.segments.extraction_segments", "ExtractionSegments"), 
-    "FieldRefResolver": ("sldb.anchors.segments.field_ref_resolver", "FieldRefResolver"), 
-    "FieldSegment": ("sldb.anchors.segments.field_segment", "FieldSegment"), 
-    "LiteralSegment": ("sldb.anchors.segments.literal_segment", "LiteralSegment"), 
-    "Segment": ("sldb.anchors.segments.segment", "Segment"), 
-    "SourceRef": ("sldb.anchors.segments.source_ref", "SourceRef"), 
-    "TextRange": ("sldb.anchors.segments.text_range", "TextRange"), 
-}
-__all__ = ['CompositionPiece', 'CompositionSpec', 'DocumentSegments', 'ExtractedField', 'ExtractionSegments', 'FieldRefResolver', 'FieldSegment', 'LiteralSegment', 'Segment', 'SourceRef', 'TextRange', 'build_document_segments', 'build_extraction_segments', 'extract_markdown_segments']
-
-
-def __getattr__(name: str):
-    found = _EXPORTS.get(name)
-    if found is None:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    module, attr = found
-    value = getattr(import_module(module), attr, None)
-    if value is None:
-        value = getattr(import_module(f"{module}.{attr}"), attr)
-    globals()[name] = value
-    return value
-
-
-def __dir__() -> list[str]:
-    return sorted([*globals(), *__all__])
+__all__ = [
+    "CompositionPiece", "CompositionSpec", "DocumentSegments", "ExtractedField",
+    "ExtractionSegments", "FieldRefResolver", "FieldSegment", "LiteralSegment", "Segment", "SourceRef",
+    "TextRange", "build_document_segments", "build_extraction_segments",
+    "extract_markdown_segments",
+]
