@@ -42,7 +42,7 @@ edge validation before the write, the store hash as a precondition) is listed in
 
 Asking for something that does not exist, or is called differently, is not an error: it is a
 signal. The answer says it does not exist or is not implemented and was registered as a signal,
-and carries `suggestions` (the five names `sldb.api.matching.Matcher.rank` ranks nearest, in its
+and carries `suggestions` (the five names `sldb.stores.tags.matching.Matcher.rank` ranks nearest, in its
 order). The closed catalog of classes: `unknown_tool`, `unknown_model`, `unknown_document`,
 `unknown_field`, `unknown_relation`, `unknown_view`, `unknown_argument` and `not_implemented`.
 For an unknown tool or argument nothing runs.
@@ -67,7 +67,7 @@ not persisted, with no redo.
 
 Contract: **same content, provenance aside**. Undoing is a new write, so it re-stamps the `at` and `via` fields
 of the `sldb` block and the hashes derived from them; what comes back is the content. The inverse is guarded
-by `expected_content_hash` (`sldb.api.documents.content_hash.document_content_hash`: the document
+by `expected_content_hash` (`sldb.stores.documents.content_hash.document_content_hash`: the document
 text without its `sldb` provenance block), not by `expected_source_hash`, so a document someone
 changed and put back to the content the batch left is not stale. `expected_source_hash` and the
 provenance format are unchanged for every other caller.

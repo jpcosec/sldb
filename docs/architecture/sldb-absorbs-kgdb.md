@@ -143,7 +143,7 @@ store. Now they do, and nothing was reading them.
 
 ### What was built
 
-`sldb.store.graph.analysis`, on networkx, exposed through `sldb.api.graph` and `sldb graph`:
+`sldb.store.graph.analysis`, on networkx, exposed through `sldb.edges.graph` and `sldb graph`:
 paths between two nodes, cycles, topological order and layers, connected components and isolated
 nodes, centrality (pagerank, betweenness, degree), and resemblance by shared targets.
 

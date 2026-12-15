@@ -26,7 +26,7 @@ Sixteen thousand edges, and the only questions asked were about one node at a ti
 ## What it can be asked now
 
 `sldb graph path | cycles | order | components | central | similar`, and the same through
-`sldb.api.graph`. On pron's store, immediately:
+`sldb.edges.graph`. On pron's store, immediately:
 
 - **`central`** ranks `spec-11` first, `spec-14` second. That matches what those specs are — the
   addressing model and the MCP surface — and nothing in the repo said so.

@@ -8,7 +8,7 @@ importe al paquete: la dirección es paquete → `sldb.api`. Este es el contrato
 
 ## La declaración
 
-Un `PackageDeclaration` (`sldb.api.packages.package_declaration`), como dict, como
+Un `PackageDeclaration` (`sldb.stores.packages.package_declaration`), como dict, como
 objeto o como archivo YAML/JSON:
 
 ```yaml

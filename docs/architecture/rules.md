@@ -40,7 +40,7 @@ Las invariantes de un documento son del modelo; las que dependen del store, de l
   esos términos (una comparación, un camino, un `or` o un `not` se rechazan: los filtros van en
   `where`); `severity` y `moment` son `Literal`. Construir o escribir una RuleDoc mal formada
   levanta el `ValidationError` del modelo con el campo y el motivo, y no se escribe nada.
-- **Contra el store** (`sldb.api.rules.refuse_unknown_family`): cada `X` de `subject` debe
+- **Contra el store** (`sldb.stores.rules.refuse_unknown_family`): cada `X` de `subject` debe
   ser un modelo registrado, y cada tag de un `model_tag("T")` de `where` o `condition` debe
   existir en el DAG semántico (`SLDBStoreError: Unknown semantic tag 'T' ...`, rules-language.md §1).
   Lo primero: Si no, la escritura se rechaza con el error existente de sldb para
@@ -53,7 +53,7 @@ Las invariantes de un documento son del modelo; las que dependen del store, de l
 - Las reglas son las `RuleDoc` (o documentos de un submodelo de `RuleDoc`) del **store
   local**, leídas de la proyección del índice de aristas (`graph-backend.md`, GO04): no se
   re-extrae ningún documento.
-- **Reglas del dueño de un modelo** (pedido C1 de deskops, `sldb.api.rules.linked_rules`). Un
+- **Reglas del dueño de un modelo** (pedido C1 de deskops, `sldb.stores.rules.linked_rules`). Un
   store también aplica las `RuleDoc` de cada store que enlaza directamente y del que hereda un
   modelo (`origin` de una entrada de `models`, `model_origin`), leídas del índice propio de ese
   store (no se compone la federación para esto). Se resuelven como una vista enlazada (H9): una
@@ -142,7 +142,7 @@ el tipo `docs/missing` <!-- gone --> con exit 1 (un tipo de error, no una ruta).
 
 ## 7. API
 
-`sldb.api.rules` (también en `sldb.api`):
+`sldb.stores.rules` (también en `sldb.api`):
 
 - `rules_check(store, subject=None, pythonpath=None) -> list[Finding]`
 - `rules_explain(store, rule, subject, pythonpath=None) -> dict` y `explain_exit(answer) -> int`
@@ -273,7 +273,7 @@ tipo) no parsea: `edge <origen> -[<tipo>]-> <destino>: condition does not parse:
 ### 9.7 `on_delete`
 
 Un paso de `untrack_document` (y por eso de `delete_document`), antes de tocar nada
-(`sldb.api.rules.rules_on_delete`, pedido C4 de deskops). Cada regla `on_delete` que aplica al
+(`sldb.stores.rules.rules_on_delete`, pedido C4 de deskops). Cada regla `on_delete` que aplica al
 documento se evalúa sobre él tal como lo tiene el índice, con todas sus aristas todavía en su
 lugar, así que puede preguntar quién depende de él (`count(^inherits_from: has(title)) = 0`).
 Un hallazgo `error` rechaza el destrackeo (`SLDBRuleViolationError`): no se quita nada del

@@ -44,7 +44,7 @@ model = resolve_model_ref("spec2viz.sldb_models:NotationDoc")
 # Retorna sldb.models.notation_models.NotationDoc
 ```
 
-En `sldb.api.model_registry.model_reference`, cualquier referencia que utilice el módulo `spec2viz.sldb_models` se redirige transparentemente al módulo canónico `sldb.models.notation_models`.
+En `sldb.stores.schema.model_registry.model_reference`, cualquier referencia que utilice el módulo `spec2viz.sldb_models` se redirige transparentemente al módulo canónico `sldb.models.notation_models`.
 
 ---
 
@@ -73,7 +73,7 @@ El submódulo `sldb.notations` expone:
 
 ---
 
-## 5. Resolvedor de Vistas y Vistas de Proyección (`sldb.api.notations`)
+## 5. Resolvedor de Vistas y Vistas de Proyección (`sldb.views.notations`)
 
 A partir de SV02, `sldb.api` provee los intérpretes canónicos del contrato de notación y de vistas proyectivas sin depender de librerías externas:
 

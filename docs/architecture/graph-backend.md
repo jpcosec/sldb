@@ -26,7 +26,7 @@ analyze(op, **args) -> resultado
   sin ese id, `eval` levanta `ValueError("sin proyección para <id>")`. Sin sujeto, evalúa
   el dominio entero (sección «eval» más abajo).
 - **`analyze`** responde una pregunta de grafo completo con los argumentos que las
-  operaciones ya reciben. Hoy son las diez de `sldb.api.graph.analyze`: `path`, `paths`,
+  operaciones ya reciben. Hoy son las diez de `sldb.edges.graph.analyze`: `path`, `paths`,
   `cycles`, `order`, `layers`, `components`, `islands`, `isolated`, `central` y `similar`;
   las seis de la CLI (`path`, `cycles`, `order`, `components`, `central`, `similar`) son el
   subconjunto que el contrato del nodo nombra.
