@@ -52,9 +52,53 @@ forma en que un humano pide las cosas.
 [[layers]]
 level = 3
 name = "operaciones"
-packages = ["api", "anchors", "views", "stores", "edges"]
+packages = ["stores"]
 rationale = """
-Las operaciones compuestas sobre el almacén: lo que un programa querría llamar.
+El núcleo de operaciones del store: documentos, schema, reglas y tags juntos en
+`sldb.stores` (la puerta de escritura une documents con rules y el corpus une
+stores con tags; separarlos exigiría rediseñar esos hooks). Sobre las capas de
+persistencia y núcleo; no importa `edges`, `views`, `anchors` ni la fachada:
+lo que esos dominos necesitan del núcleo bajó acá (edge_reading, state_machine,
+check_doc_anchors, where_matches) o se inyecta desde arriba (sync de notaciones
+en `install_package`).
+"""
+
+[[layers]]
+level = 4
+name = "grafo"
+packages = ["edges"]
+rationale = """
+Las operaciones de grafo sobre lo indexado: leen el índice vía `stores` y no
+vuelven al núcleo. Por encima de `operaciones`, por debajo de `vistas`.
+"""
+
+[[layers]]
+level = 5
+name = "vistas"
+packages = ["views"]
+rationale = """
+Proyecciones y notaciones: componen documentos (`stores`) y aristas (`edges`)
+sin importar la fachada. Por debajo de `anclas`, que las usa para enriquecer
+segmentos.
+"""
+
+[[layers]]
+level = 6
+name = "anclas"
+packages = ["anchors"]
+rationale = """
+Anclas a fuentes y segmentos: usa el núcleo, las aristas y las vistas
+(`segment_enrichment` evalúa proyecciones). Nada de abajo la importa salvo la
+fachada.
+"""
+
+[[layers]]
+level = 7
+name = "fachada"
+packages = ["api"]
+rationale = """
+`sldb.api`: reexporta el mismo conjunto público que la base y compone lo que
+cruza componentes (p. ej. `install_package` inyecta el sync de notaciones).
 Es la frontera pública para quien integra sin pasar por la línea de comandos.
 """
 
@@ -63,7 +107,7 @@ Es la frontera pública para quien integra sin pasar por la línea de comandos.
 # terminal, va en la capa 3.
 
 [[layers]]
-level = 4
+level = 8
 name = "transporte"
 packages = ["cli", "selfdoc", "mcp", "resident"]
 rationale = """
@@ -73,7 +117,7 @@ como derivado fue el primer error que esta puerta encontró en su propio contrat
 """
 
 [[layers]]
-level = 5
+level = 9
 name = "derivados"
 packages = ["examples", "assets", "templates"]
 rationale = """
@@ -1196,15 +1240,15 @@ paths = [
   "views/notations/spec_catalog_check.py",
   "views/notations/spec_catalog_sync.py",
   "views/notations/spec_edges.py",
-  "views/notations/spec_element.py",
+  "stores/spec_element.py",
   "views/notations/spec_elements.py",
   "views/notations/matrix_spans.py",
   "views/notations/spec_matrix.py",
   "views/notations/spec_models.py",
   "views/notations/spec_notation.py",
-  "views/notations/spec_refs.py",
+  "stores/spec_refs.py",
   "views/notations/spec_sync.py",
-  "views/notations/spec_sync_constants.py",
+  "stores/spec_sync_constants.py",
   "views/notations/spec_sync_docs.py",
   "views/notations/spec_sync_notation.py",
   "views/notations/spec_sync_report.py",
@@ -1450,7 +1494,7 @@ id = "admin_del_store"
 ring = "lib"
 libs = ["documentos", "git_encima", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "reglas", "relaciones", "semantica", "varios_stores"]
 paths = [
-  "anchors/check_doc_anchors.py",
+  "stores/check_doc_anchors.py",
   "stores/corpus/corpus_audit.py",
   "stores/builtin_relation_writes.py",
   "edges/check_edges.py",

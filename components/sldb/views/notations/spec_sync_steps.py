@@ -12,7 +12,7 @@ import yaml
 
 from sldb.views.notations.spec_edges import spec_edges
 from sldb.views.notations.spec_elements import spec_elements
-from sldb.views.notations.spec_refs import to_slash_ref
+from sldb.stores.spec_refs import to_slash_ref
 from sldb.views.notations.spec_sync_docs import upsert_nodes, upsert_spec_doc
 from sldb.views.notations.spec_sync_edges import ensure_spec_relations, upsert_edges
 from sldb.views.notations.sync_report import SyncReport

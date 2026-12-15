@@ -9,8 +9,8 @@ from typing import Any
 
 from sldb.views.notations.spec_activity import activity_edges
 from sldb.views.notations.spec_matrix import matrix_edges
-from sldb.views.notations.spec_refs import plain, relation_token
-from sldb.views.notations.spec_sync_constants import (
+from sldb.stores.spec_refs import plain, relation_token
+from sldb.stores.spec_sync_constants import (
     _DEPLOYMENT_RELATIONS,
     _EDGE_ATTRIBUTE_FIELDS,
     _EDGE_COLLECTIONS,

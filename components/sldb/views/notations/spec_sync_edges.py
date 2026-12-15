@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.views.notations.spec_refs import edge_name, node_ref, relation_doc_has_attributes
+from sldb.stores.spec_refs import edge_name, node_ref, relation_doc_has_attributes
 from sldb.views.notations.sync_report import SyncReport
 
 

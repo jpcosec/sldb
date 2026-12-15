@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.views.notations.spec_element import element
-from sldb.views.notations.spec_sync_constants import ACTIVITY_FINAL, ACTIVITY_INITIAL
+from sldb.stores.spec_element import element
+from sldb.stores.spec_sync_constants import ACTIVITY_FINAL, ACTIVITY_INITIAL
 
 
 def activity_pseudonodes(data: dict, steps: set[str]) -> list[dict]:

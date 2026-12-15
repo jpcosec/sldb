@@ -8,9 +8,9 @@ from __future__ import annotations
 from typing import Any
 
 from sldb.views.notations.spec_activity import activity_group_elements, activity_pseudonodes
-from sldb.views.notations.spec_element import element, pairs
+from sldb.stores.spec_element import element, pairs
 from sldb.views.notations.spec_matrix import matrix_elements
-from sldb.views.notations.spec_sync_constants import _ELEMENT_COLLECTIONS_SYNC
+from sldb.stores.spec_sync_constants import _ELEMENT_COLLECTIONS_SYNC
 
 
 def _initial_flags(diagram_type: str, data: dict) -> dict[str, dict[str, Any]]:
