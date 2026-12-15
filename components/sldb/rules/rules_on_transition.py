@@ -11,10 +11,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.rule_graph import rule_graph
-from sldb.api.rules.rule_graph_type import RuleGraph
-from sldb.api.rules.rule_subjects import RULE_MODEL, applies, rules_of, subject_in
-from sldb.api.rules.rules_check import rule_finding
+from sldb.rules.rule_graph import rule_graph
+from sldb.rules.rule_graph_type import RuleGraph
+from sldb.rules.rule_subjects import RULE_MODEL, applies, rules_of, subject_in
+from sldb.rules.rules_check import rule_finding
 from sldb.api.stores.open_store import open_store
 from sldb.core.finding import Finding
 from sldb.store.io import load_models_index, load_store_index
@@ -48,7 +48,7 @@ def payload_findings(graph: RuleGraph, moment: str, node: str, payload: dict[str
 def has_rules(store_path: Path) -> bool:
     """Whether the store registers RuleDoc or a model built on it, or inherits rules from the
     store that owns one of its models (`linked_rules`): without either, no rule runs."""
-    from sldb.api.rules.linked_rules import linked_rules
+    from sldb.rules.linked_rules import linked_rules
 
     root = project_root(store_path)
     indexes = (load_models_index(root / m.models_index) for m in load_store_index(store_path).models)

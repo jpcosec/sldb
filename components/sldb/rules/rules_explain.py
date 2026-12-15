@@ -12,9 +12,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.builtin_tag_rules import PREFIX, explain
-from sldb.api.rules.rule_graph import rule_graph
-from sldb.api.rules.rule_subjects import applies, resolve_rule, subject_in
+from sldb.rules.builtin_tag_rules import PREFIX, explain
+from sldb.rules.rule_graph import rule_graph
+from sldb.rules.rule_subjects import applies, resolve_rule, subject_in
 
 EXITS = {"true": 0, "false": 1}
 NOT_APPLIED_EXIT = 3

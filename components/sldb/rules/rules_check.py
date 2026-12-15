@@ -12,11 +12,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.builtin_tag_findings import family_findings
-from sldb.api.rules.fixpoint import witness
-from sldb.api.rules.rule_graph import rule_graph
-from sldb.api.rules.rule_graph_type import RuleGraph
-from sldb.api.rules.rule_subjects import applies, rules_of, subject_in
+from sldb.rules.builtin_tag_findings import family_findings
+from sldb.rules.fixpoint import witness
+from sldb.rules.rule_graph import rule_graph
+from sldb.rules.rule_graph_type import RuleGraph
+from sldb.rules.rule_subjects import applies, rules_of, subject_in
 from sldb.core.finding import Finding
 
 

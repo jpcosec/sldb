@@ -8,7 +8,7 @@ from typing import Any
 from sldb.api.documents.frontmatter_keys import refuse_undeclared_frontmatter
 from sldb.api.documents.on_write_gate import check_entering
 from sldb.api.documents.refuse_structural_noise import refuse_structural_noise
-from sldb.api.rules.rule_writes import refuse_unknown_family
+from sldb.rules.rule_writes import refuse_unknown_family
 from sldb.core.exceptions import SLDBValidationError
 from sldb.runtime.validation import (
     render_model_markdown,

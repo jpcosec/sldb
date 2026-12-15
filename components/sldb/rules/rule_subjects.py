@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.documents.document_payload import runtime_document
-from sldb.api.rules.linked_rules import linked_rules, owned_by
-from sldb.api.rules.rule_graph import reading, rule_graph
-from sldb.api.rules.rule_graph_type import RuleGraph
-from sldb.api.rules.rule_reach import qualified
+from sldb.rules.linked_rules import linked_rules, owned_by
+from sldb.rules.rule_graph import reading, rule_graph
+from sldb.rules.rule_graph_type import RuleGraph
+from sldb.rules.rule_reach import qualified
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.layout import project_root
 

@@ -9,15 +9,15 @@ from typing import Any
 
 def _has_any_rule(store_path: Path) -> bool:
     """Whether any `on_write` rule can fire: a RuleDoc, or the tag namespaces' own rules."""
-    from sldb.api.rules.builtin_tag_rules import tag_rules
-    from sldb.api.rules.rules_on_transition import has_rules
+    from sldb.rules.builtin_tag_rules import tag_rules
+    from sldb.rules.rules_on_transition import has_rules
 
     return bool(has_rules(store_path) or tag_rules(store_path))
 
 
 def new_rule_errors(store_path: Path, root: Path, new_paths: list[str]) -> list[dict[str, Any]]:
     """Run `on_write` rules once over newly tracked files after the index is whole."""
-    from sldb.api.rules.rules_on_write import check_on_write_batch
+    from sldb.rules.rules_on_write import check_on_write_batch
     from sldb.api.stores.declared_includes import tracked_rows
 
     if not new_paths or not _has_any_rule(store_path):

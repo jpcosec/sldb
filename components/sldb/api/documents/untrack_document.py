@@ -43,7 +43,7 @@ def untrack_document(store: str | Path | None, document: str, pythonpath: str | 
         SLDBRuleViolationError: When an `on_delete` rule that applies to it fails with an error
             (rules.md §9.7): nothing is untracked.
     """
-    from sldb.api.rules.rules_on_delete import check_on_delete
+    from sldb.rules.rules_on_delete import check_on_delete
 
     location = open_store(store)
     idx = load_store_index(location.store_path)

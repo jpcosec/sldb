@@ -15,8 +15,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.builtin_tag_declaration import declared_tag_data
-from sldb.api.rules.rule_graph_type import RuleGraph
+from sldb.rules.builtin_tag_declaration import declared_tag_data
+from sldb.rules.rule_graph_type import RuleGraph
 from sldb.api.stores.tag_namespace import TagNamespace
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.semantic_tags import namespaced_tags

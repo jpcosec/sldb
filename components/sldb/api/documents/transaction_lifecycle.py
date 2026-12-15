@@ -44,7 +44,7 @@ def _flush_deferred(state: TransactionState) -> None:
     if not state.pending_writes and not state.pending_models:
         return
     from sldb.api.model_registry.model_reference import resolve_model_ref
-    from sldb.api.rules.rules_on_write import check_on_write_batch
+    from sldb.rules.rules_on_write import check_on_write_batch
     from sldb.store.ops import flush_deferred_indexes
 
     check_on_write_batch(state.store_path, state.pending_writes)

@@ -106,7 +106,7 @@ from sldb.api.model_registry.add_model import add_model
 from sldb.api.search import search
 from sldb.api.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
 from sldb.api.tags import tag_check, tag_folder, tag_namespaces, tag_tree
-from sldb.api.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
+from sldb.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
 from sldb.api.where import where_matches
 from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBError, SLDBRuleViolationError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
 from sldb.models.relation_doc import RelationDoc
@@ -173,7 +173,7 @@ from sldb.links.sections import strip_frontmatter
 from sldb.api.stores.store_location import StoreLocation
 from sldb.api.stores.apply_declaration import DeclaredStore
 from sldb.api.stores.merge_driver_install import install_merge_driver
-from sldb.api.rules.rules_on_transition import has_rules
+from sldb.rules.rules_on_transition import has_rules
 from sldb.store.edge_index.federation import federated_stores
 from sldb.api.stores.store_update_report import StoreUpdateReport
 from sldb.api.stores.update_store_indexes import update_store_indexes

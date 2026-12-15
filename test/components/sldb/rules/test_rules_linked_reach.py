@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.api.rules.rule_graph import rule_graph
+from sldb.rules.rule_graph import rule_graph
 
 MODULE = "sldb_rule_reach_models"
 MODELS = '''from pydantic import Field
@@ -103,7 +103,7 @@ def test_a_subject_in_the_linked_store_is_read_from_the_composed_index(federatio
 
 
 def test_an_anchor_to_a_local_document_is_not_a_linked_one() -> None:
-    from sldb.api.rules.rule_reach import qualified
+    from sldb.rules.rule_reach import qualified
 
     assert not qualified("doc:X:x1") and not qualified("X:x1") and not qualified("x1")
     assert qualified("other:X:o1") and qualified("doc:other:X:o1@sha256:" + "0" * 64)

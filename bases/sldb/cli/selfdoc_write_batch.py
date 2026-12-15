@@ -51,7 +51,7 @@ def _check_queued_rules(store, queued) -> None:
     refusal used to be; otherwise they raise, with the batch already written and flushed."""
     if not queued:
         return
-    from sldb.api.rules.rules_on_write import check_on_write_batch
+    from sldb.rules.rules_on_write import check_on_write_batch
 
     try:
         check_on_write_batch(store, queued)

@@ -18,12 +18,12 @@ import pytest
 from pydantic import ValidationError
 
 from sldb import api
-from sldb.api.rules import explain_exit
+from sldb.rules import explain_exit
 from sldb.api.stores.declare_store import declare_store
 from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
 from sldb.cli import main
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBRuleViolationError, SLDBStoreError
-from sldb.api.rules import on_check_findings
+from sldb.rules import on_check_findings
 from sldb.api.tags import tag_evaluations
 
 MODULE = "sldb_gd27_tag_models"
