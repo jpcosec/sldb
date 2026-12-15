@@ -2653,7 +2653,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-se-borra-src-sldb-y-el-parche-pkgutil-cuando-deskops-specir-y-graph-ui-importan-structurednldoc-desd.md
-  - desk/tasks/task-las-caches-de-proceso-de-sldb-se-registran-se-pueden-vaciar-desde-sldb-api-y-tienen-limite.md
 graph_backend: networkx
 policy: {}
 seeds:
