@@ -15,7 +15,7 @@ from sldb import api
 from sldb.core.exceptions import ConflictError
 from sldb.store.layout import cache_dir
 from test_rules_evaluation import World, world  # noqa: F401 - the fixture
-from sldb.api.rules import rules_on_check
+from sldb.rules import rules_on_check
 
 
 class Boom(RuntimeError):

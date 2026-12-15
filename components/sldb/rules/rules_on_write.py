@@ -18,14 +18,14 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.builtin_tag_findings import family_findings
-from sldb.api.rules.builtin_tag_rules import tag_rules
-from sldb.api.rules.rules_on_write_payload import anchored, payload_edges
-from sldb.api.rules.dirty_set import mark_dirty
-from sldb.api.rules.write_tolerance import transaction_tolerated, without_tolerated
-from sldb.api.rules.rule_graph import rule_graph
-from sldb.api.rules.rule_subjects import rules_of
-from sldb.api.rules.rules_on_transition import has_rules, payload_findings
+from sldb.rules.builtin_tag_findings import family_findings
+from sldb.rules.builtin_tag_rules import tag_rules
+from sldb.rules.rules_on_write_payload import anchored, payload_edges
+from sldb.rules.dirty_set import mark_dirty
+from sldb.rules.write_tolerance import transaction_tolerated, without_tolerated
+from sldb.rules.rule_graph import rule_graph
+from sldb.rules.rule_subjects import rules_of
+from sldb.rules.rules_on_transition import has_rules, payload_findings
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.core.finding import split
 from sldb.core.finding_route import route

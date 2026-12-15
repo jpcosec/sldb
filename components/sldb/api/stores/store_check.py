@@ -47,7 +47,7 @@ def all_findings(diagnosis: Any, store_path: Path, project_root: Path, pythonpat
     (`judge_findings`), as `stores check` reports them; then, at their own level, the `on_check`
     rules' and the document anchors' (GO08, `on_check_findings`). A document its model rejects
     is named once, as `store/doc-invalid` (`once_per_invalid`)."""
-    from sldb.api.rules.rules_on_check import on_check_findings
+    from sldb.rules.rules_on_check import on_check_findings
     from sldb.api.stores.judge_findings import judged
     from sldb.api.stores.store_findings import diagnosis_findings, once_per_invalid
     from sldb.api.stores.store_surroundings import surroundings_findings

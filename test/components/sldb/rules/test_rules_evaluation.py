@@ -25,9 +25,9 @@ from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.api.where import where_findings
 from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
 from sldb.store.layout import cache_dir
-from sldb.api.rules import rules_on_check
+from sldb.rules import rules_on_check
 
-on_check_module = importlib.import_module("sldb.api.rules.rules_on_check")
+on_check_module = importlib.import_module("sldb.rules.rules_on_check")
 MODULE = "sldb_go08_rule_models"
 MODELS = '''from pydantic import Field
 from sldb import StructuredNLDoc

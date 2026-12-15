@@ -13,8 +13,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.rule_graph import rule_graph
-from sldb.api.rules.rules_on_transition import has_rules, payload_findings
+from sldb.rules.rule_graph import rule_graph
+from sldb.rules.rules_on_transition import has_rules, payload_findings
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.core.finding import split
 from sldb.core.finding_route import route

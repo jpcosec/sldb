@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
-from sldb.api.rules.rules_on_write import check_on_write
+from sldb.rules.rules_on_write import check_on_write
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.runtime.validation import extract_model_data
 

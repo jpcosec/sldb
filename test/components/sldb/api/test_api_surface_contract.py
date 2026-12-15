@@ -1,0 +1,95 @@
+"""Contrato de la fachada `sldb.api` al partirla en componentes por dominio.
+
+El conjunto de nombres de `__all__` es el de la base `origin/ember/int-stack`
+(ce6bd3fff): ningún consumidor cambia su import aunque los módulos internos
+pasen de `sldb.api.<dominio>.*` a `sldb.<dominio>.*`.
+"""
+
+from __future__ import annotations
+
+import sldb.api as api
+
+EXPECTED_ALL = frozenset({
+    "AmbiguousDocument", "AmbiguousSelectionError", "BatchReport",
+    "CompositionPiece", "CompositionSpec", "ConflictError", "Corpus",
+    "CorpusEntry", "DeclaredStore", "DocRefStatus", "DocumentHashes",
+    "DocumentReference", "DocumentSegments", "DraftDocumentCheck",
+    "DraftValidationReport", "EdgeCheckReport", "EdgeIndex", "EdgeNodeRecord",
+    "EdgeRejection", "EdgeRebuildReport", "EdgeRecord", "FieldDecl",
+    "FieldDescription", "FieldEntry", "FieldHit", "FieldProjection",
+    "FieldSegment", "GlyphDoc", "Hit", "IndexProjection", "InvalidDocument",
+    "LinkedStore", "LinkDoc", "LiteralSegment", "ModelCheck",
+    "ModelDeclaration", "ModelDescription", "ModelDocumentSummary",
+    "ModelDraft", "ModelFieldSummary", "ModelRegistration", "ModelSource",
+    "NotationDoc", "NothingToUndo", "PackageDeclaration", "PackageInstallReport",
+    "PackageModel", "PaletteDoc", "ProjectGraph", "ProjectGraphConfig",
+    "Referrer", "RegisteredModel", "RelationsInitReport", "RelationDoc",
+    "RelationTypeDoc", "RewriteReport", "RollbackError", "RuntimeDocuments",
+    "SLDBError", "SLDBRuleViolationError", "SLDBStoreError",
+    "SLDBStoreNotFoundError", "SLDBStoreNotPreparedError", "SLDBValidationError",
+    "ScaffoldReport", "Seed", "Segment", "Selector", "SourceRef",
+    "SpecDoc", "SpecNodeDoc", "StaticSitePage", "StaticSiteReport",
+    "StoreDeclaration", "StoreFingerprint", "StoreLocation", "StoreUpdateReport",
+    "StructuredNLDoc", "SubscriptionDoc", "TagNamespace", "TakenTransition",
+    "Transaction", "UndoReport", "UnresolvedModel", "UnresolvedReference",
+    "ViewDoc", "WherePredicateError", "add_model", "add_model_field",
+    "add_semantic_equivalence", "add_semantic_parent", "anchor_node_id",
+    "anchor_status", "anchors_covering", "anchors_resolve", "apply_batch",
+    "apply_effects", "bare", "build_document_segments", "build_store",
+    "catalog_store", "check_doc_anchors", "check_edges", "check_store",
+    "compose_document", "create_document", "create_model", "deep_delete",
+    "deep_get", "deep_set", "delete_document", "describe_field",
+    "describe_model", "describe_model_fields", "doc_exists", "doc_node_id",
+    "doc_status", "doc_version", "document_ast", "document_contract_hash",
+    "edge_node", "edge_nodes_of_type", "edges_blocked", "edges_from",
+    "edges_holding", "edges_to", "edit_model_metadata", "edit_model_template",
+    "ensure_list", "evaluate_projection_view", "events", "export_static_site",
+    "extract_document_payload", "extract_payload", "field_id", "field_node_id",
+    "file_node_id", "forward_to_resident", "frontmatter_mapping",
+    "get_store_context", "has_rules", "index_generation", "indexed_entries",
+    "indexed_model_bases", "indexed_payload", "indexed_payloads",
+    "inherit_model", "init_relations", "init_store", "install_merge_driver",
+    "install_package", "is_model_registered", "kind", "leaf_paths",
+    "link_store", "list_projection_views", "list_views", "load_edge_index",
+    "load_registered_model", "load_runtime_documents", "locate_model_source",
+    "mark_document_stale", "model_contract_changed", "model_node_id",
+    "model_semantic_tags", "models_catalog", "move_path", "open_store",
+    "parse_anchor_ref", "parse_code_ref", "parse_data_value", "payload_tags",
+    "plan_batch", "promote_model_draft", "read_store", "rebuild_edges",
+    "recent_writes", "record_anchor_from_selection", "registered_model",
+    "registered_models", "reindex_model", "relation_type_node_id",
+    "remove_model", "remove_model_field", "remove_semantic_parent",
+    "render_document_markdown", "render_model_module", "render_model_template",
+    "render_model_with_roundtrip", "render_payload", "replace_text",
+    "require_store_hash", "resolve_documents", "resolve_model_ref",
+    "resolve_selection", "resolve_view", "rewrite_references", "rules_check",
+    "rules_explain", "runtime_document", "save_document_payload",
+    "save_graph_snapshot", "save_projection_view", "scaffold_store", "search",
+    "section_node_id", "select_documents", "semantic_tag", "serialize_document",
+    "serialize_edge_node_records", "serialize_edge_records", "stale_checked_once",
+    "state_history_check", "store_changes", "store_exists", "store_fingerprint",
+    "store_links", "store_project_root", "strip_frontmatter", "sync_notation",
+    "sync_palette", "tag_check", "tag_folder", "tag_namespaces", "tag_node_id",
+    "tag_reach", "tag_tree", "take_transition", "template_anchors",
+    "track_document_file", "tracked_documents", "transaction",
+    "transition_findings", "undo_batches", "unlink_store", "unprepare_store",
+    "unresolved_references", "update_store_indexes", "validate_model_draft",
+    "MovePathReport", "federated_stores", "project_graph", "prune_missing_includes", "referrers", "refuse_unknown_family", "resolve_indexed_document", "run_view", "split_markdown_nodes", "untrack_document", "where_matches",
+})
+
+# Importados en la base y usables como `sldb.api.<nombre>` aunque fuera de `__all__`.
+EXPECTED_EXTRA_PUBLIC = frozenset({
+    "build_document_ir_json", "serialize_edge_node_record", "serialize_edge_record",
+})
+
+
+def test_api_all_is_the_base_set():
+    assert len(api.__all__) == len(set(api.__all__))
+    assert frozenset(api.__all__) == EXPECTED_ALL
+
+
+def test_api_public_names_are_the_base_set():
+    public = {name for name in dir(api) if not name.startswith("_")}
+    assert EXPECTED_ALL | EXPECTED_EXTRA_PUBLIC <= public
+    for name in EXPECTED_ALL | EXPECTED_EXTRA_PUBLIC:
+        assert hasattr(api, name), name

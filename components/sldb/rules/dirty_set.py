@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.rule_cache import DIRTY, read_json, rules_dir, write_json
+from sldb.rules.rule_cache import DIRTY, read_json, rules_dir, write_json
 from sldb.store.edge_index.node_ids import RELATION_MODEL, bare, kind
 from sldb.store.graph.backend.index_view import authored_relations
 from sldb.store.graph.language.predicate_ast import children
