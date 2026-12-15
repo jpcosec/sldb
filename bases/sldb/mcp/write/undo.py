@@ -67,7 +67,7 @@ class UndoStack:
 
     def _indexed_model(self, document: dict[str, Any]) -> str | None:
         """The model a journaled document has in the store index, or `None` when it is not there."""
-        from sldb.api.documents.document_lookup import find_doc
+        from sldb.documents.document_lookup import find_doc
         from sldb.core.exceptions import SLDBError
         from sldb.store.io import load_store_index
 

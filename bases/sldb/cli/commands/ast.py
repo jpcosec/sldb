@@ -5,7 +5,7 @@ from typing import Any
 
 import yaml
 
-from sldb.api.records import ast_for_target
+from sldb.documents.records import ast_for_target
 
 
 SCHEMA = {

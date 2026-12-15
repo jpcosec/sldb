@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.documents.on_write_gate import collect_deferred_errors, deferring_rules
-from sldb.api.documents.payload_save import save_document_payload
-from sldb.api.documents.track_document_file import track_document_file
+from sldb.documents.on_write_gate import collect_deferred_errors, deferring_rules
+from sldb.documents.payload_save import save_document_payload
+from sldb.documents.track_document_file import track_document_file
 from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.declaration_sync import declare_tracked_many, project_relative

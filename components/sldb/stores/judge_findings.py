@@ -74,7 +74,7 @@ class SubjectIndex:
 
 def _model_facts(store_path: Path, model: str, pythonpath: str | None) -> tuple[str, bool, bool]:
     """`(authority, declared, narrative)` of a registered model; defaults when it does not import."""
-    from sldb.api.documents.structural_noise import declared_headings
+    from sldb.documents.structural_noise import declared_headings
     from sldb.models.provenance import Provenance
 
     model_type = _model_type(store_path, model, pythonpath)

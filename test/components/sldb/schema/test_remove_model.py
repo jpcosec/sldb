@@ -144,7 +144,7 @@ def test_remove_with_keep_declared_leaves_store_yaml_untouched(store):
 def test_a_failed_untrack_leaves_the_store_as_it_was(store, monkeypatch):
     sp, py = store
     core = index_documents.contents(sp)
-    import sldb.api.documents.untrack_document as untrack
+    import sldb.documents.untrack_document as untrack
 
     def boom(*args, **kwargs):
         raise RuntimeError("rebuild failed")

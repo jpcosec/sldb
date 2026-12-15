@@ -45,7 +45,7 @@ def _resolver(pythonpath: str | None):
 
 
 def _with_pythonpath(pythonpath: str, model_ref: str, root: Path):
-    from sldb.api.documents.payload_save_steps import model_class
+    from sldb.documents.payload_save_steps import model_class
 
     try:
         return model_class(model_ref, pythonpath, root)

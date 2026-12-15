@@ -19,7 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.extract_payload import extract_payload
+from sldb.documents.extract_payload import extract_payload
 from sldb.edges.state_machine import StateMachine, machine_of
 from sldb.edges.transition_edges import targets
 from sldb.stores.open_store import open_store

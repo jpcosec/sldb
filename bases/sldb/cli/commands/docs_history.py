@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.documents.document_history import document_history
+from sldb.documents.document_history import document_history
 from sldb.cli.output_format import emit
 
 

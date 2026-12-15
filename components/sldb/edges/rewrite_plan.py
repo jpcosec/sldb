@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.documents.document_payload import runtime_document
+from sldb.documents.document_payload import runtime_document
 from sldb.edges.project_graph.project_graph import ProjectGraph
 from sldb.edges.reference_target import Target, matching_documents
 from sldb.edges.referrers import Hit

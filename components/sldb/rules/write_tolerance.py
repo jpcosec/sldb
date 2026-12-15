@@ -33,7 +33,7 @@ def _identity(finding: Any) -> Any:
 
 def transaction_tolerated(store_path: Path) -> Mapping[str, Iterable[Any]]:
     """The tolerated findings the transaction open over `store_path` carries, or none."""
-    from sldb.api.documents.transaction_state import active_state
+    from sldb.documents.transaction_state import active_state
 
     state = active_state(store_path)
     return state.tolerated_findings if state is not None else {}

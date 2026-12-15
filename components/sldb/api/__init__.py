@@ -42,6 +42,30 @@ from sldb.api.documents.payload_save import save_document_payload
 from sldb.api.documents.replace_text import replace_text
 from sldb.api.documents.track_document_file import track_document_file
 from sldb.api.documents.untrack_document import untrack_document
+from sldb.documents.apply_batch import apply_batch, plan_batch
+from sldb.documents.batch_edges import EdgeRejection
+from sldb.documents.undo_batches import undo_batches
+from sldb.documents.nothing_to_undo import NothingToUndo
+from sldb.documents.undo_report import UndoReport
+from sldb.documents.batch_report import BatchReport
+from sldb.documents.create_document import create_document
+from sldb.documents.delete_document import delete_document
+from sldb.documents.move_path import move_path
+from sldb.documents.move_path_report import MovePathReport
+from sldb.documents.transaction import RollbackError, Transaction, transaction
+from sldb.documents import document_ast, build_document_ir_json, leaf_paths, runtime_document, extract_document_payload, render_document_markdown, render_model_template, render_model_with_roundtrip
+from sldb.documents.runtime_documents import InvalidDocument, RuntimeDocuments, UnresolvedModel, load_runtime_documents
+from sldb.documents.select_documents import select_documents
+from sldb.documents.selector import Selector
+from sldb.documents.document_reference import DocumentReference
+from sldb.documents.document_serialization import serialize_document
+from sldb.documents.extract_payload import extract_payload
+from sldb.documents.payload_path_reading import deep_get, ensure_list
+from sldb.documents.payload_path_writing import deep_delete, deep_set
+from sldb.documents.payload_save import save_document_payload
+from sldb.documents.replace_text import replace_text
+from sldb.documents.track_document_file import track_document_file
+from sldb.documents.untrack_document import untrack_document
 from sldb.edges.check_edges import check_edges
 from sldb.edges.edge_check_report import EdgeCheckReport
 from sldb.edges.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to, load_edge_index
@@ -101,7 +125,7 @@ from sldb.schema.model_create.model_generation import render_model_module
 from sldb.schema.model_registry.models_catalog import models_catalog
 from sldb.schema.model_registry.load_registered_model import registered_model
 from sldb.stores.store_context import get_store_context
-from sldb.api.documents.data_values import parse_data_value
+from sldb.documents.data_values import parse_data_value
 from sldb.schema.model_create.model_declaration import ModelDeclaration
 from sldb.schema.model_create.model_check import ModelCheck
 from sldb.schema.model_registry.add_model import add_model
@@ -113,17 +137,17 @@ from sldb.api.where import where_matches
 from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBError, SLDBRuleViolationError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
 from sldb.models.relation_doc import RelationDoc
 from sldb.models.relation_type_doc import RelationTypeDoc
-from sldb.api.documents.render_payload import render_payload
-from sldb.api.documents.split_markdown_nodes import split_markdown_nodes
-from sldb.api.documents.document_contract_hash import document_contract_hash
-from sldb.api.documents.compose_document import compose_document
+from sldb.documents.render_payload import render_payload
+from sldb.documents.split_markdown_nodes import split_markdown_nodes
+from sldb.documents.document_contract_hash import document_contract_hash
+from sldb.documents.compose_document import compose_document
 from sldb.schema.model_registry.model_semantic_tags import model_semantic_tags
 from sldb.schema.model_registry.model_contract_changed import model_contract_changed
 from sldb.stores.store_project_root import store_project_root
 from sldb.stores.index_generation import index_generation
 from sldb.stores.forward_to_resident import forward_to_resident
 from sldb.edges.graph.save_graph_snapshot import save_graph_snapshot
-from sldb.api.documents.document_serialization import doc_version
+from sldb.documents.document_serialization import doc_version
 from sldb.schema.model_registry.describe_model import describe_model
 from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.schema.model_registry.model_description import ModelDescription

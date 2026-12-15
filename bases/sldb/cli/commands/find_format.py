@@ -2,10 +2,10 @@ from __future__ import annotations
 import json
 import yaml
 from typing import Any
-from sldb.api.records import SearchRecord, select_keys, serialize_record, serialize_records
+from sldb.documents.records import SearchRecord, select_keys, serialize_record, serialize_records
 
 class FindFormatter:
-    """Formats search results. Serialization itself lives in `sldb.api.records`."""
+    """Formats search results. Serialization itself lives in `sldb.documents.records`."""
 
     def format_output(self, records: list[SearchRecord], args: Any, findings: list[dict[str, Any]] | None = None) -> int:
         """Format and print the matching records; `findings` (from `--explain`) go alongside."""

@@ -1,11 +1,11 @@
 import json
 import yaml
 from typing import Any
-from sldb.api.documents.payload_path_reading import deep_get
+from sldb.documents.payload_path_reading import deep_get
 from sldb.stores.store_context import get_store_context
 from sldb.schema.model_registry.load_registered_model import registered_model
 from sldb.cli.commands.fields_target import parse_model_target, resolve_doc_target
-from sldb.api.records import query_field_records
+from sldb.documents.records import query_field_records
 from sldb.cli.warning_output import warn_rejected_documents
 from sldb.models.field_schema.kinds import annotation_name
 

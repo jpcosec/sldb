@@ -1,6 +1,6 @@
 """CLI adapter over `sldb.api.save_document_payload`: prints progress and exits on a failed save."""
 from typing import Any
-from sldb.api.documents.payload_save import save_document_payload
+from sldb.documents.payload_save import save_document_payload
 from sldb.core.exceptions import SLDBPayloadSaveError
 from sldb.cli.output_format import emit
 

@@ -1,5 +1,5 @@
 """Document ids of Python symbols that differ only by case (GD24: `transaction` and `Transaction`
-in `sldb.api.documents.transaction`) no longer collide; every other id stays as it was."""
+in `sldb.documents.transaction`) no longer collide; every other id stays as it was."""
 from __future__ import annotations
 
 from sldb.selfdoc.python_materialize import plan_python_documents

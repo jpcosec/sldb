@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.document_render import extract_document_payload, render_document_markdown
+from sldb.documents.document_render import extract_document_payload, render_document_markdown
 from sldb.views.static_site_cover import cover_html
 from sldb.views.static_site_document import document_html
 from sldb.views.static_site_html import search_html

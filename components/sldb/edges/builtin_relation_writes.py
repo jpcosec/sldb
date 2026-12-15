@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from sldb.api.documents.provenance_stamp import stamped_file
+from sldb.documents.provenance_stamp import stamped_file
 from sldb.edges.relations_init_report import RelationsInitReport
 from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.schema.model_registry.model_reference import resolve_model_ref

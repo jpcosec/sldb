@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 import pytest
 
 from sldb import api
-from sldb.api.documents import transaction_ops
+from sldb.documents import transaction_ops
 from sldb.cli import main as cli_main
 from sldb.cli.serve.http_server import build_handler
 from sldb.models.provenance_block import strip_block

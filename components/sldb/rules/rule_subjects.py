@@ -12,7 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.document_payload import runtime_document
+from sldb.documents.document_payload import runtime_document
 from sldb.rules.linked_rules import linked_rules, owned_by
 from sldb.rules.rule_graph import reading, rule_graph
 from sldb.rules.rule_graph_type import RuleGraph

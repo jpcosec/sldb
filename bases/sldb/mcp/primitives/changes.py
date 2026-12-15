@@ -16,7 +16,7 @@ from typing import Any
 from sldb.api.change_translation import ChangeUsageError
 from sldb.api.changes_ops import UnknownPlanError
 from sldb.api.changes_ops import apply_batch_changes, apply_changes as _apply_changes, propose_changes as _propose_changes, undo_changes as _undo_changes
-from sldb.api.documents.nothing_to_undo import NothingToUndo
+from sldb.documents.nothing_to_undo import NothingToUndo
 
 from .change_translation import translate
 from .envelope import missing, require, usage

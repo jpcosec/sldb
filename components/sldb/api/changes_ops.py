@@ -14,8 +14,8 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.change_translation import ChangeUsageError, translate
-from sldb.api.documents.apply_batch import apply_batch, plan_batch
-from sldb.api.documents.undo_batches import undo_batches
+from sldb.documents.apply_batch import apply_batch, plan_batch
+from sldb.documents.undo_batches import undo_batches
 
 __all__ = ["UnknownPlanError", "apply_batch_changes", "apply_changes", "propose_changes", "undo_changes"]
 
