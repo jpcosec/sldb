@@ -15,6 +15,7 @@ from sldb.views.notations.resolve_documents import resolve_documents
 from sldb.views.notations.ring_layout import resolved_layout
 from sldb.views.notations.view_error import ViewError
 
+from sldb.stores.documents.runtime_documents import load_runtime_documents
 
 def _view_of(view_or_ref: dict[str, Any] | str, documents: list[Any]) -> dict[str, Any]:
     """The view dict: given directly, or read from the `ViewDoc` it names."""
@@ -64,8 +65,7 @@ def evaluate_projection_view(
     `gaps` lists `{id, model}` of the documents no glyph of the notation matches; with `strict` such a
     document makes the notation block an `{error}` as before."""
     store_path = Path(store)
-    import sldb.api as api
-    documents = api.load_runtime_documents(store_path, pythonpath, include_linked=False)
+    documents = load_runtime_documents(store_path, pythonpath, include_linked=False)
     view = _view_of(view_or_ref, documents)
     entries, relations, direction = plan(view)
     selected = {node_id(d.model_name, d.name): d for d in documents if is_selected(d, entries)}
@@ -79,9 +79,8 @@ def list_projection_views(
 ) -> list[dict[str, Any]]:
     """List all `ViewDoc`s in the store as `[{ref, payload}]`."""
     store_path = Path(store)
-    import sldb.api as api
 
-    documents = api.load_runtime_documents(store_path, pythonpath, include_linked=False)
+    documents = load_runtime_documents(store_path, pythonpath, include_linked=False)
     return [
         {"ref": f"{VIEW_MODEL}:{d.name}", "payload": d.payload}
         for d in sorted(documents, key=lambda d: d.name)

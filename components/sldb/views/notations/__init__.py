@@ -146,16 +146,9 @@ __all__ = [
     "split_fragment",
 ]
 
-# `sldb.notations` es vocabulario (capa 0) y no puede importar `sldb.api`: le conectamos el parser.
+# `sldb.notations` es vocabulario (capa 0): le conectamos el parser de predicados.
 from sldb.notations.where_check import connect_where_check as _connect_where_check
+from sldb.stores.where_matches import where_matches
 
 
-def _where_matches(expression, _ignored):
-    # Diferido: importar la fachada aca arrastraba todos los bricks y cerraba un ciclo
-    # cuando la entrada era un modulo de otro brick (p. ej. stores.corpus).
-    from sldb.api.where import where_matches
-
-    return where_matches(expression, {})
-
-
-_connect_where_check(lambda expression: _where_matches(expression, {}))
+_connect_where_check(lambda expression: where_matches(expression, {}))

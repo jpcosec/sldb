@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from sldb.stores.where_matches import where_matches
 from sldb.views.notations.projection_constants import DIRECTIONS
 from sldb.views.notations.template_render import flatten
 from sldb.views.notations.view_error import ViewError
@@ -37,8 +38,6 @@ def is_selected(doc: Any, entries: list[dict[str, str]]) -> bool:
     """Whether `doc` matches some entry; no entries select everything."""
     if not entries:
         return True
-    from sldb.api.where import where_matches
-
     try:
         flat = flatten(doc.payload or {})
         return any(e["model"] == doc.model_name and where_matches(e["where"], flat) for e in entries)

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from sldb.stores.edge_reading import load_edge_index
 
 def _by_query(store_path: Path, selected: dict, relations: list[str], direction: str) -> set[tuple[str, str, str]]:
     """Edges of the given relation types found by a structured query."""
@@ -21,9 +22,8 @@ def _by_query(store_path: Path, selected: dict, relations: list[str], direction:
 
 def _by_index(store_path: Path, selected: dict) -> set[tuple[str, str, str]]:
     """All edges between selected documents, read from the edge index."""
-    import sldb.api as api
 
-    edge_index = api.load_edge_index(store_path)
+    edge_index = load_edge_index(store_path)
     return {
         (edge.source, edge.target, edge.relation)
         for doc_id in selected
