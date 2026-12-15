@@ -63,6 +63,9 @@ dev = [
     "pytest-cov>=5.0",
     "pyoxigraph>=0.5",
     "polylith-cli",
+    "cohesion",
+    "lizard",
+    "radon",
 ]
 
 # Polylith (tema loose): componentes en `components/sldb/` y bases en
