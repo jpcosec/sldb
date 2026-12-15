@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.core.exceptions import SLDBModelError, SLDBPayloadSaveError
 from sldb.models.provenance_block import index_block
 from sldb.runtime.validation import (

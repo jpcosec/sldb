@@ -43,7 +43,7 @@ def join_transaction(store: str | Path | None, pythonpath: str | None, defer_rei
 def _flush_deferred(state: TransactionState) -> None:
     if not state.pending_writes and not state.pending_models:
         return
-    from sldb.api.model_registry.model_reference import resolve_model_ref
+    from sldb.schema.model_registry.model_reference import resolve_model_ref
     from sldb.rules.rules_on_write import check_on_write_batch
     from sldb.store.ops import flush_deferred_indexes
 

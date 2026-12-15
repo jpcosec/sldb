@@ -15,7 +15,7 @@ from sldb.api.edges.reference_target import Target, matching_documents
 from sldb.api.edges.referrers import Hit
 from sldb.api.edges.rewrite_mentions import rewritten_text
 from sldb.api.edges.rewrite_values import rewritten_payload
-from sldb.api.model_registry.load_registered_model import load_registered_model
+from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.rules.builtin_tag_rules import tag_rules
 from sldb.rules.rules_on_transition import has_rules
 from sldb.rules.rules_on_write import on_write_errors

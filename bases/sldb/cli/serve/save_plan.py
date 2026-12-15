@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_registry.load_registered_model import load_registered_model
+from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.cli.serve.save_create_path import create_path, default_document_path
 from sldb.cli.serve.save_errors import bad, payload_error, pointed, track_error, tracked_error
 from sldb.core.exceptions import SLDBError

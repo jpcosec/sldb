@@ -46,7 +46,7 @@ def state_history_check(store: str | Path | None, since: str, until: str = "HEAD
 
 def _machines(store_path: Path, pythonpath: str | None) -> list[tuple[str, type, StateMachine]]:
     """`(model, class, machine)` of each model of the store that declares `__state_machine__`."""
-    from sldb.api.model_registry.load_registered_model import load_registered_model
+    from sldb.schema.model_registry.load_registered_model import load_registered_model
 
     found = []
     for name in _models(store_path):

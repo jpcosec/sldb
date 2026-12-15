@@ -84,7 +84,7 @@ def _absolute_refs(store_path: Path, root: Path, pythonpath: str | None) -> list
 
 
 def _shadowed(store_path: Path, pythonpath: str | None) -> list[Finding]:
-    from sldb.api.model_registry.model_reference import same_model_class
+    from sldb.schema.model_registry.model_reference import same_model_class
     from sldb.store.model_origin import shadowed_models
 
     found = shadowed_models(store_path, lambda a, b: same_model_class(a, b, pythonpath))

@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.doc_ref import matches_doc_ref, split_doc_ref
 from sldb.api.stores.store_links import find_link
 from sldb.core.exceptions import SLDBDocumentTargetError

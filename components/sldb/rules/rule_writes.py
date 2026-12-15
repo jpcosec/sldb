@@ -7,7 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_registry.load_registered_model import load_registered_model
+from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.models.rule_doc import RuleDoc
 from sldb.api.edges.edge_reading import load_edge_index
 from sldb.core.exceptions import SLDBStoreError

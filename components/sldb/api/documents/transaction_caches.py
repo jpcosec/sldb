@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from pathlib import Path
 
-from sldb.api.model_registry.model_files import forget_store_caches
+from sldb.schema.model_registry.model_files import forget_store_caches
 from sldb.store.edge_index.compose import invalidate_composed_edge_indexes
 from sldb.store.io import invalidate_index_cache
 from sldb.store.io.shards import invalidate_shard_cache

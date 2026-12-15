@@ -13,3 +13,6 @@ _SPEC.loader.exec_module(_MODULE)
 
 ApiStore = _MODULE.ApiStore
 api_store = _MODULE.api_store
+MODULE = _MODULE.MODULE
+MODELS_SOURCE = _MODULE.MODELS_SOURCE
+PAYLOAD = _MODULE.PAYLOAD

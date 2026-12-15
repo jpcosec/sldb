@@ -50,7 +50,7 @@ def scan_absolute_refs(store_path: Path, project_root: Path, pythonpath: str | N
     `index` is the position when the field holds a list, else None; `replacement` is the
     value to write, or None with `reason` saying why it cannot be decided.
     """
-    from sldb.api.model_registry.model_reference import resolve_model_ref
+    from sldb.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.query import load_runtime_documents
 
     root = Path(project_root).resolve()

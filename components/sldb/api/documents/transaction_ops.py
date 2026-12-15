@@ -18,7 +18,7 @@ from sldb.api.documents.track_document_file import track_document_file
 from sldb.api.documents.transaction_paths import default_document_path, document_files
 from sldb.api.documents.transaction_state import TransactionState
 from sldb.api.documents.untrack_document import untrack_document
-from sldb.api.model_registry.load_registered_model import load_registered_model
+from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.core.exceptions import ConflictError
 from sldb.store.io import load_store_index
 from sldb.store.source_guard import read_source_bytes, write_source_bytes

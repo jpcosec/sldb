@@ -2,8 +2,8 @@ from typing import Any
 from sldb.store.io import load_store_index, load_models_index, load_documents_index
 from sldb.store.query import load_runtime_documents
 from sldb.api.stores.open_store import open_store
-from sldb.api.model_registry.model_reference import resolve_model_ref
-from sldb.api.model_registry.model_class_attrs import draft_status, model_class_attrs
+from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_class_attrs import draft_status, model_class_attrs
 from .utils import _annotation_name
 from sldb.core.exceptions import SLDBModelError
 

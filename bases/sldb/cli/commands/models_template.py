@@ -4,14 +4,14 @@ import ast
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_drafts.model_source import ModelSource
-from sldb.api.model_drafts.template_drafts import write_template_draft
-from sldb.api.model_drafts.template_literals import read_template_literal, replace_template_literal, template_assign_node, template_literal
+from sldb.schema.model_drafts.model_source import ModelSource
+from sldb.schema.model_drafts.template_drafts import write_template_draft
+from sldb.schema.model_drafts.template_literals import read_template_literal, replace_template_literal, template_assign_node, template_literal
 from sldb.cli.output_format import emit
 from sldb.cli.utils import read_text
 from sldb.core.exceptions import SLDBModelDraftError
 from sldb.cli.commands.models_utils import registered_model_source
-from sldb.api.model_drafts.source_location import draft_path as get_draft_path
+from sldb.schema.model_drafts.source_location import draft_path as get_draft_path
 
 class ModelsTemplateCLI:
     """`sldb models template show|edit`: thin CLI adapters over `sldb.api` template drafts."""
