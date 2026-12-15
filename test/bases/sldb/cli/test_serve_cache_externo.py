@@ -23,7 +23,7 @@ def _external(store: Path, code: str) -> None:
         **os.environ,
         "PYTHONPATH": str(WORKTREE),
         "SLDB_TASK_STORE": str(store),
-        "SLDB_TASK_PYTHONPATH": str(WORKTREE),
+        "SLDB_TASK_PYTHONPATH": str(WORKTREE / "test" / "components" / "sldb" / "store"),
     }
     result = subprocess.run(
         [sys.executable, "-c", code],

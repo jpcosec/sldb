@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = ROOT / "tests" / "fixtures" / "governability"
+FIXTURES = ROOT / "test" / "project" / "fixtures" / "governability"
 _spec = importlib.util.spec_from_file_location("governability", ROOT / "tools" / "governability.py")
 gov = importlib.util.module_from_spec(_spec)
 sys.modules["governability"] = gov  # @dataclass busca su módulo en sys.modules
