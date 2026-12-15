@@ -15,7 +15,7 @@ from sldb import (
 )
 from sldb.core.exceptions import SLDBASTError
 from sldb.cli import main as cli_main
-from sldb.examples.reference_bundle.guide_model import SLDBGuide
+from sldb.cli.examples.reference_bundle.guide_model import SLDBGuide
 from sldb.runtime.validation import (
     extract_model_data,
     render_model_markdown,
@@ -438,7 +438,7 @@ def test_cli_init_force_overwrites(tmp_path):
 
 
 def test_example_bundle_roundtrips():
-    bundle = files("sldb.examples.reference_bundle")
+    bundle = files("sldb.cli.examples.reference_bundle")
     input_markdown = bundle.joinpath("guide.input.md").read_text(encoding="utf-8")
     input_data = yaml.safe_load(
         bundle.joinpath("guide.data.yaml").read_text(encoding="utf-8")
@@ -514,7 +514,7 @@ def test_table_marker_infers_columns_and_preserves_empty_cells():
 
 
 def test_example_bundle_self_idempotency():
-    bundle = files("sldb.examples.reference_bundle")
+    bundle = files("sldb.cli.examples.reference_bundle")
     input_markdown = bundle.joinpath("guide.input.md").read_text(encoding="utf-8")
 
     first_payload = extract_model_data(SLDBGuide, input_markdown)

@@ -7,10 +7,13 @@ extractor and pydantic.
 
 from importlib import import_module
 
-# Piloto Polylith (tema loose): `sldb` vive en tres raíces —`src/`, `components/` y
-# `bases/`— y este paquete regular solo ve la primera. `extend_path` suma las porciones
-# `sldb/` que haya en el resto del `sys.path`, para que `sldb.ports` y `sldb.cli` se
-# importen igual en el checkout y en el wheel instalado (una sola raíz ahí: no suma nada).
+# Migración Polylith completa salvo esta raíz: los 13 bricks viven en `components/`
+# y `bases/` como porciones namespace de `sldb`, y este paquete regular es la única
+# porción con `__init__.py`. Un `__init__.py` en cualquier porción tapa las demás
+# (PEP 420), así que sin `extend_path` los bricks no se importarían en el checkout
+# editable; en el wheel hay una sola raíz y no suma nada. Quitar este parche exige
+# renunciar a los reexportes perezosos de la raíz (`from sldb import StructuredNLDoc`)
+# o a `python -m sldb`: ver docs/architecture/polylith-piloto.md.
 __path__ = __import__("pkgutil").extend_path(__path__, __name__)
 
 _EXPORTS = {
