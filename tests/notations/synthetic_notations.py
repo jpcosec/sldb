@@ -110,6 +110,16 @@ PRESETS: dict[str, dict] = {
             {"id": "connection", "relation": "*", "label": "{data.label} {data.protocol}"},
         ],
     },
+    "demo-rings": {
+        "name": "demo-rings", "title": "Demo rings", "diagram_type": "rings", "level": "both",
+        "layout": {"kind": "graph", "style": "rings", "ring_field": "capa", "ring_order": [["0a", "0b"], 1, 2]},
+        "glyphs": [
+            {"id": "node", "model": "SpecNodeDoc", "shape": "circle", "label": "{title}"},
+        ],
+        "links": [
+            {"id": "relation", "relation": "*", "label": "{relation_type} {notes}"},
+        ],
+    },
     "demo-reflection": {
         "name": "demo-reflection", "title": "Demo reflection", "diagram_type": "reflection",
         "layout": {"kind": "graph", "direction": "LR"},

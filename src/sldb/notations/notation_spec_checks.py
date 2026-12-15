@@ -17,6 +17,26 @@ def _check_standard_shape(who: Any, std: Any) -> None:
         raise ValueError(f"notation {who!r}: standard.version must be a non-empty string when present")
 
 
+def _ring_values(entry: Any) -> list[Any]:
+    """Los valores de una entrada de `ring_order`: uno, o varios si es una lista (sectores)."""
+    values = entry if isinstance(entry, list) else [entry]
+    if not values or any(not isinstance(x, (str, int, float, bool)) for x in values):
+        raise ValueError("layout.ring_order entries must be scalars or non-empty lists of scalars")
+    return values
+
+
+def _check_ring_order(v: dict) -> None:
+    """`ring_order` no vacio, sin valores repetidos entre anillos ni dentro de un sector."""
+    if "ring_order" not in v:
+        return
+    order = v["ring_order"]
+    if not isinstance(order, list) or not order:
+        raise ValueError("layout.ring_order must be a non-empty list")
+    seen = [x for entry in order for x in _ring_values(entry)]
+    if len({str(x) for x in seen}) != len(seen):
+        raise ValueError("layout.ring_order repeats a value")
+
+
 def _check_layout(kind: str, v: dict) -> None:
     """Raise unless the layout's kind, direction and style are recognised."""
     if kind not in LAYOUT_KINDS:
@@ -31,15 +51,10 @@ def _check_layout(kind: str, v: dict) -> None:
 
 
 def _check_rings(v: dict) -> None:
-    """`style: rings` obliga `ring_field` no vacio y, si viene, `ring_order` lista de strings sin repetir."""
+    """`style: rings`: `ring_order` valido (valores o sectores, sin repetir) y `ring_field` no vacio."""
+    _check_ring_order(v)
     if not isinstance(v.get("ring_field"), str) or not v["ring_field"].strip():
         raise ValueError("layout.ring_field is required (non-empty string) when layout.style is rings")
-    if "ring_order" in v and not _is_unique_str_list(v["ring_order"]):
-        raise ValueError("layout.ring_order must be a list of strings without repeats when present with style rings")
-
-
-def _is_unique_str_list(value: Any) -> bool:
-    return isinstance(value, list) and all(isinstance(item, str) for item in value) and len(set(value)) == len(value)
 
 
 def _layout_by(kind: str, by: Any) -> str:

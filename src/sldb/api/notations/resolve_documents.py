@@ -10,6 +10,7 @@ from sldb.api.notations.projection_constants import DOCUMENT_PREFIX
 from sldb.api.notations.legend import legend
 from sldb.api.notations.node_view import node_view, pick_glyph
 from sldb.api.notations.notation_context import notation_context
+from sldb.api.notations.ring_layout import apply_rings, resolved_layout
 from sldb.api.notations.store_docs import load_docs
 from sldb.api.notations.view_links import REFERENCES_RELATION, collect_links
 from sldb.notations.notation import ANY_RELATION
@@ -46,7 +47,9 @@ def _reference_triples(edges, in_view: set[str]) -> list[tuple[str, str, str]]:
 def _nodes(docs: dict, node_refs: list[str], np_: dict, glyphs: list, spec_style: dict | None, palette: dict | None) -> list:
     """The resolved node of each document in the view."""
     markers = list(np_.get("markers") or [])
-    return [node_view(r, docs[r]["payload"], glyphs, markers, docs[r]["model"], spec_style, palette) for r in node_refs]
+    nodes = [node_view(r, docs[r]["payload"], glyphs, markers, docs[r]["model"], spec_style, palette, list(np_.get("encodings") or [])) for r in node_refs]
+    apply_rings(nodes, [docs[r]["payload"] for r in node_refs], np_.get("layout") or {})
+    return nodes
 
 
 def _split_gaps(docs: dict, node_refs: list[str], glyphs: list) -> tuple[list[str], list[dict[str, str]]]:
@@ -67,7 +70,7 @@ def _header(ref: str, np_: dict[str, Any]) -> dict[str, Any]:
         "notation": ref,
         "palette": np_.get("palette") or "",
         "level": np_.get("level", "types"),
-        "layout": dict(np_.get("layout") or {"kind": "graph"}),
+        "layout": resolved_layout(np_.get("layout") or {"kind": "graph"}),
     }
 
 
@@ -80,7 +83,7 @@ def _result(ref: str, np_: dict, nodes: list, links_out: list, skipped: list, gl
         "fragments": fragments_of(links_out),
         "skipped": skipped,
         "gaps": gaps,
-        "legend": legend(glyphs, links, nodes, palette),
+        "legend": legend(glyphs, links, nodes, palette, np_.get("encodings")),
     }
 
 

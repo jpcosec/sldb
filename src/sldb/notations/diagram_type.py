@@ -14,3 +14,4 @@ class DiagramType(str, Enum):
     deployment = "deployment"
     component_view_matrix = "component_view_matrix"
     reflection = "reflection"
+    rings = "rings"

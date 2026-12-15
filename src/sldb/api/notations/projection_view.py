@@ -12,6 +12,7 @@ from sldb.api.notations.projection_save import save_projection_view
 from sldb.api.notations.projection_spec import projection_spec
 from sldb.api.notations.projection_style import style_with_notation, view_layout
 from sldb.api.notations.resolve_documents import resolve_documents
+from sldb.api.notations.ring_layout import resolved_layout
 from sldb.api.notations.view_error import ViewError
 
 
@@ -35,7 +36,7 @@ def _result(view: dict[str, Any], selected: dict[str, Any], seen: set, documents
             for key, d in sorted(selected.items())
         ],
         "edges": [{"source": s, "target": t, "relation_type": r} for s, t, r in sorted(seen)],
-        "layout": view_layout(view, documents),
+        "layout": resolved_layout(view_layout(view, documents)),
         "spec": projection_spec(view, selected, sorted(seen), relations),
     }
 

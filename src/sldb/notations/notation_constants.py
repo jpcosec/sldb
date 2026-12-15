@@ -14,6 +14,8 @@ TERMINALS = (
     "hollow-diamond", "filled-diamond", "filled-circle", "hollow-circle", "bar", "crowfoot",
 )
 LEVELS = ("types", "instances", "both")
+STROKE_STYLES = ("solid", "dashed", "open")
+ENCODING_PROPERTIES = ("shape", "fill", "stroke", "stroke_style")
 
 # formas primitivas que una superficie sabe dibujar, entre ellas cylinder (bases de datos
 # y almacenamiento), queue (cola: cilindro horizontal), cloud (servicio externo), package
@@ -37,6 +39,7 @@ KNOWN_RELATIONS: dict[str, frozenset[str] | None] = {
     "component": None,
     "deployment": None,
     "reflection": None,
+    "rings": None,
 }
 
 _NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")

@@ -23,6 +23,7 @@ level: ⸢rev•level⸥
 projection: ⸢rev•projection⸥
 layout: ⸢rev•layout⸥
 markers: ⸢rev•markers⸥
+encodings: ⸢rev•encodings⸥
 glyphs: ⸢rev,list•glyphs⸥
 links: ⸢rev,list•links⸥
 palette: ⸢optrev•palette⸥
@@ -46,6 +47,10 @@ standard: ⸢optrev•standard⸥
     markers: list[dict] = Field(
         default_factory=list,
         description="Marcas que apuntan a un elemento sin ser su glifo (el pseudoestado inicial): `id`, `shape`, `model`, `where`.",
+    )
+    encodings: list[dict] = Field(
+        default_factory=list,
+        description="Ejes campo->propiedad visual: `{field, property: shape|fill|stroke|stroke_style, map: {valor: token}}`; se aplican sobre el glifo base (glifo explicito > encoding > paleta).",
     )
     glyphs: list[str] = Field(default_factory=list, description="Ids `GlyphDoc:<notation>.<glyph>` en orden de prioridad: el primero que casa gana.")
     links: list[str] = Field(default_factory=list, description="Ids `LinkDoc:<notation>.<link>`.")

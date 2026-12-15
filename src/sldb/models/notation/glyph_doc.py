@@ -30,6 +30,7 @@ form: ⸢rev•form⸥
 kind: ⸢optrev•kind⸥
 fill: ⸢optrev•fill⸥
 stroke: ⸢optrev•stroke⸥
+stroke_style: ⸢rev•stroke_style⸥
 icon: ⸢optrev•icon⸥
 ---
 
@@ -55,5 +56,6 @@ icon: ⸢optrev•icon⸥
     kind: str | None = Field(default=None, description="Kind de la paleta cuya forma de referencia, icono y colores toma el glifo.")
     fill: str | dict | None = Field(default=None, description="Relleno: token de la paleta, `#rrggbb` (el mismo en los dos temas) o `{light, dark}`.")
     stroke: str | dict | None = Field(default=None, description="Trazo: token de la paleta, `#rrggbb` o `{light, dark}`.")
+    stroke_style: str = Field(default="solid", description="Estilo del trazo: `solid` (defecto), `dashed` u `open`.")
     icon: str | None = Field(default=None, description="Icono del set declarado por la paleta (Lucide, kebab-case).")
     description: str = Field(default="", description="Texto libre.")

@@ -34,6 +34,7 @@ def _glyph_entry(g: dict, palette: dict | None) -> dict[str, Any]:
         "glyph": g["ref"],
         "title": g["payload"].get("title", ""),
         "shape": g["payload"].get("shape", ""),
+        "stroke_style": g["payload"].get("stroke_style") or "solid",
         "function": g["payload"].get("function", ""),
         "style": resolve_style(g["payload"], "", None, palette),
     }
@@ -51,10 +52,13 @@ def _link_entry(l: dict, palette: dict | None) -> dict[str, Any]:
     }
 
 
-def legend(glyphs: list[dict], links: list[dict], nodes: list[dict], palette: dict | None) -> dict[str, Any]:
-    """The resolved legend of the notation: glyphs, links, and kinds styled by spec or palette."""
-    return {
+def legend(glyphs: list[dict], links: list[dict], nodes: list[dict], palette: dict | None, encodings: list[dict] | None = None) -> dict[str, Any]:
+    """The resolved legend: glyphs, links, kinds, and declared encodings when there are any."""
+    out: dict[str, Any] = {
         "glyphs": [_glyph_entry(g, palette) for g in glyphs],
         "links": [_link_entry(l, palette) for l in links],
         "kinds": [{"kind": k, **v} for k, v in _kinds(nodes, palette).items()],
     }
+    if encodings:
+        out["encodings"] = [dict(e) for e in encodings]
+    return out

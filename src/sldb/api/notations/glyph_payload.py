@@ -36,5 +36,6 @@ def glyph_payload(notation: Any, glyph: Any) -> dict[str, Any]:
         "kind": glyph.kind or None,
         "fill": glyph.fill or None,
         "stroke": glyph.stroke or None,
+        "stroke_style": getattr(glyph, "stroke_style", "solid") or "solid",
         "icon": glyph.icon or None,
     }

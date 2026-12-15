@@ -47,7 +47,7 @@ def notation_payload(notation: Any, palette: Any) -> dict[str, Any]:
     return {
         **_notation_head(notation),
         "layout": dict(notation.layout),
-        "markers": [m.model_dump() for m in notation.markers],
+        "markers": [m.model_dump() for m in notation.markers], "encodings": [e.model_dump() for e in getattr(notation, "encodings", [])],
         "glyphs": [glyph_ref(notation.name, g.id) for g in notation.glyphs],
         "links": [link_ref(notation.name, l.id) for l in notation.links],
         "palette": palette_ref(palette.name) if palette is not None else None,

@@ -1,4 +1,4 @@
-"""Layout `rings`: `ring_field` obligatorio y `ring_order` lista de strings sin repetir."""
+"""Layout `rings`: `ring_field` obligatorio y `ring_order` lista de valores o sectores sin repetir."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def test_rings_without_ring_field_is_rejected(layout):
         _spec(layout)
 
 
-@pytest.mark.parametrize("order", ["open,closed", ["open", "open"], ["open", 3], None])
+@pytest.mark.parametrize("order", ["open,closed", ["open", "open"], ["open", {"x": 1}], [], None])
 def test_rings_with_invalid_ring_order_is_rejected(order):
-    with pytest.raises(ValueError, match="layout.ring_order must be a list of strings without repeats"):
+    with pytest.raises(ValueError, match="layout.ring_order"):
         _spec({"kind": "graph", "style": "rings", "ring_field": "status", "ring_order": order})

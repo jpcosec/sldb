@@ -31,6 +31,14 @@ def _check_glyph(glyph: GlyphSpec, palette) -> None:
         raise UnknownIconError(f"{where}: icon {glyph.icon!r} is not in the {palette.icon_set.name} icon set of palette {palette.name}")
 
 
+def _check_encodings(notation: NotationSpec, palette) -> None:
+    """Los tokens de color de cada encoding se resuelven contra la paleta, como los del glifo."""
+    for enc in notation.encodings:
+        if enc.property in ("fill", "stroke"):
+            for token in enc.map.values():
+                palette.color(token, f"encoding {enc.field!r}->{enc.property}")
+
+
 def check_notation_style(notation: NotationSpec, base: Path | None = None) -> None:
     """Formas, kinds, colores e iconos de una notacion, con errores tipados:
     `UnknownShapeError`, `UnknownKindError`, `InvalidColorError`, `UnknownIconError`."""
@@ -38,6 +46,7 @@ def check_notation_style(notation: NotationSpec, base: Path | None = None) -> No
     palette = notation_palette(notation, base)
     if palette is None:
         return
+    _check_encodings(notation, palette)
     for glyph in notation.glyphs:
         _check_glyph(glyph, palette)
     for link in notation.links:

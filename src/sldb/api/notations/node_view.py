@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from sldb.api.notations.encoding_view import applied_encodings
 from sldb.api.notations.node_member_defaults import with_member_defaults
 from sldb.api.notations.template_render import lookup, matches, render_keyword, render_template
 from sldb.api.notations.view_error import ViewError
@@ -57,13 +58,13 @@ def _identity(ref: str, payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _glyph_fields(glyph: dict, payload: dict[str, Any]) -> dict[str, Any]:
+def _glyph_fields(glyph: dict, payload: dict[str, Any], applied: dict[str, Any] | None = None, stroke_style: str = "solid") -> dict[str, Any]:
     """The fields the matching glyph contributes; `label: ""` means no label, only absence falls back to {title}."""
     gp = glyph["payload"]
     label = "{title}" if gp.get("label") is None else gp["label"]
     return {
-        "glyph": glyph["ref"],
-        "shape": gp.get("shape", ""),
+        "glyph": glyph["ref"], "shape": (applied or {}).get("shape") or gp.get("shape", ""),
+        "stroke_style": stroke_style,
         "function": gp.get("function", ""),
         "label": render_template(label, payload),
         "label_style": gp.get("label_style", ""),
@@ -79,15 +80,26 @@ def node_view(
     model: str = "SpecNodeDoc",
     spec_kinds: dict | None = None,
     palette: dict | None = None,
+    encodings: list[dict] | None = None,
 ) -> dict[str, Any]:
-    """The resolved node: glyph, label, compartments, markers, refs and style (glyph > spec kinds > palette)."""
+    """Resolved node (precedence: explicit glyph > encodings > spec kinds > palette)."""
     glyph = _pick_glyph(ref, payload, glyphs, model)
     gp = glyph["payload"]
+    style, stroke_style, applied = _node_style(gp, payload, spec_kinds, palette, encodings)
     return {
         **_identity(ref, payload),
-        **_glyph_fields(glyph, payload),
+        **_glyph_fields(glyph, payload, applied, stroke_style),
         "compartments": _compartments(gp, payload),
         "markers": _markers(markers, model, payload),
-        "refs": list(payload.get("refs") or []) + list(payload.get("atom_refs") or []),
-        "style": resolve_style(gp, str(payload.get("kind") or ""), spec_kinds, palette),
+        "refs": list(payload.get("refs") or []) + list(payload.get("atom_refs") or []), "style": style,
     }
+
+
+def _node_style(gp: dict, payload: dict, spec_kinds: dict | None, palette: dict | None, encodings: list[dict] | None) -> tuple[dict[str, Any], str, dict[str, Any]]:
+    """Style with encodings applied, plus (`stroke_style`, `applied`); default `solid` stays out of `style`."""
+    applied = applied_encodings(gp, payload, encodings)
+    encoding = {k: v for k, v in applied.items() if k != "shape"} or None
+    glyph = {**gp, "stroke_style": ""} if "stroke_style" in applied else gp
+    style = resolve_style(glyph, str(payload.get("kind") or ""), spec_kinds, palette, encoding)
+    stroke_style = style.get("stroke_style") or applied.get("stroke_style") or gp.get("stroke_style") or "solid"
+    return style, stroke_style, applied

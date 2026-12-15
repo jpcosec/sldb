@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from sldb.notations.diagram_type import DiagramType
+from sldb.notations.encoding_spec import EncodingSpec
 from sldb.notations.glyph_spec import GlyphSpec
 from sldb.notations.link_spec import LinkSpec
 from sldb.notations.marker_spec import MarkerSpec
@@ -29,6 +30,7 @@ class NotationSpec(BaseModel):
     layout: dict[str, Any] = Field(default_factory=lambda: {"kind": "graph"})
     markers: list[MarkerSpec] = Field(default_factory=list)
     glyphs: list[GlyphSpec] = Field(min_length=1)
+    encodings: list[EncodingSpec] = Field(default_factory=list)
     links: list[LinkSpec] = Field(default_factory=list)
     description: str = ""
     # paleta de la notacion (nombre builtin o ruta relativa al YAML); vacia = `default` si algun
@@ -90,7 +92,8 @@ class NotationSpec(BaseModel):
     @property
     def styled(self) -> bool:
         """Si la notacion usa estilo (paleta, kind, colores o iconos)."""
-        return bool(self.palette or any(g.kind or g.fill or g.stroke or g.icon for g in self.glyphs) or any(l.color for l in self.links))
+        styled_glyphs = any(g.kind or g.fill or g.stroke or g.stroke_style != "solid" or g.icon for g in self.glyphs)
+        return bool(self.palette or self.encodings or styled_glyphs or any(l.color for l in self.links))
 
     @property
     def models(self) -> list[str]:
