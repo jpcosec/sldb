@@ -4,8 +4,8 @@ import ast
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_drafts.field_blocks import check_field_absent, field_block, field_node, insert_field_block, remove_field_block
-from sldb.api.model_drafts.field_drafts import add_model_field, remove_model_field
+from sldb.schema.model_drafts.field_blocks import check_field_absent, field_block, field_node, insert_field_block, remove_field_block
+from sldb.schema.model_drafts.field_drafts import add_model_field, remove_model_field
 from sldb.api.documents.data_values import parse_data_value
 
 class ModelsFieldsCLI:

@@ -27,7 +27,7 @@ from pydantic import ValidationError
 
 from sldb.api.documents.invalid_document import InvalidDocument
 from sldb.api.documents.unresolved_model import UnresolvedModel
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.core.exceptions import SLDBValidationError
 from sldb.store.query import load_runtime_documents as _load_runtime_documents
 

@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.store_check_summary import _classified, _summarize, model_payloads
 from sldb.core.finding import alert
 from sldb.store.query import load_runtime_documents
@@ -32,10 +32,10 @@ def derived_prefixes(store_path: Path) -> list[str]:
 
 def check_store(store_path: Path, project_root: Path, pythonpath: str | None = None) -> dict[str, Any]:
     """Run the CLI's store integrity check and summarize it."""
-    from sldb.api.model_registry.model_reference import resolve_model_ref
+    from sldb.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.diagnostics import diagnose_store
 
-    from sldb.api.model_registry.model_reference import same_model_class
+    from sldb.schema.model_registry.model_reference import same_model_class
     from sldb.store.model_origin import shadowed_models
 
     diagnosis = diagnose_store(store_path, resolve_model_ref, project_root, pythonpath=pythonpath, derived=derived_prefixes(store_path))

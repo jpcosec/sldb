@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.health import health_payload
 from sldb.cli.serve.docs_create_route import dispatch_docs_or_create
 from sldb.cli.serve.docs_select_routes import dispatch_docs_select

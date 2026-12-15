@@ -6,8 +6,8 @@ from pathlib import Path
 
 from sldb.api.documents.document_lookup import find_doc
 from sldb.api.documents.document_reference import DocumentReference
-from sldb.api.model_registry.model_files import forget_store_caches
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_files import forget_store_caches
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.declaration_sync import forget_tracked
 from sldb.api.stores.open_store import open_store
 from sldb.store import documents_hash

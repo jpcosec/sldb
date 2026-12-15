@@ -33,7 +33,7 @@ def _diagnose(sp: Any, root: Any, args: Any) -> tuple[Any, list]:
     exit code / `--apply`); the diagnosis shown is scoped to them too."""
     from sldb.api.stores.store_check import all_findings, derived_prefixes
     from sldb.store.diagnostics import diagnose_store
-    from sldb.api.model_registry.model_reference import resolve_model_ref
+    from sldb.schema.model_registry.model_reference import resolve_model_ref
     res = diagnose_store(sp, resolve_model_ref, root, pythonpath=args.pythonpath, derived=derived_prefixes(sp))
     findings = all_findings(res, sp, root, args.pythonpath)
     return _scoped(res, findings, getattr(args, "model", None) or None)

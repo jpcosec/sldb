@@ -77,5 +77,5 @@ class RecordFilters:
 
     @staticmethod
     def _resolve_model_ref(model_ref: str, pythonpath: str | None) -> Any:
-        from sldb.api.model_registry.model_reference import resolve_model_ref
+        from sldb.schema.model_registry.model_reference import resolve_model_ref
         return resolve_model_ref(model_ref, pythonpath)

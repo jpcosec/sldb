@@ -26,7 +26,7 @@ class AnchorDocument:
 
 def anchor_documents(store: str | Path | None, pythonpath: str | None) -> list[AnchorDocument]:
     """Every tracked `CodeAnchorDoc`, extracted; none when the model is not registered."""
-    from sldb.api.model_registry.model_reference import resolve_model_ref
+    from sldb.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.query import load_runtime_documents
 
     location = open_store(store, mode="readonly")

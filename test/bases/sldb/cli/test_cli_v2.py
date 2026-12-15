@@ -1600,7 +1600,7 @@ def test_models_promote_failure_restores_model_draft_and_indexes(tmp_path, monke
     def boom(*args, **kwargs):
         raise RuntimeError("reindex failed")
 
-    where = "sldb.api.model_registry.reindex_model" if failing == "rehash_documents" else "sldb.api.model_registry.model_index_writes"
+    where = "sldb.schema.model_registry.reindex_model" if failing == "rehash_documents" else "sldb.schema.model_registry.model_index_writes"
     monkeypatch.setattr(f"{where}.{failing}", boom)
     with pytest.raises((SystemExit, RuntimeError)):
         cli_main(["models", "validate", "RoadmapDoc", "--promote", "--store", str(store), "--pythonpath", pythonpath])
