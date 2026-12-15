@@ -2630,7 +2630,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas.md
-  - desk/tasks/task-sldb-api-distingue-store-no-encontrado-y-store-no-preparado-con-subclases-de-sldbstoreerror.md
 - model: BoardDoc
   paths:
   - desk/tasks/Board.md
