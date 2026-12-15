@@ -359,3 +359,4 @@
 {"task_id": "task-sldb-api-guarda-derivados-con-nombre-en-el-indice-sqlite-del-store-save-derived-y-load-derived-inval", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-da-el-snapshot-de-grafo-en-formato-networkx-como-payload-no-solo-como-archivo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-apply-includes-registra-los-documentos-de-una-declaracion-en-un-lote-una-pasada-de-reglas-on-write-y", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-se-borra-src-sldb-y-el-parche-pkgutil-cuando-deskops-specir-y-graph-ui-importan-structurednldoc-desd", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
