@@ -19,7 +19,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "tests" / "mcp"))
+sys.path.insert(0, str(ROOT / "test" / "bases" / "sldb" / "mcp"))
 
 from sldb.cli.primcli import COMMANDS, main  # noqa: E402
 from sldb.cli.primcli.main import build_parser  # noqa: E402

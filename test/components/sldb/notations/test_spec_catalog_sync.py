@@ -18,7 +18,7 @@ from sldb.notations.exceptions import NotationMismatchError, UnknownNotationErro
 from synthetic_notations import write_notation
 
 REPO = Path(__file__).parents[4]
-SPEC = REPO / "tests" / "fixtures" / "specs" / "activity.lanes.yml"
+SPEC = REPO / "test" / "project" / "fixtures" / "specs" / "activity.lanes.yml"
 OWN_NOTATION = {
     "name": "flow-own", "title": "Own flow", "diagram_type": "activity", "layout": {"kind": "graph"},
     "glyphs": [{"id": "step", "model": "SpecNodeDoc", "shape": "box"}],
