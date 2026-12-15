@@ -353,3 +353,4 @@
 {"task_id": "task-sldb-api-suma-validate-document-y-extract-template-payload-para-deskops", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-pasa-entero-a-polylith-9-componentes-4-bases-y-los-tests-por-brick-sin-el-parche-de-pkgutil", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-serve-ofrece-proponer-aplicar-y-deshacer-por-http-con-un-veredicto-comun-admite-cors-declarado", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-surface-publica-su-nucleo-contrato-y-cliente-como-paquete-sin-react-con-evaluateview-y-el-ref-de-anc", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
