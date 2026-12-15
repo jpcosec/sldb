@@ -359,5 +359,7 @@ componente es el de la tabla; el resto es deuda de los tests cruzados.
   `modelos`/`reglas`/`analisis_de_grafo`/`notacion`/`admin_del_store`/
   `paquetes` recalibrados a lo medido).
 - `test_clean_code_rules.py` + `test_command_taxonomy.py`: 1513 passed.
-- Suite entera (`-n 4`): ver el commit de cierre de la rama (los 3 fallos
-  conocidos de la base).
+- Suite entera (`-n 4`, una corrida): 4189 passed, 41 skipped, 1 xfailed y
+  los mismos 3 fallos de la base `int-stack` (2 de `test_check_axes_anillos`
+  y 1 de gobernabilidad), verificados idénticos corriendo esos tests en
+  `f316c5f21`.
