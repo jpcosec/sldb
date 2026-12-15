@@ -19,7 +19,7 @@ from sldb.cli.parser import build_parser
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs" / "architecture" / "command-taxonomy.md"
 SERVE = ROOT / "bases" / "sldb" / "cli" / "serve"
-MCP_REGISTRY = ROOT / "src" / "sldb" / "mcp" / "registry.py"
+MCP_REGISTRY = ROOT / "bases" / "sldb" / "mcp" / "registry.py"
 
 FACES = ("sldb.api", "CLI", "serve", "mcp")
 NO_OPERATION_FACE = {"api": "sldb.api", "cli": "CLI", "serve": "serve", "mcp": "mcp"}
