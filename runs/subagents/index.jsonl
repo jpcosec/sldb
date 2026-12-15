@@ -356,3 +356,4 @@
 {"task_id": "task-surface-publica-su-nucleo-contrato-y-cliente-como-paquete-sin-react-con-evaluateview-y-el-ref-de-anc", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-exporta-en-la-raiz-los-15-nombres-que-deskops-toma-de-rutas-de-modulo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-las-caches-de-proceso-de-sldb-se-registran-se-pueden-vaciar-desde-sldb-api-y-tienen-limite", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-sldb-api-guarda-derivados-con-nombre-en-el-indice-sqlite-del-store-save-derived-y-load-derived-inval", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

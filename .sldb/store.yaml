@@ -2653,7 +2653,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-se-borra-src-sldb-y-el-parche-pkgutil-cuando-deskops-specir-y-graph-ui-importan-structurednldoc-desd.md
-  - desk/tasks/task-sldb-api-guarda-derivados-con-nombre-en-el-indice-sqlite-del-store-save-derived-y-load-derived-inval.md
 graph_backend: networkx
 policy: {}
 seeds:
