@@ -365,3 +365,4 @@
 {"task_id": "task-sldb-stores-build-olvida-los-documentos-registrados-cuyo-archivo-ya-no-esta-en-disco", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-indice-compuesto-deja-de-ser-un-json-suelto-en-sldb-cache-vive-en-el-indice-sqlite-o-se-compone-e", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-tras-polylith-stores-build-no-carga-los-modelos-del-proyecto-que-llegan-por-pythonpath-antonia-lab-6", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-las-filas-de-documento-cacheadas-pasan-al-indice-sqlite-y-stores-build-borra-el-documents-dirty-json", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
