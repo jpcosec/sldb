@@ -13,7 +13,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from sldb.api.documents.select_documents import select_documents
+from sldb.documents.select_documents import select_documents
 from sldb.cli.commands.docs_select import selection_payload, selector_of
 from sldb.cli.serve.params import query_params
 from sldb.core.exceptions import AmbiguousSelectionError, SLDBDocumentTargetError

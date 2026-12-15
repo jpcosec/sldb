@@ -1724,7 +1724,7 @@ def _roadmap_handwritten_variant(pythonpath: str) -> tuple[str, str]:
     extrae igual, `_refuse_unfit` la rechaza por ruido estructural y el render canónico la descarta."""
     import importlib.util
 
-    from sldb.api.documents.refuse_structural_noise import refuse_structural_noise
+    from sldb.documents.refuse_structural_noise import refuse_structural_noise
     from sldb.runtime.validation import extract_model_data, render_model_markdown
 
     spec = importlib.util.spec_from_file_location("cli_v2_models", Path(pythonpath) / "cli_v2_models.py")

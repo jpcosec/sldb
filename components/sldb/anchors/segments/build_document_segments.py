@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.document_payload import runtime_document
+from sldb.documents.document_payload import runtime_document
 from sldb.anchors.segments.document_segments import DocumentSegments
 from sldb.anchors.segments.embedded_view_segments import embedded_view_nodes
 from sldb.anchors.segments.field_ref_resolver import FieldRefResolver

@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from sldb.api.documents.payload_save import save_document_payload
+from sldb.documents.payload_save import save_document_payload
 from sldb.stores.open_store import open_store
 from sldb.models.code_ref import parse_code_ref
 from sldb.store.layout import project_root
@@ -58,7 +58,7 @@ def record_reconnection(store: str | Path | None, pythonpath: str | None, doc: A
 def write_anchor(store: str | Path | None, pythonpath: str | None, path: Path, block: dict[str, Any], claim: str, name: str | None = None, actor: str | None = None) -> Any:
     """Create the anchor document, or re-record an existing one (its claim and history kept),
     signed by `actor` (None: the process actor, as any document write)."""
-    from sldb.api.documents.create_document import create_document
+    from sldb.documents.create_document import create_document
 
     existing = next((d for d in anchor_documents(store, pythonpath) if (project_root(open_store(store, mode="readonly").store_path) / d.path).resolve() == path.resolve()), None)
     if existing is None:

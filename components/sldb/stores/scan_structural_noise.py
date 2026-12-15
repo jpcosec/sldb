@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.documents.structural_noise import find_structural_noise
-from sldb.api.documents.structural_noise_report import StructuralNoiseReport
+from sldb.documents.structural_noise import find_structural_noise
+from sldb.documents.structural_noise_report import StructuralNoiseReport
 from sldb.store.source_read import guarded_text
 
 

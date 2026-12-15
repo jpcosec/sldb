@@ -11,8 +11,8 @@ import copy
 import re
 from typing import Any
 
-from sldb.api.documents.document_payload import runtime_document
-from sldb.api.documents.payload_path_writing import deep_set
+from sldb.documents.document_payload import runtime_document
+from sldb.documents.payload_path_writing import deep_set
 
 
 class ChangeUsageError(ValueError):
