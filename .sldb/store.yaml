@@ -2644,9 +2644,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskDebugDoc
-  paths:
-  - desk/tasks/task-test-cli-full-use-no-depende-de-la-identidad-de-git-de-la-maquina-y-test-stores-init-alerts-vuelve-a.md
 graph_backend: networkx
 policy: {}
 seeds:

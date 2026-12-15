@@ -340,3 +340,4 @@
 {"task_id": "task-sldb-api-distingue-store-no-encontrado-y-store-no-preparado-con-subclases-de-sldbstoreerror", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-abrir-un-store-deja-tres-descriptores-tomados-para-siempre-la-cache-de-conexiones-sqlite-no-se-liber", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-se-borra-la-superficie-vieja-de-sldb-y-cada-consumidor-usa-las-primitivas", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-test-cli-full-use-no-depende-de-la-identidad-de-git-de-la-maquina-y-test-stores-init-alerts-vuelve-a", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
