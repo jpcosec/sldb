@@ -11,6 +11,7 @@ from typing import Any
 
 from sldb.anchors.anchor_comparison import checked_payload, compare_section, compare_symbol, reconnected_or_lost
 from sldb.anchors.anchor_report import AnchorReport
+from sldb.anchors.record_anchor import symbol_in
 from sldb.anchors.reconnect import candidates
 from sldb.code.runtime import TreeSitterUnavailable
 from sldb.models.anchor_state import AnchorState
@@ -40,7 +41,7 @@ def compare_in_memory(name: str, ref: str, parsed: tuple[str, ...], kind: str, s
     facts = _code_facts(path, source_text)
     if facts and facts[0]["attrs"].get("has_error"):
         return AnchorReport(name, ref, AnchorState.UNPARSEABLE, detail=path)
-    found = _symbol_in(facts, qualified)
+    found = symbol_in(facts, qualified)
     if found is not None:
         return compare_symbol(name, ref, found, seen)
     return reconnected_or_lost(name, ref, candidates(None, path, kind, seen, facts))
@@ -57,11 +58,3 @@ def _code_facts(path: str, source_text: str | bytes) -> list[dict]:
     src = source_text.encode("utf-8") if isinstance(source_text, str) else bytes(source_text)
     return scan_file(path, Path(), src=src)
 
-
-def _symbol_in(facts: list[dict], name: str) -> dict | None:
-    """The fact whose qualified name (with its `~n` suffix, if any) is `name`; the module for an empty name."""
-    if not facts:
-        return None
-    wanted = name or facts[0]["qualified_name"]
-    module = facts[0]["id"]
-    return next((f for f in facts if (f["id"] if f["kind"] == "module" else f["id"].removeprefix(module + ".")) == wanted or (f["kind"] == "module" and not name)), None)
