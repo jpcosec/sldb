@@ -7,9 +7,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.builtin_tag_rules import PREFIX, evaluate, in_scope, payload_of, tag_rules, tag_scope
-from sldb.api.rules.rule_graph import rule_graph
-from sldb.api.rules.rule_graph_type import RuleGraph
+from sldb.rules.builtin_tag_rules import PREFIX, evaluate, in_scope, payload_of, tag_rules, tag_scope
+from sldb.rules.rule_graph import rule_graph
+from sldb.rules.rule_graph_type import RuleGraph
 from sldb.api.stores.open_store import open_store
 from sldb.core.finding import Finding
 from sldb.store.semantic_tags import namespaced_tags
@@ -44,7 +44,7 @@ def _names(graph: RuleGraph, node: str) -> list[str]:
 
 
 def _finding(graph: RuleGraph, name: str, found: dict[str, Any]) -> Finding:
-    from sldb.api.rules.rules_check import explanation
+    from sldb.rules.rules_check import explanation
 
     what = explanation({"name": PREFIX + name}, found)
     return Finding("error", f"rules/{PREFIX}{name}", found["node"], what, _fix(graph, name, found), graph.semantics(found["node"]).get("path"))

@@ -31,7 +31,7 @@ _ANCHOR_STATE = "__anchor_state"
 def needs_linked(graph: Any) -> bool:
     """Whether the rules of `graph` (a `RuleGraph` over the store's own index) may read a
     linked store's document: never without links; else (1) to (4) of the module."""
-    from sldb.api.rules.rule_subjects import rules_of
+    from sldb.rules.rule_subjects import rules_of
 
     linked = federated_stores(graph.store_path, True)[1:]
     if not linked:

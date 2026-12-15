@@ -10,7 +10,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any
 
-from sldb.api.rules.rule_view import declared_view, unindexed
+from sldb.rules.rule_view import declared_view, unindexed
 from sldb.store.edge_index.node_ids import bare, kind
 from sldb.store.graph.backend.index_view import index_view
 from sldb.store.graph.language.predicate_api import node_finding
@@ -61,7 +61,7 @@ class RuleGraph:
     @cached_property
     def origins(self) -> dict[str, frozenset[str]]:
         """The models the store inherits, by owner alias (`linked_rules.origins`)."""
-        from sldb.api.rules.linked_rules import origins
+        from sldb.rules.linked_rules import origins
 
         return origins(self.store_path)
 

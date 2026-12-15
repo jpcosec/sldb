@@ -19,7 +19,7 @@ from sldb import api
 from sldb.api.stores.declare_store import declare_store
 from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration, save_declaration
 from sldb.core.exceptions import SLDBRuleViolationError
-from sldb.api.rules import on_check_findings
+from sldb.rules import on_check_findings
 
 MODULE = "sldb_gd27b_scope_models"
 MODELS = '''from pydantic import Field

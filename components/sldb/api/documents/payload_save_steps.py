@@ -83,7 +83,7 @@ def render_checked(model_type: type, payload: dict[str, Any], ref_root: Path, st
 def check_rules_on_write(store_path: Path, model_type: type, node: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
     """The `on_write` rules on the pinned payload of `node` (GO08), before anything is written:
     an error raises `SLDBRuleViolationError`; a store without RuleDoc is not read. Returns the alerts."""
-    from sldb.api.rules.rules_on_write import check_on_write
+    from sldb.rules.rules_on_write import check_on_write
 
     return check_on_write(store_path, model_type, node, payload)
 

@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.api.rules.rule_graph import rule_graph
-from sldb.api.rules.rule_subjects import rules_of
+from sldb.rules.rule_graph import rule_graph
+from sldb.rules.rule_subjects import rules_of
 from sldb.core.exceptions import SLDBRuleViolationError
 
 MODULE = "sldb_linked_rules_models"
