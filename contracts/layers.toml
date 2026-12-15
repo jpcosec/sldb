@@ -557,6 +557,9 @@ paths = [
   "api/anchors/anchor_report.py",
   "api/anchors/check_anchors.py",
   "api/anchors/anchor_comparison.py",
+  "api/anchors/anchor_group_check.py",
+  "api/anchors/anchor_groups.py",
+  "api/anchors/anchor_stream.py",
   "api/anchors/anchor_status.py",
   "api/anchors/reconnect.py",
   "api/anchors/record_anchor.py",
@@ -1683,7 +1686,7 @@ why = "leer y escribir fuentes; todavía depende de los modelos (etapa 3)"
 [[unit]]
 id = "anclaje"
 axes = ["anclaje"]
-needs = 10
+needs = 11
 needed_by = 11
 extractable_today = false
 why = "atar a fuentes; todavía depende de los modelos (etapa 3)"
@@ -1716,7 +1719,7 @@ why = "un solo archivo (core/finding_route.py): el módulo casi no existe"
 id = "modelos_base"
 axes = ["modelos_base"]
 needs = 9
-needed_by = 15
+needed_by = 16
 extractable_today = false
 why = "el centro equivocado de hoy: 14 módulos dependen de él, kernel incluido"
 

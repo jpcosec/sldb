@@ -154,3 +154,43 @@ el `Model:name` del contenedor, `what` nombra el campo (o `from`), el destino y 
 `document` es la ruta del contenedor relativa a la raíz. `sldb anchors check` los agrega a sus
 alertas (`doc_anchors` en la salida JSON); el exit code no cambia por ellos. El cableado en
 `stores check` es de GO08.
+
+## 7. Memoria y tiempo de `anchors check`
+
+Medido el 2026-12-15 en un store de 1,6 GB: dos procesos llegaron a 7–8 GB de RSS y más de
+una hora. Qué se acumulaba:
+
+1. `check_anchors` cargaba **todos** los documentos de **todos** los modelos
+   (`load_runtime_documents`) y la caché runtime los retenía durante todo el proceso.
+2. `check_doc_anchors` componía el edge index completo y lo retenía en las cachés globales
+   de composición, con el payload de cada documento.
+3. Por cada ancla de código se escaneaba su archivo **dos veces** (`symbols_of` y
+   `symbol_of`); por cada ancla de texto se releía el archivo y se recalculaban las
+   secciones; y por cada símbolo perdido se escaneaba **todo el proyecto**
+   (`scan_tree`), reteniendo sus facts.
+
+El arreglo (`anchor_stream`, `anchor_groups`, `anchor_group_check`, `check_doc_anchors`):
+los documentos se extraen uno a uno sin pasar por la caché runtime; las anclas se agrupan
+por archivo fuente (un solo parseo por archivo, liberado al terminar su grupo, y las
+secciones de un texto se calculan una vez); el escaneo del proyecto para reconectar corre
+archivo por archivo, conserva solo facts compactos, una sola vez por raíz y solo si un
+ancla perdida lo necesita; y las anclas a documentos se resuelven modelo por modelo desde
+las entradas del índice y los `field_hashes` del shard, sin componer el índice. El pico
+queda acotado por el proceso base más la mayor fuente individual y un documento, no por
+el número de anclas ni por el tamaño del store.
+
+Medición con corpus sintético (subproceso; `tracemalloc` y `ru_maxrss`), antes y después
+con el archivo fuente creciendo con el número de anclas (1 ancla de código + 1 de texto por
+función/sección):
+
+| anclas | antes | después |
+|---|---|---|
+| 40 (fuente 128 KB) | 7,3 s · RSS 92 MB · tracemalloc 33 MB | — |
+| 160 (fuente 512 KB) | 66 s · RSS 119 MB · tracemalloc 46 MB | 4,1 s · RSS 107 MB |
+| 640 (fuente 2 MB) | inviable (reparseo por ancla) | 9,9 s · RSS 161 MB |
+
+La guardia (`test_anchors_memory.py`) fija las fuentes (40 símbolos + 40 secciones) y
+multiplica las anclas por 4 (80 → 320, con `claim` de 30 KB): pico `tracemalloc`
+38,8 → 40,1 MB, RSS 103,6 → 103,6 MB, tiempo 3,7 → 4,6 s. El pico no crece con el número
+de anclas; el único crecimiento residual al escalar el corpus es el de la fuente individual
+más grande, parseada una vez.

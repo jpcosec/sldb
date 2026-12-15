@@ -11,7 +11,7 @@ from typing import Any
 
 from sldb.api.anchors.anchor_report import AnchorReport
 from sldb.api.anchors.reconnect import candidates
-from sldb.api.anchors.record_anchor import symbol_of, symbols_of
+from sldb.api.anchors.record_anchor import symbol_in, symbols_of
 from sldb.api.anchors.selection_sections import parse_text_ref, sections_of, text_ref
 from sldb.code.fingerprints import NORMALIZATION
 from sldb.models.anchor_state import AnchorState
@@ -47,7 +47,7 @@ def compare_on_disk(root: Path, name: str, ref: str, parsed: tuple[str, ...], ki
     facts = symbols_of(root, path)
     if facts and facts[0]["attrs"].get("has_error"):
         return AnchorReport(name, ref, AnchorState.UNPARSEABLE, detail=path)
-    found = symbol_of(root, path, qualified) if facts else None
+    found = symbol_in(facts, qualified)
     if found is not None:
         return compare_symbol(name, ref, found, seen)
     return reconnected_or_lost(name, ref, candidates(root, path, kind, seen, facts))
@@ -62,10 +62,10 @@ def _compare_text_file(root: Path, name: str, ref: str, parsed: tuple[str, ...],
     return compare_section(name, ref, path, title, kind, seen, full.read_text(encoding="utf-8", errors="replace"))
 
 
-def compare_section(name: str, ref: str, path: str, title: str, kind: str, seen: dict, text: str) -> AnchorReport:
+def compare_section(name: str, ref: str, path: str, title: str, kind: str, seen: dict, text: str, sections: list[dict] | None = None) -> AnchorReport:
     """A text section against its text: intact/changed by the same per-node fingerprints as
     code, and lost (or reconnected, when one other section kept the same body) when its title is gone."""
-    sections = sections_of(text)
+    sections = sections_of(text) if sections is None else sections
     found = next((s for s in sections if s["title"] == title), None)
     if found is not None:
         differs = [node for node in _NODES if found["fingerprints"].get(node) != seen.get(node)]

@@ -17,16 +17,11 @@ from sldb.code.runtime import TreeSitterUnavailable
 
 
 def check_anchors(store: str | Path | None, pythonpath: str | None = None, record: bool = False) -> list[AnchorReport]:
-    """One report per tracked `CodeAnchorDoc`, in store order."""
-    from sldb.api.anchors.anchor_docs import anchor_documents, record_reconnection
+    """One report per tracked `CodeAnchorDoc`, in store order, grouped by source file so each
+    file is parsed once and freed with its group (anchor_group_check)."""
+    from sldb.api.anchors.anchor_group_check import check_grouped
 
-    reports = []
-    for doc in anchor_documents(store, pythonpath):
-        report = check_one(doc.root, doc.name, doc.payload)
-        if record and report.state is AnchorState.RECONNECTED:
-            record_reconnection(store, pythonpath, doc, report.to)
-        reports.append(report)
-    return reports
+    return check_grouped(store, pythonpath, record)
 
 
 def anchor_coverage(store: str | Path | None, pythonpath: str | None = None) -> list[dict[str, Any]]:

@@ -56,8 +56,12 @@ def symbols_of(root: Path, path: str) -> list[dict[str, Any]] | None:
 
 def symbol_of(root: Path, path: str, name: str) -> dict[str, Any] | None:
     """The fact whose qualified name (with its `~n` suffix, if any) is `name`; the module for an empty name."""
-    facts = symbols_of(root, path)
-    if facts is None:
+    return symbol_in(symbols_of(root, path), name)
+
+
+def symbol_in(facts: list[dict[str, Any]] | None, name: str) -> dict[str, Any] | None:
+    """`symbol_of` over facts already scanned: no second reading or parsing of the file."""
+    if not facts:
         return None
     wanted = name or facts[0]["qualified_name"]
     module = facts[0]["id"]
