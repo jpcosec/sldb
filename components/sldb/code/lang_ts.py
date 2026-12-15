@@ -46,7 +46,8 @@ def _module_fact(rootn: Any, ctx: dict[str, Any]) -> dict[str, Any]:
 
 
 def _definition_fact(name: str, node: Any, fn: Any, doc: str | None, idgen: Ids, ctx: dict[str, Any]) -> dict[str, Any]:
-    module, src, kind = ctx["module"], ctx["src"], kind_of(name, node, fn)
+    module, src = ctx["module"], ctx["src"]
+    kind = kind_of(name, node, fn, src)
     extra_rels, extra_attrs = _extras(kind, fn, src)
     return fact(id=idgen.take(f"{module}.{name}" if module else name), kind=kind, name=name, qualified_name=name, path=ctx["rel"],
                 span={"start_line": node.start_point[0] + 1, "end_line": node.end_point[0] + 1}, source_hash=ctx["digest"],
