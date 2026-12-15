@@ -347,3 +347,4 @@
 {"task_id": "task-piloto-polylith-en-sldb-ports-como-componente-y-cli-como-base-medir-poly-test-diff", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "superseded", "commit": null}
 {"task_id": "task-api-se-parte-en-componentes-por-dominio-y-queda-como-fachada-que-reexporta", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-raiz-sldb-deja-de-reexportar-sldb-no-usa-from-sldb-import-y-python-m-sldb-vive-en-una-base-para-b", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-los-facts-de-js-leen-los-tagged-templates-html-htm-como-jsx-elementos-atributos-y-handlers", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
