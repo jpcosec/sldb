@@ -481,6 +481,7 @@ include:
   - desk/inbox/20261215-042319-suggestion-code-facts-de-js-lee-los-templates-htm-html-como-jsx-elementos-atributos-y-handlers.md
   - desk/inbox/20261215-050407-suggestion-el-editor-de-grafo-de-graph-ui-como-caso-del-contrato-lo-que-le-falta-a-surface.md
   - desk/inbox/20261215-064812-unclear-deskops-lo-que-falta-en-sldb-api-adem-s-de-los-13-de-ember-int-stack.md
+  - desk/inbox/20261215-112903-suggestion-las-cach-s-de-proceso-de-sldb-crecen-sin-l-mite-una-funci-n-en-sldb-api-para-vaciarlas-o-lru.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2652,6 +2653,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-se-borra-src-sldb-y-el-parche-pkgutil-cuando-deskops-specir-y-graph-ui-importan-structurednldoc-desd.md
+  - desk/tasks/task-las-caches-de-proceso-de-sldb-se-registran-se-pueden-vaciar-desde-sldb-api-y-tienen-limite.md
 graph_backend: networkx
 policy: {}
 seeds:
