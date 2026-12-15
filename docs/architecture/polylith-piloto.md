@@ -255,3 +255,76 @@ Salvo este punto, el Done When se cumple: `uv pip install -e .` y el
 wheel funcionan, `poly check` pasa viendo los 13 bricks, la suite
 entera da los mismos fallos que `origin/main`, y `check_layers` y
 `check_axes` dan lo mismo que en main.
+
+## Segundo corte: `api` partido por dominio, fachada que reexporta
+
+Sobre la pila Polylith (9 componentes + 4 bases), `components/sldb/api`
+pasa de monolito a fachada: ocho componentes nuevos por dominio, en el
+orden rules, tags, anchors, views, schema, stores, edges, documents.
+`sldb.api` reexporta exactamente el mismo conjunto público que la base
+(250 nombres en `__all__`, fijado por
+`test/components/sldb/api/test_api_surface_contract.py` escrito antes
+de mover nada); ningún consumidor cambia un import.
+
+| Componente | Módulos que recibe | Tests en su brick |
+|---|---|---|
+| `sldb.rules` | `api/rules` | 43 |
+| `sldb.tags` | `api/tags`, `api/semantic` → `sldb.tags.semantic`, `api/matching` → `sldb.tags.matching` | 60 |
+| `sldb.anchors` | `api/anchors`, `api/code` → `sldb.anchors.code`, `api/segments` → `sldb.anchors.segments` | 64 |
+| `sldb.views` | `api/views`, `api/notations` → `sldb.views.notations` (el brick previo `sldb.notations` no cambia) | 72 |
+| `sldb.schema` | `api/schema`, `api/model_create`, `api/model_drafts`, `api/model_registry` como submódulos | 69 |
+| `sldb.stores` | `api/stores`, `api/packages` → `sldb.stores.packages`, `api/corpus` → `sldb.stores.corpus` | 106 |
+| `sldb.edges` | `api/edges`, `api/graph` → `sldb.edges.graph` | 202 |
+| `sldb.documents` | `api/documents`, `api/records` → `sldb.documents.records` | 193 |
+
+En `sldb.api` quedan la fachada y ocho archivos sueltos (`actor` no:
+bajó a `sldb.documents.actor` porque importarlo ejecutaba la fachada
+entera desde los documentos; quedan `change_translation`,
+`changes_ops`, `kimun_bridge`, `kimun_lock`, `mcp`, `search` y
+`where`), que cruzan varios componentes y no son de un solo dominio.
+
+### Ciclos entre componentes: lo que no se pudo separar del todo
+
+Los ocho paquetes nuevos comparten la capa 3 (`operaciones`) en
+`contracts/layers.toml`, con `api`: el grafo entre ellos es cíclico y
+la puerta lo cuenta (295 ciclos contados, 0 violaciones), igual que
+ya contaba los ciclos dentro del antiguo `api`. Separarlos en capas
+distintas exigiría rediseñar las dependencias, no mover archivos; no
+se inventó ningún rodeo. Lo que sí quedó verificado: los 547 módulos
+de los bricks nuevos importan solos en un proceso fresco (antes
+fallaban en tres cadenas concretas, cortadas en su arista difiriendo
+un import: `documents.payload_save` → `on_write_gate`/
+`transaction_state`, `rules.rules_on_check` → `anchors`, y
+`views.notations` → `sldb.api.where`).
+
+Dos ajustes de contrato que el corte exigió, distintos de mover
+rutas: los ejes `semantica` y `modelos` declaraban carpetas comodín
+(`api/tags`, `api/schema`) que al anidar submódulos pasarían a
+reclamarlos dos veces; ahora declaran los archivos raíz explícitos.
+Y los hooks de apertura (`index_build`, barrido de stale) se
+registraban solo al importar la fachada: ahora los registra el
+propio `open_store` al cargarse, o un proceso que entra por un brick
+abriría stores sin barrer (lo cazó `test_live_stale_security`).
+
+### Medición de selección antes y después
+
+| | Antes | Después |
+|---|---|---|
+| Brick que selecciona un cambio en código de reglas | `api` (865 tests recogidos en `test/components/sldb/api`) | `rules` (43 tests en `test/components/sldb/rules`) |
+| `poly diff --since HEAD --bricks --short` tras tocar un archivo hoja de reglas | `api` | `rules` (0,5 s) |
+| Tests del brick `api` | 865 | 58 (fachada y superficie) |
+
+### Puertas de esta rama
+
+- `poly check`: verde en cada paso y al final (21 bricks).
+- `check_layers.py`: PASS (18 paquetes, 138 aristas, 0 violaciones,
+  295 ciclos contados en la misma capa).
+- `check_axes.py`: PASS (29 ejes, 1272 archivos, 0 violaciones; las
+  unidades `relaciones`, `mcp`, `anclaje`, `semantica`, `documentos`
+  y `residente` recalibraron sus contadores a mano, como pide la
+  puerta).
+- `check_identity.py`: las mismas 14 violaciones preexistentes de la
+  base (los ocho paquetes nuevos entraron en `[product]`).
+- Suite entera (`-n 4`): 4049 passed, 174 skipped, 1 xfailed y los
+  mismos 3 fallos conocidos de la base (2 de
+  `test_check_axes_anillos` y 1 de governability).
