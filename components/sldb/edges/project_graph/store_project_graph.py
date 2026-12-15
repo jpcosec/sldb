@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.edges.project_graph.project_graph import ProjectGraph
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.edges.project_graph.project_graph_memo import memoized_project_graph
 from sldb.stores.open_store import open_store
 from sldb.stores.store_declaration import load_declaration

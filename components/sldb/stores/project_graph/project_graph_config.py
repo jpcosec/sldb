@@ -14,14 +14,14 @@ from typing import Any, Callable
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from sldb.edges.project_graph.declared_file_targets import DeclaredFileTargets
-from sldb.edges.project_graph.document_surface import DocumentSurface
-from sldb.edges.project_graph.file_exclusions import FileExclusions
-from sldb.edges.project_graph.file_rule import FileRule
-from sldb.edges.project_graph.line_mentions import LineMentions
-from sldb.edges.project_graph.missing_target_kind import MissingTargetKind
-from sldb.edges.project_graph.reference_field import ReferenceField
-from sldb.edges.project_graph.section_mentions import SectionMentions
+from sldb.stores.project_graph.declared_file_targets import DeclaredFileTargets
+from sldb.stores.project_graph.document_surface import DocumentSurface
+from sldb.stores.project_graph.file_exclusions import FileExclusions
+from sldb.stores.project_graph.file_rule import FileRule
+from sldb.stores.project_graph.line_mentions import LineMentions
+from sldb.stores.project_graph.missing_target_kind import MissingTargetKind
+from sldb.stores.project_graph.reference_field import ReferenceField
+from sldb.stores.project_graph.section_mentions import SectionMentions
 
 
 class ProjectGraphConfig(BaseModel):
@@ -68,7 +68,7 @@ class ProjectGraphConfig(BaseModel):
             ValueError: An unknown key or a value that is not data, naming the key's path
                 (`project_graph.surfaces[0].closed_document`); a value of the wrong type.
         """
-        from sldb.edges.project_graph.project_graph_config_mapping import config_from_mapping
+        from sldb.stores.project_graph.project_graph_config_mapping import config_from_mapping
 
         return config_from_mapping(mapping, path)
 
@@ -78,7 +78,7 @@ class ProjectGraphConfig(BaseModel):
         Raises:
             ValueError: `closed_document` is set; a callable is not data.
         """
-        from sldb.edges.project_graph.project_graph_config_mapping import config_to_mapping
+        from sldb.stores.project_graph.project_graph_config_mapping import config_to_mapping
 
         return config_to_mapping(self)
 

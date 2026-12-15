@@ -8,7 +8,7 @@ from sldb.edges.project_graph.document_node import DocumentNode
 from sldb.edges.project_graph.document_nodes import extract_document_nodes
 from sldb.edges.project_graph.file_nodes import extract_file_nodes
 from sldb.edges.project_graph.node_lookup import NodeLookup
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 
 
 class ProjectNodes:

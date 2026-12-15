@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from sldb.edges.project_graph.mention_pattern import MentionPattern
+from sldb.stores.project_graph.mention_pattern import MentionPattern
 
 
 class LineMentions(BaseModel):

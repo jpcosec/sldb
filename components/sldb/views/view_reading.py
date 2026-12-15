@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.edges.edge_reading import load_edge_index, model_type_of
+from sldb.stores.edge_reading import load_edge_index, model_type_of
 from sldb.edges.project_graph.store_project_graph import project_graph
 from sldb.stores.rules.rule_graph import rule_graph
 from sldb.stores.rules.rules_on_transition import has_rules

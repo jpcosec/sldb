@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.edges.edge_reading import model_type_of
+from sldb.stores.edge_reading import model_type_of
 from sldb.store.edge_index.declared_references import declared_reference_edges
 from sldb.store.edge_index.doc_anchor_edges import doc_anchor_edges
 from sldb.store.edge_index.node_ids import doc_node_id

@@ -11,30 +11,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.edges.graph.analyze import backend_for
 from sldb.stores.documents.records.record_filters import RecordFilters
 from sldb.stores.open_store import open_store
+from sldb.stores.where_matches import where_matches
 from sldb.store.edge_index.node_ids import bare, kind
 from sldb.store.graph.backend.index_view import index_view
-from sldb.store.graph.language.predicate_documents import EMPTY_VIEW, document_finding, document_node, has_paths, payload_holds
-
-
-def where_matches(expression: str, payload: dict[str, Any], subject: dict[str, Any] | None = None) -> bool:
-    """Whether a predicate holds on `payload` (the language of `sldb find --where`).
-
-    Args:
-        expression: A predicate of `docs/architecture/rules-language.md`: `has(f)`,
-            `nonempty(f)`, `"x" in f`, `f ~ "re"`, `f = "s"`, `f >= 3`, `and`/`or`/`not`,
-            parentheses...; empty always holds. Paths reach nothing: a payload has no graph.
-        payload: The fields the predicate reads; need not belong to a tracked document.
-        subject: Fills `{field}` placeholders (default: `payload`). A placeholder the subject
-            lacks, or holds as a list or dict, makes the expression not hold.
-
-    Raises:
-        WherePredicateError: The expression does not parse.
-    """
-    return payload_holds(expression, payload, subject)
+from sldb.store.graph.language.predicate_documents import EMPTY_VIEW, document_finding, document_node, has_paths
 
 
 def where_findings(store: str | Path | None, expression: str, subject: str | None = None, include_linked: bool = False) -> list[dict[str, Any]]:

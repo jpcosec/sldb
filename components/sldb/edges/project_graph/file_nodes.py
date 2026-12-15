@@ -10,7 +10,7 @@ from sldb.edges.project_graph.file_node import FileNode
 from sldb.edges.project_graph.mentioned_file_nodes import MentionedFileNodes
 from sldb.edges.project_graph.node_provenance import NodeProvenance
 from sldb.edges.project_graph.project_file_walk import ProjectFileWalk
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 
 
 def extract_file_nodes(root: Path, config: ProjectGraphConfig, *, document_paths: set[str] | None = None) -> list[FileNode]:

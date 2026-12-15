@@ -3,6 +3,7 @@
 Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12`; it was `0.1.0` while PyPI already had `0.1.1`. Existing entries below are historical development records, not a verified registry release inventory. The product-generation label “v1” is separate from package versioning. No new package version or release is created by this documentation reconciliation.
 
 ## Unreleased
+- `refactor(polylith)`: la lectura de aristas (`edge_reading`, `state_machine`), el clúster de relaciones builtin y la configuración del grafo de proyecto bajan de `sldb.edges` a `sldb.stores` (son lo que la escritura y el store usan); `where_matches` baja a `sldb.stores.where_matches` y `sldb.api.where` lo reexporta. Ciclos contados: 23 → 17.
 - `refactor(polylith)`: el núcleo de operaciones `documents`+`schema`+`stores`+`rules`+`tags` se junta en el componente `sldb.stores` (subpaquetes `stores.documents`, `stores.schema`, `stores.rules`, `stores.tags`); `sldb.api` reexporta lo mismo. Ciclos contados por `check_layers`: 295 → 23.
 
 - `feat(api)`: `sldb.api` suma `validate_document(model, markdown)` (la misma comprobación que `validate_model_input_roundtrip`) y `extract_template_payload(template, markdown)` (la extracción por plantilla de `sldb.core.template_payload.extract_payload`, sin clase de modelo; se distingue de la existente `extract_payload`, que es por modelo). Cada nombre tiene su fila en `docs/architecture/command-taxonomy.md` y su test en `test/components/sldb/api/test_api_for_consumers.py`.

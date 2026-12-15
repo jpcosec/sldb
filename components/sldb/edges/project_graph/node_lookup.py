@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 
 from sldb.edges.project_graph.document_node import DocumentNode
 from sldb.edges.project_graph.file_node import FileNode
-from sldb.edges.project_graph.missing_target_kind import MissingTargetKind
+from sldb.stores.project_graph.missing_target_kind import MissingTargetKind
 
 ProjectNode = DocumentNode | FileNode
 

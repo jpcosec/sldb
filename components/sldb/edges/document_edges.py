@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.edges.document_edge import DocumentEdge
-from sldb.edges.edge_reading import load_edge_index
-from sldb.edges.rebuild_edges import rebuild_edges
+from sldb.stores.edge_reading import load_edge_index
+from sldb.stores.rebuild_edges import rebuild_edges
 from sldb.store.models.edge_record import EdgeRecord
 
 _DOCUMENT_PREFIX = "sldb://document/"

@@ -13,10 +13,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from sldb.edges.edge_reading import load_edge_index
-from sldb.edges.project_graph.file_exclusions import FileExclusions
+from sldb.stores.edge_reading import load_edge_index
+from sldb.stores.project_graph.file_exclusions import FileExclusions
 from sldb.edges.project_graph.project_graph import ProjectGraph
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.store.edge_index.shard_signature import shards_signature
 
 Stat = tuple[str, int, int]

@@ -5,9 +5,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from sldb.edges.project_graph.file_exclusions import FileExclusions
-from sldb.edges.project_graph.file_rule import FileRule
-from sldb.edges.project_graph.path_text import path_suffix
+from sldb.stores.project_graph.file_exclusions import FileExclusions
+from sldb.stores.project_graph.file_rule import FileRule
+from sldb.stores.project_graph.path_text import path_suffix
 
 
 class ProjectFileWalk:

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.edges.edge_reading import edges_from, edges_to, load_edge_index
+from sldb.stores.edge_reading import edges_from, edges_to, load_edge_index
 
 STRUCTURAL_RELATIONS = frozenset(
     {

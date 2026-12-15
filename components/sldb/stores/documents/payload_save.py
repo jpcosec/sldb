@@ -109,7 +109,7 @@ def _refuse_state_change(root: Path, doc_entry: Any, model_type: type, node: str
     """A model with `__state_machine__` moves its state only by `take_transition`: the payload on
     disk is read only for such a model (`state_machine.refuse_untaken_change`)."""
     from sldb.stores.documents.extract_payload import extract_payload
-    from sldb.edges.state_machine import machine_of, refuse_untaken_change
+    from sldb.stores.state_machine import machine_of, refuse_untaken_change
 
     if machine_of(model_type) is None:
         return

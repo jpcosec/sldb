@@ -7,9 +7,9 @@ import re
 import yaml
 
 from sldb.edges.project_graph.declaration import Declaration
-from sldb.edges.project_graph.line_mentions import LineMentions
+from sldb.stores.project_graph.line_mentions import LineMentions
 from sldb.edges.project_graph.mapping_declarations import MappingDeclarations
-from sldb.edges.project_graph.section_mentions import SectionMentions
+from sldb.stores.project_graph.section_mentions import SectionMentions
 
 HEADING = re.compile(r"^(#{2,6})\s+(.+?)\s*$")
 YAML_BLOCK = re.compile(r"```ya?ml\s*\n(?P<body>.*?)\n```", re.MULTILINE | re.DOTALL)

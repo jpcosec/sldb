@@ -6,9 +6,9 @@ from pathlib import Path, PurePosixPath
 
 from sldb.edges.project_graph.file_node import FileNode
 from sldb.edges.project_graph.node_provenance import NodeProvenance
-from sldb.edges.project_graph.path_text import has_path_prefix
+from sldb.stores.project_graph.path_text import has_path_prefix
 from sldb.edges.project_graph.project_file_walk import ProjectFileWalk
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.edges.project_graph.text_declarations import line_declarations
 from sldb.store.source_guard import aggregate_text
 

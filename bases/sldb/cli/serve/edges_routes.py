@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from sldb.edges.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to
+from sldb.stores.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to
 from sldb.edges.edge_serialization import serialize_edge_node_record, serialize_edge_node_records, serialize_edge_records
 from sldb.cli.serve.params import query_params, require_param
 

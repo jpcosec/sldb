@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.stores.documents.extract_payload import extract_payload
-from sldb.edges.state_machine import StateMachine, machine_of
+from sldb.stores.state_machine import StateMachine, machine_of
 from sldb.edges.transition_edges import targets
 from sldb.stores.open_store import open_store
 from sldb.core.finding import Finding

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Iterable
 
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.store.graph.neighborhood import collect_neighborhood as _collect
 from sldb.store.graph.neighborhood import collect_neighborhood_by_direction as _collect_directed
 

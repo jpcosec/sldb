@@ -5,7 +5,7 @@ from __future__ import annotations
 from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
 from sldb.edges.project_graph.node_lookup import NodeLookup, ProjectNode
 from sldb.edges.project_graph.project_edge import ProjectEdge
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.edges.project_graph.project_store import ProjectStore
 from sldb.edges.project_graph.project_texts import ProjectTexts
 from sldb.edges.project_graph.source_edges import SourceEdges

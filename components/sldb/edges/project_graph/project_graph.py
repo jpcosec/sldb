@@ -8,7 +8,7 @@ from sldb.edges.project_graph.document_edge_reader import DocumentEdgeReader
 from sldb.edges.project_graph.inverse_edges import InverseEdges
 from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
 from sldb.edges.project_graph.project_edge import ProjectEdge
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.edges.project_graph.project_graph_extraction import ProjectGraphExtraction
 from sldb.edges.project_graph.project_nodes import ProjectNodes
 from sldb.edges.project_graph.project_store import load_project_store

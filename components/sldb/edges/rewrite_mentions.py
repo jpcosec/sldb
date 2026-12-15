@@ -15,9 +15,9 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any
 
-from sldb.edges.project_graph.mention_pattern import MentionPattern
+from sldb.stores.project_graph.mention_pattern import MentionPattern
 from sldb.edges.project_graph.project_graph import ProjectGraph
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.edges.referrer import Referrer
 
 if TYPE_CHECKING:

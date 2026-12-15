@@ -15,7 +15,7 @@ from typing import Any
 
 from sldb.stores.documents.batch_simulation import simulated
 from sldb.stores.documents.document_lookup import find_doc
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBError, SLDBValidationError
 from sldb.store.edge_index.edge_index import EdgeIndex

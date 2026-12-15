@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 import sldb.api as api
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.cli.dispatcher import CLI
 from sldb.core.exceptions import SLDBModelEditError, SLDBModelError
 from .conftest import MODULE

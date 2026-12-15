@@ -6,8 +6,9 @@ from pathlib import Path
 from typing import Any
 
 from sldb.edges.project_graph.frontmatter_mapping import frontmatter_mapping, is_record_text
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.store.source_guard import aggregate_text
+from sldb.stores.where_matches import where_matches
 
 
 class ProjectTexts:
@@ -46,8 +47,6 @@ class ProjectTexts:
         predicate = self.closed_by_kind.get(kind)
         if predicate is None:
             return self.closed_document is not None and self.closed_document(kind, text)
-        from sldb.api.where import where_matches
-
         return where_matches(predicate, self.payload_of(text))
 
     def payload_of(self, text: str) -> dict[str, Any]:

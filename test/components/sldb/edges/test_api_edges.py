@@ -268,7 +268,7 @@ def test_a_hand_edit_reaches_the_index_through_stores_update(world: EdgeWorld, m
     def _fresh_stale() -> list[str]:
         src = str(Path(__file__).resolve().parents[4] / "src")
         env = {**_os.environ, "PYTHONPATH": _os.pathsep.join([src, world.py]), "SLDB_TRUST_CHAIN": "1"}
-        done = _subprocess.run([_sys.executable, "-c", "import json; from sldb.edges.edge_reading import load_edge_index; import sys; print(json.dumps(load_edge_index(sys.argv[1], include_linked=False).stale))", str(world.store)], capture_output=True, text=True, env=env, check=True)
+        done = _subprocess.run([_sys.executable, "-c", "import json; from sldb.stores.edge_reading import load_edge_index; import sys; print(json.dumps(load_edge_index(sys.argv[1], include_linked=False).stale))", str(world.store)], capture_output=True, text=True, env=env, check=True)
         return _json.loads(done.stdout.strip().splitlines()[-1])
 
     assert _fresh_stale() == ["Table:t12"]
