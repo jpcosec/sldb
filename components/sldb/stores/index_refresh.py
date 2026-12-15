@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.document_field_hashes import _field_hashes
 from sldb.models.provenance_block import index_block
 from sldb.store.hashing import hash_text

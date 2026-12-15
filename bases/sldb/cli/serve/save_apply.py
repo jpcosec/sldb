@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from sldb.documents.apply_batch import apply_batch
+from sldb.stores.documents.apply_batch import apply_batch
 from sldb.cli.serve.save_errors import bad
 from sldb.core.exceptions import ConflictError, SLDBStoreError, SLDBValidationError
 

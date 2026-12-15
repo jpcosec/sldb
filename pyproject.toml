@@ -83,14 +83,10 @@ dev-mode-dirs = ["src", "components", "bases"]
 "components/sldb/store" = "sldb/store"
 "components/sldb/links" = "sldb/links"
 "components/sldb/api" = "sldb/api"
-"components/sldb/documents" = "sldb/documents"
 "components/sldb/edges" = "sldb/edges"
 "components/sldb/stores" = "sldb/stores"
-"components/sldb/schema" = "sldb/schema"
 "components/sldb/views" = "sldb/views"
 "components/sldb/anchors" = "sldb/anchors"
-"components/sldb/tags" = "sldb/tags"
-"components/sldb/rules" = "sldb/rules"
 "bases/sldb/cli" = "sldb/cli"
 "bases/sldb/mcp" = "sldb/mcp"
 "bases/sldb/resident" = "sldb/resident"
@@ -100,7 +96,7 @@ dev-mode-dirs = ["src", "components", "bases"]
 testpaths = ["test"]
 pythonpath = [
     "src", "components", "bases", ".",
-    "test/components/sldb/api", "test/components/sldb/rules", "test/components/sldb/tags", "test/components/sldb/anchors", "test/components/sldb/views", "test/components/sldb/schema", "test/components/sldb/stores", "test/components/sldb/edges", "test/components/sldb/documents",
+    "test/components/sldb/api", "test/components/sldb/anchors", "test/components/sldb/views", "test/components/sldb/stores", "test/components/sldb/edges", "test/components/sldb/stores/documents", "test/components/sldb/stores/schema", "test/components/sldb/stores/rules", "test/components/sldb/stores/tags",
     "test/components/sldb/store",
     "test/components/sldb/notations", "test/bases/sldb/cli",
     "test/bases/sldb/mcp", "test/project", "test/project/security",

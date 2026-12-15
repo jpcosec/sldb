@@ -1,7 +1,7 @@
 """`refs: [Model:name]` por elemento del spec -> referencias a documentos sldb, y aristas de átomos.
 
 Portado de spec2viz (`tests/test_refs.py`, y `test_build_atoms_by_view_uses_store_scoped_payload`
-de `tests/test_deskops.py`) contra `sldb.tags.matching`. Donde spec2viz falseaba el store con
+de `tests/test_deskops.py`) contra `sldb.stores.tags.matching`. Donde spec2viz falseaba el store con
 monkeypatch, aquí hay un store sldb real en el tmp de la prueba (conftest); por eso las aristas
 de `TaskDoc:task-x` ya no son vacías: su campo `about` apunta a `AtomDoc:atom-y`.
 No se portan los de modelos y schema (tarea de modelos de spec), los de la CLI del catálogo
@@ -12,11 +12,11 @@ from pathlib import Path
 import pytest
 
 import sldb.api
-from sldb.tags.matching import (
+from sldb.stores.tags.matching import (
     STRUCTURAL_RELATIONS, SpecView, StoreReader, UnknownAtomError, attach_atom_edges, build_atoms_by_view, build_explicit_atoms,
     build_explicit_refs, collect_explicit_refs,
 )
-from sldb.tags.matching.store_documents import store_documents
+from sldb.stores.tags.matching.store_documents import store_documents
 
 
 def _view(store, refs=None, atoms=None):
@@ -133,7 +133,7 @@ def test_build_atoms_by_view_uses_store_scoped_payload(matching_store):
 
 
 def test_raw_atoms_by_view_atoms_dir_rules_every_view_and_no_store_is_read(matching_store, tmp_path):
-    from sldb.tags.matching import raw_atoms_by_view
+    from sldb.stores.tags.matching import raw_atoms_by_view
 
     atoms = tmp_path / "atoms"
     atoms.mkdir()
@@ -161,13 +161,13 @@ def test_attach_atom_edges_loads_the_edge_index_at_most_twice_for_ten_refs(tmp_p
         attach_atom_edges(views, explicit, linked, reader, raw)
         return {a["id"]: {tuple(sorted(e.items())) for e in a["edges"]} for a in explicit["v1"]["cli"]["list"]}
 
-    from sldb.tags.matching import store_edges
+    from sldb.stores.tags.matching import store_edges
     calls = []
     real = store_edges.load_edge_index
     monkeypatch.setattr(store_edges, "load_edge_index", lambda *a, **k: calls.append(a) or real(*a, **k))
     result = edges_by_atom(StoreReader())
     assert len(result) == 10 and any(result.values())
     assert 1 <= len(calls) <= 2
-    from sldb.tags.matching.store_edges import edges_of
+    from sldb.stores.tags.matching.store_edges import edges_of
     titles = {d["ref"]: d["title"] for d in store_documents(store)}
     assert result == {i: {tuple(sorted(e.items())) for e in edges_of(store, f"AtomDoc:{i}", titles)} for i in ids}

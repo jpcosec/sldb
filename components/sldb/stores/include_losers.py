@@ -36,7 +36,7 @@ def untrack_losers(store_path: Path, root: Path, pythonpath: str | None = None) 
 
 
 def _forget(store_path: Path, root: Path, model: str, name: str, pythonpath: str) -> None:
-    from sldb.documents.untrack_document import forget_document
+    from sldb.stores.documents.untrack_document import forget_document
 
     idx = load_store_index(store_path)
     entry = next(e for e in idx.models if e.name == model)

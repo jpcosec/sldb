@@ -5,10 +5,10 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from sldb.documents.provenance_stamp import stamped_file
+from sldb.stores.documents.provenance_stamp import stamped_file
 from sldb.edges.relations_init_report import RelationsInitReport
-from sldb.schema.model_registry.load_registered_model import load_registered_model
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.models.builtin_relation_types import BUILTIN_RELATION_TYPES, builtin_doc_name, builtin_payload
 from sldb.runtime.validation import extract_model_data, render_model_markdown
 from sldb.store import documents_hash

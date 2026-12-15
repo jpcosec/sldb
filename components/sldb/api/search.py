@@ -18,7 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.documents.records import (
+from sldb.stores.documents.records import (
     SearchRecord,
     iter_search_records,
     ranked_search_records,

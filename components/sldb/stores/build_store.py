@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
-from sldb.documents.on_write_gate import deferring_errors
+from sldb.stores.documents.on_write_gate import deferring_errors
 from sldb.stores.index_build import building
 from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 from sldb.store.io import index_db

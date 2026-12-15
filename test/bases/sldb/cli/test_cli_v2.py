@@ -1600,7 +1600,7 @@ def test_models_promote_failure_restores_model_draft_and_indexes(tmp_path, monke
     def boom(*args, **kwargs):
         raise RuntimeError("reindex failed")
 
-    where = "sldb.schema.model_registry.reindex_model" if failing == "rehash_documents" else "sldb.schema.model_registry.model_index_writes"
+    where = "sldb.stores.schema.model_registry.reindex_model" if failing == "rehash_documents" else "sldb.stores.schema.model_registry.model_index_writes"
     monkeypatch.setattr(f"{where}.{failing}", boom)
     with pytest.raises((SystemExit, RuntimeError)):
         cli_main(["models", "validate", "RoadmapDoc", "--promote", "--store", str(store), "--pythonpath", pythonpath])
@@ -1724,7 +1724,7 @@ def _roadmap_handwritten_variant(pythonpath: str) -> tuple[str, str]:
     extrae igual, `_refuse_unfit` la rechaza por ruido estructural y el render canónico la descarta."""
     import importlib.util
 
-    from sldb.documents.refuse_structural_noise import refuse_structural_noise
+    from sldb.stores.documents.refuse_structural_noise import refuse_structural_noise
     from sldb.runtime.validation import extract_model_data, render_model_markdown
 
     spec = importlib.util.spec_from_file_location("cli_v2_models", Path(pythonpath) / "cli_v2_models.py")

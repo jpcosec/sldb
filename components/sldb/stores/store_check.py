@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.store_check_summary import _classified, _summarize, model_payloads
 from sldb.core.finding import alert
 from sldb.store.query import load_runtime_documents
@@ -32,10 +32,10 @@ def derived_prefixes(store_path: Path) -> list[str]:
 
 def check_store(store_path: Path, project_root: Path, pythonpath: str | None = None) -> dict[str, Any]:
     """Run the CLI's store integrity check and summarize it."""
-    from sldb.schema.model_registry.model_reference import resolve_model_ref
+    from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.diagnostics import diagnose_store
 
-    from sldb.schema.model_registry.model_reference import same_model_class
+    from sldb.stores.schema.model_registry.model_reference import same_model_class
     from sldb.store.model_origin import shadowed_models
 
     diagnosis = diagnose_store(store_path, resolve_model_ref, project_root, pythonpath=pythonpath, derived=derived_prefixes(store_path))
@@ -47,7 +47,7 @@ def all_findings(diagnosis: Any, store_path: Path, project_root: Path, pythonpat
     (`judge_findings`), as `stores check` reports them; then, at their own level, the `on_check`
     rules' and the document anchors' (GO08, `on_check_findings`). A document its model rejects
     is named once, as `store/doc-invalid` (`once_per_invalid`)."""
-    from sldb.rules.rules_on_check import on_check_findings
+    from sldb.stores.rules.rules_on_check import on_check_findings
     from sldb.stores.judge_findings import judged
     from sldb.stores.store_findings import diagnosis_findings, once_per_invalid
     from sldb.stores.store_surroundings import surroundings_findings

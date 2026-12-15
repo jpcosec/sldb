@@ -6,8 +6,8 @@ from typing import Any
 
 from sldb.stores.corpus.corpus_entry import CorpusEntry
 from sldb.stores.corpus.hit import Hit
-from sldb.documents.doc_hashes import doc_hashes
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.documents.doc_hashes import doc_hashes
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.query import load_runtime_documents
 
 LOCAL = "local"

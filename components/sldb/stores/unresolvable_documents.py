@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
 from sldb.store.layout import project_root
 from sldb.store.source_read import unreadable_reason

@@ -239,7 +239,7 @@ def test_store_update_recomputes_hashes(tmp_path):
     # Update should recompute, making check pass again
     cli_main(["stores", "update"] + _STORE_ARGS(tmp_path) + _PY_ARGS)
     from sldb.store.diagnostics import diagnose_store
-    from sldb.schema.model_registry.model_reference import resolve_model_ref
+    from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 
     result = diagnose_store(tmp_path / ".sldb", resolve_model_ref, tmp_path, pythonpath=_SRC)
     assert result.is_valid
@@ -381,7 +381,7 @@ def test_model_add_sets_correct_hash_b_for_zero_documents(tmp_path):
 def test_model_add_passes_stores_check_immediately_with_no_documents(tmp_path):
     """The end-to-end shape of the regression: `stores check` must PASS
     right after `models add`, with no `models update` in between."""
-    from sldb.schema.model_registry.model_reference import resolve_model_ref
+    from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.diagnostics import diagnose_store
 
     _init(tmp_path)

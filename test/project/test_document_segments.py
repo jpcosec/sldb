@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from sldb.documents.runtime_documents import load_runtime_documents
+from sldb.stores.documents.runtime_documents import load_runtime_documents
 from sldb.anchors.segments import build_document_segments
 from sldb.core.segments.instrumented_render import render_with_spans
 from sldb.runtime.validation import render_model_markdown

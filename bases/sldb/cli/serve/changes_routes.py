@@ -16,7 +16,7 @@ from typing import Any
 
 from sldb.api.change_translation import ChangeUsageError
 from sldb.api.changes_ops import UnknownPlanError, apply_changes, propose_changes, undo_changes
-from sldb.documents.nothing_to_undo import NothingToUndo
+from sldb.stores.documents.nothing_to_undo import NothingToUndo
 from sldb.stores.store_fingerprint import store_fingerprint
 from sldb.cli.serve.responses import read_json_body
 from sldb.core.exceptions import ConflictError

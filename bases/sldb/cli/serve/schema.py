@@ -15,9 +15,9 @@ from typing import Any
 from pydantic_core import PydanticUndefined
 
 from sldb.models.field_schema.descriptor import field_descriptor
-from sldb.schema.store_schema import StoreSchema
-from sldb.schema.unavailable_model import UnavailableModel
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.store_schema import StoreSchema
+from sldb.stores.schema.unavailable_model import UnavailableModel
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.models.structured_doc import StructuredNLDoc
 from sldb.store.io import load_store_index
 

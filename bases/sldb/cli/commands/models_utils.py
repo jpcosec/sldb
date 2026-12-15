@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.schema.model_drafts.source_location import locate_model_source
+from sldb.stores.schema.model_drafts.source_location import locate_model_source
 from sldb.stores.store_context import get_store_context
 
 def registered_model_source(args: Any) -> tuple[Path, str, str]:

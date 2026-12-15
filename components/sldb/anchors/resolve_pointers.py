@@ -57,7 +57,7 @@ class _World:
 
     @classmethod
     def load(cls, store: str | Path | None, pythonpath: str | None) -> "_World":
-        from sldb.schema.model_registry.model_reference import resolve_model_ref
+        from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
         from sldb.store.query import load_runtime_documents
 
         path = open_store(store, mode="readonly").store_path

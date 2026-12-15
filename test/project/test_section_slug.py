@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from sldb.documents.records.utils import _slugify as records_slugify
+from sldb.stores.documents.records.utils import _slugify as records_slugify
 from sldb.links.render import _slug as render_slug
 from sldb.store.section_rebuild import _extract_sections, _slugify as rebuild_slugify
 from sldb.store.semantic import _slugify as semantic_slugify

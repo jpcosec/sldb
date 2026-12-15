@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.schema.model_registry.load_registered_model import load_registered_model
+from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
 from sldb.anchors.segments.build_extraction_segments import build_extraction_segments
 from sldb.anchors.segments.extraction_segments import ExtractionSegments
 from sldb.core.exceptions import SLDBValidationError

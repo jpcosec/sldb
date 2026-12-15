@@ -19,7 +19,7 @@ from pathlib import Path
 
 from sldb import api
 from sldb.cli import main as sldb_main
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.store_context import get_store_context
 from sldb.store.codec import default_codec
 from sldb.store.io import load_documents_index, load_models_index, load_store_index, save_documents_index

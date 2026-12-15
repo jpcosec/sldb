@@ -7,9 +7,9 @@ import inspect
 from pathlib import Path
 
 from sldb.edges.relations_init_report import RelationsInitReport
-from sldb.schema.model_registry.add_model import add_model
-from sldb.schema.model_registry.model_index_writes import relative_model_path
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.add_model import add_model
+from sldb.stores.schema.model_registry.model_index_writes import relative_model_path
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.io import load_models_index, load_store_index, save_models_index, save_store_index, store_lock
 
 RELATION_MODEL_REFS = ("sldb.models.relation_type_doc:RelationTypeDoc", "sldb.models.relation_doc:RelationDoc")

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.documents.track_document_file import track_document_file
+from sldb.stores.documents.track_document_file import track_document_file
 from sldb.stores.declare_store import declare_store
 from sldb.stores.declared_files import declared_files, rule_rows
 from sldb.stores.declared_includes import tracked_rows

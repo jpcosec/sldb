@@ -6,13 +6,13 @@ from typing import Any
 import yaml
 
 from sldb.stores.store_context import get_store_context
-from sldb.documents.create_document import create_document
-from sldb.documents.track_document_file import track_document_file
-from sldb.documents.payload_save import save_document_payload
-from sldb.documents.delete_document import delete_document
-from sldb.documents.untrack_document import untrack_document
-from sldb.documents.document_lookup import find_doc
-from sldb.documents.document_payload import runtime_document
+from sldb.stores.documents.create_document import create_document
+from sldb.stores.documents.track_document_file import track_document_file
+from sldb.stores.documents.payload_save import save_document_payload
+from sldb.stores.documents.delete_document import delete_document
+from sldb.stores.documents.untrack_document import untrack_document
+from sldb.stores.documents.document_lookup import find_doc
+from sldb.stores.documents.document_payload import runtime_document
 from sldb.cli.commands.docs_batch import track_glob
 from sldb.store.io import load_store_index
 from sldb.core.exceptions import SLDBASTError, SLDBError

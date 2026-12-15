@@ -16,32 +16,32 @@ from sldb.anchors.resolve_pointers import anchors_resolve, payload_tags, tag_rea
 from sldb.anchors.anchor_ref import parse_anchor_ref
 from sldb.anchors.resolve_selection import record_anchor_from_selection, resolve_selection
 from sldb.models.code_ref import parse_code_ref
-from sldb.documents.apply_batch import apply_batch, plan_batch
-from sldb.documents.batch_edges import EdgeRejection
-from sldb.documents.undo_batches import undo_batches
-from sldb.documents.nothing_to_undo import NothingToUndo
-from sldb.documents.undo_report import UndoReport
-from sldb.documents.batch_report import BatchReport
-from sldb.documents.create_document import create_document
-from sldb.documents.delete_document import delete_document
-from sldb.documents.move_path import move_path
-from sldb.documents.move_path_report import MovePathReport
-from sldb.documents.transaction import RollbackError, Transaction, transaction
-from sldb.documents import document_ast, build_document_ir_json, leaf_paths, runtime_document, extract_document_payload, render_document_markdown, render_model_template, render_model_with_roundtrip
-from sldb.documents.runtime_documents import InvalidDocument, RuntimeDocuments, UnresolvedModel, load_runtime_documents
-from sldb.documents.select_documents import select_documents
-from sldb.documents.selector import Selector
-from sldb.documents.document_reference import DocumentReference
-from sldb.documents.document_serialization import serialize_document
-from sldb.documents.extract_payload import extract_payload
-from sldb.documents.extract_template_payload import extract_template_payload
-from sldb.documents.validate_document import validate_document
-from sldb.documents.payload_path_reading import deep_get, ensure_list
-from sldb.documents.payload_path_writing import deep_delete, deep_set
-from sldb.documents.payload_save import save_document_payload
-from sldb.documents.replace_text import replace_text
-from sldb.documents.track_document_file import track_document_file
-from sldb.documents.untrack_document import untrack_document
+from sldb.stores.documents.apply_batch import apply_batch, plan_batch
+from sldb.stores.documents.batch_edges import EdgeRejection
+from sldb.stores.documents.undo_batches import undo_batches
+from sldb.stores.documents.nothing_to_undo import NothingToUndo
+from sldb.stores.documents.undo_report import UndoReport
+from sldb.stores.documents.batch_report import BatchReport
+from sldb.stores.documents.create_document import create_document
+from sldb.stores.documents.delete_document import delete_document
+from sldb.stores.documents.move_path import move_path
+from sldb.stores.documents.move_path_report import MovePathReport
+from sldb.stores.documents.transaction import RollbackError, Transaction, transaction
+from sldb.stores.documents import document_ast, build_document_ir_json, leaf_paths, runtime_document, extract_document_payload, render_document_markdown, render_model_template, render_model_with_roundtrip
+from sldb.stores.documents.runtime_documents import InvalidDocument, RuntimeDocuments, UnresolvedModel, load_runtime_documents
+from sldb.stores.documents.select_documents import select_documents
+from sldb.stores.documents.selector import Selector
+from sldb.stores.documents.document_reference import DocumentReference
+from sldb.stores.documents.document_serialization import serialize_document
+from sldb.stores.documents.extract_payload import extract_payload
+from sldb.stores.documents.extract_template_payload import extract_template_payload
+from sldb.stores.documents.validate_document import validate_document
+from sldb.stores.documents.payload_path_reading import deep_get, ensure_list
+from sldb.stores.documents.payload_path_writing import deep_delete, deep_set
+from sldb.stores.documents.payload_save import save_document_payload
+from sldb.stores.documents.replace_text import replace_text
+from sldb.stores.documents.track_document_file import track_document_file
+from sldb.stores.documents.untrack_document import untrack_document
 from sldb.edges.check_edges import check_edges
 from sldb.edges.edge_check_report import EdgeCheckReport
 from sldb.edges.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to, load_edge_index
@@ -55,8 +55,8 @@ from sldb.edges.referrer import Referrer
 from sldb.edges.referrers import referrers
 from sldb.edges.rewrite_references import rewrite_references
 from sldb.edges.rewrite_report import RewriteReport
-from sldb.schema.model_registry.remove_model import remove_model
-from sldb.schema.model_registry.inherit_model import inherit_model
+from sldb.stores.schema.model_registry.remove_model import remove_model
+from sldb.stores.schema.model_registry.inherit_model import inherit_model
 from sldb.models.structured_doc import StructuredNLDoc
 from sldb.models.notation_models import (
     GlyphDoc,
@@ -85,55 +85,55 @@ from sldb.edges.edge_serialization import serialize_edge_node_record, serialize_
 from sldb.edges.init_relations import init_relations
 from sldb.edges.rebuild_edges import mark_document_stale, rebuild_edges
 from sldb.edges.relations_init_report import RelationsInitReport
-from sldb.schema.model_drafts.draft_document_check import DraftDocumentCheck
-from sldb.schema.model_drafts.draft_validation import promote_model_draft, validate_model_draft
-from sldb.schema.model_drafts.draft_validation_report import DraftValidationReport
-from sldb.schema.model_drafts.field_drafts import add_model_field, remove_model_field
-from sldb.schema.model_drafts.model_draft import ModelDraft
-from sldb.schema.model_drafts.model_source import ModelSource
-from sldb.schema.model_drafts.source_location import locate_model_source
-from sldb.schema.model_drafts.template_drafts import edit_model_template
-from sldb.schema.model_registry.template_anchors import template_anchors
-from sldb.schema.model_drafts.metadata_drafts import edit_model_metadata
-from sldb.schema.model_create.create_model import create_model
-from sldb.schema.model_create.field_decl import FieldDecl
-from sldb.schema.model_create.model_generation import render_model_module
-from sldb.schema.model_registry.models_catalog import models_catalog
-from sldb.schema.model_registry.load_registered_model import registered_model
+from sldb.stores.schema.model_drafts.draft_document_check import DraftDocumentCheck
+from sldb.stores.schema.model_drafts.draft_validation import promote_model_draft, validate_model_draft
+from sldb.stores.schema.model_drafts.draft_validation_report import DraftValidationReport
+from sldb.stores.schema.model_drafts.field_drafts import add_model_field, remove_model_field
+from sldb.stores.schema.model_drafts.model_draft import ModelDraft
+from sldb.stores.schema.model_drafts.model_source import ModelSource
+from sldb.stores.schema.model_drafts.source_location import locate_model_source
+from sldb.stores.schema.model_drafts.template_drafts import edit_model_template
+from sldb.stores.schema.model_registry.template_anchors import template_anchors
+from sldb.stores.schema.model_drafts.metadata_drafts import edit_model_metadata
+from sldb.stores.schema.model_create.create_model import create_model
+from sldb.stores.schema.model_create.field_decl import FieldDecl
+from sldb.stores.schema.model_create.model_generation import render_model_module
+from sldb.stores.schema.model_registry.models_catalog import models_catalog
+from sldb.stores.schema.model_registry.load_registered_model import registered_model
 from sldb.stores.store_context import get_store_context
-from sldb.documents.data_values import parse_data_value
-from sldb.schema.model_create.model_declaration import ModelDeclaration
-from sldb.schema.model_create.model_check import ModelCheck
-from sldb.schema.model_registry.add_model import add_model
+from sldb.stores.documents.data_values import parse_data_value
+from sldb.stores.schema.model_create.model_declaration import ModelDeclaration
+from sldb.stores.schema.model_create.model_check import ModelCheck
+from sldb.stores.schema.model_registry.add_model import add_model
 from sldb.api.search import search
-from sldb.tags.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
-from sldb.tags import tag_check, tag_folder, tag_namespaces, tag_tree
-from sldb.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
+from sldb.stores.tags.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
+from sldb.stores.tags import tag_check, tag_folder, tag_namespaces, tag_tree
+from sldb.stores.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
 from sldb.api.where import where_matches
 from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBError, SLDBRuleViolationError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
 from sldb.models.relation_doc import RelationDoc
 from sldb.models.relation_type_doc import RelationTypeDoc
-from sldb.documents.render_payload import render_payload
-from sldb.documents.split_markdown_nodes import split_markdown_nodes
-from sldb.documents.document_contract_hash import document_contract_hash
-from sldb.documents.compose_document import compose_document
-from sldb.schema.model_registry.model_semantic_tags import model_semantic_tags
-from sldb.schema.model_registry.model_contract_changed import model_contract_changed
+from sldb.stores.documents.render_payload import render_payload
+from sldb.stores.documents.split_markdown_nodes import split_markdown_nodes
+from sldb.stores.documents.document_contract_hash import document_contract_hash
+from sldb.stores.documents.compose_document import compose_document
+from sldb.stores.schema.model_registry.model_semantic_tags import model_semantic_tags
+from sldb.stores.schema.model_registry.model_contract_changed import model_contract_changed
 from sldb.stores.store_project_root import store_project_root
 from sldb.stores.index_generation import index_generation
 from sldb.stores.forward_to_resident import forward_to_resident
 from sldb.edges.graph.save_graph_snapshot import save_graph_snapshot
-from sldb.documents.document_serialization import doc_version
-from sldb.schema.model_registry.describe_model import describe_model
-from sldb.schema.model_registry.load_registered_model import load_registered_model
-from sldb.schema.model_registry.model_description import ModelDescription
-from sldb.schema.model_registry.model_document_summary import ModelDocumentSummary
-from sldb.schema.model_registry.model_field_summary import ModelFieldSummary
-from sldb.schema.model_registry.model_reference import resolve_model_ref
-from sldb.schema.model_registry.model_registration import ModelRegistration
-from sldb.schema.model_registry.registered_model import RegisteredModel
-from sldb.schema.model_registry.reindex_model import reindex_model
-from sldb.schema.describe_field import describe_field, describe_model_fields
+from sldb.stores.documents.document_serialization import doc_version
+from sldb.stores.schema.model_registry.describe_model import describe_model
+from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
+from sldb.stores.schema.model_registry.model_description import ModelDescription
+from sldb.stores.schema.model_registry.model_document_summary import ModelDocumentSummary
+from sldb.stores.schema.model_registry.model_field_summary import ModelFieldSummary
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_registration import ModelRegistration
+from sldb.stores.schema.model_registry.registered_model import RegisteredModel
+from sldb.stores.schema.model_registry.reindex_model import reindex_model
+from sldb.stores.schema.describe_field import describe_field, describe_model_fields
 from sldb.models.field_schema.description import FieldDescription
 from sldb.anchors.segments import CompositionPiece, CompositionSpec, DocumentSegments, FieldSegment, LiteralSegment, Segment, SourceRef, build_document_segments
 from sldb.stores.doc_ref_status import DocRefStatus
@@ -156,7 +156,7 @@ from sldb.stores.resolve_indexed_document import indexed_model_bases, indexed_pa
 from sldb.stores.init_store import init_store
 from sldb.stores.link_store import link_store
 from sldb.stores.unlink_store import unlink_store
-from sldb.schema.model_registry.registration_query import is_model_registered, registered_models
+from sldb.stores.schema.model_registry.registration_query import is_model_registered, registered_models
 from sldb.stores.linked_store import LinkedStore
 from sldb.stores.open_store import open_store
 from sldb.stores import stale_refresh as _stale_refresh  # noqa: F401  registers the index build and the stale sweep on open_store
@@ -175,7 +175,7 @@ from sldb.links.sections import strip_frontmatter
 from sldb.stores.store_location import StoreLocation
 from sldb.stores.apply_declaration import DeclaredStore
 from sldb.stores.merge_driver_install import install_merge_driver
-from sldb.rules.rules_on_transition import has_rules
+from sldb.stores.rules.rules_on_transition import has_rules
 from sldb.store.edge_index.federation import federated_stores
 from sldb.stores.store_update_report import StoreUpdateReport
 from sldb.stores.update_store_indexes import update_store_indexes

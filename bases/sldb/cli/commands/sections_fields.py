@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from typing import Any
 import yaml
-from sldb.documents.records import _map_fields_to_sections, build_document_ir, flatten_payload, resolve_runtime_doc
+from sldb.stores.documents.records import _map_fields_to_sections, build_document_ir, flatten_payload, resolve_runtime_doc
 from sldb.stores.store_context import get_store_context
 from sldb.store.io import load_store_index
 from sldb.store.source_read import read_source_text

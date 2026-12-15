@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-from sldb.documents.actor import DEFAULT_ACTOR, current_actor
+from sldb.stores.documents.actor import DEFAULT_ACTOR, current_actor
 
 INSTALL = "sldb mcp needs the optional `mcp` extra: install it with `pip install 'structuredLanguageDB[mcp]'` (or `uv pip install 'mcp>=2.2'`)."
 

@@ -13,7 +13,7 @@ from pydantic import Field
 
 from sldb import StructuredNLDoc
 from sldb.runtime.validation import extract_model_data, render_model_markdown
-from sldb.schema.model_registry.template_anchors import template_anchors
+from sldb.stores.schema.model_registry.template_anchors import template_anchors
 
 
 class Note(StructuredNLDoc):

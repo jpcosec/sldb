@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from sldb.schema.model_registry.add_model import add_model
+from sldb.stores.schema.model_registry.add_model import add_model
 from sldb.cli.selfdoc_write_batch import write_changed
 from sldb.selfdoc.planned_document import PlannedDocument
 from sldb.store.io import load_store_index

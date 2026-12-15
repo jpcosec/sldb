@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable
 
-from sldb.documents.select_documents import select_documents
+from sldb.stores.documents.select_documents import select_documents
 from sldb.core.exceptions import SLDBValidationError
 
 PLACEHOLDER = re.compile(r"\{([A-Za-z_]\w*)\}")

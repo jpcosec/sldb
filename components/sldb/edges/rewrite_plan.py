@@ -9,16 +9,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.documents.document_payload import runtime_document
+from sldb.stores.documents.document_payload import runtime_document
 from sldb.edges.project_graph.project_graph import ProjectGraph
 from sldb.edges.reference_target import Target, matching_documents
 from sldb.edges.referrers import Hit
 from sldb.edges.rewrite_mentions import rewritten_text
 from sldb.edges.rewrite_values import rewritten_payload
-from sldb.schema.model_registry.load_registered_model import load_registered_model
-from sldb.rules.builtin_tag_rules import tag_rules
-from sldb.rules.rules_on_transition import has_rules
-from sldb.rules.rules_on_write import on_write_errors
+from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
+from sldb.stores.rules.builtin_tag_rules import tag_rules
+from sldb.stores.rules.rules_on_transition import has_rules
+from sldb.stores.rules.rules_on_write import on_write_errors
 from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 from sldb.runtime.validation import validate_model_data_roundtrip, validate_model_input_roundtrip

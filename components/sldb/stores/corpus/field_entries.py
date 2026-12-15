@@ -12,7 +12,7 @@ from sldb.stores.corpus.corpus_entries import export_id
 from sldb.stores.corpus.field_entry import FieldEntry
 from sldb.stores.corpus.document_context import DocumentContext
 from sldb.stores.corpus.field_hit import FieldHit
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.hashing import hash_payload
 from sldb.store.query import load_runtime_documents
 

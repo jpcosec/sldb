@@ -1,7 +1,7 @@
 from typing import Any
 from pydantic import ValidationError
 from sldb.stores.store_context import get_store_context
-from sldb.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.query import load_runtime_documents
 from sldb.store.runtime_codec import UnvalidatedRuntimeCodec
 

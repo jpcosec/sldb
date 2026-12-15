@@ -1,7 +1,7 @@
 """Describe one field of a model class for forms, schemas and the edge index's field nodes.
 
 Pure pydantic: it lives with the models so the store (which emits a node per field) and the
-operations layer can both use it. It was in `sldb.schema`, and the store imported it late
+operations layer can both use it. It was in `sldb.stores.schema`, and the store imported it late
 to dodge the cycle (pending R4 in contracts/layers.toml).
 """
 

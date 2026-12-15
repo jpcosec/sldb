@@ -11,7 +11,7 @@ from sldb.api import (
     ViewDoc,
     resolve_model_ref,
 )
-from sldb.schema.model_registry.model_reference import same_model_class
+from sldb.stores.schema.model_registry.model_reference import same_model_class
 from sldb.core.renderer import SLDBRenderer
 from sldb.notations import (
     builtin_palettes,

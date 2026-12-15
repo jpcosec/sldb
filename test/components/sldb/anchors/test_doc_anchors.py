@@ -16,7 +16,7 @@ import pytest
 from pydantic import Field, ValidationError
 
 from sldb import StructuredNLDoc, api
-from sldb.rules.rule_graph import rule_graph
+from sldb.stores.rules.rule_graph import rule_graph
 from sldb.cli import main
 from sldb.core.exceptions import SLDBModelError
 from sldb.models.provenance import Provenance

@@ -73,7 +73,7 @@ class GraphWorld:
         if relations:
             self.relation_type("assigned_to", ["Booking"], ["Table"], cardinality="many_to_one", condition="capacity >= {party_size}")
             self.relation("b1-t12", "Booking:b1", "Table:t12", "assigned_to")
-        from sldb.tags.semantic import add_semantic_equivalence
+        from sldb.stores.tags.semantic import add_semantic_equivalence
 
         add_semantic_equivalence(self.store, "type.restaurant.table", "exo.table")
 
