@@ -2653,7 +2653,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-el-indice-compuesto-deja-de-ser-un-json-suelto-en-sldb-cache-vive-en-el-indice-sqlite-o-se-compone-e.md
-  - desk/tasks/task-el-lote-de-apply-includes-no-deja-registrado-un-documento-que-las-reglas-on-write-rechazan.md
   - desk/tasks/task-backend-de-grafo-oxigraph-con-sparql-1-1-portado-a-polylith-desde-el-trabajo-sin-commitear-del-check.md
   - desk/tasks/task-sldb-stores-build-olvida-los-documentos-registrados-cuyo-archivo-ya-no-esta-en-disco.md
 graph_backend: networkx
