@@ -75,7 +75,7 @@ def _build_in_place(args: Any) -> int:
 
 def _summary(report: dict[str, Any]) -> str:
     counts = ", ".join(f"{k}: {len(v)}" for k, v in report.items() if isinstance(v, list) and k not in ("links_missing", "models_missing", "include_conflicts", "rule_errors"))
-    flagged = "".join(f"\n{key}: " + ", ".join(report[key]) for key in ("undeclared", "missing") if report[key])
+    flagged = "".join(f"\n{key}: " + ", ".join(report[key]) for key in ("undeclared", "missing", "pruned") if report.get(key))
     absent = "".join(f"\nalert: [build/link-missing] {link['name']}: {link_missing_what(link)}" for link in report.get("links_missing", []))
     absent += "".join(f"\nalert: [build/model-missing] {model['name']}: {model_missing_what(model)}" for model in report.get("models_missing", []))
     conflicts = "".join(f"\nerror: [{c['code']}] {c['subject']}: {c['what']}" for c in report["include_conflicts"])

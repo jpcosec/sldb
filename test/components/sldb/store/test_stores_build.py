@@ -61,7 +61,7 @@ def test_a_store_rebuilt_from_its_declaration_tracks_the_same(tmp_path, capsys):
 
 
 EMPTY_SCAFFOLD = {"created": [], "rewritten": [], "present": [], "conflicts": []}
-REPORT_KEYS = ["links", "models", "predicates_changed", "tracked", "generated", "undeclared", "missing", "links_missing", "models_missing", "scaffold", "include_conflicts", "rule_errors"]
+REPORT_KEYS = ["links", "models", "predicates_changed", "tracked", "generated", "undeclared", "missing", "pruned", "links_missing", "models_missing", "scaffold", "include_conflicts", "rule_errors"]
 
 
 def test_building_a_current_store_changes_nothing(tmp_path, capsys):
@@ -93,13 +93,13 @@ def test_the_build_report_is_the_golden_one_plus_an_empty_scaffold_section(tmp_p
     store, root = _declared(tmp_path, capsys)
     report = build_store(store, root)
     assert list(report) == REPORT_KEYS
-    assert report == {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": [], "undeclared": [], "missing": [], "links_missing": [], "models_missing": [], "scaffold": EMPTY_SCAFFOLD, "include_conflicts": [], "rule_errors": []}
+    assert report == {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": [], "undeclared": [], "missing": [], "pruned": [], "links_missing": [], "models_missing": [], "scaffold": EMPTY_SCAFFOLD, "include_conflicts": [], "rule_errors": []}
     capsys.readouterr()
     assert cli_main(["stores", "build", "--store", str(store), "--format", "json"]) == 0
     printed = json.loads(capsys.readouterr().out)
     assert list(printed) == REPORT_KEYS and printed["scaffold"] == EMPTY_SCAFFOLD
     assert cli_main(["stores", "build", "--store", str(store)]) == 0
-    assert capsys.readouterr().out.strip() == "built: links: 0, models: 0, tracked: 0, generated: 0, undeclared: 0, missing: 0"
+    assert capsys.readouterr().out.strip() == "built: links: 0, models: 0, tracked: 0, generated: 0, undeclared: 0, missing: 0, pruned: 0"
 
 
 def test_a_declaration_without_scaffold_keys_is_written_as_before(tmp_path, capsys):
@@ -135,7 +135,7 @@ def test_build_without_apply_writes_nothing_and_says_what_is_pending(tmp_path, c
     save_declaration(store, declaration)
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*") if p.is_file()}
     report = api_build_store(store, apply=False)
-    assert report == {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": [], "undeclared": [], "missing": ["gone.md"], "links_missing": [], "models_missing": [], "scaffold": {"created": ["inbox"], "rewritten": [], "present": [], "conflicts": []}, "include_conflicts": [], "rule_errors": []}
+    assert report == {"links": [], "models": [], "predicates_changed": False, "tracked": [], "generated": [], "undeclared": [], "missing": ["gone.md"], "pruned": ["gone.md"], "links_missing": [], "models_missing": [], "scaffold": {"created": ["inbox"], "rewritten": [], "present": [], "conflicts": []}, "include_conflicts": [], "rule_errors": []}
     assert {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*") if p.is_file()} == before
 
 
@@ -160,7 +160,7 @@ def test_the_check_rebuilds_a_scratch_copy_and_compares(tmp_path, capsys):
     (root / ".gitignore").write_text(".sldb_cache/\n", encoding="utf-8")
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     report = check_build(store, root, tmp_path / "scratch")
-    assert report == {"ok": True, "integrity_exit": 0, "undeclared": [], "missing": [], "differences": [], "errors": [], "alerts": []}
+    assert report == {"ok": True, "integrity_exit": 0, "undeclared": [], "missing": [], "pruned": [], "differences": [], "errors": [], "alerts": []}
     assert yaml.safe_load((store / "store.yaml").read_text(encoding="utf-8"))["include"]
 
 
@@ -241,8 +241,9 @@ def test_a_declared_file_that_is_gone_is_reported_not_raised(tmp_path, capsys):
     (root / ".gitignore").write_text(".sldb_cache/\n", encoding="utf-8")
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     report = check_build(store, root, tmp_path / "scratch")
-    assert report["ok"] is False and report["missing"] == ["gone.md"]
+    assert report["ok"] is False and report["missing"] == [] and report["pruned"] == ["gone.md"]
     assert report["integrity_exit"] == 0
+    assert "gone.md" in load_declaration(store).include[0]["paths"]  # the check prunes only its scratch copy
 
 
 def test_prune_missing_takes_gone_paths_out_of_the_declaration_and_nothing_else(tmp_path, capsys):
@@ -269,6 +270,34 @@ def test_prune_missing_takes_gone_paths_out_of_the_declaration_and_nothing_else(
     assert after.models == before.models and after.links == before.links and after.predicates == before.predicates
     assert prune_missing_includes(store, apply=True) == {"pruned": [], "applied": True}
     assert api_build_store(store, apply=False)["missing"] == []
+
+
+def test_build_prunes_a_registered_document_whose_file_was_deleted_outside_sldb(tmp_path, capsys):
+    """A closeout in another checkout deletes the file; the next build drops the row from
+    the index and the path from `include.paths`, names it in `pruned`, and deletes nothing
+    from disk (the file is already gone and is not recreated)."""
+    store, root = _declared(tmp_path, capsys)
+    (root / "task.md").unlink()
+    report = api_build_store(store)
+    assert report["pruned"] == ["task.md"] and report["missing"] == []
+    assert tracked_rows(store, root) == []
+    assert load_declaration(store).include == []
+    assert not (root / "task.md").exists()
+    assert "task.md" in json.dumps(report)
+    again = api_build_store(store)
+    assert again["pruned"] == [] and tracked_rows(store, root) == []
+
+
+def test_build_prunes_a_glob_tracked_document_whose_file_is_gone_and_keeps_the_rule(tmp_path, capsys):
+    """A document tracked through a glob is registered too: losing its file untracks it,
+    while the glob rule (which names no path) stays in the declaration."""
+    store, root = _declared(tmp_path, capsys)
+    declaration = load_declaration(store)
+    save_declaration(store, declaration.model_copy(update={"include": [{"model": "TaskDoc", "glob": "*.md"}]}))
+    (root / "task.md").unlink()
+    report = api_build_store(store)
+    assert report["pruned"] == ["task.md"] and tracked_rows(store, root) == []
+    assert load_declaration(store).include == [{"model": "TaskDoc", "glob": "*.md"}]
 
 
 def test_a_document_outside_the_project_does_not_break_the_declaration(tmp_path, capsys):
