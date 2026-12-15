@@ -78,6 +78,7 @@ EXPECTED_ALL = frozenset({
     "unresolved_references", "update_store_indexes", "validate_document", "validate_model_draft",
     "MovePathReport", "federated_stores", "project_graph", "prune_missing_includes", "referrers", "refuse_unknown_family", "resolve_indexed_document", "run_view", "split_markdown_nodes", "untrack_document", "where_matches",
     "code_facts", "undeclared_frontmatter_keys", "find_structural_noise", "document_edges", "MissingProjectTarget", "is_record_text", "memoized_project_graph", "GraphSnapshot", "snapshot_load", "linked_rules", "rule_graph", "resolve_subject", "payload_findings", "declared_files", "indexed_documents",
+    "DocumentNode", "FileNode", "ProjectGraphExtraction",
 })
 
 # Importados en la base y usables como `sldb.api.<nombre>` aunque fuera de `__all__`.
@@ -97,6 +98,9 @@ def test_root_names_are_the_owner_module_objects():
     from sldb.edges.graph.snapshot import snapshot_load
     from sldb.edges.project_graph.frontmatter_mapping import is_record_text
     from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
+    from sldb.edges.project_graph.document_node import DocumentNode
+    from sldb.edges.project_graph.file_node import FileNode
+    from sldb.edges.project_graph.project_graph_extraction import ProjectGraphExtraction
     from sldb.edges.project_graph.project_graph_memo import memoized_project_graph
     from sldb.store.graph.snapshot import GraphSnapshot
     from sldb.stores.declared_files import declared_files
@@ -108,7 +112,7 @@ def test_root_names_are_the_owner_module_objects():
     from sldb.stores.rules.rule_subjects import resolve_subject
     from sldb.stores.rules.rules_on_transition import payload_findings
 
-    owners = {"code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents}
+    owners = {"code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents, "DocumentNode": DocumentNode, "FileNode": FileNode, "ProjectGraphExtraction": ProjectGraphExtraction}
     for name, owner in owners.items():
         assert name in api.__all__, name
         assert getattr(api, name) is owner, name
