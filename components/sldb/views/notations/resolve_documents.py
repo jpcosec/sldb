@@ -14,6 +14,7 @@ from sldb.views.notations.ring_layout import apply_rings, resolved_layout
 from sldb.views.notations.store_docs import load_docs
 from sldb.views.notations.view_links import REFERENCES_RELATION, collect_links
 from sldb.notations.notation import ANY_RELATION
+from sldb.stores.edge_reading import load_edge_index
 
 def _plain(ref: str) -> str:
     """The `Model:name` of an edge-index document id; anything else stays as it is."""
@@ -28,9 +29,8 @@ def _reference_edges(store_path: Path, node_refs: list[str], links: list) -> lis
     the field name)."""
     if not any(link["payload"].get("relation") in (REFERENCES_RELATION, ANY_RELATION) for link in links):
         return []
-    import sldb.api as api
 
-    edges = api.load_edge_index(store_path, include_linked=False).edges
+    edges = load_edge_index(store_path, include_linked=False).edges
     return _reference_triples(edges, set(node_refs))
 
 

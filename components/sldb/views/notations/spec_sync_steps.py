@@ -20,6 +20,7 @@ from sldb.notations.exceptions import ParseError
 
 _OWNED = ("SpecNodeDoc", "RelationDoc")
 
+from sldb.stores.doc_status import doc_exists
 
 def check_yaml_and_id(path: Path) -> None:
     """La validacion previa por defecto: el YAML se lee y es un mapa con `id`."""
@@ -50,11 +51,10 @@ def prune_spec(writer: Any, existing: dict, report: SyncReport, spec_id: str, cu
 
 def report_unresolved(writer: Any, report: SyncReport, elements: list[dict]) -> None:
     """Refs y atoms que no existen: aristas de schema, el indice no las reporta."""
-    import sldb.api as api
 
     for el in elements:
         for ref in [*el["refs"], *(f"AtomDoc:{a}" for a in el["atoms"])]:
-            if not api.doc_exists(writer.store_path, to_slash_ref(ref)):
+            if not doc_exists(writer.store_path, to_slash_ref(ref)):
                 report.unresolved.append(f"{report.spec_id}.{el['id']}: '{ref}' no existe en el store")
 
 

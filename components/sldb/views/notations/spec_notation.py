@@ -11,6 +11,7 @@ from sldb.notations.exceptions import NotationMismatchError, UnknownNotationErro
 from sldb.notations.notation import load_notation, notation_ref
 from sldb.notations.notation_spec import NotationSpec
 
+from sldb.stores.documents.runtime_documents import load_runtime_documents
 
 def looks_like_path(value: str) -> bool:
     """Si un valor de `notation` es una ruta y no un nombre."""
@@ -61,7 +62,6 @@ def resolve_spec_notation(chosen: str | Path | None, diagram_type: str, spec_id:
 def _store_notation(store_path: Path | None, name: str, pythonpath: str | None) -> dict | None:
     if store_path is None:
         return None
-    import sldb.api as api
 
-    docs = api.load_runtime_documents(store_path, pythonpath, include_linked=True)
+    docs = load_runtime_documents(store_path, pythonpath, include_linked=True)
     return next((dict(doc.payload) for doc in docs if str(doc.model_name) == "NotationDoc" and doc.name == name), None)

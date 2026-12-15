@@ -7,13 +7,13 @@ from typing import Any
 
 from sldb.notations.palette import builtin_palettes
 
+from sldb.stores.documents.runtime_documents import load_runtime_documents
 
 def store_notation_refs(store: Path | str, pythonpath: str | None) -> list[str]:
     """`NotationDoc:<name>` of the notations in the store; empty if it cannot be read."""
     try:
-        import sldb.api as api
 
-        docs = api.load_runtime_documents(Path(store), pythonpath, include_linked=False)
+        docs = load_runtime_documents(Path(store), pythonpath, include_linked=False)
         return [f"NotationDoc:{d.name}" for d in docs if d.model_name == "NotationDoc"]
     except Exception:
         return []
@@ -33,9 +33,8 @@ def _doc_standard(d: Any) -> dict[str, Any] | None:
 
 def _store_standards(store: Path | str, pythonpath: str | None) -> dict[str, dict[str, Any]]:
     try:
-        import sldb.api as api
 
-        docs = api.load_runtime_documents(Path(store), pythonpath, include_linked=False)
+        docs = load_runtime_documents(Path(store), pythonpath, include_linked=False)
         found = {f"NotationDoc:{d.name}": _doc_standard(d) for d in docs}
     except Exception:
         return {}

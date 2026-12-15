@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from sldb.stores.where_matches import where_matches
+
 _PLACEHOLDER = re.compile(r"\{([A-Za-z0-9_.]+)\}")
 
 
@@ -50,6 +52,4 @@ def matches(expression: str, payload: dict[str, Any]) -> bool:
     """Whether the `where` expression holds for the flattened payload; empty always holds."""
     if not expression:
         return True
-    from sldb.api import where_matches
-
     return where_matches(expression, flatten(payload))

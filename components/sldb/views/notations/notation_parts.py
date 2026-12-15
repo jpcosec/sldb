@@ -11,6 +11,7 @@ from sldb.views.notations.palette_sync import PaletteSync
 from sldb.views.notations.sync_constants import NOTATIONS_DIR
 from sldb.notations.notation import notation_palette, resolve_notation
 
+from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
 
 def sync_palette_of(writer: Any, notation: Any, name_or_path: Any, report: Any) -> Any:
     """Sync the notation's palette (if any) into `report`; returns the palette."""
@@ -27,11 +28,10 @@ def sync_palette_of(writer: Any, notation: Any, name_or_path: Any, report: Any) 
 
 def check_models(writer: Any, notation: Any, report: Any) -> None:
     """Record each model of the notation that is not registered in the store."""
-    import sldb.api as api
 
     for model in notation.models:
         try:
-            api.load_registered_model(writer.store_path, model, writer.pythonpath)
+            load_registered_model(writer.store_path, model, writer.pythonpath)
         except Exception:
             report.unresolved.append(f"notation {notation.name}: model '{model}' is not registered in the store")
 
