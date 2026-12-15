@@ -12,7 +12,6 @@ from typing import Any, Callable
 
 from sldb.stores.documents.on_write_gate import deferring_errors
 from sldb.stores.index_build import building
-from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 from sldb.store.io import index_db
 from sldb.stores.include_resolution import conflict_finding, include_conflicts
 from sldb.stores.apply_declaration import apply_includes, apply_links, missing_declared, missing_links, undeclared
@@ -63,11 +62,7 @@ def build_store(store: str | Path | None, *, apply: bool = True, generate: Gener
 
 def _built(store_path: Path, root: Path, declaration: StoreDeclaration, generate: Generate | None) -> dict[str, Any]:
     with building(store_path):  # the build below is the index's build: opening the store must not start another
-        hold_persistence(store_path)
-        try:
-            return _build_steps(store_path, root, declaration, generate)
-        finally:
-            release_persistence(store_path)
+        return _build_steps(store_path, root, declaration, generate)
 
 
 def _tracked_into(report: dict[str, Any], tracked_info: dict[str, Any]) -> list[str]:
@@ -90,7 +85,7 @@ def _build_steps(store_path: Path, root: Path, declaration: StoreDeclaration, ge
     new_paths = _tracked_into(report, _track(store_path, root, declaration, generate))
     update_store_indexes(store_path, str(root))
     pruned = prune_missing_documents(store_path, root, declaration)  # after the generators: a file they recreated is on disk again
-    drop_disk_caches(store_path)  # the build leaves the disk caches coherent: they are rebuilt from what it wrote
+    drop_disk_caches(store_path)  # legacy loose caches (composed/*.json, document rows) are gone; nothing composed is kept on disk
     report.update(_pending(store_path, root, declaration, apply=True, pruned=pruned))
     report["rule_errors"] = new_rule_errors(store_path, root, new_paths)
     return report

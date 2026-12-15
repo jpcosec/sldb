@@ -51,7 +51,11 @@ class TransactionState:
         self.saved: dict[Path, bytes | None] = {}
         self.models: set[str] = set()
         self.signatures = store_signatures(location.store_path)
-        self.remember([rules_dir(location.store_path) / f"{DIRTY}.json", documents_dirty_persist.file_path(location.store_path)])
+        self._snapshot_files()
+
+    def _snapshot_files(self) -> None:
+        self.dirty_snapshot = documents_dirty_persist.snapshot(self.location.store_path)
+        self.remember([rules_dir(self.location.store_path) / f"{DIRTY}.json"])
 
     @property
     def store_path(self) -> Path:
@@ -95,11 +99,10 @@ class TransactionState:
 
     def _restore_dirty_file(self) -> list[Path]:
         """Forgetting the model caches may rewrite the persisted document dirty set from memory:
-        put its first-seen bytes back last and make memory read them again."""
-        path = documents_dirty_persist.file_path(self.store_path)
-        failed = restore_all({path: self.saved[path]}) if path in self.saved else []
+        put its first-seen rows back last and make memory read them again."""
+        documents_dirty_persist.restore(self.store_path, self.dirty_snapshot)
         documents_dirty.reload(self.store_path)
-        return failed
+        return []
 
     def forget_caches(self) -> None:
         """The existing invalidation functions, so no in-memory copy outlives the restore."""

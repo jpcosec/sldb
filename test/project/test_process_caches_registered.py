@@ -19,7 +19,6 @@ SRC_DIRS = [ROOT / "components", ROOT / "bases"]
 STATE_NOT_CACHE = {
     ("components/sldb/ports/process_caches.py", "_REGISTRY"),
     ("components/sldb/store/edge_index/compose_lock.py", "_LOCKS"),
-    ("components/sldb/store/edge_index/composed_disk.py", "_HELD"),
     ("components/sldb/store/io/lock.py", "_HELD"),
     ("components/sldb/store/runtime_cache_disk.py", "_DIRTY"),
     ("components/sldb/store/runtime_cache_signature.py", "_FORCE_SWEEP"),

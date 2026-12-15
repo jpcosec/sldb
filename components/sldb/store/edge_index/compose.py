@@ -1,18 +1,18 @@
 """Shards -> one EdgeIndex: every store's contributions merged (the same node id is one node,
 the first contributor's), the cross-document rules applied. Composed once per state of the
 shards: the result is kept while no store's index generation has moved, and brought current
-by what moved (`layered_compose`) when one has. A one-shot process first looks for the index an
-earlier process kept on disk (`composed_disk`) and keeps what it composes there; a long-lived
-one (a command scope is open: `sldb.resident`) keeps it in memory only."""
+by what moved (`layered_compose`) when one has. Nothing composed is written to disk: a fresh
+process composes from the shards in the SQLite index (one row per contribution, read by rev),
+and a long-lived one (a command scope is open: `sldb.resident`) reuses its layers. See
+docs/architecture/composed-and-dirty-in-sqlite.md."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Iterable
 
-from sldb.ports.command_scope import current
 from sldb.store.edge_index.compose_lock import compose_lock
-from sldb.store.edge_index.composed_reading import read_from_disk, save_to_disk, with_live_stale
+from sldb.store.edge_index.composed_reading import with_live_stale
 from sldb.store.edge_index import doc_anchor_states as anchors
 from sldb.store.edge_index.composition_targets import composition_resolved, resolve_composition_edges
 from sldb.store.edge_index.doc_anchor_states import with_anchor_states
@@ -70,18 +70,12 @@ def _composed_once(key: tuple, signature: tuple, stores: list, include_linked: b
 
 
 def _read(key: tuple, signature: tuple, stores: list, include_linked: bool, model_type_of: ModelTypeOf | None) -> tuple[EdgeIndex, list]:
-    """(index, facts): the kept composition brought current; else, in a one-shot process, the
-    one kept on disk; else composed now (and, in a one-shot process, kept on disk)."""
+    """(index, facts): the kept composition brought current, composing from the shards when
+    this process has none yet. Never read from or written to a loose file."""
     layered = _LAYERED.get(key)
-    one_shot = current() is None
-    if layered is None and one_shot and (found := read_from_disk(stores, include_linked, key[2], model_type_of)) is not None:
-        return found
     if layered is None or layered.stores != stores:
         layered = _LAYERED[key] = LayeredComposition(stores, key[2], model_type_of, _RULES)
-    found = (layered.compose(signature), layered.facts())
-    if one_shot:
-        save_to_disk(stores, include_linked, key[2], model_type_of, *found)
-    return found
+    return layered.compose(signature), layered.facts()
 
 
 def invalidate_composed_edge_indexes() -> None:

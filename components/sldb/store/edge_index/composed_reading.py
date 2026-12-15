@@ -1,44 +1,17 @@
-"""How `compose_edge_index` gets its index in a process that has none (H11): the one an earlier
-process kept on disk (`composed_disk`), else composed from the shards and kept; and the
-documents a file edited from outside left stale, checked on every read."""
+"""How `compose_edge_index` presents its index: with the documents a file edited from outside
+left stale named too, checked on every read. The index itself is composed in memory from the
+shards and never kept on disk (docs/architecture/composed-and-dirty-in-sqlite.md)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.store.edge_index.composed_disk import disk_key, load_composed, save_composed
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.live_stale import ModelTypeOf, stale_of_facts
 from sldb.ports.process_caches import register_process_cache
 from sldb.ports.bounded_cache import BoundedCache
 
 Stores = list[tuple[Path, str | None]]
-
-
-def read_from_disk(stores: Stores, include_linked: bool, exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None) -> tuple[EdgeIndex, list] | None:
-    """(index, facts) as an earlier process composed it from these very shards; None when none did."""
-    found = load_composed(stores[0][0], disk_key(stores, include_linked, exclude_tags, model_type_of))
-    if found is not None:
-        mark_stale_dirty(found[0].stale, stores)
-    return found
-
-
-def save_to_disk(stores: Stores, include_linked: bool, exclude_tags: frozenset[str], model_type_of: ModelTypeOf | None, index: EdgeIndex, facts: list) -> None:
-    """Keep a composed index for the next process (`composed_disk`)."""
-    save_composed(stores[0][0], disk_key(stores, include_linked, exclude_tags, model_type_of), index, facts)
-
-
-def mark_stale_dirty(stale: list[str], stores: Stores) -> None:
-    """What reading the shards does for a stale document, done again for an index read from disk:
-    the document enters the dirty set, so the next rebuild compares it."""
-    from sldb.store import documents_dirty
-
-    by_name = {name: path for path, name in stores}
-    for export_id in stale:
-        parts = export_id.split(":")
-        link = parts[0] if len(parts) == 3 else None
-        if link in by_name:
-            documents_dirty.mark(by_name[link], parts[-2], parts[-1])
 
 
 def with_live_stale(index: EdgeIndex, stores: Stores, facts: list, model_type_of: ModelTypeOf | None) -> EdgeIndex:

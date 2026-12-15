@@ -46,8 +46,8 @@ def clear_all() -> None:
 
 
 def reload(s_path: Path) -> None:
-    """Forget this store's in-memory sets so the next read takes them from the persisted file
-    (a transaction's rollback restores the file; memory must not outlive it)."""
+    """Forget this store's in-memory sets so the next read takes them from the persisted rows
+    (a transaction's rollback restores the rows; memory must not outlive it)."""
     key = str(s_path)
     for k in [k for k in _DIRTY if k[0] == key]:
         del _DIRTY[k]

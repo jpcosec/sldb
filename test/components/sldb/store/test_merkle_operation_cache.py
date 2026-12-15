@@ -171,7 +171,14 @@ def test_dirty_namespaces_are_independent(tmp_path: Path):
 def _dirty_file(store: Path) -> Path:
     from sldb.store.layout import cache_dir
 
-    return cache_dir(store) / "documents_dirty.json"
+    return cache_dir(store) / "documents_dirty.json"  # legacy path: must never be written again
+
+
+def _tamper_dirty_signature(store: Path, value: str) -> None:
+    from sldb.store.io import index_db
+
+    db = index_db.db_of(store)
+    db.write("INSERT OR REPLACE INTO meta VALUES ('dirty_signature', ?)", (value,))
 
 
 def _in_new_process(store: Path, code: str) -> str:
@@ -194,25 +201,27 @@ def test_a_new_process_sees_the_dirty_set_of_the_previous_one(tmp_path: Path):
     entry = DocumentEntry(name="note-0", path="note-0.md", hash_c="x", hash_d="y")
     documents_hash.clear_dirty(store, "Note", "semantic")
     documents_hash.note(store, "Note", entry)
-    assert _dirty_file(store).exists()
+    assert not _dirty_file(store).exists()  # the dirty sets live in the SQLite index now
     out = _in_new_process(store, "print(sorted(documents_hash.dirty_names(store, 'Note', 'semantic') or ['NONE']))")
     assert out == "['note-0']"
     out = _in_new_process(store, "print(documents_hash.dirty_names(store, 'Other', 'semantic'))")
     assert out == "None"  # no baseline for a model never cleared: full computation
 
 
-def test_a_corrupt_dirty_file_falls_back_to_the_full_computation(tmp_path: Path):
+def test_a_corrupt_dirty_signature_falls_back_to_the_full_computation(tmp_path: Path):
     store, _ = _store(tmp_path, 2)
     documents_hash.clear_dirty(store, "Note", "semantic")
-    for bad in ("{not json", '{"signature": "[]"}', '{"signature": "[]", "entries": [["Note", "semantic", [1]]]}', "[]"):
-        _dirty_file(store).write_text(bad, encoding="utf-8")
+    for bad in ("{not json", "[]", '{"signature": "[]"}'):
+        _tamper_dirty_signature(store, bad)
         out = _in_new_process(store, "print(documents_hash.dirty_names(store, 'Note', 'semantic'))")
         assert out == "None", bad
-        assert not _dirty_file(store).exists()
+        from sldb.store.io import index_db
+
+        assert index_db.db_of(store).one("SELECT value FROM meta WHERE key = 'dirty_signature'") is None
 
 
 def test_a_hand_edit_is_absorbed_on_open_and_never_read_against_an_old_baseline(tmp_path: Path):
-    """The dirty file is signed by the SQLite index's identity and generation. A hand edit
+    """The dirty rows are sealed by the SQLite index's identity and generation. A hand edit
     moves neither by itself: the next process's open sweeps it in (a write, which moves the
     generation), so what that process reads has the edited text in the index and no stale
     baseline left over."""
@@ -220,7 +229,7 @@ def test_a_hand_edit_is_absorbed_on_open_and_never_read_against_an_old_baseline(
 
     store, root = _store(tmp_path, 2)
     documents_hash.clear_dirty(store, "Note", "semantic")
-    assert _dirty_file(store).exists()
+    assert not _dirty_file(store).exists()
     before = indexed_payload(store, "Note", "note-0")["source_hash"]
     (root / "note-0.md").write_text("# Opcache note 0\n\n## Body\n\nEdited behind sldb's back\n", encoding="utf-8")
     code = (

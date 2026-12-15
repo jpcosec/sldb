@@ -17,7 +17,7 @@ history`, `src/sldb/api/documents/document_history.py`).
   .sldb/
     store.yaml               versionado: la declaración (modelos, links, predicados, generadores, include, policy)
     core/index.sqlite        ignorado: el índice derivado (más -wal y -shm de SQLite)
-  .sldb_cache/               ignorado: otras cachés (grafos, corpus, índices compuestos, lock)
+  .sldb_cache/               ignorado: otras cachés (grafos, corpus, lock)
 ```
 
 Tablas de `index.sqlite` (`src/sldb/store/io/index_schema.py`):
@@ -30,6 +30,8 @@ Tablas de `index.sqlite` (`src/sldb/store/io/index_schema.py`):
 - `records`: el resto, por tipo: `store_index` (raíz del árbol y registro de modelos),
   `models` (nodo de cada modelo), `sections`, `semantic`, `edges`, `edges_model`, `edges_store`,
   `semantic_dag`;
+- `dirty_documents`/`dirty_namespaces`: los conjuntos de documentos sucios por namespace,
+  sellados en `meta.dirty_signature` (ver `composed-and-dirty-in-sqlite.md`);
 - `meta`: versión del esquema, `built:<store>`, `identity` (nueva en cada reconstrucción) y
   `generation`, que mueve cada escritura.
 

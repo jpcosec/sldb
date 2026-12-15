@@ -10,7 +10,6 @@ from typing import Any, Iterator
 from sldb.stores.documents.transaction_state import _OPEN, TransactionState, active_state
 from sldb.stores.open_store import open_store
 from sldb.stores.store_fingerprint import require_store_hash
-from sldb.store.edge_index.composed_disk import hold_persistence, release_persistence
 
 
 def opened_block(state: Any, expected_store_hash: str | None) -> Iterator[Any]:
@@ -35,7 +34,6 @@ def join_transaction(store: str | Path | None, pythonpath: str | None, defer_rei
         state = _OPEN.get(key)
         if state is None:
             state = _OPEN[key] = TransactionState(location, pythonpath, defer_reindex=defer_reindex, via=via, authority=authority)
-            hold_persistence(location.store_path)  # the composed index stays in memory while it is open
     state.depth += 1
     return state
 
@@ -58,6 +56,5 @@ def leave_transaction(state: TransactionState, exc: BaseException | None) -> Non
     if state.depth:
         return
     _OPEN.pop(str(state.location.store_path.resolve()), None)
-    release_persistence(state.location.store_path)
     if exc is not None:
         state.rollback(exc)

@@ -154,10 +154,6 @@ file = "store/edge_index/compose.py"
 module = "store.edge_index.federation"
 
 [[import]]
-file = "store/edge_index/composed_disk.py"
-module = "store.model_contract"
-
-[[import]]
 file = "store/edge_index/doc_anchor_edges.py"
 module = "store.model_contract"
 
