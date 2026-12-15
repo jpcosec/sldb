@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.edges.rebuild_edges import rebuild_edges
-from sldb.edges.builtin_relation_writes import register_builtin_predicates, write_builtin_relation_types
-from sldb.edges.relation_models import register_relation_models
-from sldb.edges.relations_init_report import RelationsInitReport
+from sldb.stores.rebuild_edges import rebuild_edges
+from sldb.stores.builtin_relation_writes import register_builtin_predicates, write_builtin_relation_types
+from sldb.stores.relation_models import register_relation_models
+from sldb.stores.relations_init_report import RelationsInitReport
 from sldb.stores.open_store import open_store
 from sldb.stores.update_store_indexes import update_store_indexes
 

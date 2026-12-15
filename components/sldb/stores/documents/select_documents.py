@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.stores.documents.selector import Selector
-from sldb.edges.edge_reading import model_type_of
+from sldb.stores.edge_reading import model_type_of
 from sldb.stores.doc_ref import split_doc_ref
 from sldb.stores.open_store import open_store
 from sldb.core.exceptions import AmbiguousSelectionError, SLDBDocumentTargetError

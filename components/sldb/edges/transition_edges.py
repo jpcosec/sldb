@@ -8,8 +8,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.edges.edge_reading import edges_from, load_edge_index
-from sldb.edges.state_machine import StateMachine
+from sldb.stores.edge_reading import edges_from, load_edge_index
+from sldb.stores.state_machine import StateMachine
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.query import _linked_stores
 

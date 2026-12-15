@@ -12,7 +12,7 @@ from typing import Any, get_args, get_origin
 
 from pydantic import BaseModel, ValidationError
 
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 
 SCALARS = (str, int, float, bool, type(None))
 NOT_DATA = frozenset({"closed_document"})

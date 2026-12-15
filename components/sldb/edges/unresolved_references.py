@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable
 
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 
 

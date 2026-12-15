@@ -54,7 +54,7 @@ opened = []
 def hook(event, args):
     if event == "open" and isinstance(args[0], (str, bytes)):
         opened.append(args[0] if isinstance(args[0], str) else args[0].decode())
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 sys.addaudithook(hook)
 index = load_edge_index(store, include_linked=False)
 print(json.dumps({"opened": opened, "stale": index.stale}))

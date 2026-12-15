@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Iterable
 
 from sldb.edges.edge_check_report import EdgeCheckReport
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.stores.open_store import open_store
 from sldb.store.edge_index.acyclic import cycle_errors
 from sldb.store.edge_index.federation import federated_stores

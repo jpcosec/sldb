@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import NamedTuple
 
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.stores.doc_ref_status import DocRefStatus
 from sldb.stores.tracked_documents import tracked_documents
 from sldb.store.edge_index.edge_index import EdgeIndex

@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from sldb.stores.where_matches import where_matches
+
 
 class DocumentSurface(BaseModel):
     """A glob of document files that become graph nodes of one kind."""
@@ -31,8 +33,6 @@ class DocumentSurface(BaseModel):
     @classmethod
     def _closed_parses(cls, value: str | None) -> str | None:
         """A predicate the language does not understand is refused when the surface is built."""
-        from sldb.api.where import where_matches
-
         if value is not None:
             where_matches(value, {})  # raises WherePredicateError (a ValueError) on a bad predicate
         return value

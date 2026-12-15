@@ -11,7 +11,7 @@ from sldb.stores.documents.doc_anchor_pinning import pin_payload, pin_provenance
 from sldb.stores.documents.document_reference import DocumentReference
 from sldb.stores.documents.provenance_stamp import stamped
 from sldb.stores.documents.transaction_state import active_state
-from sldb.edges.state_machine import refuse_untaken_change
+from sldb.stores.state_machine import refuse_untaken_change
 from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.declaration_sync import declare_tracked, project_relative

@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.edges.graph import snapshot_load, snapshot_save
 from sldb.store.export import export_semantic_payload
 from sldb.store.graph.convert import snapshot_from_index

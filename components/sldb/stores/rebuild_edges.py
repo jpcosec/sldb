@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
-from sldb.edges.edge_reading import model_type_of
+from sldb.stores.edge_reading import model_type_of
 from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.edge_index.compose import compose_edge_index

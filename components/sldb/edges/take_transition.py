@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 from sldb.stores.documents.document_payload import runtime_document
 from sldb.edges.apply_effects import apply_effects
 from sldb.edges.edges_holding import transition
-from sldb.edges.state_machine import StateMachine, machine_of, taking
+from sldb.stores.state_machine import StateMachine, machine_of, taking
 from sldb.edges.transition_edges import bare_state, eligible, state_node, waiting
 from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBDocumentTargetError

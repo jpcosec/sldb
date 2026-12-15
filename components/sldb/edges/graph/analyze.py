@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Iterable
 
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.stores.open_store import open_store
 from sldb.stores.declared_store import declared_graph_backend
 from sldb.core.exceptions import SLDBGraphArgumentError

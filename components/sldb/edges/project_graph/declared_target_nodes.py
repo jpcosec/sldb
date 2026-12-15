@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path, PurePosixPath
 
-from sldb.edges.project_graph.declared_file_targets import DeclaredFileTargets
+from sldb.stores.project_graph.declared_file_targets import DeclaredFileTargets
 from sldb.edges.project_graph.file_node import FileNode
 from sldb.edges.project_graph.frontmatter_mapping import frontmatter_mapping
 from sldb.edges.project_graph.node_provenance import NodeProvenance

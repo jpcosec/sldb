@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Iterable
 
-from sldb.edges.edge_reading import load_edge_index
+from sldb.stores.edge_reading import load_edge_index
 from sldb.store.graph.executor import execute_query as _execute
 from sldb.store.graph.language import StructuredQuery
 from sldb.store.graph.node_view import GraphNode

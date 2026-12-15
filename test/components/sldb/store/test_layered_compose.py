@@ -13,7 +13,7 @@ import pytest
 
 from sldb import api
 from sldb.stores.documents.move_document import move_document
-from sldb.edges.edge_reading import model_type_of
+from sldb.stores.edge_reading import model_type_of
 from sldb.ports.command_scope import command_scope
 from sldb.store import documents_hash
 from sldb.store.edge_index.compose import compose_edge_index, compose_from_scratch, invalidate_composed_edge_indexes

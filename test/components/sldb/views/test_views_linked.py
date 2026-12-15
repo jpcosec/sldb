@@ -132,7 +132,7 @@ def test_list_views_never_composes_the_federated_index(stores, monkeypatch) -> N
     def refuse(*args, **kwargs):
         raise AssertionError("list_views composed the edge index")
 
-    monkeypatch.setattr("sldb.edges.edge_reading.compose_edge_index", refuse)
+    monkeypatch.setattr("sldb.stores.edge_reading.compose_edge_index", refuse)
     monkeypatch.setattr("sldb.store.edge_index.compose.compose_edge_index", refuse)
     assert [(v["name"], v["title"]) for v in api.list_views(a.store)] == [("board", "Board"), ("mine", "Mine")]
 
@@ -155,7 +155,7 @@ def test_load_runtime_documents_with_linked_stores_names_a_model_whose_resolver_
     """`load_runtime_documents(include_linked=True)` with a resolver that declines by returning
     None (`model_type_of`, no exception appended): the unresolved model is named with that
     reason instead of crashing on `errors[-1]` of an empty list."""
-    from sldb.edges.edge_reading import model_type_of
+    from sldb.stores.edge_reading import model_type_of
     from sldb.store.query import load_runtime_documents
     from sldb.store.runtime_cache import invalidate_runtime_cache
 

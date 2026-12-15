@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from sldb.edges.project_graph.path_text import has_path_prefix, path_suffix
+from sldb.stores.project_graph.path_text import has_path_prefix, path_suffix
 
 
 class FileExclusions(BaseModel):

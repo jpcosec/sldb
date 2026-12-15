@@ -48,7 +48,7 @@ class StoreDeclaration(BaseModel):
     @classmethod
     def _project_graph_loads(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
         """An unknown key or a value that is not data is refused naming its path (`project_graph.surfaces[0].x`)."""
-        from sldb.edges.project_graph.project_graph_config_mapping import config_from_mapping
+        from sldb.stores.project_graph.project_graph_config_mapping import config_from_mapping
 
         if value is not None:
             config_from_mapping(value, "project_graph")

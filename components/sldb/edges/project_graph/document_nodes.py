@@ -7,9 +7,9 @@ from pathlib import Path
 
 from sldb.edges.project_graph.document_metadata import document_metadata
 from sldb.edges.project_graph.document_node import DocumentNode
-from sldb.edges.project_graph.document_surface import DocumentSurface
+from sldb.stores.project_graph.document_surface import DocumentSurface
 from sldb.edges.project_graph.node_provenance import NodeProvenance
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 
 
 def extract_document_nodes(root: Path, config: ProjectGraphConfig) -> list[DocumentNode]:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from sldb.edges.project_graph.declaration import Declaration
-from sldb.edges.project_graph.reference_field import ReferenceField
+from sldb.stores.project_graph.reference_field import ReferenceField
 
 
 class MappingDeclarations:

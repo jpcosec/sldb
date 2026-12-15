@@ -6,7 +6,7 @@ from __future__ import annotations
 import inspect
 from pathlib import Path
 
-from sldb.edges.relations_init_report import RelationsInitReport
+from sldb.stores.relations_init_report import RelationsInitReport
 from sldb.stores.schema.model_registry.add_model import add_model
 from sldb.stores.schema.model_registry.model_index_writes import relative_model_path
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref

@@ -6,8 +6,8 @@ from sldb.edges.project_graph.declaration import Declaration
 from sldb.edges.project_graph.frontmatter_mapping import frontmatter_mapping
 from sldb.edges.project_graph.mapping_declarations import MappingDeclarations
 from sldb.edges.project_graph.node_lookup import NodeLookup
-from sldb.edges.project_graph.path_text import has_path_prefix
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.path_text import has_path_prefix
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.edges.project_graph.text_declarations import line_declarations, section_declarations, yaml_block_declarations
 
 

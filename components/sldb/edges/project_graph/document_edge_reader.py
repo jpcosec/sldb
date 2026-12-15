@@ -7,7 +7,7 @@ from sldb.edges.project_graph.document_declarations import DocumentDeclarations
 from sldb.edges.project_graph.document_node import DocumentNode
 from sldb.edges.project_graph.missing_project_target import MissingProjectTarget
 from sldb.edges.project_graph.project_edge import ProjectEdge
-from sldb.edges.project_graph.project_graph_config import ProjectGraphConfig
+from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.edges.project_graph.project_nodes import ProjectNodes
 from sldb.edges.project_graph.project_store import ProjectStore
 from sldb.edges.project_graph.project_texts import ProjectTexts

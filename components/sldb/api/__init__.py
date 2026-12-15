@@ -44,7 +44,7 @@ from sldb.stores.documents.track_document_file import track_document_file
 from sldb.stores.documents.untrack_document import untrack_document
 from sldb.edges.check_edges import check_edges
 from sldb.edges.edge_check_report import EdgeCheckReport
-from sldb.edges.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to, load_edge_index
+from sldb.stores.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to, load_edge_index
 from sldb.edges.apply_effects import apply_effects
 from sldb.edges.take_transition import TakenTransition, take_transition
 from sldb.edges.state_history_check import state_history_check
@@ -82,9 +82,9 @@ from sldb.views.static_site_report import StaticSiteReport
 from sldb.edges.unresolved_references import unresolved_references
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 from sldb.edges.edge_serialization import serialize_edge_node_record, serialize_edge_node_records, serialize_edge_record, serialize_edge_records
-from sldb.edges.init_relations import init_relations
-from sldb.edges.rebuild_edges import mark_document_stale, rebuild_edges
-from sldb.edges.relations_init_report import RelationsInitReport
+from sldb.stores.init_relations import init_relations
+from sldb.stores.rebuild_edges import mark_document_stale, rebuild_edges
+from sldb.stores.relations_init_report import RelationsInitReport
 from sldb.stores.schema.model_drafts.draft_document_check import DraftDocumentCheck
 from sldb.stores.schema.model_drafts.draft_validation import promote_model_draft, validate_model_draft
 from sldb.stores.schema.model_drafts.draft_validation_report import DraftValidationReport
@@ -109,7 +109,7 @@ from sldb.api.search import search
 from sldb.stores.tags.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
 from sldb.stores.tags import tag_check, tag_folder, tag_namespaces, tag_tree
 from sldb.stores.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
-from sldb.api.where import where_matches
+from sldb.stores.where_matches import where_matches
 from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBError, SLDBRuleViolationError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
 from sldb.models.relation_doc import RelationDoc
 from sldb.models.relation_type_doc import RelationTypeDoc

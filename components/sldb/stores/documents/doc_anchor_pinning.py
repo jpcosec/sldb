@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.edges.edge_reading import model_type_of
+from sldb.stores.edge_reading import model_type_of
 from sldb.models.doc_anchor_value import PREFIX, anchor_items, pinned
 from sldb.models.provenance_block import attach_block, read_block
 from sldb.store.edge_index.doc_anchor_states import Current, store_current

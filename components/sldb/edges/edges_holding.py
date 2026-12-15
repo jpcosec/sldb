@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from sldb.edges.edge_effects import effects_of
-from sldb.edges.edge_reading import edges_from
+from sldb.stores.edge_reading import edges_from
 from sldb.stores.rules.rules_on_transition import transition_findings
 from sldb.store.models import EdgeRecord
 from sldb.store.graph.language.predicate_documents import payload_holds
