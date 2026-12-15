@@ -55,7 +55,7 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
 | text_extract | 0a | lee | `extract_payload` | `extract` | `GET /extract` | — | |
-| text_render | 0a | lee | — | `render` | `GET /render` | — | hueco: api |
+| text_render | 0a | lee | `render_payload` | `render` | `GET /render` | — | simétrico a `text_extract` |
 | text_roundtrip_check | 0a | lee | — | `validate` | — | — | hueco: api; renombre (la CLI dice validate y lo que comprueba es la ida y vuelta) |
 
 ### Documentos
@@ -73,10 +73,10 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 | documents_exists | 0b | lee | `doc_exists`, `doc_status`, `doc_version`, `tracked_documents` | `docs exists` | — | — | dup (api) |
 | documents_replace_text | 0b | escribe | `replace_text` | `docs replace` | — | — | |
 | documents_move | 0b | externo | `move_path` | `move` | — | — | |
-| documents_ast | 0b | lee | `document_ast` | `ast show` | `GET /ast`, `GET /document/ir` | — | dup (serve) |
+| documents_ast | 0b | lee | `document_ast`, `split_markdown_nodes` | `ast show` | `GET /ast`, `GET /document/ir` | — | dup (serve); dup (api: el documento rastreado y el texto ya leído) |
 | documents_links_resolve | 0b | lee | — | `docs recover` | — | — | reemplazo → edges_read cuando los enlaces del texto entren al índice de aristas (hoy no entran) |
 | documents_history | 1 | lee | — | `docs history` | — | — | hueco: api |
-| documents_compose | 3 | lee | — | `docs compose` | — | — | hueco: api |
+| documents_compose | 3 | lee | `compose_document` | `docs compose` | — | — | |
 | documents_segments | 3 | lee | `build_document_segments` | — | `GET /document/segments`, `POST /extract/segments` | — | dup (serve); hueco: cli |
 
 ### Cambios en lote
@@ -122,7 +122,7 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 | models_remove | 0b | escribe | `remove_model` | `models remove` | — | — | |
 | models_list | 0b | lee | `registered_models`, `models_catalog` | `models list` | `GET /models` | `list_models` | dup (api: `models_catalog` da las filas de `GET /models`) |
 | models_read | 0b | lee | `describe_model` | `models show` | `GET /models/detail` | `describe_model` | renombre (show, detail, describe) |
-| models_check | 1 | lee | `is_model_registered` | `models check` | — | — | |
+| models_check | 1 | lee | `is_model_registered`, `model_contract_changed`, `document_contract_hash` | `models check` | — | — | dup (api: registro, contrato del modelo y contrato de un documento) |
 | models_fields_read | 0b | lee | `describe_field`, `describe_model_fields` | — | `GET /schema` | — | hueco: cli (hoy es `fields show models/…`) |
 | models_fields_add | 0b | externo | `add_model_field` | `models fields add` | `POST /models/fields-add` | — | escribe el borrador del modelo |
 | models_fields_remove | 0b | externo | `remove_model_field` | `models fields remove` | `POST /models/fields-remove` | — | escribe el borrador del modelo |
@@ -173,7 +173,7 @@ del store. Ver `primitive-catalog-retiro.md`.
 | graph_central | 3 | lee | — | `graph central` | `GET /graph/central` | — | hueco: api |
 | graph_similar | 3 | lee | — | `graph similar` | `GET /similar` | — | hueco: api |
 | graph_query | 3 | lee | — | `graph query` | — | — | hueco: api; solapa con search: dos lenguajes de consulta |
-| graph_snapshot_save | 3 | lee | `load_edge_index` | `graph snapshot save` | `GET /graph` | — | renombre (`GET /graph` da documentos y aristas para una interfaz) |
+| graph_snapshot_save | 3 | lee | `load_edge_index`, `save_graph_snapshot` | `graph snapshot save` | `GET /graph` | — | renombre (`GET /graph` da documentos y aristas para una interfaz); dup (api: cargar el índice y escribir el snapshot ya obtenido) |
 | graph_snapshot_load | 3 | lee | — | `graph snapshot load` | — | — | hueco: api |
 | graph_ingest_semantic_export | 3 | lee | — | `graph ingest-sldb` | — | — | reemplazo → semantic_export con salida node-link |
 | corpus_rank | 3 | lee | — | — | `GET /corpus/rank` | — | hueco: api, cli (la API expone el tipo `Corpus`, no la operación) |
@@ -240,6 +240,8 @@ del store. Ver `primitive-catalog-retiro.md`.
 | stores_init_hook_check | 2 | lee | — | `stores init-hook-check` | — | — | hueco: api; lo llama el hook pre-commit que instala `stores init` (oculto en la ayuda) |
 | stores_exists | 2 | lee | `store_exists` | — | — | — | si la ruta es un store declarado, sin exigir el índice construido |
 | stores_unprepare | 2 | escribe | `unprepare_store` | — | — | — | borra el índice derivado; el store sigue existiendo, sin preparar |
+| stores_index_generation | 2 | escribe | `index_generation` | — | — | — | la generación del índice SQLite del store, preparándolo si falta |
+| resident_forward | caras | externo | `forward_to_resident` | — | — | — | el cliente del residente de un store, para una cara que no es la CLI de sldb; None cuando el comando debe correr en proceso |
 
 ### Notaciones y vistas
 
@@ -280,9 +282,9 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 | `parse_data_value`, `deep_get`, `deep_set`, `deep_delete`, `ensure_list`, `leaf_paths` | api | leer un valor escrito como texto y recorrer rutas de un payload en memoria |
 | `anchors_covering`, `anchor_status`, `payload_tags`, `tag_reach`, `parse_code_ref`, `parse_anchor_ref` | api | anclajes para quien ya leyó los archivos: cobertura desde el índice (con la fuente de cada ancla), estado desde el payload y el texto ya leído, tags y su alcance, y la forma de una referencia de código o de texto |
 | `serialize_document`, `serialize_edge_node_records`, `serialize_edge_records` | api | serializar para una cara |
-| `get_store_context`, `registered_model`, `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder`, `federated_stores`, `has_rules`, `indexed_entries`, `indexed_payload`, `indexed_payloads`, `stale_checked_once` | api | resolución interna que usan las operaciones |
+| `get_store_context`, `registered_model`, `open_store`, `read_store`, `load_registered_model`, `resolve_model_ref`, `locate_model_source`, `resolve_indexed_document`, `indexed_model_bases`, `refuse_unknown_family`, `tag_folder`, `federated_stores`, `has_rules`, `indexed_entries`, `indexed_payload`, `indexed_payloads`, `stale_checked_once`, `model_semantic_tags`, `store_project_root` | api | resolución interna que usan las operaciones |
 | `Segment` | api | alias de tipo |
-| `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `LinkedStore`, `ModelCheck`, `ModelDeclaration`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `UnresolvedModel`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `EdgeRejection`, `SLDBStoreError`, `SLDBStoreNotFoundError`, `SLDBStoreNotPreparedError`, `SLDBValidationError`, `RelationDoc`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `PackageDeclaration`, `PackageModel`, `PackageInstallReport`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace`, `DeclaredStore`, `SubscriptionDoc`, `StaticSitePage`, `StaticSiteReport` | api | tipos de dato, reportes y excepciones de las operaciones |
+| `Corpus`, `CorpusEntry`, `FieldEntry`, `FieldHit`, `FieldProjection`, `Hit`, `IndexProjection`, `CompositionPiece`, `CompositionSpec`, `DocumentSegments`, `FieldSegment`, `LiteralSegment`, `SourceRef`, `DocumentHashes`, `DocumentReference`, `DraftDocumentCheck`, `DraftValidationReport`, `EdgeCheckReport`, `EdgeIndex`, `EdgeNodeRecord`, `EdgeRebuildReport`, `EdgeRecord`, `FieldDecl`, `FieldDescription`, `LinkedStore`, `ModelCheck`, `ModelDeclaration`, `ModelDescription`, `ModelDocumentSummary`, `ModelDraft`, `ModelFieldSummary`, `ModelRegistration`, `ModelSource`, `RegisteredModel`, `RelationsInitReport`, `StoreFingerprint`, `StoreLocation`, `StoreUpdateReport`, `RuntimeDocuments`, `InvalidDocument`, `UnresolvedModel`, `AmbiguousSelectionError`, `Selector`, `DocRefStatus`, `AmbiguousDocument`, `WherePredicateError`, `StructuredNLDoc`, `UnresolvedReference`, `BatchReport`, `ConflictError`, `EdgeRejection`, `SLDBStoreError`, `SLDBStoreNotFoundError`, `SLDBStoreNotPreparedError`, `SLDBValidationError`, `SLDBError`, `SLDBRuleViolationError`, `RelationDoc`, `RelationTypeDoc`, `RollbackError`, `Transaction`, `NothingToUndo`, `UndoReport`, `MovePathReport`, `ScaffoldReport`, `Seed`, `StoreDeclaration`, `PackageDeclaration`, `PackageModel`, `PackageInstallReport`, `ProjectGraph`, `ProjectGraphConfig`, `Referrer`, `RewriteReport`, `GlyphDoc`, `LinkDoc`, `NotationDoc`, `PaletteDoc`, `SpecDoc`, `SpecNodeDoc`, `ViewDoc`, `TagNamespace`, `DeclaredStore`, `SubscriptionDoc`, `StaticSitePage`, `StaticSiteReport` | api | tipos de dato, reportes y excepciones de las operaciones |
 
 ## Lo que la tabla deja ver
 
