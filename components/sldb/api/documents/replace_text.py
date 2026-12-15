@@ -20,7 +20,7 @@ from typing import Any
 from sldb.api.documents.transaction import Transaction
 from sldb.api.documents.transaction import transaction as open_transaction
 from sldb.api.documents.transaction_paths import inside
-from sldb.api.model_registry.load_registered_model import load_registered_model
+from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.rules.rules_on_write import check_on_write
 from sldb.api.stores.doc_ref import LOCAL
 from sldb.api.stores.doc_status import doc_status

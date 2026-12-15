@@ -85,7 +85,7 @@ def _model_facts(store_path: Path, model: str, pythonpath: str | None) -> tuple[
 
 
 def _model_type(store_path: Path, model: str, pythonpath: str | None) -> type | None:
-    from sldb.api.model_registry.model_reference import resolve_model_ref
+    from sldb.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.io import load_store_index
 
     entry = next((m for m in load_store_index(store_path).models if m.name == model), None)

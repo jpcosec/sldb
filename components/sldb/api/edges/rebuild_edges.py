@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.api.edges.edge_reading import model_type_of
 from sldb.api.stores.open_store import open_store
 from sldb.core.exceptions import SLDBStoreError

@@ -4,6 +4,7 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- `refactor(polylith)`: `sldb.api.schema`, `sldb.api.model_create`, `sldb.api.model_drafts` y `sldb.api.model_registry` pasan al componente `sldb.schema` (`sldb.schema.model_create`, `.model_drafts`, `.model_registry`; tests en `test/components/sldb/schema`). El eje `modelos` declara ahora los archivos raíz de `schema/` en vez de la carpeta comodín, que absorbería los subpaquetes. `sldb.api` lo reexporta sin cambiar su conjunto público.
 - `refactor(polylith)`: `sldb.api.views` y `sldb.api.notations` pasan al componente `sldb.views` (`sldb.views.notations`; tests en `test/components/sldb/views`). El brick previo `sldb.notations` no cambia. `sldb.api` lo reexporta sin cambiar su conjunto público.
 - `refactor(polylith)`: `sldb.api.anchors`, `sldb.api.code` y `sldb.api.segments` pasan al componente `sldb.anchors` (`sldb.anchors.code`, `sldb.anchors.segments`; tests en `test/components/sldb/anchors`); `sldb.api` lo reexporta sin cambiar su conjunto público.
 - `refactor(polylith)`: `sldb.api.tags`, `sldb.api.semantic` y `sldb.api.matching` pasan al componente `sldb.tags` (`sldb.tags.semantic`, `sldb.tags.matching`; tests en `test/components/sldb/tags`); `sldb.api` lo reexporta sin cambiar su conjunto público.

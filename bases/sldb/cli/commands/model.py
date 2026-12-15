@@ -3,10 +3,10 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-from sldb.api.model_registry.add_model import add_model
-from sldb.api.model_registry.reindex_model import reindex_model
+from sldb.schema.model_registry.add_model import add_model
+from sldb.schema.model_registry.reindex_model import reindex_model
 from sldb.api.stores.store_context import get_store_context
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.io import load_store_index
 from sldb.store.layout import store_exists
 from sldb.core.exceptions import SLDBModelError, SLDBError

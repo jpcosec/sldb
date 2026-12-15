@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.model_registry.registration_query import is_model_registered
+from sldb.schema.model_registry.registration_query import is_model_registered
 from sldb.cli.output_format import emit
 
 

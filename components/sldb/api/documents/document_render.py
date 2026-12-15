@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.api.documents.document_payload import runtime_document
-from sldb.api.model_registry.load_registered_model import load_registered_model
+from sldb.schema.model_registry.load_registered_model import load_registered_model
 from sldb.store.layout import project_root
 
 

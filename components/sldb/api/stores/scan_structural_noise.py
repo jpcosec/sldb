@@ -26,7 +26,7 @@ def scan_structural_noise(store_path: Path, project_root: Path, pythonpath: str 
     Returns:
         One report per noisy document, in store order; empty when the store is clean.
     """
-    from sldb.api.model_registry.model_reference import resolve_model_ref
+    from sldb.schema.model_registry.model_reference import resolve_model_ref
     from sldb.store.query import load_runtime_documents
 
     from sldb.api.stores.scan_cache import cached_per_document

@@ -9,7 +9,7 @@ from sldb.api.documents.on_write_gate import collect_deferred_errors, deferring_
 from sldb.api.documents.payload_save import save_document_payload
 from sldb.api.documents.track_document_file import track_document_file
 from sldb.core.exceptions import SLDBRuleViolationError
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.api.stores.declaration_sync import declare_tracked_many, project_relative
 from sldb.store.io.utils import StoreIOUtils
 from sldb.store.ops import flush_deferred_indexes

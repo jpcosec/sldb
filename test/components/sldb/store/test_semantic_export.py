@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from sldb.cli import main as cli_main
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.export import export_semantic_payload
 
 

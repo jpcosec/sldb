@@ -4,7 +4,7 @@ from sldb.store.io import load_models_index, load_sections_index
 from sldb.store.layout import project_root
 from sldb.store.query import load_runtime_documents
 from sldb.api.documents.invalid_document import InvalidDocument
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.api.records.search_record import SearchRecord
 from .flatten import flatten_payload
 from .map_fields import _map_fields_to_sections

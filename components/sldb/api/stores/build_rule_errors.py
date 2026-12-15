@@ -40,7 +40,7 @@ def _on_write_findings(store_path: Path, items: list, check: Any) -> list[dict[s
 
 def _rule_item(store_path: Path, root: Path, model: str, rel_path: str, name: str) -> tuple[Any, str, Any] | None:
     """`(model type, Model:name, payload)` of a tracked file; None when its text does not extract."""
-    from sldb.api.model_registry.load_registered_model import load_registered_model
+    from sldb.schema.model_registry.load_registered_model import load_registered_model
     from sldb.runtime.validation import extract_model_data
     from sldb.store.source_read import read_source_text
 

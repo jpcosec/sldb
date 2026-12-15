@@ -13,7 +13,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.save_apply import apply_prepared
 from sldb.cli.serve.save_errors import bad
 from sldb.cli.serve.save_plan import prevalidate

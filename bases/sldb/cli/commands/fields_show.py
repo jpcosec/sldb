@@ -3,7 +3,7 @@ import yaml
 from typing import Any
 from sldb.api.documents.payload_path_reading import deep_get
 from sldb.api.stores.store_context import get_store_context
-from sldb.api.model_registry.load_registered_model import registered_model
+from sldb.schema.model_registry.load_registered_model import registered_model
 from sldb.cli.commands.fields_target import parse_model_target, resolve_doc_target
 from sldb.api.records import query_field_records
 from sldb.cli.warning_output import warn_rejected_documents

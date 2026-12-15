@@ -15,8 +15,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.schema.unavailable_model import UnavailableModel
-from sldb.api.model_registry.model_reference import resolve_model_ref
+from sldb.schema.unavailable_model import UnavailableModel
+from sldb.schema.model_registry.model_reference import resolve_model_ref
 from sldb.store.io import load_store_index
 
 
