@@ -49,7 +49,7 @@ def test_graph_goldens(tmp_path: Path):
 
 def test_every_api_analysis_and_every_cli_command_calls_the_backend(tmp_path: Path):
     """The ten functions of `api/graph/analyze.py` and the six `sldb graph` commands."""
-    from sldb.api.graph import (
+    from sldb.edges.graph import (
         graph_central,
         graph_components,
         graph_cycles,
@@ -182,7 +182,7 @@ def _declared(tmp_path: Path, body: str) -> Path:
 
 
 def test_an_absent_graph_backend_key_means_networkx(tmp_path: Path):
-    from sldb.api.graph.analyze import backend_for
+    from sldb.edges.graph.analyze import backend_for
     from sldb.store.graph.backend import NetworkXBackend
 
     store = _declared(tmp_path, "version: 1\n")
@@ -190,7 +190,7 @@ def test_an_absent_graph_backend_key_means_networkx(tmp_path: Path):
 
 
 def test_explicit_networkx_is_accepted(tmp_path: Path):
-    from sldb.api.graph.analyze import backend_for
+    from sldb.edges.graph.analyze import backend_for
     from sldb.store.graph.backend import NetworkXBackend
 
     store = _declared(tmp_path, "version: 1\ngraph_backend: networkx\n")
@@ -200,7 +200,7 @@ def test_explicit_networkx_is_accepted(tmp_path: Path):
 def test_another_graph_backend_fails_with_the_defined_message(tmp_path: Path):
     import pytest
 
-    from sldb.api.graph.analyze import backend_for
+    from sldb.edges.graph.analyze import backend_for
 
     store = _declared(tmp_path, "version: 1\ngraph_backend: neo4j\n")
     with pytest.raises(ValueError) as caught:

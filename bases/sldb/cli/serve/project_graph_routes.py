@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlparse
 
-from sldb.api.edges.project_graph.store_project_graph import project_graph
+from sldb.edges.project_graph.store_project_graph import project_graph
 from sldb.cli.commands.graph_project import edges_payload, missing_payload, nodes_payload
 from sldb.cli.serve.params import query_params
 from sldb.core.exceptions import SLDBStoreError

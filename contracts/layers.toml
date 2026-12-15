@@ -52,7 +52,7 @@ forma en que un humano pide las cosas.
 [[layers]]
 level = 3
 name = "operaciones"
-packages = ["api", "rules", "tags", "anchors", "views", "schema", "stores"]
+packages = ["api", "rules", "tags", "anchors", "views", "schema", "stores", "edges"]
 rationale = """
 Las operaciones compuestas sobre el almacén: lo que un programa querría llamar.
 Es la frontera pública para quien integra sin pasar por la línea de comandos.
@@ -303,8 +303,8 @@ ring = "k1"
 paths = [
   "api/actor.py",
   "api/documents/doc_hashes.py",
-  "api/edges/edge_evidence.py",
-  "api/edges/edge_reading.py",
+  "edges/edge_evidence.py",
+  "edges/edge_reading.py",
   "stores/indexed_documents.py",
   "stores/open_store.py",
   "stores/store_context.py",
@@ -455,7 +455,7 @@ does = "guardar nodos, relaciones y hechos: registros del store, layout, abrir y
 id = "consulta"
 ring = "k2"
 paths = [
-  "api/graph/execute.py",
+  "edges/graph/execute.py",
   "api/search.py",
   "api/where.py",
   "core/rules_language/__init__.py",
@@ -604,8 +604,8 @@ does = "sacar hacia afuera con reglas: render, escritura sobre el texto"
 id = "sosten"
 ring = "k5"
 paths = [
-  "api/edges/referrers.py",
-  "api/edges/reference_target.py",
+  "edges/referrers.py",
+  "edges/reference_target.py",
 ]
 external = []
 does = "qué depende de qué; impacto de un cambio"
@@ -887,22 +887,22 @@ id = "relaciones"
 ring = "lib"
 libs = ["admin_del_store", "documentos", "grafo_de_proyecto", "lotes", "modelos", "modelos_base", "notacion", "reglas", "varios_stores"]
 paths = [
-  "api/edges/__init__.py",
-  "api/edges/document_edge.py",
-  "api/edges/document_edges.py",
-  "api/edges/edge_effects.py",
-  "api/edges/edge_serialization.py",
-  "api/edges/referrer.py",
-  "api/edges/referrer_frontmatter.py",
-  "api/edges/relation_models.py",
-  "api/edges/rewrite_mentions.py",
-  "api/edges/rewrite_plan.py",
-  "api/edges/rewrite_references.py",
-  "api/edges/rewrite_write.py",
-  "api/edges/rewrite_report.py",
-  "api/edges/rewrite_values.py",
-  "api/edges/storeless_references.py",
-  "api/edges/unresolved_references.py",
+  "edges/__init__.py",
+  "edges/document_edge.py",
+  "edges/document_edges.py",
+  "edges/edge_effects.py",
+  "edges/edge_serialization.py",
+  "edges/referrer.py",
+  "edges/referrer_frontmatter.py",
+  "edges/relation_models.py",
+  "edges/rewrite_mentions.py",
+  "edges/rewrite_plan.py",
+  "edges/rewrite_references.py",
+  "edges/rewrite_write.py",
+  "edges/rewrite_report.py",
+  "edges/rewrite_values.py",
+  "edges/storeless_references.py",
+  "edges/unresolved_references.py",
   "views/notations/spec_sync_edges.py",
   "stores/doc_ref_status.py",
   "stores/doc_status.py",
@@ -961,13 +961,13 @@ ring = "lib"
 libs = ["admin_del_store", "analisis_de_grafo", "documentos", "lotes", "modelos", "modelos_base", "relaciones", "semantica", "varios_stores"]
 paths = [
   "api/documents/on_write_gate.py",
-  "api/edges/apply_effects.py",
-  "api/edges/state_history_check.py",
-  "api/edges/take_transition.py",
-  "api/edges/transition_edges.py",
-  "api/edges/state_machine.py",
-  "api/edges/edges_blocked.py",
-  "api/edges/edges_holding.py",
+  "edges/apply_effects.py",
+  "edges/state_history_check.py",
+  "edges/take_transition.py",
+  "edges/transition_edges.py",
+  "edges/state_machine.py",
+  "edges/edges_blocked.py",
+  "edges/edges_holding.py",
   "rules/__init__.py",
   "rules/builtin_tag_declaration.py",
   "rules/builtin_tag_findings.py",
@@ -1006,10 +1006,10 @@ id = "analisis_de_grafo"
 ring = "lib"
 libs = ["admin_del_store", "modelos"]
 paths = [
-  "api/graph/__init__.py",
-  "api/graph/analyze.py",
-  "api/graph/neighborhood.py",
-  "api/graph/traverse.py",
+  "edges/graph/__init__.py",
+  "edges/graph/analyze.py",
+  "edges/graph/neighborhood.py",
+  "edges/graph/traverse.py",
   "core/ir/graph_view.py",
   "store/graph/analysis",
   "store/graph/backend/__init__.py",
@@ -1025,49 +1025,49 @@ id = "grafo_de_proyecto"
 ring = "lib"
 libs = ["admin_del_store", "documentos", "relaciones"]
 paths = [
-  "api/edges/project_graph/__init__.py",
-  "api/edges/project_graph/declaration.py",
-  "api/edges/project_graph/declared_file_targets.py",
-  "api/edges/project_graph/declared_target_nodes.py",
-  "api/edges/project_graph/document_declarations.py",
-  "api/edges/project_graph/document_edge_reader.py",
-  "api/edges/project_graph/document_metadata.py",
-  "api/edges/project_graph/document_node.py",
-  "api/edges/project_graph/document_nodes.py",
-  "api/edges/project_graph/document_surface.py",
-  "api/edges/project_graph/file_exclusions.py",
-  "api/edges/project_graph/file_node.py",
-  "api/edges/project_graph/file_nodes.py",
-  "api/edges/project_graph/file_rule.py",
-  "api/edges/project_graph/frontmatter_mapping.py",
-  "api/edges/project_graph/inverse_edges.py",
-  "api/edges/project_graph/line_mentions.py",
-  "api/edges/project_graph/mapping_declarations.py",
-  "api/edges/project_graph/mention_pattern.py",
-  "api/edges/project_graph/mentioned_file_nodes.py",
-  "api/edges/project_graph/missing_project_target.py",
-  "api/edges/project_graph/missing_target_kind.py",
-  "api/edges/project_graph/node_lookup.py",
-  "api/edges/project_graph/node_provenance.py",
-  "api/edges/project_graph/path_text.py",
-  "api/edges/project_graph/project_edge.py",
-  "api/edges/project_graph/project_file_walk.py",
-  "api/edges/project_graph/project_graph.py",
-  "api/edges/project_graph/project_graph_config.py",
-  "api/edges/project_graph/project_graph_config_mapping.py",
-  "api/edges/project_graph/project_graph_extraction.py",
-  "api/edges/project_graph/project_graph_memo.py",
-  "api/edges/project_graph/project_nodes.py",
-  "api/edges/project_graph/project_store.py",
-  "api/edges/project_graph/project_texts.py",
-  "api/edges/project_graph/reference_field.py",
-  "api/edges/project_graph/section_mentions.py",
-  "api/edges/project_graph/source_edges.py",
-  "api/edges/project_graph/store_edges.py",
-  "api/edges/project_graph/store_project_graph.py",
-  "api/edges/project_graph/store_sources.py",
-  "api/edges/project_graph/store_unresolved.py",
-  "api/edges/project_graph/text_declarations.py",
+  "edges/project_graph/__init__.py",
+  "edges/project_graph/declaration.py",
+  "edges/project_graph/declared_file_targets.py",
+  "edges/project_graph/declared_target_nodes.py",
+  "edges/project_graph/document_declarations.py",
+  "edges/project_graph/document_edge_reader.py",
+  "edges/project_graph/document_metadata.py",
+  "edges/project_graph/document_node.py",
+  "edges/project_graph/document_nodes.py",
+  "edges/project_graph/document_surface.py",
+  "edges/project_graph/file_exclusions.py",
+  "edges/project_graph/file_node.py",
+  "edges/project_graph/file_nodes.py",
+  "edges/project_graph/file_rule.py",
+  "edges/project_graph/frontmatter_mapping.py",
+  "edges/project_graph/inverse_edges.py",
+  "edges/project_graph/line_mentions.py",
+  "edges/project_graph/mapping_declarations.py",
+  "edges/project_graph/mention_pattern.py",
+  "edges/project_graph/mentioned_file_nodes.py",
+  "edges/project_graph/missing_project_target.py",
+  "edges/project_graph/missing_target_kind.py",
+  "edges/project_graph/node_lookup.py",
+  "edges/project_graph/node_provenance.py",
+  "edges/project_graph/path_text.py",
+  "edges/project_graph/project_edge.py",
+  "edges/project_graph/project_file_walk.py",
+  "edges/project_graph/project_graph.py",
+  "edges/project_graph/project_graph_config.py",
+  "edges/project_graph/project_graph_config_mapping.py",
+  "edges/project_graph/project_graph_extraction.py",
+  "edges/project_graph/project_graph_memo.py",
+  "edges/project_graph/project_nodes.py",
+  "edges/project_graph/project_store.py",
+  "edges/project_graph/project_texts.py",
+  "edges/project_graph/reference_field.py",
+  "edges/project_graph/section_mentions.py",
+  "edges/project_graph/source_edges.py",
+  "edges/project_graph/store_edges.py",
+  "edges/project_graph/store_project_graph.py",
+  "edges/project_graph/store_sources.py",
+  "edges/project_graph/store_unresolved.py",
+  "edges/project_graph/text_declarations.py",
 ]
 external = []
 does = "grafo de un repositorio desde sus archivos"
@@ -1398,14 +1398,14 @@ libs = ["documentos", "git_encima", "grafo_de_proyecto", "lotes", "modelos", "mo
 paths = [
   "anchors/check_doc_anchors.py",
   "stores/corpus/corpus_audit.py",
-  "api/edges/builtin_relation_writes.py",
-  "api/edges/check_edges.py",
-  "api/edges/edge_check_report.py",
-  "api/edges/init_relations.py",
-  "api/edges/rebuild_edges.py",
-  "api/edges/relations_init_report.py",
-  "api/graph/snapshot.py",
-  "api/graph/save_graph_snapshot.py",
+  "edges/builtin_relation_writes.py",
+  "edges/check_edges.py",
+  "edges/edge_check_report.py",
+  "edges/init_relations.py",
+  "edges/rebuild_edges.py",
+  "edges/relations_init_report.py",
+  "edges/graph/snapshot.py",
+  "edges/graph/save_graph_snapshot.py",
   "stores/store_argument.py",
   "stores/store_project_root.py",
   "stores/index_generation.py",
@@ -1761,7 +1761,7 @@ why = "punta: solo un módulo lo usa"
 id = "relaciones"
 axes = ["relaciones"]
 needs = 14
-needed_by = 9
+needed_by = 10
 extractable_today = false
 why = "relaciones declaradas sobre documentos"
 
@@ -1856,7 +1856,7 @@ why = "punta: compone casi todo lo demás"
 [[unit]]
 id = "mcp"
 axes = ["mcp"]
-needs = 7
+needs = 8
 needed_by = 0
 extractable_today = false
 why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"

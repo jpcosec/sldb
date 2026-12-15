@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 import sldb.api as api
-import sldb.api.graph as graph
+import sldb.edges.graph as graph
 
 from .envelope import rejected, require, scope, usage
 

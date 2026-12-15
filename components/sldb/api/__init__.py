@@ -40,19 +40,19 @@ from sldb.api.documents.payload_save import save_document_payload
 from sldb.api.documents.replace_text import replace_text
 from sldb.api.documents.track_document_file import track_document_file
 from sldb.api.documents.untrack_document import untrack_document
-from sldb.api.edges.check_edges import check_edges
-from sldb.api.edges.edge_check_report import EdgeCheckReport
-from sldb.api.edges.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to, load_edge_index
-from sldb.api.edges.apply_effects import apply_effects
-from sldb.api.edges.take_transition import TakenTransition, take_transition
-from sldb.api.edges.state_history_check import state_history_check
-from sldb.api.edges.edges_blocked import edges_blocked
-from sldb.api.edges.edges_holding import edges_holding
-from sldb.api.edges.project_graph import ProjectGraph, ProjectGraphConfig, project_graph
-from sldb.api.edges.referrer import Referrer
-from sldb.api.edges.referrers import referrers
-from sldb.api.edges.rewrite_references import rewrite_references
-from sldb.api.edges.rewrite_report import RewriteReport
+from sldb.edges.check_edges import check_edges
+from sldb.edges.edge_check_report import EdgeCheckReport
+from sldb.edges.edge_reading import edge_node, edge_nodes_of_type, edges_from, edges_to, load_edge_index
+from sldb.edges.apply_effects import apply_effects
+from sldb.edges.take_transition import TakenTransition, take_transition
+from sldb.edges.state_history_check import state_history_check
+from sldb.edges.edges_blocked import edges_blocked
+from sldb.edges.edges_holding import edges_holding
+from sldb.edges.project_graph import ProjectGraph, ProjectGraphConfig, project_graph
+from sldb.edges.referrer import Referrer
+from sldb.edges.referrers import referrers
+from sldb.edges.rewrite_references import rewrite_references
+from sldb.edges.rewrite_report import RewriteReport
 from sldb.schema.model_registry.remove_model import remove_model
 from sldb.schema.model_registry.inherit_model import inherit_model
 from sldb.models.structured_doc import StructuredNLDoc
@@ -77,12 +77,12 @@ from sldb.views.notations import (
 from sldb.views import export_static_site, list_views, run_view
 from sldb.views.static_site_page import StaticSitePage
 from sldb.views.static_site_report import StaticSiteReport
-from sldb.api.edges.unresolved_references import unresolved_references
+from sldb.edges.unresolved_references import unresolved_references
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
-from sldb.api.edges.edge_serialization import serialize_edge_node_record, serialize_edge_node_records, serialize_edge_record, serialize_edge_records
-from sldb.api.edges.init_relations import init_relations
-from sldb.api.edges.rebuild_edges import mark_document_stale, rebuild_edges
-from sldb.api.edges.relations_init_report import RelationsInitReport
+from sldb.edges.edge_serialization import serialize_edge_node_record, serialize_edge_node_records, serialize_edge_record, serialize_edge_records
+from sldb.edges.init_relations import init_relations
+from sldb.edges.rebuild_edges import mark_document_stale, rebuild_edges
+from sldb.edges.relations_init_report import RelationsInitReport
 from sldb.schema.model_drafts.draft_document_check import DraftDocumentCheck
 from sldb.schema.model_drafts.draft_validation import promote_model_draft, validate_model_draft
 from sldb.schema.model_drafts.draft_validation_report import DraftValidationReport
@@ -120,7 +120,7 @@ from sldb.schema.model_registry.model_contract_changed import model_contract_cha
 from sldb.stores.store_project_root import store_project_root
 from sldb.stores.index_generation import index_generation
 from sldb.stores.forward_to_resident import forward_to_resident
-from sldb.api.graph.save_graph_snapshot import save_graph_snapshot
+from sldb.edges.graph.save_graph_snapshot import save_graph_snapshot
 from sldb.api.documents.document_serialization import doc_version
 from sldb.schema.model_registry.describe_model import describe_model
 from sldb.schema.model_registry.load_registered_model import load_registered_model
@@ -168,7 +168,7 @@ from sldb.stores.recent_writes import recent_writes
 from sldb.stores.store_fingerprint import require_store_hash, store_fingerprint
 from sldb.stores.store_links import store_links
 from sldb.store.catalog import catalog_store
-from sldb.api.edges.project_graph.frontmatter_mapping import frontmatter_mapping
+from sldb.edges.project_graph.frontmatter_mapping import frontmatter_mapping
 from sldb.links.sections import strip_frontmatter
 from sldb.stores.store_location import StoreLocation
 from sldb.stores.apply_declaration import DeclaredStore

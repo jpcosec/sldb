@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.edges.init_relations import init_relations
+from sldb.edges.init_relations import init_relations
 from sldb.stores.packages.install_report import absorb_scaffold, planned_report, report_changed
 from sldb.stores.packages.package_merge import merge_package
 from sldb.stores.packages.package_declaration import PackageDeclaration

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.api.edges.project_graph.project_graph import ProjectGraph
-from sldb.api.edges.project_graph.store_project_graph import project_graph
+from sldb.edges.project_graph.project_graph import ProjectGraph
+from sldb.edges.project_graph.store_project_graph import project_graph
 from sldb.cli.output_format import emit
 
 

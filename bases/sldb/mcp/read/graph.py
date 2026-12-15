@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
-from sldb.api import graph
+from sldb.edges import graph
 from sldb.mcp.addresses import node_or_document, relation_type_address
 from sldb.mcp.paging import page
 from sldb.mcp.read.miss import missing

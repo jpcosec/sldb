@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.api.edges.edge_reading import model_type_of
+from sldb.edges.edge_reading import model_type_of
 from sldb.ports.command_scope import command_scope
 from sldb.core.exceptions import SLDBModelError
 from sldb.store import documents_hash

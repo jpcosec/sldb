@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import cache, partial
 from pathlib import Path
 
-from sldb.api.edges.edge_reading import model_type_of
+from sldb.edges.edge_reading import model_type_of
 from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelError
 from sldb.core.finding import Finding, alert
