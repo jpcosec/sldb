@@ -1,11 +1,11 @@
-"""`sldb semantic` handlers: thin printing wrappers over `sldb.api.semantic`."""
+"""`sldb semantic` handlers: thin printing wrappers over `sldb.tags.semantic`."""
 
 from __future__ import annotations
 
 import json
 from typing import Any
 
-from sldb.api.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
+from sldb.tags.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
 from sldb.core.exceptions import SLDBStoreError
 
 

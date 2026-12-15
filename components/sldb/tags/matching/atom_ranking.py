@@ -10,8 +10,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from sldb.api.matching.document_index import DocumentIndex
-from sldb.api.matching.matcher import Matcher
+from sldb.tags.matching.document_index import DocumentIndex
+from sldb.tags.matching.matcher import Matcher
 
 
 def atom_index_items(payload: dict[str, dict]) -> list[tuple[str, str, str]]:

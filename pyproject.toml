@@ -83,6 +83,7 @@ dev-mode-dirs = ["src", "components", "bases"]
 "components/sldb/store" = "sldb/store"
 "components/sldb/links" = "sldb/links"
 "components/sldb/api" = "sldb/api"
+"components/sldb/tags" = "sldb/tags"
 "components/sldb/rules" = "sldb/rules"
 "bases/sldb/cli" = "sldb/cli"
 "bases/sldb/mcp" = "sldb/mcp"
@@ -93,7 +94,7 @@ dev-mode-dirs = ["src", "components", "bases"]
 testpaths = ["test"]
 pythonpath = [
     "src", "components", "bases", ".",
-    "test/components/sldb/api", "test/components/sldb/rules",
+    "test/components/sldb/api", "test/components/sldb/rules", "test/components/sldb/tags",
     "test/components/sldb/store",
     "test/components/sldb/notations", "test/bases/sldb/cli",
     "test/bases/sldb/mcp", "test/project", "test/project/security",

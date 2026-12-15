@@ -13,7 +13,7 @@ from typing import Any, Sequence
 from sldb.api.corpus.corpus_audit import CorpusAudit
 from sldb.api.corpus.field_entries import field_entries, select_field_hits
 from sldb.api.corpus.field_hit import FieldHit
-from sldb.api.matching.document_index import DocumentIndex
+from sldb.tags.matching.document_index import DocumentIndex
 
 
 class FieldCorpusMixin:

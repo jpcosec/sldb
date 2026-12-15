@@ -8,8 +8,8 @@ texto del nodo renderizado.
 
 from __future__ import annotations
 
-from sldb.api.matching.atom_keys import label_key
-from sldb.api.matching.spec_view import SpecView
+from sldb.tags.matching.atom_keys import label_key
+from sldb.tags.matching.spec_view import SpecView
 from sldb.api.notations.spec_element import pairs
 from sldb.api.notations.spec_sync_constants import _ELEMENT_COLLECTIONS
 

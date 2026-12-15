@@ -52,7 +52,7 @@ forma en que un humano pide las cosas.
 [[layers]]
 level = 3
 name = "operaciones"
-packages = ["api", "rules"]
+packages = ["api", "rules", "tags"]
 rationale = """
 Las operaciones compuestas sobre el almacén: lo que un programa querría llamar.
 Es la frontera pública para quien integra sin pasar por la línea de comandos.
@@ -252,7 +252,7 @@ does = "lo único que habla con lo de afuera: git, tree-sitter, el disco"
 id = "errores"
 ring = "k0"
 paths = [
-  "api/matching/unknown_atom_error.py",
+  "tags/matching/unknown_atom_error.py",
   "api/notations/view_error.py",
   "core/exceptions/__init__.py",
   "core/exceptions/sldb_ambiguous_selection_error.py",
@@ -928,10 +928,14 @@ paths = [
   "api/anchors/resolve_pointers.py",
   "api/anchors/anchors_covering.py",
   "api/anchors/tag_reach.py",
-  "api/matching/atom_tags.py",
-  "api/semantic",
+  "tags/matching/atom_tags.py",
+  "tags/semantic",
   "api/stores/tag_namespace.py",
-  "api/tags",
+  "tags/__init__.py",
+  "tags/tag_check.py",
+  "tags/tag_evaluation.py",
+  "tags/tag_folder.py",
+  "tags/tag_tree.py",
   "models/knowledge_tag.py",
   "store/graph/backend/index_semantics.py",
   "store/graph/language/semantic_scope.py",
@@ -1299,7 +1303,7 @@ id = "similitud"
 ring = "lib"
 libs = ["admin_del_store", "documentos", "modelos", "notacion", "semantica", "varios_stores"]
 paths = [
-  "api/matching/spec_view_elements.py",
+  "tags/matching/spec_view_elements.py",
   "api/corpus/__init__.py",
   "api/corpus/corpus.py",
   "api/corpus/corpus_entries.py",
@@ -1311,25 +1315,25 @@ paths = [
   "api/corpus/field_projection.py",
   "api/corpus/hit.py",
   "api/corpus/index_projection.py",
-  "api/matching/__init__.py",
-  "api/matching/atom_keys.py",
-  "api/matching/atom_payload.py",
-  "api/matching/atom_ranking.py",
-  "api/matching/atoms_by_view.py",
-  "api/matching/coverage.py",
-  "api/matching/coverage_elements.py",
-  "api/matching/coverage_views.py",
-  "api/matching/difflib_matcher.py",
-  "api/matching/document_index.py",
-  "api/matching/document_persist.py",
-  "api/matching/embedder_protocol.py",
-  "api/matching/explicit_atoms.py",
-  "api/matching/explicit_refs.py",
-  "api/matching/matcher.py",
-  "api/matching/matching_findings.py",
-  "api/matching/spec_view.py",
-  "api/matching/store_edges.py",
-  "api/matching/store_reader.py",
+  "tags/matching/__init__.py",
+  "tags/matching/atom_keys.py",
+  "tags/matching/atom_payload.py",
+  "tags/matching/atom_ranking.py",
+  "tags/matching/atoms_by_view.py",
+  "tags/matching/coverage.py",
+  "tags/matching/coverage_elements.py",
+  "tags/matching/coverage_views.py",
+  "tags/matching/difflib_matcher.py",
+  "tags/matching/document_index.py",
+  "tags/matching/document_persist.py",
+  "tags/matching/embedder_protocol.py",
+  "tags/matching/explicit_atoms.py",
+  "tags/matching/explicit_refs.py",
+  "tags/matching/matcher.py",
+  "tags/matching/matching_findings.py",
+  "tags/matching/spec_view.py",
+  "tags/matching/store_edges.py",
+  "tags/matching/store_reader.py",
 ]
 external = []
 does = "similitud, corpus"
@@ -1339,7 +1343,7 @@ id = "varios_stores"
 ring = "lib"
 libs = ["admin_del_store", "documentos", "modelos", "modelos_base", "semantica"]
 paths = [
-  "api/matching/store_documents.py",
+  "tags/matching/store_documents.py",
   "api/model_registry/federated_lookup.py",
   "api/model_registry/federated_registration.py",
   "api/model_registry/inherit_model.py",

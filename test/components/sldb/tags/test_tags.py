@@ -24,7 +24,7 @@ from sldb.api.stores.store_declaration import StoreDeclaration, load_declaration
 from sldb.cli import main
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBRuleViolationError, SLDBStoreError
 from sldb.rules import on_check_findings
-from sldb.api.tags import tag_evaluations
+from sldb.tags import tag_evaluations
 
 MODULE = "sldb_gd27_tag_models"
 MODELS = '''from pydantic import Field
@@ -323,7 +323,7 @@ def test_tag_folder_refuses_a_value_that_is_not_a_path(bad: str) -> None:
 
 
 def test_sldb_api_reexports_the_semantic_dag_functions() -> None:
-    from sldb.api import semantic
+    from sldb.tags import semantic
 
     assert (api.add_semantic_parent, api.remove_semantic_parent, api.add_semantic_equivalence, api.semantic_tag) == (semantic.add_semantic_parent, semantic.remove_semantic_parent, semantic.add_semantic_equivalence, semantic.semantic_tag)
 

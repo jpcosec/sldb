@@ -1,7 +1,7 @@
 """`atoms: [id]` por elemento del spec -> vinculacion explicita, alias y filtro por tags.
 
 Portado de spec2viz (`tests/test_explicit_atoms.py`, `tests/test_atoms_matching.py` y los de
-`parse_atoms` de `tests/test_deskops.py`) contra las funciones puras de `sldb.api.matching`: la
+`parse_atoms` de `tests/test_deskops.py`) contra las funciones puras de `sldb.tags.matching`: la
 vista es un `SpecView` con el spec ya cargado y los atomos salen de `--atoms-dir` (sin store), en
 vez de construir el HTML del catalogo.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from sldb.api.matching import (
+from sldb.tags.matching import (
     SpecView, UnknownAtomError, alias_candidates, atoms_from_documents, build_explicit_atoms, filter_atoms_payload, label_key, merge_atom, parse_atoms, raw_atoms_by_view, store_documents,
 )
 

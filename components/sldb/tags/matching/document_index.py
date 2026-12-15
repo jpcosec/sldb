@@ -9,8 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable
 
-from sldb.api.matching.document_persist import read_index, write_index
-from sldb.api.matching.matcher import Matcher, cosine
+from sldb.tags.matching.document_persist import read_index, write_index
+from sldb.tags.matching.matcher import Matcher, cosine
 
 
 class DocumentIndex:

@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.matching.atom_payload import atoms_from_documents
-from sldb.api.matching.matching_findings import finding
-from sldb.api.matching.store_documents import resolve_ref, store_documents
-from sldb.api.matching.store_edges import edges_of_index, load_index
+from sldb.tags.matching.atom_payload import atoms_from_documents
+from sldb.tags.matching.matching_findings import finding
+from sldb.tags.matching.store_documents import resolve_ref, store_documents
+from sldb.tags.matching.store_edges import edges_of_index, load_index
 from sldb.core.finding import Finding
 
 

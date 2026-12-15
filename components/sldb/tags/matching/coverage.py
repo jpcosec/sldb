@@ -10,9 +10,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from sldb.api.matching.coverage_views import empty_coverage_payload, view_payload
-from sldb.api.matching.matching_findings import finding
-from sldb.api.matching.spec_view import SpecView
+from sldb.tags.matching.coverage_views import empty_coverage_payload, view_payload
+from sldb.tags.matching.matching_findings import finding
+from sldb.tags.matching.spec_view import SpecView
 from sldb.core.finding import Finding
 
 SNAPSHOT = Path(".sldb") / "runtime" / "knowledge_graph.kg.json"

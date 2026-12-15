@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from sldb import api
-from sldb.api import semantic as sem
+from sldb.tags import semantic as sem
 from sldb.cli import main as cli_main
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.query import get_semantic
