@@ -4,7 +4,7 @@ portable snapshots and the semantic-export ingest route — all on top of the ed
 from sldb.store.graph.edge import Edge
 from sldb.store.graph.executor import execute_query
 from sldb.store.graph.facet import FacetPayload
-from sldb.store.graph.graph_io import load_graph, save_graph
+from sldb.store.graph.graph_io import graph_snapshot_networkx, load_graph, save_graph
 from sldb.store.graph.identity import SystemIdentity
 from sldb.store.graph.ingest_sldb import sldb_semantic_export_to_snapshot
 from sldb.store.graph.language import FacetFilter, GraphScope, RelationFilter, StructuredQuery
@@ -31,6 +31,7 @@ __all__ = [
     "collect_neighborhood",
     "collect_neighborhood_by_direction",
     "execute_query",
+    "graph_snapshot_networkx",
     "load_graph",
     "save_graph",
     "sldb_semantic_export_to_snapshot",

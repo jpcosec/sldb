@@ -23,6 +23,7 @@ from sldb.api import (
     extract_payload,
     extract_template_payload,
     forward_to_resident,
+    graph_snapshot_networkx,
     index_generation,
     load_derived,
     model_contract_changed,
@@ -148,6 +149,22 @@ def test_save_graph_snapshot_writes_node_link_json(tmp_path):
     assert load_graph(target).nodes == []
     with pytest.raises(TypeError):
         save_graph_snapshot(snapshot)
+
+
+def test_graph_snapshot_networkx_matches_what_save_graph_snapshot_writes(tmp_path):
+    from sldb.store.graph.node import KnowledgeNode
+
+    node = KnowledgeNode.model_validate({
+        "identity": {"node_id": "a", "node_type": "concept"},
+        "edges": [{"relation_type": "rel", "target_id": "b", "metadata": {}}],
+    })
+    snapshot = GraphSnapshot(version="1.0", nodes=[node], metadata={})
+    target = tmp_path / "graph.json"
+    save_graph_snapshot(snapshot, target)
+    payload = graph_snapshot_networkx(snapshot)
+    assert payload == json.loads(target.read_text(encoding="utf-8"))
+    assert payload["nodes"][0]["id"] == "a"
+    assert payload["links"] == [{"relation": "rel", "metadata": {}, "source": "a", "target": "b"}]
 
 
 def test_derived_payload_roundtrips_by_name_without_moving_the_generation(api_store):

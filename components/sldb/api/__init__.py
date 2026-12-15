@@ -127,6 +127,7 @@ from sldb.stores.index_generation import index_generation
 from sldb.stores.derived_payload import load_derived, save_derived
 from sldb.stores.forward_to_resident import forward_to_resident
 from sldb.edges.graph.save_graph_snapshot import save_graph_snapshot
+from sldb.store.graph.graph_io import graph_snapshot_networkx
 from sldb.stores.documents.document_serialization import doc_version
 from sldb.stores.schema.model_registry.describe_model import describe_model
 from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
@@ -236,7 +237,7 @@ __all__ = [
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel",
     "load_registered_model", "locate_model_source", "mark_document_stale", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_exists", "unprepare_store", "extract_payload", "extract_template_payload", "validate_document",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
-    "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip", "render_payload", "split_markdown_nodes", "document_contract_hash", "compose_document", "model_semantic_tags", "model_contract_changed", "store_project_root", "index_generation", "load_derived", "save_derived", "forward_to_resident", "save_graph_snapshot", "SLDBError", "SLDBRuleViolationError", "RelationTypeDoc",
+    "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip", "render_payload", "split_markdown_nodes", "document_contract_hash", "compose_document", "model_semantic_tags", "model_contract_changed", "store_project_root", "index_generation", "load_derived", "save_derived", "forward_to_resident", "save_graph_snapshot", "graph_snapshot_networkx", "SLDBError", "SLDBRuleViolationError", "RelationTypeDoc",
     "resolve_model_ref", "runtime_document", "save_document_payload", "search",
     "section_node_id", "serialize_document", "serialize_edge_node_records",
     "serialize_edge_records", "tag_node_id", "track_document_file", "untrack_document",

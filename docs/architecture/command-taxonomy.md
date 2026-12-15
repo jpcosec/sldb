@@ -173,7 +173,7 @@ del store. Ver `primitive-catalog-retiro.md`.
 | graph_central | 3 | lee | — | `graph central` | `GET /graph/central` | — | hueco: api |
 | graph_similar | 3 | lee | — | `graph similar` | `GET /similar` | — | hueco: api |
 | graph_query | 3 | lee | — | `graph query` | — | — | hueco: api; solapa con search: dos lenguajes de consulta |
-| graph_snapshot_save | 3 | lee | `load_edge_index`, `save_graph_snapshot` | `graph snapshot save` | `GET /graph` | — | renombre (`GET /graph` da documentos y aristas para una interfaz); dup (api: cargar el índice y escribir el snapshot ya obtenido) |
+| graph_snapshot_save | 3 | lee | `load_edge_index`, `save_graph_snapshot`, `graph_snapshot_networkx` | `graph snapshot save` | `GET /graph` | — | renombre (`GET /graph` da documentos y aristas para una interfaz); dup (api: cargar el índice y escribir el snapshot ya obtenido) |
 | graph_snapshot_load | 3 | lee | `snapshot_load` | `graph snapshot load` | — | — | lee un snapshot portable ya escrito |
 | graph_ingest_semantic_export | 3 | lee | — | `graph ingest-sldb` | — | — | reemplazo → semantic_export con salida node-link |
 | corpus_rank | 3 | lee | — | — | `GET /corpus/rank` | — | hueco: api, cli (la API expone el tipo `Corpus`, no la operación) |

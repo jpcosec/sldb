@@ -13,7 +13,7 @@ def save_graph(snapshot: GraphSnapshot, path: str | Path) -> None:
     """Write a snapshot as node-link JSON (networkx's format, which external consumers read)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(_node_link(snapshot), indent=2, ensure_ascii=False), encoding="utf-8")
+    path.write_text(json.dumps(graph_snapshot_networkx(snapshot), indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def load_graph(path: str | Path) -> GraphSnapshot:
@@ -24,7 +24,8 @@ def load_graph(path: str | Path) -> GraphSnapshot:
     return _snapshot_from_node_link(data)
 
 
-def _node_link(snapshot: GraphSnapshot) -> dict:
+def graph_snapshot_networkx(snapshot: GraphSnapshot) -> dict:
+    """The snapshot as a node-link dict (networkx's format), the payload `save_graph` writes."""
     nodes = [_node_entry(n) for n in snapshot.nodes]
     links = [_link_entry(n.identity.node_id, e) for n in snapshot.nodes for e in n.edges]
     return {"directed": True, "multigraph": False, "graph": {}, "nodes": nodes, "links": links}
