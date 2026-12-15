@@ -9,10 +9,10 @@ import yaml
 
 import sldb.api as api
 from sldb.api import resolve_documents, sync_notation, sync_palette
-from sldb.api.notations.node_view import node_view
-from sldb.api.notations.ring_layout import resolved_layout, ring_assignment
-from sldb.api.notations.store_docs import load_docs
-from sldb.api.notations import SpecSync, resolve_view
+from sldb.views.notations.node_view import node_view
+from sldb.views.notations.ring_layout import resolved_layout, ring_assignment
+from sldb.views.notations.store_docs import load_docs
+from sldb.views.notations import SpecSync, resolve_view
 from sldb.notations import DiagramType, NotationSpec
 
 

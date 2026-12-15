@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from sldb.api.notations import SpecSync, check_catalog, find_store, format_report, load_spec, report_findings, sync_catalog
+from sldb.views.notations import SpecSync, check_catalog, find_store, format_report, load_spec, report_findings, sync_catalog
 from sldb.cli.alert_sink import report
 
 

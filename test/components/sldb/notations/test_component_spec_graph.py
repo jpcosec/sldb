@@ -1,14 +1,14 @@
 """Component spec from an sldb graph (node-link JSON or edge index).
 
 Ported from spec2viz `tests/test_graph_import.py` with the minimum change: the functions come
-from `sldb.api.notations`, `_validated` uses D3's `ComponentDiagram` + `validate_spec`, and the
+from `sldb.views.notations`, `_validated` uses D3's `ComponentDiagram` + `validate_spec`, and the
 store test goes through `sldb.api.load_edge_index` directly (`index_graph`, no loader of its own).
 The five CLI tests live in `test_notations_from_graph_cli.py`.
 """
 import json
 from types import SimpleNamespace
 
-from sldb.api.notations import (
+from sldb.views.notations import (
     DEFAULT_EXCLUDED_RELATIONS,
     GraphFilter,
     SpecHeader,
@@ -231,7 +231,7 @@ PY_GRAPH = {
 
 
 def test_python_source_graph_labels_kinds_and_scope(tmp_path):
-    from sldb.api.notations import load_node_link_graph
+    from sldb.views.notations import load_node_link_graph
 
     path = tmp_path / "python-source.graph.json"
     path.write_text(json.dumps(PY_GRAPH), encoding="utf-8")

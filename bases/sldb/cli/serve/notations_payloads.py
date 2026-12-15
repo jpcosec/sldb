@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from sldb.api import resolve_documents, resolve_view
-from sldb.api.notations.notation_listing import list_notations
+from sldb.views.notations.notation_listing import list_notations
 from sldb.cli.serve.spec_atom_coverage import specs_with_coverage
 from sldb.cli.serve.params import query_params, require_param
 from sldb.cli.serve.responses import read_json_body

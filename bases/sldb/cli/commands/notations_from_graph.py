@@ -14,8 +14,8 @@ import yaml
 
 from sldb.api import load_edge_index, load_runtime_documents
 from sldb.api.stores.open_store import open_store
-from sldb.api.notations import GraphFilter, NodeFields, SpecHeader, component_spec_from_graph, document_ref, component_spec_from_python, index_graph, load_node_link_graph, write_component_spec
-from sldb.api.notations.component_spec_findings import dangling_edges
+from sldb.views.notations import GraphFilter, NodeFields, SpecHeader, component_spec_from_graph, document_ref, component_spec_from_python, index_graph, load_node_link_graph, write_component_spec
+from sldb.views.notations.component_spec_findings import dangling_edges
 from sldb.cli.alert_sink import report
 
 _GRAPH_ONLY = ("node_types", "models", "relations", "exclude_relations", "drop_isolated", "label_field", "kind_field", "group_field")

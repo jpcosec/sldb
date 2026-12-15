@@ -65,7 +65,7 @@ def _sync_notations(store_path: Path, root: Path, declaration: PackageDeclaratio
     """Synchronize each declared notation; the name synced is the notation's own."""
     if not declaration.notations:
         return []
-    from sldb.api.notations.notation_sync import sync_notation
+    from sldb.views.notations.notation_sync import sync_notation
 
     synced = []
     for notation in declaration.notations:

@@ -1,5 +1,5 @@
 """Portado de spec2viz tests/test_view_doc.py: ViewDoc, la vista portable de la gramatica de
-proyeccion (pedida por graph_ui), contra `sldb.api.ViewDoc` y `sldb.api.notations.NotationSync`.
+proyeccion (pedida por graph_ui), contra `sldb.api.ViewDoc` y `sldb.views.notations.NotationSync`.
 
 Casos no portados: ninguno.
 """
@@ -8,7 +8,7 @@ import yaml
 
 import sldb.api as sldb_api
 from sldb.api import ViewDoc
-from sldb.api.notations import NotationSync
+from sldb.views.notations import NotationSync
 from synthetic_notations import write_notation
 
 BASE = {"id": "atoms-by-task", "name": "atoms-by-task", "title": "Atoms by task"}

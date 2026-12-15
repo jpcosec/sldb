@@ -10,7 +10,7 @@ import pytest
 import yaml
 
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, resolve_view, spec_style_kinds, validate_spec
+from sldb.views.notations import SpecSync, resolve_view, spec_style_kinds, validate_spec
 from sldb.models.notation.diagram_specs.loader import load
 from sldb.notations import load_palette, resolve_style
 from sldb.notations.exceptions import InvalidColorError
