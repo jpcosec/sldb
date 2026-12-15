@@ -2651,6 +2651,9 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-la-puerta-de-anillos-y-las-librerias-de-check-axes-vuelven-a-pasar-tras-polylith-sin-esconder-deuda.md
 graph_backend: networkx
 policy: {}
 seeds:
