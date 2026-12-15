@@ -2653,7 +2653,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-el-indice-compuesto-deja-de-ser-un-json-suelto-en-sldb-cache-vive-en-el-indice-sqlite-o-se-compone-e.md
-  - desk/tasks/task-sldb-stores-build-olvida-los-documentos-registrados-cuyo-archivo-ya-no-esta-en-disco.md
 graph_backend: networkx
 policy: {}
 seeds:
