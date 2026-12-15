@@ -1,5 +1,7 @@
 """Every tracked document of a store (and its direct links), read from the documents and
-models indexes alone: rows cached by `document_rows_disk`, each carrying its model's bases.
+models indexes alone: rows recomposed in memory on every call, each carrying its model's bases.
+Nothing is kept on disk between processes (the index loaders already cache per process, keyed
+by the roster hash in SQLite); a read never writes.
 
 Split out of `document_selection`, which chooses among these candidates by selector.
 """
@@ -13,19 +15,12 @@ from sldb.store.federated_documents import linked_stores as _linked_stores
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
 from sldb.store.layout import project_root
 from sldb.store.model_origin import owner_entry
-from sldb.store.query_engine.document_rows_disk import load_rows, rows_key, save_rows
 
 
 def candidates(store_path: Path, include_linked: bool, alias: str | None) -> list[dict[str, Any]]:
     """Every tracked document of the store, then of its direct links (all of them, or `alias`)."""
     stores = [(store_path, None)] + [(path, name) for path, name in linked_stores(store_path) if include_linked or name == alias]
-    key = rows_key(stores)
-    kept = load_rows(store_path, key)
-    if kept is not None:
-        return kept
-    rows = [row for path, name in stores for row in store_rows(path, name)]
-    save_rows(store_path, key, rows)
-    return rows
+    return [row for path, name in stores for row in store_rows(path, name)]
 
 
 def linked_stores(store_path: Path) -> list[tuple[Path, str]]:

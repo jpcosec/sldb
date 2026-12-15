@@ -2,7 +2,8 @@
 
 Estado: implementado. Ya no se escribe ningún derivado suelto en `.sldb_cache/` para el
 índice de aristas compuesto ni para los conjuntos de documentos sucios: nada en
-`composed/*.json`, nada en `documents_dirty.json`.
+`composed/*.json`, nada en `documents_dirty.json`. Lo mismo vale para las filas de
+documento de `select_documents`: nada en `document_rows/*.json` (ver la sección final).
 
 ## Medición (corpus sintético grande, proceso nuevo por medición)
 
@@ -51,6 +52,24 @@ generation (ningún `next_rev`): el sello queda fijado al guardar y la próxima 
 distinto o corrupto lee como «sin baseline» (se comparan todos los documentos) y borra las
 filas. El rollback de una transacción fotografa y restaura las filas
 (`documents_dirty_persist.snapshot`/`restore`) en vez de los bytes de un archivo.
+
+## Las filas de documento se recomponen en memoria
+
+Las filas candidatas de `select_documents` (el `export_id`, modelo, nombre, path y bases de
+cada documento seguido, H11b) también salían a un JSON suelto
+(`.sldb_cache/document_rows/<id>.json`). Se midió la alternativa de recomponerlas en cada
+proceso desde los índices —que ya viven en SQLite y ya se cachean por proceso validados por
+el `roster_hash`— frente a leer ese JSON, con un corpus sintético de 120 documentos y un
+proceso nuevo por medición: recomponer tomó ~9,7 ms y leer el JSON en caliente ~2,2 ms. La
+diferencia (~7 ms, y ambos caminos crecen linealmente con el número de documentos) es
+irrelevante frente al arranque del proceso, así que, como con el compuesto, se recompone en
+memoria y se descarta al salir el proceso: no hay tabla nueva en el índice (poblarla desde
+una lectura escribiría el índice al leer, y poblarla en cada escritura del índice obligaría
+a mantenerla en cada camino de escritura para algo que ya es una proyección directa de las
+filas indexadas). `candidates()` recompone siempre; un `document_rows/*.json` legado se
+ignora al leer y un build lo barre junto con `composed/` y el `documents_dirty.json` viejo
+(`store/disk_caches.py`): tras init + build + `run_view`, `.sldb_cache` contiene solo
+`locks/`.
 
 ## Los locks se quedan en `.sldb_cache/locks/`
 

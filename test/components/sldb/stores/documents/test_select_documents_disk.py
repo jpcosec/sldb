@@ -1,5 +1,6 @@
-"""The candidate rows of `select_documents` kept on disk (H11b): the same rows with and without
-the file, a written or tracked document read at the next call, a corrupt or foreign file ignored."""
+"""The candidate rows of `select_documents` are recomposed in memory, never kept on disk:
+a read writes nothing, a legacy `document_rows/` file is ignored (and swept by a build), and
+a written or tracked document is seen at the next call."""
 
 from __future__ import annotations
 
@@ -8,36 +9,36 @@ import os
 from pathlib import Path
 
 from sldb.api import select_documents, track_document_file
+from sldb.store.layout import cache_dir
 from test_select_documents import store  # noqa: F401  (the fixture)
 from test_doc_anchors import world as anchors_world  # noqa: F401  (the fixture)
 from test_views import world  # noqa: F401  (the fixture)
-
-
-def _file(store_path: Path) -> Path:
-    found = list((store_path.parent / ".sldb_cache" / "document_rows").glob("*.json"))
-    assert len(found) == 1
-    return found[0]
 
 
 def _rows(store_path: Path) -> list[dict]:
     return select_documents(store_path, {"include_linked": True})
 
 
-def test_the_rows_are_the_same_with_and_without_the_file(store: Path) -> None:
+def _legacy_file(store_path: Path, text: str = "[]") -> Path:
+    rows_dir = cache_dir(store_path) / "document_rows"
+    rows_dir.mkdir(parents=True, exist_ok=True)
+    saved = rows_dir / "legacy.json"
+    saved.write_text(text, encoding="utf-8")
+    return saved
+
+
+def test_reading_the_rows_writes_no_document_rows_file(store: Path) -> None:
     first = _rows(store)
-    saved = _file(store)
     assert _rows(store) == first
-    saved.unlink()
-    assert _rows(store) == first
-    assert _file(store).is_file()
+    assert not (cache_dir(store) / "document_rows").exists()
 
 
-def test_the_view_style_selection_reads_the_file_not_the_shards(store: Path, monkeypatch) -> None:
+def test_a_legacy_document_rows_file_is_ignored_not_trusted(store: Path) -> None:
     first = _rows(store)
-    from sldb.store.query_engine import document_candidates
-
-    monkeypatch.setattr(document_candidates, "store_rows", lambda *a, **k: (_ for _ in ()).throw(AssertionError("shards read")))
-    assert _rows(store) == first
+    for text in ("{not json", json.dumps({"key": {}, "rows": []}), json.dumps({"key": 1, "rows": "x"})):
+        saved = _legacy_file(store, text)
+        assert _rows(store) == first
+        assert saved.read_text(encoding="utf-8") == text  # a read does not rewrite or sweep it
 
 
 def test_a_tracked_document_is_seen_by_the_next_call(store: Path) -> None:
@@ -50,34 +51,14 @@ def test_a_tracked_document_is_seen_by_the_next_call(store: Path) -> None:
     assert "BaseDoc:later" in [row["export_id"] for row in after]
 
 
-def test_a_corrupt_or_foreign_file_is_ignored_without_error(store: Path) -> None:
-    first = _rows(store)
-    saved = _file(store)
-    for text in ("{not json", "[]", json.dumps({"key": {}, "rows": "x"}), json.dumps({"key": 1})):
-        saved.write_text(text, encoding="utf-8")
-        assert _rows(store) == first
-        assert len(json.loads(saved.read_text(encoding="utf-8"))["rows"]) == len(first)
-
-
-def test_another_format_is_a_miss(store: Path) -> None:
-    first = _rows(store)
-    saved = _file(store)
-    data = json.loads(saved.read_text(encoding="utf-8"))
-    data["key"]["format"] = "0"
-    data["rows"] = []
-    saved.write_text(json.dumps(data), encoding="utf-8")
-    assert _rows(store) == first
-
-
 def test_a_view_gives_the_same_result_and_revision_with_and_without_the_file(world) -> None:  # noqa: F811
     import sldb.api as api
 
     first = api.run_view(world.store, "tablero")
-    rows_dir = world.store.parent / ".sldb_cache" / "document_rows"
-    assert list(rows_dir.glob("*.json"))
+    assert not (cache_dir(world.store) / "document_rows").exists()
+    _legacy_file(world.store, json.dumps({"key": {}, "rows": []}))  # a legacy file is never trusted
     assert api.run_view(world.store, "tablero") == first
-    for saved in rows_dir.glob("*.json"):
-        saved.unlink()
+    _legacy_file(world.store).unlink()
     assert api.run_view(world.store, "tablero") == first
     world.save("Item", "i4", {"title": "I4", "status": "open", "owner": "ana", "stage": "Stage:open", "depends_on": []})
     assert api.run_view(world.store, "tablero")["revision"] != first["revision"]
@@ -122,19 +103,40 @@ def test_a_rewrite_in_place_inside_one_clock_tick_is_seen_by_the_next_process(an
     assert read() == ["TaskDoc:b"]
 
 
-def test_a_store_build_leaves_no_disk_cache_of_the_old_state(store: Path) -> None:
+def _seed_legacy_caches(store_path: Path) -> Path:
+    cache = cache_dir(store_path)
+    _legacy_file(store_path)
+    (cache / "composed").mkdir(parents=True, exist_ok=True)
+    (cache / "composed" / "old.json").write_text("{}", encoding="utf-8")
+    (cache / "documents_dirty.json").write_text("{}", encoding="utf-8")  # from before the dirty sets moved to SQLite
+    return cache
+
+
+def _build(store_path: Path) -> None:
     from sldb.api import build_store
     from sldb.stores.declare_store import declare_store
     from sldb.stores.store_declaration import save_declaration
 
+    save_declaration(store_path, declare_store(store_path, store_path.parent))
+    build_store(store_path)
+
+
+def test_a_store_build_leaves_no_disk_cache_of_the_old_state(store: Path) -> None:
     _rows(store)
-    cache = store.parent / ".sldb_cache"
-    (cache / "composed").mkdir(exist_ok=True)
-    (cache / "composed" / "old.json").write_text("{}", encoding="utf-8")
-    assert list((cache / "document_rows").glob("*.json"))
-    save_declaration(store, declare_store(store, store.parent))
-    build_store(store)
-    assert not list((cache / "composed").glob("*.json"))
-    assert not list((cache / "document_rows").glob("*.json"))
-    assert _rows(store)  # and the next read rebuilds it
-    assert len(list((cache / "document_rows").glob("*.json"))) == 1
+    cache = _seed_legacy_caches(store)
+    _build(store)
+    assert not (cache / "composed").exists()
+    assert not (cache / "document_rows").exists()
+    assert not (cache / "documents_dirty.json").exists()
+    assert _rows(store)  # the next read recomposes in memory...
+    assert not (cache / "document_rows").exists()  # ...and writes nothing back
+
+
+def test_after_init_build_and_run_view_the_cache_holds_only_locks(world) -> None:  # noqa: F811
+    import sldb.api as api
+
+    _seed_legacy_caches(world.store)
+    _build(world.store)
+    assert api.run_view(world.store, "tablero")["sections"]
+    cache = cache_dir(world.store)
+    assert {path.name for path in cache.iterdir()} == {"locks"}

@@ -863,7 +863,6 @@ paths = [
   "store/model_resolution.py",
   "store/query_engine/wanted_documents.py",
   "store/query_engine/accepted_load.py",
-  "store/query_engine/document_rows_disk.py",
   "store/query_engine/document_selection.py",
   "store/query_engine/document_candidates.py",
   "store/query_engine/indexed_candidates.py",

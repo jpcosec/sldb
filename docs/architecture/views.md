@@ -144,14 +144,12 @@ rewritten. The files a document moved to from outside sldb (`stale`) are checked
 against the files on disk, as before.
 
 The document rows `select_documents` chooses from (each tracked document's `export_id`, model,
-name, path and the model's bases) are kept the same way (H11b): `.sldb_cache/document_rows/<id>.json`
-of the calling store, plain JSON, never executed. Its key is stats only, so the document shards it
-spares are not read to check it: per store, the store index's stat, each model index's stat and
-roster hash, the stat of each model's document-shard directory (a write is a rename), and this
-sldb's index version. Any difference, a missing, corrupt or foreign file is a miss: the shards are
-read as before and the file rewritten. A document written, tracked or removed is seen by the next
-run. A document edited in place without a rename and with the same model index is the one case the
-stats cannot tell (the same limit as the composed index).
+name, path and the model's bases) are recomposed in memory on every call from the documents and
+models indexes (`store/query_engine/document_candidates.py`); nothing is kept on disk between
+processes and a read never writes. (They used to be cached as `.sldb_cache/document_rows/<id>.json`,
+H11b; see `docs/architecture/composed-and-dirty-in-sqlite.md` for the measurement behind dropping
+that file.) A document written, tracked or removed is seen by the next run; a `stores build` sweeps
+any legacy `document_rows/` (and `documents_dirty.json`) an older sldb left behind.
 
 Measured on the H11 benchmark layout (deskops ef84b70d, `sldb views run board`, new process,
 median of 5, store built): 2.16 s before H11b, 1.44 s after. Of that, `import sldb.api` is 0.45 s
