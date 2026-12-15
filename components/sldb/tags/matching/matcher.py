@@ -9,8 +9,8 @@ import math
 from pathlib import Path
 from typing import Sequence
 
-from sldb.api.matching.difflib_matcher import DifflibMatcher
-from sldb.api.matching.embedder_protocol import Embedder
+from sldb.tags.matching.difflib_matcher import DifflibMatcher
+from sldb.tags.matching.embedder_protocol import Embedder
 
 
 def cosine(a: Sequence[float], b: Sequence[float]) -> float:

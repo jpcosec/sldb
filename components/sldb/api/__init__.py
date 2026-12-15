@@ -104,8 +104,8 @@ from sldb.api.model_create.model_declaration import ModelDeclaration
 from sldb.api.model_create.model_check import ModelCheck
 from sldb.api.model_registry.add_model import add_model
 from sldb.api.search import search
-from sldb.api.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
-from sldb.api.tags import tag_check, tag_folder, tag_namespaces, tag_tree
+from sldb.tags.semantic import add_semantic_equivalence, add_semantic_parent, remove_semantic_parent, semantic_tag
+from sldb.tags import tag_check, tag_folder, tag_namespaces, tag_tree
 from sldb.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
 from sldb.api.where import where_matches
 from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBError, SLDBRuleViolationError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError

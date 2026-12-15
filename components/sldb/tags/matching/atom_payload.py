@@ -12,8 +12,8 @@ from pathlib import Path
 
 import yaml
 
-from sldb.api.matching.atom_keys import alias_candidates, normalize_key
-from sldb.api.matching.matching_findings import finding
+from sldb.tags.matching.atom_keys import alias_candidates, normalize_key
+from sldb.tags.matching.matching_findings import finding
 from sldb.core.finding import Finding
 from sldb.store.layout import project_root
 

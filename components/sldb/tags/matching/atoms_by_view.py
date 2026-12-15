@@ -9,10 +9,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from sldb.api.matching.atom_payload import parse_atoms
-from sldb.api.matching.atom_tags import filter_atoms_payload
-from sldb.api.matching.spec_view import SpecView
-from sldb.api.matching.store_reader import StoreReader
+from sldb.tags.matching.atom_payload import parse_atoms
+from sldb.tags.matching.atom_tags import filter_atoms_payload
+from sldb.tags.matching.spec_view import SpecView
+from sldb.tags.matching.store_reader import StoreReader
 from sldb.core.finding import Finding
 
 

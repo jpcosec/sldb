@@ -7,11 +7,11 @@ Migrado de `spec2viz.deskops` (`build_explicit_refs`, `attach_atom_edges`), sobr
 
 from __future__ import annotations
 
-from sldb.api.matching.matching_findings import finding, raise_if_strict
-from sldb.api.matching.spec_view import SpecView
-from sldb.api.matching.spec_view_elements import collect_explicit_refs
-from sldb.api.matching.store_documents import ref_payload
-from sldb.api.matching.store_reader import StoreReader
+from sldb.tags.matching.matching_findings import finding, raise_if_strict
+from sldb.tags.matching.spec_view import SpecView
+from sldb.tags.matching.spec_view_elements import collect_explicit_refs
+from sldb.tags.matching.store_documents import ref_payload
+from sldb.tags.matching.store_reader import StoreReader
 from sldb.core.finding import Finding
 
 

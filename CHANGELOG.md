@@ -4,6 +4,7 @@ Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12
 
 ## Unreleased
 
+- `refactor(polylith)`: `sldb.api.tags`, `sldb.api.semantic` y `sldb.api.matching` pasan al componente `sldb.tags` (`sldb.tags.semantic`, `sldb.tags.matching`; tests en `test/components/sldb/tags`); `sldb.api` lo reexporta sin cambiar su conjunto público.
 - `refactor(polylith)`: `sldb.api.rules` pasa al componente `sldb.rules` (`components/sldb/rules`, tests en `test/components/sldb/rules`); `sldb.api` lo reexporta sin cambiar su conjunto público (fijado por `test_api_surface_contract.py`).
 - `feat(serve)`: `sldb serve` suma `POST /changes/propose`, `/changes/apply` y `/changes/undo`, que llaman a la misma operación que las primitivas MCP (`changes_propose`/`changes_apply`/`changes_undo`, bajada al componente `sldb.api.changes_ops` con su traducción en `sldb.api.change_translation`; la base `mcp` queda como envoltorio fino) y responden un veredicto común `{status: accepted|rejected|conflict, reason, version}` (la versión es la huella del store, apta como `expected_store_hash` al aplicar). El `SldbClient` de `@sldb/surface-core` suma `propose`/`apply`/`undo` con ese tipo. El CORS de serve ya no es permisivo por defecto: solo se admite el origen declarado con `--cors-origin` (repetible) o con `cors_origins:` en `store.yaml`; sin declarar, ninguno (`--cors` se conserva como legado permisivo). Tests: `test/bases/sldb/cli/test_serve_changes.py`, `surface/src/core/core.test.ts`.
 

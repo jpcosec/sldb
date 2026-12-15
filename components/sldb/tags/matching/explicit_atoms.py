@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import re
 
-from sldb.api.matching.matching_findings import finding, raise_if_strict
-from sldb.api.matching.spec_view import SpecView
-from sldb.api.matching.spec_view_elements import collect_explicit_atoms
+from sldb.tags.matching.matching_findings import finding, raise_if_strict
+from sldb.tags.matching.spec_view import SpecView
+from sldb.tags.matching.spec_view_elements import collect_explicit_atoms
 from sldb.core.finding import Finding
 
 _WIKILINK = re.compile(r"\[\[([^\[\]]+?)\]\]")
