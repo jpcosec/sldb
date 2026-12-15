@@ -13,6 +13,8 @@ import type {
   Payload,
   RankHit,
   RankParams,
+  ChangeVerdict,
+  ProposedChange,
   SaveChange,
   SaveResult,
   SchemaResponse,
@@ -56,6 +58,12 @@ export interface SldbClient {
   segments(id: string): Promise<DocumentSegments>;
   extract(model: string, markdown: string): Promise<ExtractionSegments>;
   save(changes: SaveChange[]): Promise<SaveResult>;
+  /** `POST /changes/propose`: planifica sin escribir y responde el veredicto común (con `plan`). */
+  propose(changes: ProposedChange[]): Promise<ChangeVerdict>;
+  /** `POST /changes/apply`: aplica el plan de `propose` (o su `batch`); `expectedStoreHash` es su `version`. */
+  apply(plan: ProposedChange[] | string, expectedStoreHash?: string): Promise<ChangeVerdict>;
+  /** `POST /changes/undo`: deshace los últimos `steps` lotes (o el `batch` indicado). */
+  undo(opts?: { steps?: number; batch?: string }): Promise<ChangeVerdict>;
   /** Aristas del grafo; con `id` (`Model:name`) solo las que tocan ese documento. */
   getEdges(id?: string): Promise<Edge[]>;
   /** `GET /render?doc=`: markdown del documento tal como lo renderiza SLDB (con su frontmatter). */
@@ -148,6 +156,17 @@ export function createHttpClient(baseUrl: string, fetchImpl: FetchLike = (i, ini
   const post = <T>(path: string, body: unknown) =>
     request<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
+  /** Un rechazo/conflicto de `/changes/*` también es un veredicto: se devuelve, no se lanza. */
+  const verdict = async (call: Promise<ChangeVerdict>): Promise<ChangeVerdict> => {
+    try {
+      return await call;
+    } catch (error) {
+      const body = error instanceof SldbHttpError ? error.body : null;
+      if (body && typeof body === "object" && "status" in body) return body as ChangeVerdict;
+      throw error;
+    }
+  };
+
   return {
     schema: () => request<SchemaResponse>("/schema"),
     documents: async () => (await request<{ documents: GraphDocument[] }>("/graph")).documents,
@@ -155,6 +174,15 @@ export function createHttpClient(baseUrl: string, fetchImpl: FetchLike = (i, ini
     segments: (id) => request<DocumentSegments>(`/document/segments?id=${encodeURIComponent(id)}`),
     extract: (model, markdown) => post<ExtractionSegments>("/extract/segments", { model, markdown }),
     save: (changes) => post<SaveResult>("/save", { changes }),
+    propose: (changes) => verdict(post<ChangeVerdict>("/changes/propose", { changes })),
+    apply: (plan, expectedStoreHash) =>
+      verdict(
+        post<ChangeVerdict>("/changes/apply", {
+          ...(typeof plan === "string" ? { batch: plan } : { plan }),
+          ...(expectedStoreHash ? { expected_store_hash: expectedStoreHash } : {}),
+        }),
+      ),
+    undo: (opts = {}) => verdict(post<ChangeVerdict>("/changes/undo", opts)),
     getEdges: async (id) => (await request<{ edges: Edge[] }>(id ? `/edges?id=${encodeURIComponent(id)}` : "/edges")).edges,
     render: async (id) => (await request<{ markdown: string }>(`/render?doc=${encodeURIComponent(id)}`)).markdown,
     createDocument: (model, name, payload) => post<CreateDocumentResult>("/docs", { model, name, payload }),

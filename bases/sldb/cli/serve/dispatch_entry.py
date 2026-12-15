@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from sldb.cli.serve.cors import CorsSetting, allowed_origin
 from sldb.cli.serve.responses import send_common_headers, send_json
 from sldb.cli.serve.routes import dispatch_get, dispatch_post
 from sldb.store.documents_hash import new_operation as new_documents_hash_operation
@@ -35,8 +36,8 @@ def dispatch(
     return {"ok": False, "error": "Method not allowed"}, 405
 
 
-def handle_options(handler: BaseHTTPRequestHandler, cors: bool) -> None:
-    if not cors:
+def handle_options(handler: BaseHTTPRequestHandler, cors: CorsSetting) -> None:
+    if allowed_origin(handler, cors) is None:
         send_json(handler, 404, {"ok": False, "error": "CORS disabled"}, cors)
         return
     handler.send_response(204)

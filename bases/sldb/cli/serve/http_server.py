@@ -16,24 +16,33 @@ from urllib.parse import urlparse
 
 from sldb.api.stores.store_context import get_store_context
 from sldb.cli.serve.auth import is_authorized
+from sldb.cli.serve.cors import CorsSetting, resolve_cors_origins
 from sldb.cli.serve.responses import send_json
 from sldb.cli.serve.dispatch_entry import dispatch, handle_options
 from sldb.cli.serve.events_routes import stream_events
 from sldb.cli.serve.routes import is_events_stream_route
 
 
-def build_handler(store_arg: str | None, pythonpath: str | None, cors: bool, token: str | None = None) -> type[BaseHTTPRequestHandler]:
+def build_handler(store_arg: str | None, pythonpath: str | None, cors: CorsSetting = False, token: str | None = None, cors_origins: CorsSetting = None) -> type[BaseHTTPRequestHandler]:
     store_path, project_root = get_store_context(store_arg)
     pythonpath = pythonpath or str(project_root)
-    attrs = _handler_attrs(store_path, project_root, pythonpath, cors, token)
+    attrs = _handler_attrs(store_path, project_root, pythonpath, _declared_origins(store_path, cors, cors_origins), token)
     return type("SLDBServeHandler", (SLDBHTTPRequestHandler,), attrs)
+
+
+def _declared_origins(store_path: Path, cors: CorsSetting, cors_origins: CorsSetting) -> tuple[str, ...]:
+    """`cors` as legacy `True` or as origins, plus `--cors-origin`, plus `store.yaml`'s."""
+    explicit = cors_origins if cors_origins is not None else cors if not isinstance(cors, bool) else None
+    return resolve_cors_origins(store_path, explicit, legacy=cors is True)
 
 
 class SLDBHTTPRequestHandler(BaseHTTPRequestHandler):
     store_path = Path(".")
     project_root = Path(".")
     pythonpath = "."
-    cors = False
+    cors: CorsSetting = False
+    cors_origins: CorsSetting = False
+    change_plans: dict[str, Any] = {}
     auth_token: str | None = None
 
     def do_GET(self) -> None:
@@ -49,12 +58,14 @@ class SLDBHTTPRequestHandler(BaseHTTPRequestHandler):
         return
 
 
-def _handler_attrs(store_path: Path, project_root: Path, pythonpath: str, cors: bool, token: str | None) -> dict[str, Any]:
+def _handler_attrs(store_path: Path, project_root: Path, pythonpath: str, cors: tuple[str, ...], token: str | None) -> dict[str, Any]:
     return {
         "store_path": store_path,
         "project_root": project_root,
         "pythonpath": pythonpath,
         "cors": cors,
+        "cors_origins": cors,
+        "change_plans": {},
         "auth_token": token,
     }
 

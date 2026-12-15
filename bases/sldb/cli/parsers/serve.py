@@ -12,7 +12,8 @@ def _serve_flags(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--store", help="Store path")
     parser.add_argument("--pythonpath", help="Project path")
-    parser.add_argument("--cors", action="store_true", help="Send permissive CORS headers (for browser clients)")
+    parser.add_argument("--cors", action="store_true", help="Send permissive CORS headers (for browser clients; legacy: admits every origin)")
+    parser.add_argument("--cors-origin", action="append", metavar="ORIGIN", help="Admit CORS only for this origin (repeatable; or declare cors_origins in store.yaml)")
     parser.add_argument("--token", help="Require 'Authorization: Bearer <TOKEN>' on every request (default: $SLDB_SERVE_TOKEN, or no auth)")
 
 
