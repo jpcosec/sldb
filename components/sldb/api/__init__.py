@@ -108,8 +108,19 @@ from sldb.api.semantic import add_semantic_equivalence, add_semantic_parent, rem
 from sldb.api.tags import tag_check, tag_folder, tag_namespaces, tag_tree
 from sldb.api.rules import refuse_unknown_family, rules_check, rules_explain, transition_findings
 from sldb.api.where import where_matches
-from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
+from sldb.core.exceptions import AmbiguousSelectionError, ConflictError, SLDBError, SLDBRuleViolationError, SLDBStoreError, SLDBStoreNotFoundError, SLDBStoreNotPreparedError, SLDBValidationError, WherePredicateError
 from sldb.models.relation_doc import RelationDoc
+from sldb.models.relation_type_doc import RelationTypeDoc
+from sldb.api.documents.render_payload import render_payload
+from sldb.api.documents.split_markdown_nodes import split_markdown_nodes
+from sldb.api.documents.document_contract_hash import document_contract_hash
+from sldb.api.documents.compose_document import compose_document
+from sldb.api.model_registry.model_semantic_tags import model_semantic_tags
+from sldb.api.model_registry.model_contract_changed import model_contract_changed
+from sldb.api.stores.store_project_root import store_project_root
+from sldb.api.stores.index_generation import index_generation
+from sldb.api.stores.forward_to_resident import forward_to_resident
+from sldb.api.graph.save_graph_snapshot import save_graph_snapshot
 from sldb.api.documents.document_serialization import doc_version
 from sldb.api.model_registry.describe_model import describe_model
 from sldb.api.model_registry.load_registered_model import load_registered_model
@@ -203,7 +214,7 @@ __all__ = [
     "load_edge_index", "leaf_paths", "load_runtime_documents", "RuntimeDocuments", "InvalidDocument", "UnresolvedModel",
     "load_registered_model", "locate_model_source", "mark_document_stale", "model_node_id", "open_store", "read_store", "stale_checked_once", "store_exists", "unprepare_store", "extract_payload",
     "promote_model_draft", "rebuild_edges", "reindex_model", "relation_type_node_id",
-    "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip",
+    "remove_model_field", "render_document_markdown", "render_model_template", "render_model_with_roundtrip", "render_payload", "split_markdown_nodes", "document_contract_hash", "compose_document", "model_semantic_tags", "model_contract_changed", "store_project_root", "index_generation", "forward_to_resident", "save_graph_snapshot", "SLDBError", "SLDBRuleViolationError", "RelationTypeDoc",
     "resolve_model_ref", "runtime_document", "save_document_payload", "search",
     "section_node_id", "serialize_document", "serialize_edge_node_records",
     "serialize_edge_records", "tag_node_id", "track_document_file", "untrack_document",
