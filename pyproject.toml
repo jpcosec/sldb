@@ -72,6 +72,8 @@ dev-mode-dirs = ["src", "components", "bases"]
 
 [tool.polylith.bricks]
 "components/sldb/ports" = "sldb/ports"
+"components/sldb/code" = "sldb/code"
+"components/sldb/notations" = "sldb/notations"
 "bases/sldb/cli" = "sldb/cli"
 
 [tool.pytest.ini_options]
