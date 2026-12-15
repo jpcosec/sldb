@@ -1624,16 +1624,16 @@ def test_views_routes_refuse_and_leave_the_projection_routes_as_they_were(view_w
 
 def _dict_routes() -> set[str]:
     """Las rutas que los módulos de serve registran en dicts o tuplas, importadas."""
-    from sldb.cli.serve import docs_routes, document_routes, edges_routes, graph_routes, models_routes, notations_routes, project_graph_routes
+    from sldb.cli.serve import changes_routes, docs_routes, document_routes, edges_routes, graph_routes, models_routes, notations_routes, project_graph_routes
     get = {*edges_routes.EDGE_ROUTES, *graph_routes.GRAPH_ROUTES, *project_graph_routes.PROJECT_GRAPH_ROUTES, *document_routes.DOCUMENT_ROUTES, *models_routes._GET_ROUTES}
-    post = {*models_routes._POST_ROUTES, *docs_routes._ACTION_ROUTES}
+    post = {*models_routes._POST_ROUTES, *docs_routes._ACTION_ROUTES, *changes_routes.CHANGE_ROUTES}
     keyed = {*notations_routes._NOTATION_ROUTES, *notations_routes._VIEW_ROUTES}
     return {f"GET {r}" for r in get} | {f"POST {r}" for r in post} | {f"{m} {r}" for m, r in keyed}
 
 
 def _dispatcher_routes() -> set[str]:
     """Las rutas que `routes.py` despacha sin dict importable: los `route == "/x"` (o `!=`)
-    y las claves del dict local de `dispatch_get`, leídos con `ast`. `dispatch_post` es POST."""
+    y las claves del dict local de `dispatch_get`, leídos con `ast`. Una función que termina en `_post` es POST."""
     import ast
     import inspect
 
@@ -1641,7 +1641,7 @@ def _dispatcher_routes() -> set[str]:
 
     found = set()
     for fn in ast.parse(inspect.getsource(routes)).body:
-        method = "POST" if getattr(fn, "name", "") == "dispatch_post" else "GET"
+        method = "POST" if getattr(fn, "name", "").endswith("_post") else "GET"
         for node in ast.walk(fn):
             if isinstance(node, ast.Compare) and isinstance(node.left, ast.Name) and node.left.id == "route" and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
                 found |= {f"{method} {c.value}" for c in node.comparators if isinstance(c, ast.Constant)}

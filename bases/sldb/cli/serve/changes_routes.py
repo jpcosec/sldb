@@ -21,6 +21,7 @@ from sldb.api.stores.store_fingerprint import store_fingerprint
 from sldb.cli.serve.responses import read_json_body
 from sldb.core.exceptions import ConflictError
 
+CHANGE_ROUTES = ("/changes/propose", "/changes/apply", "/changes/undo")
 _LOCK = threading.Lock()
 
 
