@@ -34,13 +34,13 @@ class InitCLI:
     def _write_skill_file(self, path: Path) -> None:
         """Write the skill file to the given path."""
         path.parent.mkdir(parents=True, exist_ok=True)
-        content = files("sldb.assets.skills").joinpath("sldb.md").read_text(encoding="utf-8")
+        content = files("sldb.cli.assets.skills").joinpath("sldb.md").read_text(encoding="utf-8")
         path.write_text(content, encoding="utf-8")
         print(f"Wrote {path}")
 
     def _copy_example_bundle(self, target: Path) -> None:
         """Copy the example bundle to the target directory."""
-        bundle_path = files("sldb.examples.reference_bundle")
+        bundle_path = files("sldb.cli.examples.reference_bundle")
         for item in bundle_path.iterdir():
             if item.is_file() and item.name != "__init__.py" and "__pycache__" not in str(item):
                 dest = target / item.name
