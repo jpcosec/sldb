@@ -4,21 +4,30 @@ import json
 from http.server import BaseHTTPRequestHandler
 from typing import Any
 
+from sldb.cli.serve.cors import CorsSetting, allowed_origin
+
 
 JsonDict = dict[str, Any]
 
 
-def handle_cors_headers(handler: BaseHTTPRequestHandler) -> None:
-    handler.send_header("Access-Control-Allow-Origin", "*")
+def handle_cors_headers(handler: BaseHTTPRequestHandler, cors: CorsSetting = True) -> bool:
+    """CORS headers for a declared origin (echoed back, never `*` unless `*` was declared)."""
+    origin = allowed_origin(handler, cors)
+    if origin is None:
+        return False
+    handler.send_header("Access-Control-Allow-Origin", origin)
+    if origin != "*":
+        handler.send_header("Vary", "Origin")
     handler.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-    handler.send_header("Access-Control-Allow-Headers", "Content-Type")
+    handler.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+    return True
 
 
 def send_json(
     handler: BaseHTTPRequestHandler,
     status: int,
     payload: JsonDict,
-    cors: bool,
+    cors: CorsSetting,
     headers: dict[str, str] | None = None,
 ) -> None:
     """The payload as JSON with the common headers plus `headers` (an `ETag`, say); a 304 Not
@@ -35,12 +44,12 @@ def send_json(
 def send_common_headers(
     handler: BaseHTTPRequestHandler,
     length: int,
-    cors: bool,
+    cors: CorsSetting,
 ) -> None:
     handler.send_header("Content-Type", "application/json; charset=utf-8")
     handler.send_header("Content-Length", str(length))
     if cors:
-        handle_cors_headers(handler)
+        handle_cors_headers(handler, cors)
 
 
 def read_json_body(handler: BaseHTTPRequestHandler) -> JsonDict:

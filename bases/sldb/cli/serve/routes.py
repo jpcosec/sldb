@@ -27,6 +27,7 @@ from sldb.cli.serve.schema import store_schema
 from sldb.cli.serve.sections_routes import dispatch_sections
 from sldb.cli.serve.similar_routes import similar_payload
 from sldb.cli.serve.segments_routes import extract_segments_response
+from sldb.cli.serve.changes_routes import dispatch_changes
 from sldb.cli.serve.graph_payload import graph_payload
 from sldb.cli.serve.stores_routes import dispatch_stores
 from sldb.cli.serve.notations_routes import dispatch_notations, dispatch_projection_views
@@ -116,6 +117,13 @@ def _anchors_get(handler: BaseHTTPRequestHandler, route: str, store_path: Path, 
     return dispatch_anchor(handler, route, store_path, project_root, pythonpath)
 
 
+def _pre_save_post(handler: BaseHTTPRequestHandler, route: str, store_path: Path, project_root: Path, pythonpath: str) -> tuple[dict[str, Any], int] | None:
+    if route in ("/changes/propose", "/changes/apply", "/changes/undo"): return dispatch_changes(handler, route, store_path)
+    if route == "/anchors/resolve-selection": return dispatch_anchor_resolve(handler, project_root)
+    if route == "/anchors": return dispatch_anchor_write(handler, store_path, project_root, pythonpath)
+    return None
+
+
 def dispatch_post(
     handler: BaseHTTPRequestHandler,
     route: str,
@@ -129,8 +137,8 @@ def dispatch_post(
     if route == "/extract/segments": return extract_segments_response(read_json_body(handler), store_path, pythonpath)
     if route.startswith("/notations/"): return dispatch_notations(handler, "POST", route, store_path, project_root, pythonpath)
     if route.startswith("/views/projection"): return dispatch_projection_views(handler, "POST", route, store_path, project_root, pythonpath)
-    if route == "/anchors/resolve-selection": return dispatch_anchor_resolve(handler, project_root)
-    if route == "/anchors": return dispatch_anchor_write(handler, store_path, project_root, pythonpath)
+    pre_save = _pre_save_post(handler, route, store_path, project_root, pythonpath)
+    if pre_save is not None: return pre_save
     if route != "/save": return {"ok": False, "error": f"Unknown route: {route}"}, 404
     return save_request(read_json_body(handler), store_path, project_root, pythonpath)
 

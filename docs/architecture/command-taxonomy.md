@@ -83,9 +83,9 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 
 | Operación | Anillo | Efecto | sldb.api | CLI | serve | mcp | Marcas |
 |---|---|---|---|---|---|---|---|
-| changes_propose | 1 | lee | `plan_batch` | — | — | `propose_changes` | hueco: cli |
-| changes_apply | 1 | escribe | `apply_batch`, `transaction` | — | — | `apply_changes` | hueco: cli |
-| changes_undo | 1 | escribe | `undo_batches` | — | — | `undo_changes` | hueco: cli |
+| changes_propose | 1 | lee | `plan_batch` | — | `POST /changes/propose` | `propose_changes` | hueco: cli |
+| changes_apply | 1 | escribe | `apply_batch`, `transaction` | — | `POST /changes/apply` | `apply_changes` | hueco: cli |
+| changes_undo | 1 | escribe | `undo_batches` | — | `POST /changes/undo` | `undo_changes` | hueco: cli |
 
 ### Valores de un documento
 

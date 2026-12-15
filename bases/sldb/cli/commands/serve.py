@@ -12,7 +12,7 @@ from sldb.cli.serve.http_server import build_handler
 class ServeCLI:
     def run(self, args: Any) -> int:
         token = resolve_token(getattr(args, "token", None))
-        handler = build_handler(args.store, args.pythonpath, getattr(args, "cors", False), token)
+        handler = build_handler(args.store, args.pythonpath, getattr(args, "cors", False), token, cors_origins=getattr(args, "cors_origin", None))
         httpd = ThreadingHTTPServer((args.host, args.port), handler)
         print(_banner(args, token))
         _serve_forever(httpd)

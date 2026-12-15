@@ -21,7 +21,7 @@ from sldb.api.stores.tag_namespace import TagNamespace, unique_namespaces
 
 DECLARATION_FILE = "store.yaml"
 SCAFFOLD_KEYS = ("folders", "seeds")
-OPTIONAL_KEYS = (*SCAFFOLD_KEYS, "project_graph", "tag_models", "tag_namespaces", "code_root")
+OPTIONAL_KEYS = (*SCAFFOLD_KEYS, "project_graph", "tag_models", "tag_namespaces", "code_root", "cors_origins")
 
 
 class StoreDeclaration(BaseModel):
@@ -41,6 +41,7 @@ class StoreDeclaration(BaseModel):
     project_graph: dict[str, Any] | None = Field(default=None, description="The project's graph configuration as data (`sldb.api.ProjectGraphConfig.from_mapping`; docs/architecture/project-graph.md), read by `sldb.api.project_graph`.")
     tag_models: list[str] = Field(default_factory=list, description="Models whose documents (and their descendants' by `base_models`) the `tag_namespaces` family checks; empty means every document (docs/architecture/tags.md).")
     tag_namespaces: Annotated[list[TagNamespace], AfterValidator(unique_namespaces)] = Field(default_factory=list, description="The tag namespaces the store declares (`{name, hierarchical, folder_axis, anchored_by}`, names unique); a store that declares any checks every namespaced tag it writes (docs/architecture/tags.md).")
+    cors_origins: list[str] = Field(default_factory=list, description="Origins `sldb serve` admits CORS for (also `--cors-origin`); empty admits none. See `sldb serve --help`.")
     code_root: str | None = Field(default=None, description="Directory `code:` anchor references resolve against, relative to the project root (the store's parent) or absolute; absent means the project root itself, so a store inside a subfolder reaches code outside it with e.g. `../..` (docs/architecture/code-anchoring.md). Only `code:` refs move; text refs stay project-relative.")
 
     @field_validator("project_graph")
