@@ -13,7 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 import sldb.api as api
-import sldb.api.actor as actor_api
+import sldb.documents.actor as actor_api
 
 from ..mutability import CONTENT, READ, RULES, require, server_level
 from .envelope import PrimitiveFailure, fail_envelope, failure_for, ok_envelope, revision_of, usage

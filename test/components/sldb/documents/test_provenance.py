@@ -7,7 +7,7 @@ import json
 import pytest
 
 import sldb.api as api
-from sldb.api.actor import current_actor, set_actor
+from sldb.documents.actor import current_actor, set_actor
 from sldb.documents.frontmatter_keys import undeclared_frontmatter_keys
 from sldb.documents.provenance_stamp import provenance_of, stamped
 from sldb.cli import main as cli_main

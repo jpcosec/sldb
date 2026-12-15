@@ -46,7 +46,8 @@ def open_store(store: str | Path | None = None, mode: str = "default") -> StoreL
 
 #: What runs on every open of an existing store, `(store_path, project_root) -> None`, in order.
 #: The index's build (`index_build`) and its stale sweep (`stale_refresh`) register themselves
-#: here from `sldb.api`'s import: they live in an outer ring and this module may not import them.
+#: here (imported at the bottom of this module, once the lists exist): a process that enters
+#: through a brick submodule without passing `sldb.api` must open stores the same way.
 BEFORE_OPEN: list[Callable[[Path, Path], object]] = []
 AFTER_OPEN: list[Callable[[Path, Path], object]] = []
 
@@ -68,3 +69,6 @@ def _new_operation(location: StoreLocation) -> StoreLocation:
     new_operation(location.store_path)
     new_documents_hash_operation(location.store_path)
     return location
+
+
+from sldb.stores import stale_refresh as _stale_refresh  # noqa: E402,F401  registers the index build and the stale sweep above

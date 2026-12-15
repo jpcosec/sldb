@@ -19,7 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api.actor import current_actor
+from sldb.documents.actor import current_actor
 from sldb.documents.batch_edges import batch_edge_violations
 from sldb.documents.batch_report import BatchReport
 from sldb.documents.batch_run import plan_changes, run_batch
