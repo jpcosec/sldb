@@ -286,6 +286,8 @@ from sldb.stores.packages.plugin_interface_lint import lint_plugin_interface
 from sldb.edges.graph.analyze import graph_path
 from sldb.anchors.check_anchors import check_anchors
 
+from sldb.code.runtime import available as code_runtime_available
+
 __all__ = [
     "Corpus", "CorpusEntry", "FieldEntry", "FieldHit", "FieldProjection",
     "Hit", "IndexProjection", "field_id", "CompositionPiece", "CompositionSpec", "DocumentSegments", "FieldSegment",
@@ -328,5 +330,6 @@ __all__ = [
     "Edge", "KnowledgeNode", "RelationFilter", "StructuredQuery", "SystemIdentity", "execute_query", "query_snapshot", "snapshot_save",
     "ViewError", "sync_spec", "extract_sections", "resolve_runtime_doc", "record_anchor", "write_anchor",
     "ActivityDiagram", "AnyDiagram", "BaseDiagram", "ClassDiagram", "ComponentDiagram", "DeploymentDiagram", "DiagramStoreEnvelope", "EnforcementArtifact", "EnforcementFact", "MatrixDiagram", "ReflectionDiagram", "SequenceDiagram", "StateDiagram", "DiagramType", "AmbiguousPathError", "InvalidColorError", "NotationError", "UnknownIconError", "UnknownKindError", "UnknownNotationError", "UnknownReferenceError", "UnknownShapeError", "NotationValidationError", "NotationSpec", "PaletteSpec", "GraphFilter", "SpecHeader", "SpecSync", "NOTATION_SHAPES", "NOTATION_MODEL_REFS", "NOTATIONS_DIR", "PALETTES_DIR", "RELATION_TYPES_DIR", "check_palette", "wcag_contrast", "load_notation", "load_palette", "notation_palette", "resolve_color", "resolve_style", "catalog_entries", "component_spec_from_graph", "load_spec", "validate_spec", "projection_node_id", "sync_catalog", "notation_payload", "palette_payload", "relation_type_payload", "glyph_payload", "link_payload", "resolve_catalog_path", "find_spec_store", "discover_packages", "normalize_plugin", "graph_path", "check_anchors",
+    "code_runtime_available",
     "forget_process_caches", "lint_plugin_interface",
     ]

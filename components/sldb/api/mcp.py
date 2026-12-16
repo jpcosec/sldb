@@ -7,7 +7,7 @@ annotations (`READ_ONLY`, `PROPOSES`, `WRITES`), the paging helpers (`DEFAULT_LI
 `page`), the typed changes a batch validator receives (`AssertEdge`, `BatchChange`,
 `CreateDocument`, `DeleteDocument`, `RetractEdge`, `UpdateDocument`, `Proposal`, `Change`),
 the extension contract (`Extension`, `BatchValidator`, `ServerContext`, `SignalServer`)
-and `extend_tool_description`, which appends text to a registered tool's description
+`WriteTools` (the write tools, to mount on a server of one's own) and `extend_tool_description`, which appends text to a registered tool's description
 without touching the server's private tool manager.
 
 The names are imported on first use (PEP 562, like `sldb` itself): the MCP server needs
@@ -48,6 +48,8 @@ _EXPORTS = {
     "DEFAULT_LIMIT": "sldb.mcp.paging",
     "MAX_LIMIT": "sldb.mcp.paging",
     "page": "sldb.mcp.paging",
+    # The write tools a test or an extension mounts on its own server.
+    "WriteTools": "sldb.mcp.write.tools",
     "check_window": "sldb.mcp.paging",
     # The typed changes of `propose_changes` and the `BatchChange`s of `apply_changes`.
     "AssertEdge": "sldb.mcp.changes",
