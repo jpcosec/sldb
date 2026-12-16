@@ -2431,6 +2431,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-un-modelo-se-califica-con-el-store-dueno-ad05.md
+  - desk/tasks/task-toda-cara-acepta-la-direccion-canonica-como-argumento-ad07-entrada.md
 graph_backend: networkx
 policy: {}
 seeds:
