@@ -1311,6 +1311,7 @@ paths = [
   "views/run_view.py",
   "views/view_computed.py",
   "views/view_edges.py",
+  "views/view_given.py",
   "views/view_payloads.py",
   "views/view_within.py",
   "views/view_groups.py",

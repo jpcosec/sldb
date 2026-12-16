@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 
 from sldb.stores.open_store import open_store
+from sldb.models.notation.view_doc import ViewDoc
+from sldb.views.view_given import view_of
 from sldb.views.view_reading import ViewReading
 from sldb.views.view_rules import named_rules, row_findings
 from sldb.views.view_edges import row_neighbours
@@ -24,8 +26,9 @@ from sldb.views.view_transitions import row_transitions
 from sldb.views.view_within import nest_sections
 
 
-def run_view(store: str | Path | None, name: str, params: dict[str, str] | None = None) -> dict[str, Any]:
-    """The view `name` evaluated with `params`: `{view, params, revision, sections}`, each
+def run_view(store: str | Path | None, name: str | ViewDoc | dict[str, Any], params: dict[str, str] | None = None) -> dict[str, Any]:
+    """The view `name` (a stored ViewDoc's name, or a ViewDoc / its payload, which is run
+    without being stored) evaluated with `params`: `{view, params, revision, sections}`, each
     section `{rows: [...]}` or, with `group_by`, `{groups: [{value, rows}]}`; each row
     `{export_id, model, name, path, fields}` plus the keys its section declares (q17).
 
@@ -37,7 +40,7 @@ def run_view(store: str | Path | None, name: str, params: dict[str, str] | None 
             declared, required and absent, or not a string.
     """
     reading = ViewReading(open_store(store, mode="readonly").store_path)
-    view, node = reading.view(name)
+    view, node = view_of(reading, name)
     values = resolve_params(view, dict(params or {}))
     if view_needs_linked(reading.store_path, view, values, reading.index):
         reading.widen()

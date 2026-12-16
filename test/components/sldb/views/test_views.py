@@ -566,3 +566,16 @@ def test_the_revision_moves_when_a_document_of_a_nested_section_moves(world: Wor
 def test_a_view_with_an_invalid_within_is_refused_on_write(world: World, sections: list, message: str) -> None:
     with pytest.raises(SLDBValidationError, match=message):
         world.doc("ViewDoc", "bad", {"id": "bad", "name": "bad", "title": "Bad", "sections": sections})
+
+
+def test_a_view_handed_in_is_run_without_being_stored(world: World) -> None:
+    """A package runs the ViewDoc it ships, even over a store holding another one of that name."""
+    stored = api.run_view(world.store, "tablero")
+    other = {**TABLERO, "sections": [TABLERO["sections"][1]]}
+    for view in (TABLERO, api.ViewDoc.model_validate(TABLERO)):
+        given = api.run_view(world.store, view)
+        assert given["sections"] == stored["sections"] and given["params"] == stored["params"]
+    mine = api.run_view(world.store, other, {"owner": "bo"})
+    assert list(mine["sections"]) == ["mine"] and [r["name"] for r in mine["sections"]["mine"]["rows"]] == ["i3"]
+    assert api.run_view(world.store, "tablero")["sections"].keys() == stored["sections"].keys()
+    assert mine["revision"] != stored["revision"]
