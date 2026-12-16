@@ -2431,7 +2431,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-las-salidas-traen-address-junto-a-export-id-ad07-salidas-transicion.md
-  - desk/tasks/task-stores-add-replace-persiste-la-ruta-en-store-yaml-el-error-de-alias-no-confunde-modelo-nombre.md
 graph_backend: networkx
 policy: {}
 seeds:
