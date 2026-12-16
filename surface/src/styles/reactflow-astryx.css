@@ -1,0 +1,17 @@
+/* Las variables de React Flow (--xy-*) leen los tokens de Astryx: un grafo de React Flow
+   hereda el tema (claro u oscuro) en vez de quedar con nodos blancos de texto claro. */
+.react-flow {
+  --xy-background-color: var(--color-background-body);
+  --xy-node-background-color: var(--color-background-card);
+  --xy-node-color: var(--color-text-primary);
+  --xy-node-border: 1px solid var(--color-border);
+  --xy-node-boxshadow-selected: 0 0 0 1px var(--color-border-emphasized);
+  --xy-edge-stroke: var(--color-border-emphasized);
+  --xy-handle-background-color: var(--color-border-emphasized);
+  --xy-handle-border-color: var(--color-background-card);
+  --xy-minimap-background-color: var(--color-background-surface);
+  --xy-controls-button-background-color: var(--color-background-card);
+  --xy-controls-button-color: var(--color-text-primary);
+  --xy-controls-button-border-color: var(--color-border);
+  --xy-attribution-background-color: transparent;
+}

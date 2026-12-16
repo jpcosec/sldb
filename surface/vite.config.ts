@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { astryxStylex } from "@astryxdesign/build/vite";
 import { assistantPlugin } from "./assistant/vite-plugin";
 
 // El workspace @sldb/surface-core se consume desde su fuente en desarrollo/test
@@ -13,7 +14,7 @@ const deskTarget = process.env.DESK_TARGET ?? "http://127.0.0.1:8091";
 
 export default defineConfig({
   // El asistente (solo en `vite dev`) edita el mismo store que sirve `sldb serve`.
-  plugins: [react(), assistantPlugin({ sldbTarget })],
+  plugins: [react(), astryxStylex(), assistantPlugin({ sldbTarget })],
   resolve: {
     alias: [
       { find: /^@sldb\/surface-core$/, replacement: `${coreDir}/index.ts` },
@@ -31,5 +32,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test-setup.ts"],
+    // dev/astryx-probe es un paquete aparte, con sus propias dependencias y pruebas.
+    exclude: ["**/node_modules/**", "dev/**"],
   },
 });

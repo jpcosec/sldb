@@ -4,7 +4,14 @@ import { createHttpClient } from "@sldb/surface-core/client";
 import { crearSubidaDeImagenes } from "@sldb/surface-core/imagenes";
 import { SldbProvider } from "./react/context";
 import { WorkbenchShell } from "./app/WorkbenchShell";
+import { Theme } from "@astryxdesign/core/theme";
+import { stoneTheme } from "@astryxdesign/theme-stone/built";
+import "@astryxdesign/theme-stone/fonts.css";
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import "@astryxdesign/theme-stone/theme.css";
 import "./styles/paper-tokens.css";
+import "./styles/reactflow-astryx.css";
 
 // La superficie legacy (y su app.css) se carga como chunk aparte, solo en `#/legacy`:
 // así Vite no inyecta app.css en el bundle principal del Workbench.
@@ -19,6 +26,7 @@ const useLegacySurface =
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
+    <Theme theme={stoneTheme}>
     <SldbProvider client={client} subirImagen={subirImagen}>
       {useLegacySurface ? (
         <Suspense fallback={null}>
@@ -28,5 +36,6 @@ createRoot(document.getElementById("root") as HTMLElement).render(
         <WorkbenchShell baseUrl={baseUrl} client={client} subirImagen={subirImagen} />
       )}
     </SldbProvider>
+    </Theme>
   </StrictMode>,
 );

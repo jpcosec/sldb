@@ -2,6 +2,7 @@
  * Texto crudo con los atoms que SLDB extrae de él: cada field pintado con su color,
  * los tramos que no salen de ningún field ni del template quedan rayados.
  */
+import type { ReactElement } from "react";
 import type { ExtractionSegments } from "@sldb/surface-core/contract";
 import { FieldColors } from "@sldb/surface-core/colors";
 
@@ -16,7 +17,7 @@ function marksOf(result: ExtractionSegments): Mark[] {
 }
 
 export function ExtractionSurface({ result, colors, highlight }: { result: ExtractionSegments; colors: FieldColors; highlight: string | null }) {
-  const out: JSX.Element[] = [];
+  const out: ReactElement[] = [];
   let cursor = 0;
   for (const mark of marksOf(result)) {
     if (mark.start < cursor) continue;
