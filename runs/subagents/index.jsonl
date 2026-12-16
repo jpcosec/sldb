@@ -382,3 +382,4 @@
 {"task_id": "task-el-id-de-un-nodo-del-grafo-es-su-direccion-estructural-ad04", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-una-arista-puede-terminar-en-una-seccion-o-en-un-valor-ad06", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-un-modelo-se-califica-con-el-store-dueno-ad05", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-toda-cara-acepta-la-direccion-canonica-como-argumento-ad07-entrada", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
