@@ -27,7 +27,7 @@ EXPECTED_ALL = frozenset({
     "PackageModel", "PaletteDoc", "ProjectGraph", "ProjectGraphConfig",
     "Referrer", "RegisteredModel", "RelationsInitReport", "RelationDoc",
     "RelationTypeDoc", "RewriteReport", "RollbackError", "RuntimeDocuments",
-    "SLDBError", "SLDBModelError", "SLDBRuleViolationError", "SLDBStoreError",
+    "SLDBDocumentTargetError", "SLDBError", "SLDBModelError", "SLDBRuleViolationError", "SLDBStoreError",
     "SLDBStoreNotFoundError", "SLDBStoreNotPreparedError", "SLDBValidationError",
     "ScaffoldReport", "Seed", "Segment", "Selector", "SourceRef",
     "SpecDoc", "SpecNodeDoc", "StaticSitePage", "StaticSiteReport",
@@ -118,10 +118,11 @@ def test_root_names_are_the_owner_module_objects():
     from sldb.stores.rules.linked_rules import linked_rules
     from sldb.stores.rules.rule_graph import rule_graph
     from sldb.stores.rules.rule_subjects import resolve_subject
+    from sldb.core.exceptions import SLDBDocumentTargetError
     from sldb.ports.process_caches import forget_process_caches
     from sldb.stores.rules.rules_on_transition import payload_findings
 
-    owners = {"graph_export_rdf": graph_export_rdf, "graph_sparql": graph_sparql, "code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents, "DocumentNode": DocumentNode, "FileNode": FileNode, "ProjectGraphExtraction": ProjectGraphExtraction, "forget_process_caches": forget_process_caches, "load_derived": load_derived, "save_derived": save_derived, "graph_snapshot_networkx": graph_snapshot_networkx}
+    owners = {"graph_export_rdf": graph_export_rdf, "graph_sparql": graph_sparql, "code_facts": code_facts, "undeclared_frontmatter_keys": undeclared_frontmatter_keys, "find_structural_noise": find_structural_noise, "document_edges": document_edges, "MissingProjectTarget": MissingProjectTarget, "is_record_text": is_record_text, "memoized_project_graph": memoized_project_graph, "GraphSnapshot": GraphSnapshot, "snapshot_load": snapshot_load, "linked_rules": linked_rules, "rule_graph": rule_graph, "resolve_subject": resolve_subject, "payload_findings": payload_findings, "declared_files": declared_files, "indexed_documents": indexed_documents, "DocumentNode": DocumentNode, "FileNode": FileNode, "ProjectGraphExtraction": ProjectGraphExtraction, "forget_process_caches": forget_process_caches, "SLDBDocumentTargetError": SLDBDocumentTargetError, "load_derived": load_derived, "save_derived": save_derived, "graph_snapshot_networkx": graph_snapshot_networkx}
     for name, owner in owners.items():
         assert name in api.__all__, name
         assert getattr(api, name) is owner, name

@@ -78,6 +78,9 @@ def invalidate_index_cache() -> None:
     _INDEXES.clear()
 
 
+register_process_cache("store.io.invalidate_index_cache", invalidate_index_cache, forget_store=lambda _store: (invalidate_index_cache(), 1)[1])
+
+
 #: Builds the SQLite index of a store that has none, `(store_path) -> bool` (True when it built
 #: one). Registered by the operations layer (`sldb.stores.index_build`), which owns the build:
 #: a linked store read before any open of its own (a fresh clone, where `.sldb/core` is not in

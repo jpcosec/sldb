@@ -56,6 +56,15 @@ def invalidate_shard_cache() -> None:
         forget()
 
 
+def _forget_shards(store: str) -> int:
+    """`invalidate_shard_cache` as `forget_process_caches(store)` counts it (one whole-cache invalidation)."""
+    invalidate_shard_cache()
+    return 1
+
+
+register_process_cache("store.io.shard_cache.invalidate_shard_cache", invalidate_shard_cache, forget_store=_forget_shards)
+
+
 def on_invalidate(forget: Callable[[], None]) -> None:
     """Call `forget` whenever this cache is dropped."""
     if forget not in _ON_INVALIDATE:

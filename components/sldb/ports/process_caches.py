@@ -39,6 +39,9 @@ def forget_process_caches(store: str | Path | None = None) -> int:
 
     Returns how many entries were dropped (a cache that can only be cleared
     whole counts as one). Entries are recomputable, so the next read rebuilds them.
+    This is what to call after writing a store outside the API: the caches that
+    carry their own invalidation (documents hash, index, shards, runtime) run
+    it here, so the next read sees the outside write without reopening anything.
     """
     candidates = _store_strings(store) if store is not None else None
     return sum(_forget_one(entry, candidates) for entry in list(_REGISTRY.values()))

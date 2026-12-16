@@ -12,6 +12,7 @@ from sldb.store.documents_hash_disk import compose_entries, hash_entries, on_dis
 from sldb.store.documents_hash_get import get_entries, restamp
 from sldb.store.documents_hash_state import ENTRIES, GEN
 from sldb.store.models import DocumentEntry
+from sldb.ports.process_caches import register_process_cache
 
 
 def new_operation(s_path: Path | None = None) -> None:
@@ -24,6 +25,15 @@ def new_operation(s_path: Path | None = None) -> None:
         documents_dirty.clear_all()
         return
     GEN[str(s_path)] = GEN.get(str(s_path), 0) + 1
+
+
+def _forget_operation(store: str) -> int:
+    """`new_operation` for one store, as `forget_process_caches(store)` counts it (one invalidation)."""
+    new_operation(Path(store))
+    return 1
+
+
+register_process_cache("store.documents_hash.new_operation", lambda: new_operation(None), forget_store=_forget_operation)
 
 
 def invalidate(s_path: Path, model_name: str) -> None:

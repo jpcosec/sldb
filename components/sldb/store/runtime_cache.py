@@ -110,3 +110,6 @@ def invalidate_runtime_cache(store_path: Path | None = None) -> None:
     for key in [k for k in _STORES if k[0] == str(store_path)]:
         del _STORES[key]
     _forget_signature(store_path)
+
+
+register_process_cache("store.runtime_cache.invalidate_runtime_cache", lambda: invalidate_runtime_cache(), forget_store=lambda store: (invalidate_runtime_cache(Path(store)), 1)[1])
