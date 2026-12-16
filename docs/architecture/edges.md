@@ -156,3 +156,22 @@ documento nuevo en el rango parte de `initial`. Cada quiebre es un error
 `states/untaken-change` y el comando sale 1. Las aristas son las del grafo actual.
 
 Pruebas: `test/components/sldb/edges/test_take_transition.py`.
+
+## 8. Extremos dentro de un documento (AD06)
+
+`source_id` y `target_id` de un `RelationDoc` aceptan, además de un export id (`Model:name`,
+`store:Model:name`) y de `file:<ruta>`, cualquier dirección estructural de
+`docs/addressability_model.md` que caiga dentro de un documento:
+
+| Extremo escrito | Nodo de la arista | Ruta guardada en la arista |
+|---|---|---|
+| `Spec:a` o `st/Spec/a` | `st/Spec/a` | ninguna |
+| `st/Spec/a/owner` | `st/Spec/a` | `owner` |
+| `st/Spec/a/rows/2/status` | `st/Spec/a` | `rows/2/status` |
+| `st/Spec/a#scope` | `st/Spec/a` | `#scope` |
+
+La arista termina en el nodo del documento y lleva la ruta interna en su metadata
+(`source_path`, `target_path`), así que el chequeo contra el `RelationTypeDoc` lee el modelo
+del documento y una arista de documento a documento no cambia. `sldb edges check` reporta con
+el código `path` una ruta que el documento no tiene: un valor ausente en su payload o una
+sección que no existe.

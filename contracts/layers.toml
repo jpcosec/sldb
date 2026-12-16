@@ -398,6 +398,8 @@ paths = [
   "store/edge_index/doc_anchor_edges.py",
   "store/edge_index/doc_contribution.py",
   "store/edge_index/doc_kinds.py",
+  "store/edge_index/edge_path_check.py",
+  "store/edge_index/relation_end.py",
   "store/edge_index/doc_structure.py",
   "store/edge_index/edge_evidence.py",
   "store/edge_index/edge_index.py",

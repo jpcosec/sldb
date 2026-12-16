@@ -6,9 +6,10 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from sldb.store.edge_index.anchor_targets import anchor_targets
-from sldb.store.edge_index.node_ids import ANCHOR_TAG, FILE_NODE_TYPE, RELATION_MODEL, RELATION_TYPE_MODEL, anchor_node_id, endpoint_node_id, file_node_id, file_path, model_node_id, relation_type_node_id
+from sldb.store.edge_index.node_ids import ANCHOR_TAG, FILE_NODE_TYPE, RELATION_MODEL, RELATION_TYPE_MODEL, anchor_node_id, file_node_id, file_path, model_node_id, relation_type_node_id
 from sldb.store.edge_index.records import edge
 from sldb.store.models import DocumentEntry, EdgeContribution, EdgeNodeRecord, EdgeRecord
+from sldb.store.edge_index.relation_end import relation_end
 
 Payload = dict[str, Any]
 
@@ -62,7 +63,9 @@ def relation_edge(doc_name: str, p: Payload) -> EdgeRecord:
     metadata = {"relation_doc": doc_name, "condition": p.get("condition") or "", "axis": ""}
     if p.get("attributes"):
         metadata["attributes"] = dict(p["attributes"])  # an edge without them keeps its old shard
-    return edge(endpoint_node_id(str(p["source_id"])), endpoint_node_id(str(p["target_id"])), p["relation_type"], "relation_doc", **metadata)
+    (source, source_path), (target, target_path) = relation_end(str(p["source_id"])), relation_end(str(p["target_id"]))
+    metadata.update({key: path for key, path in (("source_path", source_path), ("target_path", target_path)) if path})
+    return edge(source, target, p["relation_type"], "relation_doc", **metadata)
 
 
 def _anchor(doc: DocumentEntry, p: Payload) -> EdgeContribution | None:

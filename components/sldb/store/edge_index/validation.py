@@ -23,6 +23,7 @@ from sldb.store.edge_index.resolve import relation_types_of
 from sldb.store.graph.language.predicate_parser import parse_predicate
 from sldb.store.model_contract import BUILTIN_RELATION_TYPES, builtin_payload
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
+from sldb.store.edge_index.edge_path_check import missing_paths
 
 _BUILTIN_ORIGINS = ("structural", "schema", "alias", "text")
 _SHIPPED = {spec["name"]: builtin_payload(spec) for spec in BUILTIN_RELATION_TYPES}
@@ -51,7 +52,7 @@ def _all_violations(index: EdgeIndex, tracked: dict, effective: dict, own_keys: 
     own: list[EdgeViolation] = []
     linked: list[EdgeViolation] = []
     for e in index.edges:
-        (own if _key(e) in own_keys else linked).extend(_edge_violations(index.nodes, e, (effective if _derived(e) else tracked).get(e.relation)) + _condition_violations(e))
+        (own if _key(e) in own_keys else linked).extend(_edge_violations(index.nodes, e, (effective if _derived(e) else tracked).get(e.relation)) + _condition_violations(e) + [_violation("path", m, e) for m in missing_paths(index.nodes, e)])
     cardinality = cardinality_violations([e for e in index.edges if _derived(e)], effective, own_keys) + cardinality_violations([e for e in index.edges if not _derived(e)], {**_SHIPPED, **tracked}, own_keys)
     return own, linked, cardinality
 

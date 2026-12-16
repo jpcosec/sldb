@@ -44,10 +44,10 @@ attributes: ⸢rev,dict•attributes⸥
 
     title: str = Field(description="Relation instance title shown as the H1 heading.")
     source_id: str = Field(
-        description="Export id of the source document, Model:name (store:Model:name for a linked store), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document."
+        description="The source end: an export id Model:name (store:Model:name for a linked store), any structural address inside a document (st/Model/name/field, st/Model/name#section: the edge ends at the document and keeps the path), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document."
     )
     target_id: str = Field(
-        description="Export id of the target document, Model:name (store:Model:name for a linked store), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document."
+        description="The target end: an export id Model:name (store:Model:name for a linked store), any structural address inside a document (st/Model/name/field, st/Model/name#section: the edge ends at the document and keeps the path), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document."
     )
     relation_type: str = Field(
         description="Vocabulary token naming the relation type; must match a tracked RelationTypeDoc name."
