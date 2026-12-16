@@ -51,6 +51,14 @@ class Board(StructuredNLDoc):
     phases: list[Phase] = Field(default_factory=list, description="Phases, nested models.")
 
 
+class Tagged(StructuredNLDoc):
+    __template__ = "---\\nstatus: ⸢rev•status⸥\\ntags: ⸢rev,list•tags⸥\\nchecks: ⸢rev,list•checks⸥\\n---\\n\\n# ⸢rev•title⸥"
+    title: str = Field(description="Title.")
+    status: str = Field(description="State.")
+    tags: list = Field(default_factory=list, description="namespace:value tags.")
+    checks: list = Field(default_factory=list, description="Check names, in any order.")
+
+
 class Receipt(StructuredNLDoc):
     __references__ = ["item"]
     __template__ = "---\\nitem: ⸢rev•item⸥\\nkind: ⸢rev•kind⸥\\n---\\n\\n# ⸢rev•title⸥"
@@ -77,7 +85,7 @@ class World:
         self.root, self.py = base / "world", str(base)
         self.root.mkdir()
         self.store = api.init_store(self.root).store_path
-        for ref in (f"{MODULE}:Stage", f"{MODULE}:Item", f"{MODULE}:Receipt", f"{MODULE}:Board", "sldb.models.rule_doc:RuleDoc", "sldb.models.notation_models:ViewDoc"):
+        for ref in (f"{MODULE}:Stage", f"{MODULE}:Item", f"{MODULE}:Receipt", f"{MODULE}:Board", f"{MODULE}:Tagged", "sldb.models.rule_doc:RuleDoc", "sldb.models.notation_models:ViewDoc"):
             api.add_model(self.store, ref, self.py)
         api.init_relations(self.store, self.py)
         self._lifecycle()
@@ -465,3 +473,50 @@ def test_an_edges_entry_with_blank_fields_is_refused_on_write(world: World) -> N
     with pytest.raises(Exception, match="fields"):
         world.doc("ViewDoc", "bad-fields", {"id": "bad-fields", "name": "bad-fields", "title": "Bad", "sections": [section]})
     assert not api.doc_exists(world.store, "ViewDoc/bad-fields")
+
+
+COMPUTED_VIEW = {
+    "id": "computed", "name": "computed", "title": "Computed",
+    "sections": [{"key": "tagged", "select": {"model": "Tagged"}, "fields": ["title", "checks"],
+                  "computed": [{"name": "owner", "tag_prefix": "owner:"}, {"name": "closed", "expr": 'status = "done" and nonempty(checks)'}],
+                  "order": [{"field": "checks", "order": ["lint", "tests", "review"]}]}],
+}
+
+
+def _tagged_rows(world: World) -> dict[str, dict]:
+    world.doc("Tagged", "t1", {"title": "T1", "status": "done", "tags": ["area:ui", "owner:ana"], "checks": ["zeta", "review", "lint", "alpha", "tests"]})
+    world.doc("Tagged", "t2", {"title": "T2", "status": "open", "tags": ["area:ui"], "checks": []})
+    world.doc("ViewDoc", "computed", COMPUTED_VIEW)
+    return {row["name"]: row["fields"] for row in api.run_view(world.store, "computed")["sections"]["tagged"]["rows"]}
+
+
+def test_a_computed_field_gives_a_tag_value_by_prefix_and_none_without_the_tag(world: World) -> None:
+    rows = _tagged_rows(world)
+    assert rows["t1"]["owner"] == "ana" and rows["t2"]["owner"] is None
+
+
+def test_a_computed_expression_is_whether_the_rules_language_predicate_holds_on_the_row(world: World) -> None:
+    rows = _tagged_rows(world)
+    assert rows["t1"]["closed"] is True and rows["t2"]["closed"] is False
+
+
+def test_an_ordered_list_comes_in_the_declared_order_then_the_rest_sorted(world: World) -> None:
+    rows = _tagged_rows(world)
+    assert rows["t1"]["checks"] == ["lint", "tests", "review", "alpha", "zeta"] and rows["t2"]["checks"] == []
+
+
+def test_a_section_without_computed_or_order_gives_the_same_rows_as_before(world: World) -> None:
+    world.doc("Tagged", "t1", {"title": "T1", "status": "done", "tags": ["owner:ana"], "checks": ["b", "a"]})
+    world.doc("ViewDoc", "plain", {"id": "plain", "name": "plain", "title": "Plain", "sections": [{"key": "s", "select": {"model": "Tagged"}, "fields": ["title", "checks"]}]})
+    assert api.run_view(world.store, "plain")["sections"]["s"]["rows"][0]["fields"] == {"title": "T1", "checks": ["b", "a"]}
+
+
+@pytest.mark.parametrize("computed, message", [
+    ({"name": "bad", "expr": "status = = 1"}, "expr does not parse"),
+    ({"name": "both", "tag_prefix": "owner:", "expr": 'status = "x"'}, "exactly one of tag_prefix and expr"),
+    ({"name": "", "tag_prefix": "owner:"}, "needs a name"),
+])
+def test_a_view_with_an_invalid_computed_field_is_refused_on_write(world: World, computed: dict, message: str) -> None:
+    view = {"id": "bad", "name": "bad", "title": "Bad", "sections": [{"key": "s", "select": {"model": "Tagged"}, "computed": [computed]}]}
+    with pytest.raises(SLDBValidationError, match=message):
+        world.doc("ViewDoc", "bad", view)

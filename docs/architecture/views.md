@@ -32,6 +32,11 @@ sections:              # ordered; each key is a key of the result
       - {relation: item, direction: in, as: receipts}
     rules: [owned]                        # RuleDocs evaluated on each row (`findings`)
     transitions: {from_field: stage, relation: moves_to}   # `holding`, `blocked` and `waiting` per row
+    computed:                             # fields no document stores, one per entry
+      - {name: lead, tag_prefix: "lead:"}            # the value of the first tag `lead:<x>`, else null
+      - {name: ready, expr: 'nonempty(owner)'}       # whether the predicate holds on the row's payload
+    order:                                # a list field sorted by a declared order of its values
+      - {field: checks, order: [lint, tests, review]}
   - key: mine
     select: {model: Item, where: "owner = {owner}"}
     fields: [title]
@@ -73,6 +78,17 @@ store's rows first). With `group_by` it is `{"groups": [{"value", "rows"}]}`: fi
 values of `group_order`, each present even with no rows (the columns of a status view do not disappear),
 then the other values sorted, then, only when there are such rows, the rows without the field
 under `"value": null`.
+
+A section's `computed` entries add fields to every row that no document stores and no consumer
+code computes; each is exactly one of `tag_prefix` (the value after the prefix of the first tag in
+the payload's `tags` that starts with it, `null` when none does) and `expr` (whether a predicate of
+the rules language, `rules-language.md`, holds on the row's payload: `true` or `false`). Both read
+the row's payload as the section has it: the index projection, plus the complete payload when the
+section loaded it for a named field the projection lacks. A computed field replaces a field of the
+same name. An `order` entry sorts a list the row shows: first the values its `order` declares, in
+that order, then the others sorted by their text; a field that is not a list stays as it is. An
+`expr` that does not parse, an entry with both or neither source, or one without a name is refused
+when the ViewDoc is written. A section without `computed` or `order` dumps and runs as before.
 
 Each row is `{export_id, model, name, path, version, fields}`. `version` is the document's
 `content_hash`, the token `apply_batch` checks as `expected_version`: a client edits a row with it

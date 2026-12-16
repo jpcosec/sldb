@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer
 
+from sldb.models.notation.view_section_computed import ViewComputed, ViewOrder
 from sldb.models.notation.view_section_parts import ViewEdge, normalize_names, normalize_transitions
 
 
@@ -14,7 +15,8 @@ class ViewSection(BaseModel):
     values); `fields` says which fields each row shows (`*` = every projected field; a named
     field the projection lacks, nested models included, is read from the document); `edges`, `rules`
     and `transitions` add neighbours, findings and the holding and blocked edges; `group_by`
-    groups the rows, in the order of `group_order`."""
+    groups the rows, in the order of `group_order`; `computed` adds fields no document stores
+    and `order` sorts a list field by a declared order."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -25,6 +27,8 @@ class ViewSection(BaseModel):
     group_by: str = Field(default="", description="Field the rows are grouped by; empty = no groups.")
     group_order: list[str] = Field(default_factory=list, description="Order of the groups' values; other values follow, sorted.")
     rules: list[str] = Field(default_factory=list, description="Names of RuleDocs evaluated on each row (`findings`).")
+    computed: list[ViewComputed] = Field(default_factory=list, description="Fields computed per row: `{name, tag_prefix}` (a tag's value) or `{name, expr}` (whether a rules-language predicate holds).")
+    order: list[ViewOrder] = Field(default_factory=list, description="`{field, order}`: a list field of each row sorted by the declared order of its values.")
     transitions: dict[str, Any] | None = Field(default=None, description="`{from_field, relation, from_model?}`: the edges leaving the node `from_field` names (qualified by `from_model` when bare), along one relation or a list: holding, blocked and waiting.")
 
     @field_validator("key", "group_by")
@@ -48,7 +52,7 @@ class ViewSection(BaseModel):
             return ["*"]
         return normalize_names(value, info.field_name)
 
-    @field_validator("edges", mode="before")
+    @field_validator("edges", "computed", "order", mode="before")
     @classmethod
     def _edges(cls, value: Any) -> list:
         return [] if value is None else value
@@ -57,3 +61,9 @@ class ViewSection(BaseModel):
     @classmethod
     def _transitions(cls, value: Any) -> dict[str, Any] | None:
         return normalize_transitions(value)
+
+    @model_serializer(mode="wrap")
+    def _as_declared(self, handler) -> dict[str, Any]:
+        """`computed` and `order` only when declared: a section without them dumps as before."""
+        dumped = handler(self)
+        return {key: value for key, value in dumped.items() if key not in ("computed", "order") or value}
