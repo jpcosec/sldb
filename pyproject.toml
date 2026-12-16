@@ -1,6 +1,6 @@
 [project]
 name = "structuredLanguageDB"
-version = "0.1.16"
+version = "0.1.17"
 description = "Structured Language Database - structured Markdown to Pydantic and back"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -81,6 +81,17 @@ force-include = { "bases/sldb/__main__.py" = "sldb/__main__.py" }
 dev-mode-dirs = ["components", "bases"]
 # `packages` vacío a propósito: ningún .py va por ahí; los bricks entran al
 # wheel por el hook (`force_include`) y al editable por `dev-mode-dirs`.
+
+[tool.hatch.build.targets.wheel]
+# Desde el árbol fuente los bricks entran por el hook; desde el sdist (donde el hook ya los
+# dejó aplanados en sldb/ y no encuentra components/ ni bases/) entran como el paquete sldb.
+packages = ["sldb"]
+exclude = ["/sldb/relation_types"]
+
+[tool.hatch.build.targets.sdist.force-include]
+# El sdist guarda __main__ en su ruta de origen: PyPI y `uv build` arman el wheel desde el
+# sdist, y el force-include global (bases/sldb/__main__.py -> sldb/__main__.py) lo busca ahí.
+"bases/sldb/__main__.py" = "bases/sldb/__main__.py"
 
 [tool.hatch.build.hooks.polylith-bricks]
 
