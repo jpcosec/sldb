@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.anchors.anchor_docs import MODEL as ANCHOR_MODEL
-from sldb.anchors.tag_reach import tag_reach
+from sldb.stores.tags.tag_reach import tag_reach
 from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBStoreError
 from sldb.store.io import index_documents, load_documents_index, load_semantic_dag, load_store_index

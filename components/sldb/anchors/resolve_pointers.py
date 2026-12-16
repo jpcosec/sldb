@@ -16,7 +16,7 @@ from sldb.anchors.anchor_docs import MODEL as ANCHOR_MODEL
 from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBStoreError
 from sldb.models.code_ref import parse_code_ref
-from sldb.anchors.tag_reach import tag_reach
+from sldb.stores.tags.tag_reach import tag_reach
 from sldb.store.io import load_semantic_dag
 from sldb.store.semantic_dag_graph import dag_graph
 from sldb.store.semantic_tags import payload_tags
