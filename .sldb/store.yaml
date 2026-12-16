@@ -2654,7 +2654,6 @@ include:
   - views/task.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-sldb-ofrece-el-linteo-de-la-interfaz-de-un-plugin-sin-docstring-o-con-nombres-genericos-de-sldb-fall.md
   - desk/tasks/task-sldb-api-exporta-sldbdocumenttargeterror-y-forget-process-caches-tambien-vacia-indice-shards-y-runti.md
 graph_backend: networkx
 policy: {}
