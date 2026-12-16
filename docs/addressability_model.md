@@ -1,119 +1,199 @@
 # SLDB Addressability Model
 
-The store is a database of addressable fields over Markdown. You never open a Markdown file to read or change a value: you name the value by address and SLDB reads it, filters it, or rewrites the file for you. The Markdown stays canonical; the address is how you reach into it.
+The store is a database of addressable things over Markdown. You never open a Markdown file
+to read or change a value: you name the thing by address and SLDB reaches it. The Markdown
+stays canonical; the address is how you name what is in it.
 
-This document describes the address spaces as implemented in `sldb.store.query` and the CLI surfaces that speak them. Everything here is exercised by `test/project/test_address_surface.py`.
+This document is the contract of the one address grammar of the ADR
+[One Address Grammar, Two Spaces](architecture/one-address-grammar-two-spaces.md) (decisions
+D1-D7, with D4 and D5 confirmed by the owner on 2026-11-26). Every example in this document
+is a case of `test/components/sldb/store/test_address_grammar_spec.py`.
 
 ## One rule
 
-**Read and write by address. SLDB owns the file.**
+**Name by address. SLDB owns the file.** An address names a thing in a store, never the
+place where that thing happens to live on disk.
 
-- A read is `store → model → document → field`. The store index gives the document's path and model, the model's template gives the field recipe, and SLDB returns the value.
-- A write is the same address plus a new value. SLDB re-renders the whole document from the updated payload, checks the roundtrip, writes the file, updates `hash_c`/`hash_d`, rebuilds the semantic index, and cascades `hash_a`.
+## The two spaces
 
-## Address spaces
+Both spaces live under the namespace a store gives, and neither depends on where a thing
+is stored:
 
-### `st.` — structural (store, model, document, field)
+- **Structural** (`st`): the position of a thing in the containment tree of the store.
+  One thing has one structural address and one structural address names one thing. It is
+  its identity, and it is the node id of the graph: a value inside a document is not a
+  node of its own, so its graph identity is the address of its document and the value is
+  reached by the path the full address carries after the document.
+- **Semantic** (`se`): what a thing is or is about, as a position in the DAG of tags.
+  One semantic address names a set of things and one thing answers to several semantic
+  addresses. A semantic address resolves to structural addresses.
 
-| Address | Means | `ls` | `get` |
-|---|---|---|---|
-| `st` | the store | every `st.{Model}` registered | — |
-| `st.{Model}` | one model | tracked doc names | — |
-| `st.{Model+}` | a family: the model and every subclass | doc names across the family | — |
-| `st.{Model}.<doc>` | one document | its fields with their descriptions | the whole payload |
-| `st.{Model}.<doc>.<field>` | one field | — | the value |
-| `st.{Model}.<doc>.<field>.<sub>` | a subfield: a key of a dict field | — | the nested value |
-| `st.{Model}.<doc>.<field>.<i>` | an item of a list field or a table row, by position | — | the item |
-| `st.{Model}.<doc>.<field>.<i>.<sub>` | a key inside that item | — | the nested value |
+A relation type and an anchor are documents and are addressed as documents. A tag is
+addressed only in the semantic space.
 
-Fields have subfields. A `rev,dict•meta` marker or a field typed with another model is a dict, reached by key. A `rev,list•items` marker or a table row template is a list, reached by zero-based index; a table row is a dict keyed by its column markers, so `rows.2.status` is one cell. The path may mix both as deep as the payload goes. On the `fields` surface the same path is written with slashes: `docs/<doc>/rows/2/status`.
+## The canonical grammar
 
-The family form `{Model+}` matches on class name through each document's model MRO, so the base does not need to be registered. `st.{PrimitiveDoc+}` selects every document whose model descends from `PrimitiveDoc` even when `PrimitiveDoc` itself has no documents.
+```
+[store:]st                              the store itself
+[store:]st/<Model>                      a model
+[store:]st/<Model>/@<field>             a field of the model (its schema)
+[store:]st/<Model>/<doc>                a document
+[store:]st/<Model>/<doc>/<field>/<sub>… a value inside the document
+[store:]st/<Model>/<doc>#<section>      a section of the document
+[store:]se/<tag.with.dots>              everything that carries that meaning
+```
 
-Wildcards: `glob` accepts shell patterns on the document and field segments, e.g. `st.{Book}.chapter-*.title`.
+The prefix `store:` names the store that owns the thing; leaving it out names the local
+store. The name `local` also names the local store and is dropped when an address is
+printed, so the printed form of a local address never carries a prefix. A model is
+qualified by the store that owns it: the same model name in two stores is two different
+things, and each is named with the prefix of its owner. An edge may end at any structural
+address, not only at a document.
 
-### `se.` — semantic (tags and the DAG)
-
-| Address | Means |
-|---|---|
-| `se` | the top-level tag segments |
-| `se.<prefix>` | `ls`: child segments under the prefix, or the doc names tagged exactly `prefix` when it is a leaf |
-| `se.<tag>` | `get`: the `st.` addresses of every document carrying the tag |
-| `se.<pattern>` | `glob`: `*` matches one segment, `**` matches any depth |
-
-Tags come from the model's `__semantics__` plus the document's `tags`/`semantic_tags` field, flattened to dotted form (`type.knowledge.anchor`). Dotted prefixes become the semantic DAG (`type → type.knowledge → type.knowledge.anchor`).
-
-### `<store>:st.` — structural, in a linked store
-
-Every `st.` form takes a store prefix: `b:st.{Model+}.doc.field` reads the store linked as `b` in `store_index.yaml` exactly as `st.…` reads the local one (`local:` names the local store and may be omitted). `ls`, `get`, `glob` and `find` accept it, and the addresses they return from a linked store carry the same prefix, the way `gse.` results do. The linked store's models resolve from the caller's pythonpath first, then from that store's own root.
-
-### `gse.` — global semantic (across linked stores)
-
-| Address | Means |
-|---|---|
-| `gse.<tag>` | documents across the local and linked stores whose tags map to the global tag through each store's equivalences; results are prefixed `store:` |
-| `gse.<tag>.se.{store}` | the local tags of one linked store that map to that global tag |
-
-Equivalences are declared with `stores semantic-map`.
-
-## Predicates (`--where`)
-
-`--where` takes one predicate, or several joined by ` and ` (all must hold; an `and` inside a quoted literal is text). There is no `or` and no parentheses; run two queries or narrow the address instead.
-
-On documents (`legacy find 'st.{…}'`, `legacy find 'se.…'`, `find --type doc`):
-
-| Predicate | Matches when |
-|---|---|
-| `has(field)` | the field is present and not empty |
-| `nonempty(field)` | as `has(field)`, and the value is not `[]` or `{}` either |
-| `"x" in field` | `x` is an item of a list field or a substring of a string field |
-| `field ~ "regex"` | the field value matches; `doc ~ "regex"` matches the doc name |
-| `field = "v"` / `field != "v"` | string equality over a field that is present; `"v"` may be `""`, so `field = ""` is a field present and empty and `field != ""` is present and not empty — an absent field matches neither (`has(field)` asks presence) |
-| `field >= n` / `field <= n` | numeric comparison |
-| `model <= Base` | the document's model is `Base` or a subclass |
-
-A predicate no evaluator parses is an error (`WherePredicateError`), never an empty result: the query stops with a message naming the predicate.
-
-On fields (`find --type field`): `value = "…"`, `value != "…"`, `doc = "…"`, `model = "…"`, `field = "…"`, `has(value)`.
-
-On sections (`find --type section`, `sections find`): `title ~ "regex"`, `"term" in about`, `"term" in breadcrumbs`, `"tag" in semantic_tags`, `path = "…"`.
-
-## The two spellings of the same surface
-
-The raw address commands and the public `fields`/`find` commands reach the same engine.
-
-| Question | Raw address | Public surface |
+| Form | Example | Names |
 |---|---|---|
-| value of one field | `legacy get 'st.{Book}.my-book.title'` | `fields show docs/my-book/title` |
-| schema of one field | — | `fields show models/Book/title` |
-| fields of one doc, with descriptions | `legacy ls 'st.{Book}.my-book'` | `ast show docs/my-book` |
-| one field across every doc | `legacy glob 'st.{Book}.*.status'` then `get` | `fields query status [--global]` |
-| docs of a family where … | `legacy find 'st.{Base+}' --where 'status = "open"'` | `find "" --type doc --where 'model <= Base'` then `--where 'status = "open"'` |
-| docs by tag | `legacy get 'se.type.note'` | `find type.note --in semantic --type doc` |
-| change a value | — | `fields update docs/my-book/title '"New"'` |
-| add to a list | — | `fields append docs/my-book/tags '"x"'` |
-| create a missing field / normalize a list | — | `fields create` / `fields clean` |
-| replace the whole payload | — | `docs update my-book payload.yaml`, or `serve` `POST /save` |
+| the store | `st` | the local store |
+| a named store | `b:st` | the store linked as `b` |
+| a model | `st/Book` | the model `Book` |
+| a model in a named store | `b:st/Book` | the model `Book` of the store `b` |
+| a field of a model | `st/Book/@title` | the schema of the field `title` of `Book` |
+| a document | `st/Book/my-book` | the document `my-book` of `Book` |
+| a value | `st/Book/my-book/title` | the value of the field `title` |
+| a nested value | `st/Book/my-book/rows/2/status` | a cell: item `2` of `rows`, key `status` |
+| a value in a named store | `b:st/Book/my-book/title` | the value of `title` in the store `b` |
+| a section | `st/Book/my-book#overview/roadmap` | the section under `overview`, then `roadmap` |
+| a meaning | `se/type.knowledge.anchor` | every document carrying that tag or one below it |
+| a meaning in a named store | `b:se/type.note` | that meaning in the store `b` |
+| the semantic root | `se` | the top-level tag segments |
 
-The `legacy` group was the compatibility spelling; it and the singular top-level aliases (`ls`, `get`, `glob`, `raw-find`) were retired on 2026-12-14. The public surface in the right-hand column is the current spelling.
+### The parts
 
-## Sections are addressed by path, not by `st.`
+- The segment after `st/` is the model. The segment `@<field>` right after the model is a
+  field of the model itself (its schema), which is how a field of the schema is told apart
+  from a document of the same name.
+- The segment after the model, when it is not `@<field>`, is a document. Segments after
+  the document form the path to a value: a name reaches a key of a dict value, a
+  zero-based number reaches an item of a list value, and the two mix as deep as the value
+  goes.
+- The part after `#` is a section: its heading path, one heading per segment. A section
+  address carries no value path: the `#` comes right after the document.
+- In the semantic space the tag keeps its dotted form after `se/`; its segments are the
+  path of the tag in the DAG.
+- No segment is empty, no segment contains a space, and the only characters with a meaning
+  of their own are `/`, `#`, `@` at the start of the model's field segment, `:` in the
+  store prefix, `+` at the end of the model segment and the wildcards below. There is no
+  escaping: a name that would need one cannot be addressed until it is renamed.
 
-Sections live in the runtime sections index with their heading path (`overview/roadmap`), breadcrumbs, derived `about` terms and line range. Reach them with `sections show <doc>`, `sections find`, `sections fields <doc>/<section>`, or `find --type section`. A field's owning section is exposed by `fields query` and `ast show`.
+## Address and location
 
-Current limits: the line range covers the heading token, not the entire section body, and `owning_section` can be incorrect when template and rendered line positions diverge. See [verified AST operations](ast_query_primitives.md) and [the reproduced ownership defect](documentation-review.md#field-ownership-and-section-spans).
+An address is not a location. A file path says where a document is stored today, and a
+reference to a Python class says where a model is defined today; a document can move to
+another file and a model to another module without changing what either one is, so
+neither spelling is an address and neither is accepted as one. Only the grammar above
+names a thing.
 
-## Stability
+## Families and wildcards
 
-- **Document and field addresses are the stable ones.** A doc name is fixed at `track`/`create`; field names come from the model template.
-- **Section paths break when a heading changes.** Treat them as navigational, not as long-lived links.
-- **List positions shift.** `tasks.2` is a valid address for reading and `fields update`, but inserting or removing an item renumbers what follows. Give list items an id field if you need to link to them durably.
-- **`find --type field` and `fields query` flatten dict subfields (`metadata.author`) but treat a list as one value.** To filter inside list items, read the list by address and filter the items.
+Three spellings name more than one thing. They are patterns: they are accepted as input,
+they resolve to a list, and no printed address ever carries them.
 
-## Cost
+| Pattern | Example | Names |
+|---|---|---|
+| a family | `st/Book+` | the model `Book` and every model that descends from it |
+| a family document | `st/Book+/my-book` | the document `my-book` in `Book` or in a descendant |
+| a wildcard document | `st/Book/chapter-*` | every document of `Book` whose name matches |
+| a wildcard value | `st/Book/*/title` | the value `title` of every document of `Book` |
+| a wildcard meaning | `se/type.*` | every tag one segment below `type`, and what carries them |
+| a deep wildcard meaning | `se/type.**` | every tag below `type` at any depth, and what carries them |
 
-Every address read resolves through `load_runtime_documents`, which extracts every tracked document of the store before selecting. Addresses narrow the *answer*, not the *work*. This is an engine limitation, not part of the contract: a seek that goes index → path → one extraction is the obvious optimization and changes nothing above.
+The `+` closes the model segment and means the family of that model, matched through each
+document's model as the family form has always matched. In a document or value segment,
+`*` matches any run of characters within that one segment and `?` matches one character.
+In a tag, `*` matches one segment and `**` matches any depth. A semantic address without
+wildcards already names a set: the tag and every tag below it in the DAG.
 
-## Provenance
+## Decisions the ADR left open
 
-The `st.` form is what `stores semantic-export` and the KGDB ingest use as identity: `sldb://model/<Model>`, `sldb://document/<Model>:<doc>`, `sldb://section/<Model>:<doc>#<path>`. A graph consumer can always come back from a node to the address that produced it.
+These are the simplest readings that satisfy the ADR; they are part of this contract.
+
+1. **The store itself is addressable** as `st` (with a prefix, as `b:st`), and the
+   semantic root as `se`. Both are the degenerate case of their space, with no segment.
+2. **The model's field is the only `@` segment**, and it stands alone: an address names
+   either a field of the model or something inside a document, never both.
+3. **A section carries no value path.** The `#` follows the document directly; a value
+   and a section of the same document are two addresses.
+4. **The printed form drops `local:`** and keeps any other store prefix. Parsing accepts
+   `local:` and prints the address without it.
+5. **Patterns are input only.** A family or a wildcard parses and resolves to a list; an
+   address that names one thing never prints with `+`, `*` or `?`.
+6. **A semantic address is printed with its tag dotted**, exactly as the tag is written
+   in the DAG; only the `se/` prefix is new.
+7. **Field, document and tag names are case-sensitive** and are printed exactly as the
+   store keeps them; parsing never changes the case of a segment.
+
+## Equivalence with the old spellings
+
+Four spellings wrote the same addresses before this grammar. They are input aliases:
+each one normalises to the canonical form on the way in, and every output prints only
+the canonical form. They are named nowhere in this document outside this table, and they
+will be removed once the consumers have migrated. Addresses written with the old dotted
+semantic prefixes normalise in the same step, as the last rows show; the global semantic
+spelling drops its prefix and becomes a semantic address of the local store, because the
+canonical grammar names a store explicitly instead.
+
+| Old spelling | Canonical |
+|---|---|
+| `st.{Book}.my-book.title` | `st/Book/my-book/title` |
+| `st.{Book}.my-book.rows.2.status` | `st/Book/my-book/rows/2/status` |
+| `st.{Book}.my-book` | `st/Book/my-book` |
+| `st.{Book}` | `st/Book` |
+| `st.{Book+}` | `st/Book+` |
+| `b:st.{Book}.my-book.title` | `b:st/Book/my-book/title` |
+| docs/Book/my-book/title | `st/Book/my-book/title` |
+| docs/Book/my-book/rows/2/status | `st/Book/my-book/rows/2/status` |
+| `Book:my-book` | `st/Book/my-book` |
+| `sldb://model/Book` | `st/Book` |
+| `sldb://document/Book:my-book` | `st/Book/my-book` |
+| `sldb://document/b:Book:my-book` | `b:st/Book/my-book` |
+| `sldb://field/Book.title` | `st/Book/@title` |
+| `sldb://section/Book:my-book#overview/roadmap` | `st/Book/my-book#overview/roadmap` |
+| `sldb://semantic_tag/type.knowledge.anchor` | `se/type.knowledge.anchor` |
+| `sldb://store` | `st` |
+| `se.type.knowledge.anchor` | `se/type.knowledge.anchor` |
+| `gse.type.note` | `se/type.note` |
+
+## Malformed addresses
+
+A malformed address is an error that names the address as written; it is never an empty
+result. These are malformed:
+
+| Address | Why |
+|---|---|
+| `` | it is empty |
+| `st/` | the model segment is empty |
+| `st//my-book` | a segment is empty |
+| `st/Book/` | the document segment is empty |
+| `st/Book/@` | the model's field has no name |
+| `se/` | the tag is empty |
+| `st/Book/my-book#` | the section has no name |
+| `x:st/Book` with an empty store name, written `:st/Book` | the store prefix is empty |
+
+## What an address resolves to
+
+One resolver takes any address of this grammar, in the local store or in a linked one:
+
+| Address | Resolves to |
+|---|---|
+| the store | the store itself |
+| a model | the registered model |
+| a field of a model | the field's schema |
+| a document | the tracked document |
+| a value | the value at the path inside the document |
+| a section | the section, with its heading path and line range |
+| a meaning | the canonical structural addresses of every document it names |
+| a family or a wildcard | the list of the addresses it matches |
+
+An address that names something the store does not have is a typed error that names the
+address. A section address breaks when its heading changes, and a list position shifts
+when an item is inserted: those two are navigational, while a document address and a
+field path are the stable ones. A document keeps its address when its file moves.
