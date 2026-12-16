@@ -2654,9 +2654,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-install-package-aplica-la-declaracion-completa-de-un-paquete-en-una-llamada-ruledoc-incluido.md
 graph_backend: networkx
 policy: {}
 seeds:
