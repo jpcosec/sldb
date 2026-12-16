@@ -2657,7 +2657,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-install-package-aplica-la-declaracion-completa-de-un-paquete-en-una-llamada-ruledoc-incluido.md
-  - desk/tasks/task-toda-escritura-rechazada-por-validacion-sale-como-una-sola-clase-de-error-de-sldb-api.md
 graph_backend: networkx
 policy: {}
 seeds:
