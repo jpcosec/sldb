@@ -80,12 +80,27 @@ Decided on 2026-12-14 as written (Claude, with the owner's explicit delegation: 
   specIR catalog screen).
 - The node panel (document, atoms, references) is the text case, not graph_ui.
 
+## Verified on 2026-12-16
+
+A throwaway test package (outside every repo) mounted one Astryx screen holding a React Flow graph
+and a CodeMirror markdown editor, with `@astryxdesign/core` 0.7.23, the stone theme, React 19.3,
+`@xyflow/react` 12, CodeMirror 6, Vite 8 and the `astryxStylex()` plugin of `@astryxdesign/build`.
+Its render test passed under jsdom, the build passed, and a headless Chrome screenshot of the built
+page showed the three together. What it took:
+
+- The toolchain Astryx's build plugin asks for: Vite 8, `@vitejs/plugin-react` 6, Vitest 5, and
+  `@stylexjs/unplugin` and `@stylexjs/babel-plugin` installed by hand (the plugin imports them).
+- `index.html` must have a `<head>`: the plugin links its split `astryx-stylex-*.css` there, and
+  without it every StyleX layout rule (stacks, cards) is missing from the page.
+- The theme as the stone app does it: `theme-stone/fonts.css` and `theme.css` next to Astryx's
+  `reset.css` and `astryx.css`, and the tree inside `<Theme theme={stoneTheme}>`.
+- React Flow's styles coexist, with one clash: its default light nodes inherit Astryx's light text
+  on the dark theme and become unreadable. `colorMode="dark"` on `<ReactFlow>` fixes it; a real
+  view should map React Flow's CSS variables to Astryx's tokens instead.
+- XState v5 already runs with Astryx and React 19 in `antonia-lab` (`modulos/apps/frontend`, its
+  `*.maquina.ts` files), so the editor machines have a working precedent in the workspace.
+
 ## Not verified
 
-- Astryx's integration documentation was not read and no test package was built. Astryx is in beta
-  (0.7.17), requires React 19 and styles with StyleX. What was checked: its CLI, run in an empty
-  folder, lists `integration add component`, `integration check`, `integration verify`, an `mcp`
-  command, and the templates `ide`, `editor`, `ai-chat`, `file-explorer` and `canvas-editor`.
-- Whether React Flow's styles coexist with Astryx's.
 - Lexical against SLDB's segments was judged from general knowledge, not from a test.
-- XState is not used anywhere in the workspace today.
+- `sldb/surface` itself is still on React 18; moving it to React 19 and Astryx was not tried.
