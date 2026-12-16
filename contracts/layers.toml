@@ -265,7 +265,7 @@ models.structured_doc` salió de `contracts/anillos_deuda.toml` por vencida.
 #   networkx        analisis_de_grafo (los demás la piden por su import perezoso)
 #   pyoxigraph      analisis_de_grafo (backend Oxigraph; import perezoso tras el extra `rdf`)
 #   tree-sitter     puertos (code/runtime.py la carga con importlib)
-#   ast             arboles, codigo_de_modelo y codigo_a_documentos
+#   ast             arboles, codigo_de_modelo, codigo_a_documentos y paquetes (linteo de interfaces)
 #   argparse, click codigo_a_documentos
 #   mcp             mcp
 #
@@ -1750,9 +1750,13 @@ paths = [
   "stores/packages/package_declaration.py",
   "stores/packages/package_model.py",
   "stores/packages/package_install_report.py",
+  "stores/packages/plugin_interface_generic_names.py",
+  "stores/packages/plugin_interface_exports.py",
+  "stores/packages/plugin_interface_target.py",
+  "stores/packages/plugin_interface_lint.py",
 ]
-external = []
-does = "lo que un paquete consumidor declara (modelos, predicados, notaciones, semillas) y cómo se instala en un store y se descubre por entry points"
+external = ["ast"]
+does = "lo que un paquete consumidor declara (modelos, predicados, notaciones, semillas) y cómo se instala en un store y se descubre por entry points; el linteo por AST de la interfaz de un plugin"
 
 # ---------------------------------------------------------------------------
 # Unidades

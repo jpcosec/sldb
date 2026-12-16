@@ -13,6 +13,7 @@ from .anchors import add_anchors_group
 from .notations import add_notations_group
 from .tags import add_tags_group
 from .views import add_views_group
+from .plugins import add_plugins_group
 
 def add_public_group_commands(s: argparse._SubParsersAction) -> None:
     add_stores_group(s)
@@ -23,4 +24,4 @@ def add_public_group_commands(s: argparse._SubParsersAction) -> None:
     add_sections_group(s)
     add_edges_group(s)
     add_graph_group(s)
-    add_semantic_group(s); add_anchors_group(s); add_notations_group(s); add_tags_group(s); add_views_group(s)
+    add_semantic_group(s); add_anchors_group(s); add_notations_group(s); add_tags_group(s); add_views_group(s); add_plugins_group(s)

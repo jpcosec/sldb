@@ -81,7 +81,7 @@ EXPECTED_ALL = frozenset({
     "DocumentNode", "FileNode", "ProjectGraphExtraction",
     "forget_process_caches",
     "Edge", "KnowledgeNode", "RelationFilter", "StructuredQuery", "SystemIdentity", "execute_query", "query_snapshot", "snapshot_save",
-    "ViewError", "sync_spec", "extract_sections", "resolve_runtime_doc", "record_anchor", "write_anchor",
+    "ViewError", "sync_spec", "extract_sections", "resolve_runtime_doc", "record_anchor", "write_anchor", "lint_plugin_interface",
     "ActivityDiagram", "AnyDiagram", "BaseDiagram", "ClassDiagram", "ComponentDiagram", "DeploymentDiagram", "DiagramStoreEnvelope", "EnforcementArtifact", "EnforcementFact", "MatrixDiagram", "ReflectionDiagram", "SequenceDiagram", "StateDiagram", "DiagramType", "AmbiguousPathError", "InvalidColorError", "NotationError", "UnknownIconError", "UnknownKindError", "UnknownNotationError", "UnknownReferenceError", "UnknownShapeError", "NotationValidationError", "NotationSpec", "PaletteSpec", "GraphFilter", "SpecHeader", "SpecSync", "NOTATION_SHAPES", "NOTATION_MODEL_REFS", "NOTATIONS_DIR", "PALETTES_DIR", "RELATION_TYPES_DIR", "check_palette", "wcag_contrast", "load_notation", "load_palette", "notation_palette", "resolve_color", "resolve_style", "catalog_entries", "component_spec_from_graph", "load_spec", "validate_spec", "projection_node_id", "sync_catalog", "notation_payload", "palette_payload", "relation_type_payload", "glyph_payload", "link_payload", "resolve_catalog_path", "find_spec_store", "discover_packages", "normalize_plugin", "graph_path", "check_anchors",
 })
 

@@ -57,5 +57,7 @@ def _load_edges(handlers: dict):
     from sldb.cli.commands.notations import NotationsCLI
     from sldb.cli.commands import mcp, rules, tags, views
     from sldb.cli.commands.primitives_mcp import PrimitivesMcpCLI
-    handlers.update({"edges": EdgesCLI().run, "mcp": mcp.McpCLI().run, "primitives-mcp": PrimitivesMcpCLI().run, "anchors": AnchorsCLI().run, "graph": GraphCLI().run, "notations": NotationsCLI().run, "rules": rules.RulesCLI().run, "tags": tags.TagsCLI().run, "views": views.ViewsCLI().run})
+    from sldb.cli.commands.plugins import PluginsCLI
+
+    handlers.update({"edges": EdgesCLI().run, "mcp": mcp.McpCLI().run, "primitives-mcp": PrimitivesMcpCLI().run, "anchors": AnchorsCLI().run, "graph": GraphCLI().run, "notations": NotationsCLI().run, "rules": rules.RulesCLI().run, "tags": tags.TagsCLI().run, "views": views.ViewsCLI().run, "plugins": PluginsCLI().run})
 

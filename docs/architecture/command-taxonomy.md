@@ -239,6 +239,7 @@ del store. Ver `primitive-catalog-retiro.md`.
 | stores_install_package | 2 | escribe | `install_package` | `stores install-package` | — | — | instala lo que un paquete declara (`sldb.plugins`); ver packages.md |
 | stores_reconcile | 2 | externo | — | `stores reconcile` | — | — | hueco: api; escribe el catálogo global |
 | stores_merge_driver | 2 | externo | `install_merge_driver` | `stores merge-driver` | — | — | lo llama git; la API solo lo instala |
+| plugins_interface_lint | 1 | lee | `lint_plugin_interface` | `plugins lint` | — | — | linteo por AST de la interfaz de un plugin (plugins.md §6), sin importarlo |
 | stores_init_hook_check | 2 | lee | — | `stores init-hook-check` | — | — | hueco: api; lo llama el hook pre-commit que instala `stores init` (oculto en la ayuda) |
 | stores_exists | 2 | lee | `store_exists` | — | — | — | si la ruta es un store declarado, sin exigir el índice construido |
 | stores_unprepare | 2 | escribe | `unprepare_store` | — | — | — | borra el índice derivado; el store sigue existiendo, sin preparar |
