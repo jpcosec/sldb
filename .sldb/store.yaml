@@ -2657,7 +2657,6 @@ include:
   - views/task.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-una-seccion-de-viewdoc-pide-campos-de-los-vecinos-de-cada-fila-no-solo-sus-ids.md
   - desk/tasks/task-una-seccion-de-viewdoc-declara-campos-calculados-prefijo-de-tag-y-expresion-del-lenguaje-de-reglas-y.md
   - desk/tasks/task-un-viewdoc-anida-secciones-las-filas-de-una-seccion-llevan-adentro-las-de-otra-unidas-por-una-arista.md
 graph_backend: networkx
