@@ -1746,6 +1746,7 @@ paths = [
   "api/install_package.py",
   "stores/packages/install_package.py",
   "stores/packages/package_merge.py",
+  "stores/packages/package_merge_store.py",
   "stores/packages/install_report.py",
   "stores/packages/package_declaration.py",
   "stores/packages/package_model.py",
@@ -1900,9 +1901,9 @@ why = "relaciones declaradas sobre documentos"
 id = "semantica"
 axes = ["semantica"]
 needs = 11
-needed_by = 9
+needed_by = 10
 extractable_today = false
-why = "etiquetas; la usan 9 módulos"
+why = "etiquetas; la usan 10 módulos"
 
 [[unit]]
 id = "reglas"
@@ -1995,7 +1996,7 @@ why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"
 [[unit]]
 id = "paquetes"
 axes = ["paquetes"]
-needs = 5
+needs = 6
 needed_by = 1
 extractable_today = false
 why = "compone admin_del_store, modelos y notacion para instalar lo que un paquete declara; lo usan la API y el descubrimiento MCP"

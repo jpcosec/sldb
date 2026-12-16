@@ -7,7 +7,7 @@ def add_declaration_parsers(s) -> None:
 
 
 def _install_package(s):
-    b = s.add_parser("install-package", help="Install a consumer package's declaration (models, predicates, notations, seeds) into the store; without --apply, report what would change.")
+    b = s.add_parser("install-package", help="Install a consumer package's declaration (models including RuleDoc when it seeds rules, predicates, includes, tags, notations, seeds) into the store; without --apply, report what would change.")
     b.add_argument("package", help="Installed `sldb.plugins` package name, a module:function spec, or a YAML/JSON declaration file")
     b.add_argument("--store", help="Store path (its project root or .sldb directory); created when absent and --apply")
     b.add_argument("--apply", action="store_true", help="Write the install (default: report only)")

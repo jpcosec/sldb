@@ -1,10 +1,13 @@
 """`install_package`: a package's declaration merged into a store, then built — with the report.
 
 The merge is over `.sldb/store.yaml` (the store's declared source): models and predicates
-join by name, folders join, seeds join by path. A model another `model_ref` already owns,
-or a predicate another declaration already defines differently, is a conflict and nothing
-is written. A seed path the package declares anew is an *update*: the entry is replaced
-(reported) and the scaffold's `managed` mode rewrites the file, `if_missing` keeps it.
+join by name, folders and includes and tag declarations join, seeds join by path. A model
+another `model_ref` already owns, or a predicate another declaration already defines
+differently, is a conflict and nothing is written. A seed path the package declares anew
+is an *update*: the entry is replaced (reported) and the scaffold's `managed` mode
+rewrites the file, `if_missing` keeps it. When the package seeds tracked `RuleDoc`
+documents, the install registers `RuleDoc` itself, as it seeds the builtin relation
+types, so the seeded rules run from this one call.
 
 On a project with no store yet the install creates one (`init_store`) — "a new store with
 a plugin's models and seeds, using only the sldb command". A second install of the same
@@ -42,7 +45,7 @@ def install_package(store: str | Path, declaration: PackageDeclaration, *, apply
     merged, added, present, seeds_updated = merge_package(current, declaration)
     report = planned_report(declaration, current, added, present, seeds_updated, apply)
     if not apply:
-        report.changed = bool(added["models"] or added["predicates"] or report.seeds_added or seeds_updated)
+        report.changed = any(added.values()) or bool(report.seeds_added or seeds_updated)
         return report
     _ensure_store(root, store_path)
     save_declaration(store_path, merged)

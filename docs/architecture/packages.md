@@ -16,6 +16,9 @@ name: mi_paquete
 models: ["mi_paquete.models:ItemDoc"]        # o {ref, canonical}
 predicates:                                  # tipos de relación, como los declara store.yaml
   owns: {axis: possessive, description: "…"}
+include: [{model: ItemDoc, glob: "items/*.md"}]   # o `includes:`; reglas include de store.yaml
+tag_namespaces: [{name: kind, hierarchical: false}]  # tags, como los declara store.yaml
+tag_models: [ItemDoc]
 folders: ["items"]
 seeds:                                       # reglas y pantallas viajan como documentos semilla
   - path: items/welcome.md
@@ -29,7 +32,10 @@ Las semillas son las de `store.yaml` (`Seed`): `text`, `file` (incluido `pkg:`) 
 `document` — este último se renderiza con el modelo declarado y se trackea. Una regla
 es un documento `RuleDoc`; la composición de una pantalla de surface, un documento del
 modelo que el paquete registre para ella. Nada de eso es código del instalador: es dato
-en el store, editable como cualquier documento.
+en el store, editable como cualquier documento. Cuando una semilla trackeada es un
+`RuleDoc`, la instalación registra ese modelo por sí misma (como siembra los tipos de
+relación builtin), así que las reglas sembradas corren desde la misma llamada, sin un
+registro aparte; si el store ya declara `RuleDoc` con otro `model_ref`, es un conflicto.
 
 ## La composición de una pantalla, como documento
 
@@ -62,9 +68,10 @@ sldb stores install-package mi_paquete.plugin:PLUGIN --store . --apply
 sldb stores install-package ./mi-paquete.yaml --store . --apply
 ```
 
-`sldb.api.install_package(store, declaration, apply=True)` fusiona la declaración en
-`.sldb/store.yaml` — modelos y predicados por nombre, carpetas y semillas por ruta —,
-guarda, y construye el store (`build_store`: registra los modelos, trackea lo declarado
+`sldb.api.install_package(store, declaration, apply=True)` fusiona la declaración completa en
+una llamada en `.sldb/store.yaml` — modelos (incluido `RuleDoc` cuando el paquete siembra
+reglas) y predicados por nombre, includes y declaraciones de tags por identidad o nombre,
+carpetas y semillas por ruta —, guarda, y construye el store (`build_store`: registra los modelos, aplica los includes, trackea lo declarado
 y siembra carpetas y semillas), siembra los tipos de relación builtin de sldb
 (`init_relations`: `RelationTypeDoc`, `RelationDoc` y sus predicados) y por último
 sincroniza las notaciones. Los tipos de relación builtin son de sldb: un paquete no los
@@ -73,12 +80,13 @@ existe se crea (`init_store`): un store nuevo queda con los modelos y semillas d
 paquete usando solo el comando.
 
 El informe (`PackageInstallReport`) dice qué cambió: `models_added/present`,
-`predicates_added/present`, `seeds_added/updated/present/conflicts`,
+`predicates_added/present`, `includes_added/present`, `tag_namespaces_added/present`,
+`tag_models_added/present`, `seeds_added/updated/present/conflicts`,
 `relation_types_seeded`, `notations_synced`, `changed`. Una segunda instalación idéntica no cambia nada y lo
 reporta como presente. Una semilla cuya declaración cambió es una **actualización**
 (la entrada se reemplaza y se reporta; el modo `managed` reescribe el archivo,
 `if_missing` lo conserva). Un modelo que el store ya declara con otro `model_ref`, o
-un predicado definido de otro modo, es un conflicto: no se escribe nada.
+un predicado o tag namespace definido de otro modo, es un conflicto: no se escribe nada.
 
 Sin `--apply`, nada se escribe — ni siquiera un store nuevo — y el informe dice lo que
 cambiaría. Salida 1 si una ruta semilla está en conflicto; 2 si la declaración choca

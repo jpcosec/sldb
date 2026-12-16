@@ -18,20 +18,19 @@ notations: ["pkg:my_package/notation.yml"]
 `install_package` merges this into the store's declaration (`.sldb/store.yaml`) and builds
 the store from it; rules and a screen's composition travel as seed documents of their
 models (a `RuleDoc`, a `ViewDoc`, whichever model the package registers for its screen),
-rendered and tracked like any other seed. sldb never imports the package to read the
-declaration beyond what the declaration itself names: the direction is package -> sldb.
-
-The model list accepts the plain `module:Class` string or `{ref, canonical}`.
+rendered and tracked like any other seed, and sldb never imports the package to read the
+declaration beyond what it names. The model list accepts `module:Class` or `{ref, canonical}`.
 """
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import AfterValidator, AliasChoices, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from sldb.stores.packages.package_model import PackageModel
 from sldb.stores.seed import Seed
+from sldb.stores.tag_namespace import TagNamespace, unique_namespaces
 
 
 class PackageDeclaration(BaseModel):
@@ -42,6 +41,9 @@ class PackageDeclaration(BaseModel):
     name: str = Field(description="Package name; the install report and conflicts name it.")
     models: list[PackageModel] = Field(default_factory=list, description="Models to register, `module:Class` or `{ref, canonical}`.")
     predicates: dict[str, dict[str, str]] = Field(default_factory=dict, description="Predicate (relation type) name -> `{axis, description}`, as `store.yaml` declares them.")
+    include: list[dict[str, Any]] = Field(default_factory=list, validation_alias=AliasChoices("include", "includes"), description="`store.yaml` include rules (`{model, glob}` or `{model, paths}`), applied by the install's build.")
+    tag_models: list[str] = Field(default_factory=list, description="Models the store's tag namespaces check, as `store.yaml` declares them.")
+    tag_namespaces: Annotated[list[TagNamespace], AfterValidator(unique_namespaces)] = Field(default_factory=list, description="Tag namespaces the store declares (`{name, hierarchical, folder_axis, anchored_by}`), as `store.yaml` declares them.")
     folders: list[str] = Field(default_factory=list, description="Directories the install creates, relative to the project root.")
     seeds: list[Seed] = Field(default_factory=list, description="Files the install scaffolds from a declared source; `document` seeds (rules, screens, any model) are rendered and tracked.")
     notations: list[str] = Field(default_factory=list, description="Notations to synchronize (`sldb.api.sync_notation` name or path, `pkg:` templates included), after the models are registered.")

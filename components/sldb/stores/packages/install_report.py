@@ -18,6 +18,9 @@ def planned_report(declaration: PackageDeclaration, current: Any, added: dict, p
         seeds_added=seeds_added, seeds_present=seeds_present,
         models_added=added["models"], models_present=present["models"],
         predicates_added=added["predicates"], predicates_present=present["predicates"],
+        includes_added=added["include"], includes_present=present["include"],
+        tag_namespaces_added=added["tag_namespaces"], tag_namespaces_present=present["tag_namespaces"],
+        tag_models_added=added["tag_models"], tag_models_present=present["tag_models"],
     )
 
 
@@ -37,6 +40,7 @@ def report_changed(report: PackageInstallReport, built: dict[str, Any]) -> bool:
     scaffold = built.get("scaffold") or {}
     return bool(
         report.models_added or report.predicates_added or report.seeds_added or report.seeds_updated or report.seeds_conflicts
+        or report.includes_added or report.tag_namespaces_added or report.tag_models_added
         or built.get("links") or built.get("tracked") or scaffold.get("created")
         or scaffold.get("rewritten") or report.notations_synced or report.relation_types_seeded
     )

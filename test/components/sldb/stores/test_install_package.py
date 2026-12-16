@@ -19,6 +19,7 @@ import yaml
 import sldb.api as api
 from sldb.stores.packages.declaration_source import resolve_declaration
 from sldb.stores.packages.discovery import discover_packages, normalize_plugin
+from sldb.core.exceptions import SLDBRuleViolationError
 from sldb.stores.store_declaration import load_declaration
 from sldb.cli.main import main as cli_main
 
@@ -45,6 +46,17 @@ class ScreenDoc(StructuredNLDoc):
 """.strip()
     title: str = Field(description="Screen title.")
     composition: str = Field(description="The screen composition, as data.")
+
+
+class TaskDoc(StructuredNLDoc):
+    __template__ = """---
+status: ⸢rev•status⸥
+---
+
+# ⸢rev•title⸥
+""".strip()
+    title: str = Field(description="Title.")
+    status: str = Field(default="", description="Status.")
 '''
 NOTATION = {
     "name": "pkg-demo", "title": "Pkg demo", "diagram_type": "component",
@@ -204,3 +216,68 @@ def test_the_cli_installs_and_reports(project, capsys):
     assert cli_main(["stores", "install-package", str(spec_file), "--store", str(root), "--apply"]) == 0
     assert "models added: 0" in capsys.readouterr().out
     assert api.doc_exists(root / ".sldb", "welcome")
+
+
+def _rule_declaration():
+    """A package that seeds an `on_write` rule over its tasks, without declaring `RuleDoc`."""
+    rule = {"title": "closed", "subject": "model <= TaskDoc", "condition": 'status = "closed"',
+            "severity": "error", "moment": "on_write", "message": "must be closed"}
+    return declaration(
+        models=[f"{MODULE}:NoteDoc", f"{MODULE}:TaskDoc"],
+        seeds=[
+            {"path": "tasks/t1.md", "document": {"model": "TaskDoc", "name": "t1", "payload": {"title": "t1", "status": "open"}}},
+            {"path": "rules/closed.md", "document": {"model": "RuleDoc", "name": "closed", "payload": rule}},
+        ],
+    )
+
+
+def test_a_package_that_seeds_a_rule_registers_ruledoc_and_the_rule_runs_on_write(project):
+    root, _notation = project
+    pending = api.install_package(root, _rule_declaration(), apply=False)
+    assert "RuleDoc" in pending.models_added and pending.changed
+    assert not (root / ".sldb").exists()
+    report = api.install_package(root, _rule_declaration())
+    store = root / ".sldb"
+    assert "RuleDoc" in report.models_added and "RuleDoc" in {m.name for m in api.registered_models(store)}
+    assert api.doc_exists(store, "closed") and api.doc_exists(store, "t1")
+    with pytest.raises(SLDBRuleViolationError, match="rules/closed"):
+        api.save_document_payload(store, "TaskDoc", "t1", {"title": "t1", "status": "review"}, str(root))
+    assert api.edge_node(store, "TaskDoc:t1").payload["status"] == "open"  # nothing was written
+    api.save_document_payload(store, "TaskDoc", "t1", {"title": "t1", "status": "closed"}, str(root))
+    again = api.install_package(root, _rule_declaration())
+    assert again.changed is False and "RuleDoc" in again.models_present and again.models_added == []
+
+
+def test_the_install_merges_includes_and_tag_declarations_in_one_call(project):
+    root, _notation = project
+    extra = root / "extras" / "extra.md"
+    extra.parent.mkdir()
+    extra.write_text("# Extra\n\n## Body\n\nHello.\n", encoding="utf-8")
+    declared = declaration(
+        includes=[{"model": "NoteDoc", "glob": "extras/*.md"}],
+        tag_namespaces=[{"name": "kind", "hierarchical": False}],
+        tag_models=["NoteDoc"],
+    )
+    report = api.install_package(root, declared)
+    store = root / ".sldb"
+    assert report.includes_added == ["NoteDoc:extras/*.md"]
+    assert report.tag_namespaces_added == ["kind"] and report.tag_models_added == ["NoteDoc"]
+    stored = load_declaration(store)
+    assert {"model": "NoteDoc", "glob": "extras/*.md"} in stored.include
+    assert [n.name for n in stored.tag_namespaces] == ["kind"] and stored.tag_models == ["NoteDoc"]
+    assert api.doc_exists(store, "extra")  # the build applied the include in the same call
+    again = api.install_package(root, declared)
+    assert again.changed is False
+    assert again.includes_present == ["NoteDoc:extras/*.md"]
+    assert again.tag_namespaces_present == ["kind"] and again.tag_models_present == ["NoteDoc"]
+
+
+def test_a_tag_namespace_redeclared_differently_refuses_and_writes_nothing(project):
+    root, _notation = project
+    declared = declaration(tag_namespaces=[{"name": "kind", "hierarchical": False}])
+    api.install_package(root, declared)
+    before = (root / ".sldb" / "store.yaml").read_bytes()
+    clash = declaration(tag_namespaces=[{"name": "kind", "hierarchical": True}])
+    with pytest.raises(ValueError, match="tag namespace 'kind'.*already declared differently"):
+        api.install_package(root, clash)
+    assert (root / ".sldb" / "store.yaml").read_bytes() == before
