@@ -109,7 +109,7 @@ of an update, delete, move or untrack (a stale one is the same 409), and the act
 `sldb fields update`, `sldb docs update`, `POST /save`, `apply_batch` and `transaction` all
 render the payload under the model and read it back before writing, so a `model_validator`
 that rejects a value rejects it on every path, with the file, the entry and the indexes left
-as they were. `tests/api/test_write_paths_validate.py` proves it with one test per path. No
+as they were. `test/components/sldb/stores/documents/test_write_paths_validate.py` proves it with one test per path. No
 route had to be fixed: the rendering itself instantiates the model.
 
 ## `replace_text` (GD27)
@@ -164,7 +164,7 @@ scope: other repos or linked stores, reference-style link definitions, free text
 ## Measurement
 
 Wall time of one `POST /save` with 20 updates on a 20-document store, served with
-`build_handler` as `tests/test_serve.py` does (script outside the repo; "before" is the route
+`build_handler` as `test/bases/sldb/cli/test_serve.py` does (script outside the repo; "before" is the route
 of commit `baacd852`, "after" this node), 2026-11-06 on a machine shared with other workers:
 
 | | round 1 | round 2 | round 3 | pooled median (9 samples) |

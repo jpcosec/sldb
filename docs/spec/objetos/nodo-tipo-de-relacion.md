@@ -123,6 +123,6 @@ Es el tipo de una relación. En kimun las relaciones se tipan (herencia, transcl
 - `docs/architecture/one-address-grammar-two-spaces.md`, `docs/architecture/edges.md`
 - `src/sldb/models/{relation_type_doc,builtin_relation_types}.py`
 - `src/sldb/store/edge_index/{node_ids,doc_kinds,validation,anchor_targets}.py`
-- `src/sldb/api/edges/{init_relations,builtin_relation_writes}.py`, `src/sldb/api/documents/batch_simulation.py`
+- `src/sldb/api/edges/{init_relations,builtin_relation_writes}.py`, `components/sldb/stores/documents/batch_simulation.py`
 - `src/sldb/cli/commands/{edges,doc}.py`, `src/sldb/cli/parsers/{edges,docs1}.py`
-- `src/sldb/mcp/{mutability,read/models}.py`, `src/sldb/mcp/changes/`
+- `src/sldb/mcp/{mutability,read/models}.py`, `bases/sldb/mcp/changes/`

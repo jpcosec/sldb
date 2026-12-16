@@ -30,7 +30,7 @@ sldb:
   dueño). Un documento escrito a mano sin bloque se lee como generado por un agente en el
   instante cero: lo menos autoritativo posible, hasta que alguien lo firme.
 - El esquema es un modelo pydantic, `Provenance`, declarado junto al modelo base
-  `StructuredNLDoc` (`src/sldb/models/structured_doc.py`); cada documento leído expone
+  `StructuredNLDoc` (`components/sldb/models/structured_doc.py`); cada documento leído expone
   `.provenance`. El modelo lo **declara**; el store lo **lleva** (sección 4).
 
 ## 2. Niveles de autoridad
@@ -64,7 +64,7 @@ de cada versión dice quién la escribió. sldb pone las ruedas para buscar ahí
   que tocó el archivo: sha, fecha de git, los `by`, `at` y `authority` del bloque `sldb` de esa versión, su
   `source_hash` y `content_hash`, y qué campos cambiaron respecto de la anterior (los dos
   payloads extraídos y comparados por campo, como `field_hashes`). Se apoya en
-  `text_history.py` (`src/sldb/store/diagnostics_models/text_history.py`), que ya recorre
+  `text_history.py` (`components/sldb/store/diagnostics_models/text_history.py`), que ya recorre
   `git log --follow` y hashea cada versión.
 - Lo que dice la identidad de git no se usa para `by`: en este repo los commits locales salen
   como `github-actions[bot]`. El autor está en el documento, no en el commit.
@@ -79,7 +79,7 @@ Medido con un sondeo (2026-10-20) sobre el renderizador y el extractor actuales:
 
 - Un bloque `sldb` en un documento cuyo template no lo declara **se extrae ignorándolo** y
   **el ruido estructural no lo ve**, pero `refuse_undeclared_frontmatter`
-  (`src/sldb/api/documents/frontmatter_keys.py`) lo rechaza al trackear y el re-render lo
+  (`components/sldb/stores/documents/frontmatter_keys.py`) lo rechaza al trackear y el re-render lo
   pierde.
 - Un template con `sldb: ⸢optrev,dict•sldb⸥` dentro de su frontmatter lo renderiza y lo
   extrae idéntico, y lo omite entero cuando el valor es `None`.
@@ -131,8 +131,8 @@ Respuestas: `ignore`, `allow`, `alert`, `error`, `reindex` y `hook: <comando>` (
 hallazgo en JSON por stdin; deskops puede mover una tarea o avisar por inbox). `stores check`
 solo lee: `reindex` y `hook` se reportan como alerta que nombra lo que correría, y
 **`sldb stores check --apply`** los ejecuta (un `stores update` del store, y cada hook una
-vez por hallazgo). La resolución está en `src/sldb/api/stores/policy.py` y la lectura de
-cada hallazgo en `src/sldb/api/stores/judge_findings.py`. Defaults de sldb, sin declaración
+vez por hallazgo). La resolución está en `components/sldb/stores/policy.py` y la lectura de
+cada hallazgo en `components/sldb/stores/judge_findings.py`. Defaults de sldb, sin declaración
 alguna:
 
 - **error** solo lo roto: archivo trackeado ausente, modelo que no importa, store declarado
@@ -152,28 +152,28 @@ solo de los errores. Lo que cambia es de dónde sale el nivel.
 
 ## 6. Etapas propuestas
 
-1. **Hecha.** `Provenance` (`src/sldb/models/provenance.py`) y el bloque
-   (`src/sldb/models/provenance_block.py`); `__authority__` en `StructuredNLDoc`; el sello en
-   cada escritura (`src/sldb/api/documents/provenance_stamp.py`, llamado desde save, create,
+1. **Hecha.** `Provenance` (`components/sldb/models/provenance.py`) y el bloque
+   (`components/sldb/models/provenance_block.py`); `__authority__` en `StructuredNLDoc`; el sello en
+   cada escritura (`components/sldb/stores/documents/provenance_stamp.py`, llamado desde save, create,
    update, backfill y los tipos de relación builtin); `docs show` y el export de documentos
    traen `provenance`; la clave `sldb` está exenta del rechazo de frontmatter; `--actor` global
-   y `SLDB_ACTOR` (`src/sldb/api/actor.py`). De paso: el índice de secciones parseaba sin el
+   y `SLDB_ACTOR` (`components/sldb/stores/documents/actor.py`). De paso: el índice de secciones parseaba sin el
    plugin de frontmatter y leía la última línea de un frontmatter como heading setext
-   (`src/sldb/store/section_rebuild.py`). Tests en `tests/api/test_provenance.py`.
+   (`components/sldb/store/section_rebuild.py`). Tests en `test/components/sldb/stores/documents/test_provenance.py`.
 2. **Hecha.** `DocumentEntry.provenance` guarda el bloque como se indexó (`None` sin bloque),
    escrito al trackear, guardar, reindexar y en `stores update`; `RuntimeDocument`, `find`
    (`--where 'sldb.authority = "source_raw"'`: el `--where` ahora acepta rutas con punto,
-   `src/sldb/store/query_engine/where_lookup.py`) y el export semántico lo exponen. Tests en
-   `tests/api/test_provenance_index.py`.
-3. **Hecha.** `docs history` (`src/sldb/api/documents/document_history.py`,
-   `src/sldb/cli/commands/docs_history.py`). Tests en `tests/api/test_document_history.py`.
+   `components/sldb/store/query_engine/where_lookup.py`) y el export semántico lo exponen. Tests en
+   `test/components/sldb/stores/documents/test_provenance_index.py`.
+3. **Hecha.** `docs history` (`components/sldb/stores/documents/document_history.py`,
+   `bases/sldb/cli/commands/docs_history.py`). Tests en `test/components/sldb/stores/documents/test_document_history.py`.
 4. **Hecha.** La política de la sección 5 y la salida de error/alerta: `Finding`
-   (`src/sldb/core/finding.py`), el emisor único (`src/sldb/cli/alert_sink.py`: texto,
+   (`components/sldb/core/finding.py`), el emisor único (`bases/sldb/cli/alert_sink.py`: texto,
    `errors`/`alerts` en el JSON de `stores check`, `warnings` del envelope, `::warning` en
    GitHub Actions), `lint` con la alerta `lost`, `selfdoc check`, `edges check` y
    `stores build --check` con el exit atado solo a los errores, `/health` y `/lint` con el
    mismo criterio, y `stores check` que falla sobre un store declarado sin construir. Tests
-   en `tests/api/test_policy.py` y `tests/store/test_alerts_never_silent.py`.
+   en `test/components/sldb/api/test_policy.py` y `test/components/sldb/store/test_alerts_never_silent.py`.
 5. El anclaje a código ([code-anchoring.md](code-anchoring.md)) encima: un ancla es un
    documento `theorem` con `from:` y sus fingerprints.
 

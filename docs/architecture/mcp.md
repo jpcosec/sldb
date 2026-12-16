@@ -6,7 +6,7 @@ serves one store over stdio as a Model Context Protocol server. It is the server
 reads and writes a store only through `sldb.api`. A consumer mounts its own domain tools on top
 (see *Extension point*) instead of copying it.
 
-Code: `src/sldb/mcp/`. Layer: transport (`contracts/layers.toml`), beside `cli`. Optional extra
+Code: `bases/sldb/mcp/`. Layer: transport (`contracts/layers.toml`), beside `cli`. Optional extra
 `mcp` (`pip install 'structuredLanguageDB[mcp]'`, `mcp>=2.2`); only `sldb.mcp.server`'s own
 modules import the library, so sldb without the extra works and `sldb mcp` says how to install it.
 
@@ -143,4 +143,4 @@ envelope of `primitive-catalog.md` §1 over `sldb.api`. Code mode is on by defau
 (`--no-code-mode` lists the 24 tools directly): the client then sees FastMCP's discovery tools
 and `execute`, and recipes are code written against the primitives, never tools. The level is
 the operator's, as here: reads at 0, document and fact writes at 1, declaring or removing
-models at 2. Code: `src/sldb/mcp/primitives/`. Tests: `tests/mcp/test_primitives_server.py`.
+models at 2. Code: `bases/sldb/mcp/primitives/`. Tests: `test/bases/sldb/mcp/test_primitives_server.py`.

@@ -50,17 +50,17 @@ Un worktree nuevo desde `main`, rama `refactor/modulos-1`. Un commit por paso. S
 
 **Paso 0. Línea base.** `bash tools/check.sh --fast` y la suite entera con `--basetemp` en un
 directorio de `mktemp -d` que se borra al final. Anotar los fallos previos (se conocen dos: un
-test de símbolos de TypeScript, y tres de `tests/test_document_segments.py` que dependen del
+test de símbolos de TypeScript, y tres de `test/project/test_document_segments.py` que dependen del
 orden de import del deskops vecino).
 
 **Paso 1. Cerrar el hoyo de la puerta.**
 - En `tools/check_axes.py`, puerta por defecto: error si un archivo calza en las rutas de dos
   ejes. Mensaje en el estilo de los existentes.
-- Test nuevo en `tests/test_check_axes_anillos.py`, con árbol falso, igual que los que hay.
+- Test nuevo en `test/project/test_check_axes_anillos.py`, con árbol falso, igual que los que hay.
 - Arreglar el caso real: `store/runtime_cache.py` queda en un solo eje (`cache`).
 
 **Paso 2. Puertos: la interfaz con git.**
-- Paquete nuevo `src/sldb/ports/`, con `git.py`: una función que corre git y las pocas
+- Paquete nuevo `components/sldb/ports/`, con `git.py`: una función que corre git y las pocas
   operaciones con nombre que hoy se usan (leer un archivo en un commit, listar archivos,
   historia de una ruta, rama actual, raíz del repo, leer y escribir configuración, mover,
   consultar si algo está ignorado).
@@ -76,8 +76,8 @@ orden de import del deskops vecino).
 - Puerta nueva en `tools/check_axes.py`: una llamada a `subprocess` cuyo comando empieza con
   `git`, fuera del eje `puertos`, es error. Con su lista de deuda si alguna no se alcanza a
   mover, con la misma regla de que solo se achica. Engancharla en `tools/check.sh`.
-- Tests de la puerta en `tests/test_check_axes_anillos.py`, y tests del puerto en
-  `tests/ports/` que usen un repo git temporal.
+- Tests de la puerta en `test/project/test_check_axes_anillos.py`, y tests del puerto en
+  `test/components/sldb/ports/` que usen un repo git temporal.
 - No son git y no se tocan: `api/stores/apply_findings.py` (corre un comando del usuario) y los
   procesos de `cli/bench`.
 
@@ -194,10 +194,10 @@ más grande. Se planea cuando las etapas 1 y 2 muestren cuánto queda.
 
 - `contracts/layers.toml`, `contracts/anillos_deuda.toml`, `contracts/identity.toml`
 - `tools/check_axes.py`, `tools/check.sh`
-- `tests/test_check_axes_anillos.py`, `tests/test_store_seams.py`
-- `src/sldb/ports/git.py` (nuevo)
-- `src/sldb/api/stores/open_store.py`, `store_location.py`, `store_discovery.py`
-- `src/sldb/runtime/validation.py`
+- `test/project/test_check_axes_anillos.py`, `test/project/test_store_seams.py`
+- `components/sldb/ports/git.py` (nuevo)
+- `components/sldb/stores/open_store.py`, `store_location.py`, `store_discovery.py`
+- `components/sldb/runtime/validation.py`
 
 ## Verificación
 

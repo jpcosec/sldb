@@ -127,10 +127,10 @@ Es una relación tipada entre nodos. Puede salir o llegar a algo metido dentro d
 
 ## Fuentes
 
-`src/sldb/models/relation_doc.py`, `relation_type_doc.py`, `transition_attributes.py`,
-`builtin_relation_types.py`; `src/sldb/api/edges/` (`edges_holding.py`, `apply_effects.py`,
-`edge_effects.py`, `init_relations.py`, `rewrite_values.py`); `src/sldb/mcp/changes/`,
-`src/sldb/mcp/write/propose.py`, `src/sldb/mcp/read/graph.py`;
-`src/sldb/store/edge_index/` (`doc_kinds.py`, `resolve.py`, `validation.py`, `node_ids.py`);
-`src/sldb/cli/commands/edges.py`, `edges_rewrite.py`; ayuda `sldb edges --help`;
+`components/sldb/models/relation_doc.py`, `relation_type_doc.py`, `transition_attributes.py`,
+`builtin_relation_types.py`; `components/sldb/edges/` (`edges_holding.py`, `apply_effects.py`,
+`edge_effects.py`, `init_relations.py`, `rewrite_values.py`); `bases/sldb/mcp/changes/`,
+`bases/sldb/mcp/write/propose.py`, `bases/sldb/mcp/read/graph.py`;
+`components/sldb/store/edge_index/` (`doc_kinds.py`, `resolve.py`, `validation.py`, `node_ids.py`);
+`bases/sldb/cli/commands/edges.py`, `edges_rewrite.py`; ayuda `sldb edges --help`;
 `docs/architecture/one-address-grammar-two-spaces.md`.

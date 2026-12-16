@@ -24,16 +24,16 @@ Lo que queda «Pendiente de JP» está marcado en §5.
 
 ## Hechos verificados hoy
 
-1. **Quién lee los enlaces.** Solo el paquete `src/sldb/links/`:
+1. **Quién lee los enlaces.** Solo el paquete `components/sldb/links/`:
    `parser.py:7-8` define las tres formas (`[[destino]]`, `[pred:: [[destino]]]`,
    `![[doc]]` vía el `!` capturado) y `parse_links` (`parser.py:18`) las
    devuelve como `ParsedLink{raw, target, kind, predicate, w5h1_type}`
    (`src/sldb/links/parsed_link.py:4-9`), fuera del código
    (`src/sldb/links/scan_text.py:64`, vía markdown-it). Lo consumen
    `docs recover/compose/batch`, el `/lint` de serve y `move`
-   (`src/sldb/cli/commands/links.py`, `links_all.py`, `docs_batch.py:10`,
+   (`bases/sldb/cli/commands/links.py`, `links_all.py`, `docs_batch.py:10`,
    `src/sldb/cli/serve/lint_routes.py:18-19`). Ningún módulo de
-   `src/sldb/store/edge_index/` ni de `src/sldb/api/edges/` importa
+   `components/sldb/store/edge_index/` ni de `components/sldb/edges/` importa
    `sldb.links` (verificado por grep; la única excepción ajena es
    `src/sldb/api/matching/explicit_atoms.py:16`, que busca `[[id]]` en átomos
    y tampoco produce aristas).
@@ -118,7 +118,7 @@ como las referencias declaradas, y se resuelve al componer el índice.
   `declared_resolution.py:87`. Sin destino → `missing_document`. Nunca a
   `problems` (eso es para aristas autoradas, `resolve.py:31-44`).
 - **Archivos concretos:**
-  - nuevo `src/sldb/store/edge_index/text_link_edges.py` (emite en el shard;
+  - nuevo `components/sldb/store/edge_index/text_link_edges.py` (emite en el shard;
     registra en el eje `grafo`, `contracts/layers.toml:283`, y se anota la
     dependencia `grafo → enlaces` en `libs` o como el grafo hace con otras
     librerías — `check_layers.py`/`check_axes.py` tienen que seguir en PASS);
@@ -162,7 +162,7 @@ como las referencias declaradas, y se resuelve al componer el índice.
 ### B. No son aristas: menciones que se resuelven al leer (statu quo, formalizado)
 
 Se escribe la decisión negativa: el enlace vive en el cuerpo del documento,
-lo resuelve `src/sldb/links/` al leer (`docs recover`, `docs compose`, `/lint`,
+lo resuelve `components/sldb/links/` al leer (`docs recover`, `docs compose`, `/lint`,
 `move`) y el grafo no lo ve por diseño. La tarea se cierra documentando dónde
 viven y quién los consume, sin tocar el índice.
 
@@ -245,13 +245,13 @@ prosa dispare transiciones.
 
 Con A aprobada y estos cinco puntos, el criterio de cierre de la tarea es el
 de su `Done When`: `edges-of` (o `edges_from`) devuelve un enlace escrito a
-mano en el texto, y `tests/store/test_edges_follow_the_contract.py` suma el
+mano en el texto, y `test/components/sldb/store/test_edges_follow_the_contract.py` suma el
 caso análogo al que ya prueba para referencias declaradas.
 
 ## Fuentes
 
-`src/sldb/links/` (`parser.py:7-25`, `resolver.py:21,50`, `scan_text.py`);
-`src/sldb/store/edge_index/` (`doc_contribution.py:19,49`, `resolve.py:31`,
+`components/sldb/links/` (`parser.py:7-25`, `resolver.py:21,50`, `scan_text.py`);
+`components/sldb/store/edge_index/` (`doc_contribution.py:19,49`, `resolve.py:31`,
 `declared_resolution.py:38`, `composition_targets.py:22`,
 `node_ids.py:14`, `validation.py:31`, `resolve_context.py`);
 `src/sldb/store/predicates.py:12`; `src/sldb/models/relation_type_doc.py:59`;
@@ -260,7 +260,7 @@ caso análogo al que ya prueba para referencias declaradas.
 `docs/spec/objetos/enlace-en-el-texto.md:87-99`;
 `docs/spec/decisiones/el-kernel-sigue-la-logica-de-kimun.md:21,71`;
 `docs/architecture/edges.md`;
-`tests/store/test_edges_follow_the_contract.py`;
+`test/components/sldb/store/test_edges_follow_the_contract.py`;
 consumidores en solo lectura: `deskops/deskops/lifecycle.py:319-328`,
 `deskops/deskops/cli/commands/view.py:296-303`,
 `specir/src/specir/impact.py`, `UIs/graph_ui/frontends/mindmap/workspace_routes.py:640-643`.
@@ -275,12 +275,12 @@ Delegada por JP. **Opción A**: cada enlace del texto es una arista derivada del
 4. Alcance del escaneo: el cuerpo de todo documento salvo los especiales que ya se saltan las referencias declaradas (`RelationDoc`, `RelationTypeDoc`, anclas; `doc_contribution.py`). Un destino en otro store (`alias:doc`) queda fuera de este corte: el parser no lo expresa y se reporta como no resuelto.
 5. Lo no resuelto va con motivo propio en `EdgeIndex.unresolved_references`, como las referencias declaradas.
 
-Cierre: el `Done When` de la tarea (`edges-of` devuelve un enlace escrito a mano y `tests/store/test_edges_follow_the_contract.py` suma el caso).
+Cierre: el `Done When` de la tarea (`edges-of` devuelve un enlace escrito a mano y `test/components/sldb/store/test_edges_follow_the_contract.py` suma el caso).
 
 ## Enlaces Markdown `[texto](ruta)` (2026-12-14)
 
-**Decisión: no son aristas de sldb.** Un enlace Markdown estándar (`[texto](../x.md)`) es navegación entre archivos propia de Markdown, no el signo de enlace de sldb: lo escriben también documentos no rastreados y puede apuntar a directorios, a archivos fuera del store, a URLs, a anclas o a imágenes. El parser de los enlaces del texto (`src/sldb/links/parser.py`) solo reconoce `[[destino]]`, `[predicado:: [[destino]]]` y `![[doc]]`, y solo esos entran al índice como aristas derivadas (`origin: "text"`, arriba); ni el índice ni `/edges/referrers` cuentan los enlaces Markdown.
+**Decisión: no son aristas de sldb.** Un enlace Markdown estándar (`[texto](../x.md)`) es navegación entre archivos propia de Markdown, no el signo de enlace de sldb: lo escriben también documentos no rastreados y puede apuntar a directorios, a archivos fuera del store, a URLs, a anclas o a imágenes. El parser de los enlaces del texto (`components/sldb/links/parser.py`) solo reconoce `[[destino]]`, `[predicado:: [[destino]]]` y `![[doc]]`, y solo esos entran al índice como aristas derivadas (`origin: "text"`, arriba); ni el índice ni `/edges/referrers` cuentan los enlaces Markdown.
 
-Su mantenimiento no necesita el índice: `move` ya reescribe los `[texto](ruta)` al mover el archivo al que apuntan (`src/sldb/api/documents/move_path_links.py`). Convertirlos en aristas obligaría a decidir en cada rebuild qué destinos Markdown nombran a un documento rastreado —filtrar los demás o reportarlos como no resueltos— y a subir la versión del índice para todos los stores, a cambio de duplicar una navegación que el sistema de archivos ya resuelve. Quien quiere una relación de sldb escribe `[[destino]]`.
+Su mantenimiento no necesita el índice: `move` ya reescribe los `[texto](ruta)` al mover el archivo al que apuntan (`components/sldb/stores/documents/move_path_links.py`). Convertirlos en aristas obligaría a decidir en cada rebuild qué destinos Markdown nombran a un documento rastreado —filtrar los demás o reportarlos como no resueltos— y a subir la versión del índice para todos los stores, a cambio de duplicar una navegación que el sistema de archivos ya resuelve. Quien quiere una relación de sldb escribe `[[destino]]`.
 
 Esto queda así registrado como decisión; si alguna vez se quiere lo contrario, hace falta una tarea propia que defina el filtro de destinos rastreados, el tipo de arista y el tratamiento en `referrers`/`rewrite`, no una ampliación del escaneo de `[[…]]`.

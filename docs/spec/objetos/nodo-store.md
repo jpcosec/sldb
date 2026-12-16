@@ -45,8 +45,8 @@ bajo el que viven los dos espacios. La gramática no define una dirección para 
 |---|---|---|---|
 | Crear | `stores init`; escribe un store vacío y lo registra en el catálogo global | `src/sldb/cli/commands/store_init.py:10-33`, `src/sldb/api/stores/init_store.py:15-27` | **Sin confirmar:** crear un store nuevo en un proyecto, con su `store.yaml` y sus índices vacíos. |
 | Leer | `stores list` (solo los enlaces); `stores declare` (imprime la declaración que implica el índice); `stores check` (salud, no contenido) | `src/sldb/cli/commands/stores.py:61-70`, `src/sldb/cli/commands/stores_build.py:26-33`, `src/sldb/api/stores/store_check.py:30` | **Sin confirmar:** devolver sus atributos (declaración, política, enlaces, hashes raíz), no solo la lista de enlaces. |
-| Cambiar | No existe un comando que cambie el store como nodo. Se edita `store.yaml` a mano y `stores build` rehace lo derivado; `stores declare --write` reescribe `store.yaml` desde el índice | `src/sldb/cli/parsers/stores.py:86-91`, `src/sldb/cli/commands/stores_build.py:29-31`. Buscado en `src/sldb/cli/parsers/stores.py` y `src/sldb/cli/commands/store.py:15-24` | **Sin confirmar:** cambiar la declaración (política, predicados, includes) por una operación, y que el resto se derive. |
-| Borrar | No existe un comando de borrado. El único camino que elimina un store es `stores init --force`, que hace `shutil.rmtree` y lo crea vacío otra vez | `src/sldb/api/stores/init_store.py:41-46` (buscado además en `src/sldb/api/stores/`: ningún `delete_store`) | **Sin confirmar:** adentro no se borra: borrar un store es declarar que se borró, y la red queda con ese hecho. Lo que sí se puede hacer es dejar de usar su carpeta o sacarlo del catálogo global, que es afuera (corregido 2026-11-27 con los fundamentos). |
+| Cambiar | No existe un comando que cambie el store como nodo. Se edita `store.yaml` a mano y `stores build` rehace lo derivado; `stores declare --write` reescribe `store.yaml` desde el índice | `src/sldb/cli/parsers/stores.py:86-91`, `src/sldb/cli/commands/stores_build.py:29-31`. Buscado en `bases/sldb/cli/parsers/stores.py` y `src/sldb/cli/commands/store.py:15-24` | **Sin confirmar:** cambiar la declaración (política, predicados, includes) por una operación, y que el resto se derive. |
+| Borrar | No existe un comando de borrado. El único camino que elimina un store es `stores init --force`, que hace `shutil.rmtree` y lo crea vacío otra vez | `src/sldb/api/stores/init_store.py:41-46` (buscado además en `components/sldb/stores/`: ningún `delete_store`) | **Sin confirmar:** adentro no se borra: borrar un store es declarar que se borró, y la red queda con ese hecho. Lo que sí se puede hacer es dejar de usar su carpeta o sacarlo del catálogo global, que es afuera (corregido 2026-11-27 con los fundamentos). |
 
 `stores add` y `stores remove` no crean ni borran un store: crean y borran el enlace a otro
 store (`src/sldb/cli/commands/store_add.py:12-21`). Ese enlace es una arista `links_to`.
@@ -116,6 +116,6 @@ El store no es una clase de grafos en abstracto: al final es todo Clojure (JP). 
 - `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`
 - `desk/drawer/plans/spec-de-producto-de-sldb/README.md`
 - `docs/architecture/one-address-grammar-two-spaces.md`, `docs/addressability_model.md`
-- `src/sldb/cli/parsers/stores.py`, `src/sldb/cli/commands/{stores,store,store_init,store_add,stores_build}.py`
+- `bases/sldb/cli/parsers/stores.py`, `src/sldb/cli/commands/{stores,store,store_init,store_add,stores_build}.py`
 - `src/sldb/api/stores/{init_store,store_skeleton,link_store,store_declaration,store_check,store_findings}.py`
 - `src/sldb/store/{layout,hashing}.py`, `src/sldb/store/edge_index/{node_ids,store_contribution,federation}.py`

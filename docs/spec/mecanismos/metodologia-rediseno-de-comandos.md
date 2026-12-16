@@ -28,7 +28,7 @@ Cuando se cumplan las cuatro:
   2026-11-30: va antes de los comandos y después del refactor). Los sustantivos del catálogo
   salen de sus clases;
 - el reparto de archivos por módulo está revisado (`contracts/modulos_por_revisar.toml` vacío);
-- existe el test de uso completo de la CLI (cumplido: `tests/cli/test_cli_full_use.py`, PR #12,
+- existe el test de uso completo de la CLI (cumplido: `test/bases/sldb/cli/test_cli_full_use.py`, PR #12,
   `3012b9591`). Nombra operaciones canónicas y un solo dict, `OPS`, sabe cómo las escribe la
   CLI de hoy: al cambiar de cara se cambia `OPS` y las propiedades quedan. Es la línea base;
 - kimun tiene publicado su catálogo de operaciones (`kimun.ops`).

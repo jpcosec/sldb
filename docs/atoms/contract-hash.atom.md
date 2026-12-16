@@ -9,7 +9,7 @@
 ## What It Is
 
 `contract_hash` (on `ModelsIndex`) answers: **did the model's contract change, even though
-no Markdown moved?** It is the SHA-256 (`hash_model_contract`, `src/sldb/store/hashing.py`)
+no Markdown moved?** It is the SHA-256 (`hash_model_contract`, `components/sldb/store/hashing.py`)
 of what the store derives extraction from: the field schema (name, annotation, description),
 `__template__`, family, semantics, base models, `__references__`, `__containment__` and
 `__compositions__` — plus `__reference_models__` only when the model declares it, so
@@ -32,6 +32,6 @@ text now extracts to something else; `stores check` reports it as its own catego
 
 ## Where It Lives
 
-`ModelsIndex.contract_hash` (`src/sldb/store/models/models_index.py`, stamped by
-`stamp_model_node`), computed by `hash_model_contract` (`src/sldb/store/hashing.py`),
+`ModelsIndex.contract_hash` (`components/sldb/store/models/models_index.py`, stamped by
+`stamp_model_node`), computed by `hash_model_contract` (`components/sldb/store/hashing.py`),
 persisted in the model's `models` record of `.sldb/core/index.sqlite`.

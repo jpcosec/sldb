@@ -12,8 +12,8 @@ The following batch-2 assignment is complete; do not repeat it. The next annotat
 
 | Source | Declarations / proposed stable IDs | Evidence to read |
 |---|---|---|
-| `src/sldb/selfdoc/planned_document.py` | `sldb.selfdoc.planned_document`; `sldb.selfdoc.planned_document.PlannedDocument` | `selfdoc/materialize.py`, `selfdoc/python_materialize.py`, `cli/selfdoc_write.py` |
-| `src/sldb/selfdoc/report.py` | `sldb.selfdoc.report`; `sldb.selfdoc.report.DocumentationReport` | `cli/selfdoc_inspect.py`, `cli/commands/selfdoc.py` |
+| `bases/sldb/selfdoc/planned_document.py` | `sldb.selfdoc.planned_document`; `sldb.selfdoc.planned_document.PlannedDocument` | `selfdoc/materialize.py`, `selfdoc/python_materialize.py`, `cli/selfdoc_write.py` |
+| `bases/sldb/selfdoc/report.py` | `sldb.selfdoc.report`; `sldb.selfdoc.report.DocumentationReport` | `cli/selfdoc_inspect.py`, `cli/commands/selfdoc.py` |
 
 Use module context tags `system:sldb`, `workspace:knowledge`, `topic:selfdoc`, and local class tag `type:code.symbol`, matching the pilots. Use `kind: core` only after confirming the data-contract responsibility from those consumers. Do not repeat inherited context on classes. Leave properties and methods for another batch; their source bodies still provide AST evidence without extra annotations.
 
@@ -127,8 +127,8 @@ Four more declarations, same rules and consumers-first reading:
 
 | Source | Declarations / proposed stable IDs | Evidence to read |
 |---|---|---|
-| `src/sldb/selfdoc/command.py` | `sldb.selfdoc.command`; `sldb.selfdoc.command.CommandRecord` | `selfdoc/materialize.py`, `selfdoc/projection.py`, `selfdoc/parser.py` |
-| `src/sldb/selfdoc/parser.py` | `sldb.selfdoc.parser`; `sldb.selfdoc.parser.ParserScanner` | `cli/commands/selfdoc.py`, `cli/selfdoc_context.py`, `tests/selfdoc/test_parser.py` |
+| `bases/sldb/selfdoc/command.py` | `sldb.selfdoc.command`; `sldb.selfdoc.command.CommandRecord` | `selfdoc/materialize.py`, `selfdoc/projection.py`, `selfdoc/parser.py` |
+| `bases/sldb/selfdoc/parser.py` | `sldb.selfdoc.parser`; `sldb.selfdoc.parser.ParserScanner` | `cli/commands/selfdoc.py`, `cli/selfdoc_context.py`, `test/bases/sldb/selfdoc/test_parser.py` |
 
 `ArgumentRecord` and `ExclusiveGroup` are imported from `argument.py` and `constraint.py`; they are not nested declarations. Leave their defining files and parser methods unchanged. Do not add import lists or edges to docstrings. Explain `CommandRecord` as a data contract and `ParserScanner` as an argparse-tree extractor, not as another record model. Keep `kind: core` only when the actual responsibility supports that classification; record ambiguity otherwise.
 

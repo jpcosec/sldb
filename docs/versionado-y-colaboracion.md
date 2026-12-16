@@ -15,7 +15,7 @@ evidencia del código actual; no implementa el protocolo.
 
 ## 1. Qué hay hoy (inventario con evidencia)
 
-### Hashes del store (`src/sldb/store/hashing.py`, `store/ops.py`, `store/documents_hash.py`)
+### Hashes del store (`components/sldb/store/hashing.py`, `store/ops.py`, `store/documents_hash.py`)
 
 | hash | firma | donde vive | cuando rota |
 |---|---|---|---|
@@ -114,10 +114,10 @@ actual `{doc, payload}` (sin `base_version`) debe seguir funcionando (compatibil
   - `POST /docs/create|track` (doc recién escrito) y `POST /docs/untrack`
     (versión capturada antes de borrar el shard; bug de orden detectado y corregido por test).
 - `GET /document` / `GET /document/ir` **no** incluyen `version`: su envelope lo serializa
-  `_flat()` en `src/sldb/cli/serve/document_routes.py`, archivo de otro agente en curso
+  `_flat()` en `bases/sldb/cli/serve/document_routes.py`, archivo de otro agente en curso
   (fuera de mi alcance). El cliente del protocolo la toma de `/graph` o de la respuesta de
   los writes; pendiente de coordinar con el dueño de esa ruta.
-- Tests: `tests/test_serve.py` +25 (lifecycle completo con versión, rotación de `version`
+- Tests: `test/bases/sldb/cli/test_serve.py` +25 (lifecycle completo con versión, rotación de `version`
   tras un `/save`, contratos de error 400/404/409/422).
 
 ## 4. Propuesta concreta de protocolo (vuelta siguiente)

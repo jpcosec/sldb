@@ -13,17 +13,17 @@ propuesta no duplica ninguna.
 Dos piezas cruzadas por la tarea ya avanzaron desde el inbox y acotan lo que falta:
 
 - **La brecha del journal (inbox 20261114-074447, brecha 9 de IR01) quedó cubierta en su
-  forma de consulta.** El registro de lotes de `apply_batch` (`src/sldb/store/write_journal.py`,
+  forma de consulta.** El registro de lotes de `apply_batch` (`components/sldb/store/write_journal.py`,
   un JSON por lote en `.sldb/core/write_journal/`) y `sldb.api.recent_writes`
-  (`src/sldb/api/stores/recent_writes.py`, que lo fusiona con el sello de procedencia de
+  (`components/sldb/stores/recent_writes.py`, que lo fusiona con el sello de procedencia de
   `create_document`/`save_document_payload`) responden «qué cambió últimamente, con fecha y
   actor» sin caminar git. Lo que no dan es un *aviso*: hay que ir a preguntar. La decisión de
   fondo sigue en [journal-authority.md](journal-authority.md): el journal de escrituras
   sueltas fue retirado el 2026-11-04 y el árbol (más git) es la autoridad; cualquier stream
   nuevo no debe resucitar un segundo registro de escrituras sin commit como fuente de verdad.
 - **El log de señales del MCP ya existe como fichero, no como stream.**
-  `src/sldb/mcp/signals/log.py` apila una línea JSON por señal en
-  `<project>/.sldb_cache/signals.jsonl` y `list_signals` (`src/sldb/mcp/signals/tools.py`) lo
+  `bases/sldb/mcp/signals/log.py` apila una línea JSON por señal en
+  `<project>/.sldb_cache/signals.jsonl` y `list_signals` (`bases/sldb/mcp/signals/tools.py`) lo
   lee paginado (ver [mcp.md](mcp.md) §Signals). Vive en la caché a propósito: registrar una
   señal a nivel 0 no escribe ningún documento trackeado.
 
@@ -36,14 +36,14 @@ journal, a las señales y a las notas entrantes.
 
 | Pieza | Qué ya resuelve | Límite para esta tarea |
 | --- | --- | --- |
-| `src/sldb/store/write_journal.py` + `recent_writes` | Evento por documento de cada lote de `apply_batch` (actor, hora, `batch_id`, `after_hash`, `reverted_at`) y de cada alta/guardado directo con sello de procedencia | Solo escrituras por la API de este store; nada de lo que llega por `git pull` ni de ediciones a mano sin sello |
-| `src/sldb/api/documents/transaction.py` / `apply_batch.py` | El punto único por el que pasa toda escritura (con rollback: lo revertido no debe emitir nada) | El emisor sería el proceso que escribe; un mensaje que llega por pull en otra máquina no pasa por ahí |
-| `src/sldb/api/documents/document_history.py`, `src/sldb/api/stores/store_changes.py` | El pasado commiteado por documento y el diff árbol↔índice (`data_mutation`, stale) sin abrir el store | Son consultas; no empujan ni recuerdan un cursor entre llamadas |
-| `src/sldb/mcp/signals/log.py` (`signals.jsonl`) | Registro append-only ya en producción, con cursor natural (nº de línea) | Es caché derivada del nivel 0 del MCP, no estado del store; no debe mezclarse con documentos trackeados |
-| `src/sldb/models/rule_doc.py` (`moment: on_write \| on_transition \| on_check \| on_delete`) | Vocabulario de «cuándo» sobre documentos, evaluado al escribir/comprobar ([rules.md](rules.md)) | Un momento nuevo aquí significa *validar* en ese momento; una suscripción no debe poder rechazar una escritura |
-| `src/sldb/models/notation/view_doc.py` | Selector portable (`nodes: {model, where}`, `where` de `sldb find`) que ya evalúa graph_ui vía `sldb.api.graph` | Una vista es una proyección de lectura (qué se dibuja), no un interés declarado ni lleva destinatario |
-| `src/sldb/cli/serve/routes.py` + `http_server.py` + `commands/serve.py` | Transporte HTTP (`ThreadingHTTPServer`), auth por token opcional, rutas `GET/POST` con envelope `{ok, error}`; cada request ya barre la firma del store | `dispatch()` devuelve un payload cerrado por request; un stream SSE necesita escribir por trozos en una conexión larga |
-| `src/sldb/api/kimun_bridge.py` (solo lectura) | Puente read-only al workspace kimun; sus fichas describen sensorización por Merkle que «detecta mutaciones de topología» | Es una dependencia de otro motor (Clojure, resident por socket); acoplar el núcleo de sldb a ese proceso para avisar de un alta es desproporcionado hoy |
+| `components/sldb/store/write_journal.py` + `recent_writes` | Evento por documento de cada lote de `apply_batch` (actor, hora, `batch_id`, `after_hash`, `reverted_at`) y de cada alta/guardado directo con sello de procedencia | Solo escrituras por la API de este store; nada de lo que llega por `git pull` ni de ediciones a mano sin sello |
+| `components/sldb/stores/documents/transaction.py` / `apply_batch.py` | El punto único por el que pasa toda escritura (con rollback: lo revertido no debe emitir nada) | El emisor sería el proceso que escribe; un mensaje que llega por pull en otra máquina no pasa por ahí |
+| `components/sldb/stores/documents/document_history.py`, `components/sldb/stores/store_changes.py` | El pasado commiteado por documento y el diff árbol↔índice (`data_mutation`, stale) sin abrir el store | Son consultas; no empujan ni recuerdan un cursor entre llamadas |
+| `bases/sldb/mcp/signals/log.py` (`signals.jsonl`) | Registro append-only ya en producción, con cursor natural (nº de línea) | Es caché derivada del nivel 0 del MCP, no estado del store; no debe mezclarse con documentos trackeados |
+| `components/sldb/models/rule_doc.py` (`moment: on_write \| on_transition \| on_check \| on_delete`) | Vocabulario de «cuándo» sobre documentos, evaluado al escribir/comprobar ([rules.md](rules.md)) | Un momento nuevo aquí significa *validar* en ese momento; una suscripción no debe poder rechazar una escritura |
+| `components/sldb/models/notation/view_doc.py` | Selector portable (`nodes: {model, where}`, `where` de `sldb find`) que ya evalúa graph_ui vía `sldb.api.graph` | Una vista es una proyección de lectura (qué se dibuja), no un interés declarado ni lleva destinatario |
+| `bases/sldb/cli/serve/routes.py` + `http_server.py` + `commands/serve.py` | Transporte HTTP (`ThreadingHTTPServer`), auth por token opcional, rutas `GET/POST` con envelope `{ok, error}`; cada request ya barre la firma del store | `dispatch()` devuelve un payload cerrado por request; un stream SSE necesita escribir por trozos en una conexión larga |
+| `components/sldb/api/kimun_bridge.py` (solo lectura) | Puente read-only al workspace kimun; sus fichas describen sensorización por Merkle que «detecta mutaciones de topología» | Es una dependencia de otro motor (Clojure, resident por socket); acoplar el núcleo de sldb a ese proceso para avisar de un alta es desproporcionado hoy |
 
 Estándares considerados, sin adoptar ninguno entero:
 
@@ -58,7 +58,7 @@ Estándares considerados, sin adoptar ninguno entero:
   servidor avisa», mal transporte (stdio, un editor, una sesión). Se toma la idea (la
   suscripción declara el selector), no el protocolo.
 - **W3C Web Annotation**: en sldb ya nombra anclas a selecciones
-  (`src/sldb/models/code_anchor_doc.py`), no eventos del store; aplicarla aquí sería un
+  (`components/sldb/models/code_anchor_doc.py`), no eventos del store; aplicarla aquí sería un
   segundo uso confuso del mismo nombre.
 - **SPARQL Update**: exigiría pensar el store como grafo RDF con protocolo de actualización;
   no es el modelo de documento de sldb ni compra nada para avisar de un alta.
@@ -77,11 +77,11 @@ de la suscripción, exposición, unificación de los tres cruces) de formas dist
 - **Suscripción:** un modelo propio (ver §3) evaluado en el momento de emitir.
 - **Exposición:** lista en memoria por proceso suscriptor + persistencia mínima para quien
   se conecta tarde; por `sldb serve`, un endpoint nuevo junto a `POST /save`.
-- **Files que cambiarían:** `src/sldb/api/documents/transaction.py` (emitir solo al cerrar
+- **Files que cambiarían:** `components/sldb/stores/documents/transaction.py` (emitir solo al cerrar
   el bloque exterior), `apply_batch.py`, `create_document`/`payload_save_steps`
-  (los puntos que hoy sellan procedencia), `src/sldb/store/write_journal.py` si la emisión
+  (los puntos que hoy sellan procedencia), `components/sldb/store/write_journal.py` si la emisión
   se apoya en su registro, un módulo nuevo de eventos registrado en su eje de
-  `contracts/layers.toml`, y `src/sldb/cli/serve/routes.py`/`http_server.py`.
+  `contracts/layers.toml`, y `bases/sldb/cli/serve/routes.py`/`http_server.py`.
 - **Qué se rompe:** en deskops, el camino feliz (una nota creada por la API en esta máquina)
   avisaría; pero el caso motivador del inbox —mensajes que llegan por `git pull` de otra
   máquina, p. ej. una `InboxNoteDoc` creada por otro desk— **no emitiría nada**, y el fallo
@@ -102,9 +102,9 @@ de la suscripción, exposición, unificación de los tres cruces) de formas dist
   (SSE) y la API pública sería en la práctica «pregúntale al observador», o quedaría fuera.
 - **Files que cambiarían:** un watcher nuevo (dependencia confinada en `contracts/layers.toml`
   si es inotify —p. ej. `watchdog`— o un bucle de polling propio sobre la firma que ya
-  existe), `src/sldb/cli/serve/routes.py` + `http_server.py` (conexión larga en un hilo del
+  existe), `bases/sldb/cli/serve/routes.py` + `http_server.py` (conexión larga en un hilo del
   `ThreadingHTTPServer`), y traducción de diffs con apoyo en
-  `src/sldb/store/write_journal.py`/`document_history.py` para nombrar actor y lote cuando
+  `components/sldb/store/write_journal.py`/`document_history.py` para nombrar actor y lote cuando
   el cambio viene commiteado.
 - **Qué se rompe:** deskops ganaría el aviso por pull (su caso principal), pero el actor de
   una edición sin commit es desconocido y el de un pull es el autor del commit, que no es
@@ -135,11 +135,11 @@ de la suscripción, exposición, unificación de los tres cruces) de formas dist
   `GET /events/stream` en SSE que por dentro sondea `events()` y empuja lo nuevo, con
   heartbeat y `id:`=cursor para reconexión. Ambos reutilizan la auth y el envelope actuales.
 - **Files que cambiarían:** un módulo nuevo de eventos en la capa API (p. ej. el fichero
-  nuevo propuesto `src/sldb/api/stores/events.py`, junto a `recent_writes.py`, reutilizando su fusión en vez
+  nuevo propuesto `components/sldb/stores/events.py`, junto a `recent_writes.py`, reutilizando su fusión en vez
   de duplicarla) registrado en su eje en `contracts/layers.toml`; el modelo
-  `SubscriptionDoc` en `src/sldb/models/` con su entrada en el eje de modelos;
-  `src/sldb/cli/serve/routes.py` (rutas nuevas) y `http_server.py`/`responses.py` (escritura
-  por trozos para SSE); reexports en `src/sldb/api/__init__.py`. Sin tocar `Transaction`,
+  `SubscriptionDoc` en `components/sldb/models/` con su entrada en el eje de modelos;
+  `bases/sldb/cli/serve/routes.py` (rutas nuevas) y `http_server.py`/`responses.py` (escritura
+  por trozos para SSE); reexports en `components/sldb/api/__init__.py`. Sin tocar `Transaction`,
   ni el write journal, ni las señales.
 - **Qué se rompe:** nada en deskops, specIR ni graph_ui mientras sea aditivo (módulo, modelo
   y rutas nuevos; ningún contrato actual cambia). El coste para ellos es adoptar el cursor:
@@ -157,12 +157,12 @@ de la suscripción, exposición, unificación de los tres cruces) de formas dist
 
 La tarea propone tres sitios. Dos se descartan por lo que ya significan en el código:
 
-- **`ViewDoc`** (`src/sldb/models/notation/view_doc.py`): su selector `{model, where}` es
+- **`ViewDoc`** (`components/sldb/models/notation/view_doc.py`): su selector `{model, where}` es
   reutilizable como gramática, pero un `ViewDoc` es una proyección portable para dibujar
   (graph_ui la evalúa sin saber de stores); añadirle «avísame cuando esto cambie» mezcla
   presentación con interés reactivo y no tiene dónde poner destinatario ni cursor.
 - **`RuleDoc` con un momento nuevo** (`on_event`, junto a `on_write`/`on_check` en
-  `src/sldb/models/rule_doc.py`): los momentos de una regla *juzgan* documentos —un error
+  `components/sldb/models/rule_doc.py`): los momentos de una regla *juzgan* documentos —un error
   `on_write` rechaza la escritura—; una suscripción no debe poder rechazar nada, y evaluar
   predicados de reglas en cada evento acopla el aviso a la gobernanza del store.
 - **Modelo propio `SubscriptionDoc`** (recomendado): nombre de suscripción, selector con la

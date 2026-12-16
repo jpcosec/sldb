@@ -12,7 +12,7 @@
 `roster_hash` (on `ModelsIndex`) answers: **did this model's list of documents change?** —
 a document added, removed, or rewritten. It is the SHA-256 of the sorted list of
 `{name, source_hash, content_hash}` over the model's documents
-(`hash_documents_index`/`hash_document_entries`, `src/sldb/store/hashing.py`), so it depends
+(`hash_documents_index`/`hash_document_entries`, `components/sldb/store/hashing.py`), so it depends
 only on content, never on the order documents were gathered in. It signs the list, not the
 model's contract: that is the other child of `model_hash`, and keeping the two apart is
 what lets a mismatch say whether documents moved or the contract did.
@@ -35,7 +35,7 @@ what lets a mismatch say whether documents moved or the contract did.
 
 ## Where It Lives
 
-`ModelsIndex.roster_hash` (`src/sldb/store/models/models_index.py`), computed by
-`hash_documents_index` (`src/sldb/store/hashing.py`; incremental form in
-`src/sldb/store/documents_hash.py`), persisted in the model's `models` record of
+`ModelsIndex.roster_hash` (`components/sldb/store/models/models_index.py`), computed by
+`hash_documents_index` (`components/sldb/store/hashing.py`; incremental form in
+`components/sldb/store/documents_hash.py`), persisted in the model's `models` record of
 `.sldb/core/index.sqlite`.

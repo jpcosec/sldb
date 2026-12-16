@@ -667,7 +667,7 @@ uno.
 
 ### HTTP (`sldb serve`)
 
-Todas las rutas que registra `src/sldb/cli/serve/`, una por fila. Las respuestas son
+Todas las rutas que registra `bases/sldb/cli/serve/`, una por fila. Las respuestas son
 JSON; un error es `{"ok": false, "error": ...}` con su status (400 parámetro faltante o
 inválido, 404 desconocido, 409 conflicto o ambiguo, 422 contenido que el modelo
 rechaza). `tests/test_serve.py::test_user_manual_lists_every_serve_route` compara esta

@@ -46,8 +46,8 @@ Inconsistencia: `semantic equivalent add` guarda una sola dirección
 |---|---|---|---|
 | Crear | `sldb semantic equivalent add <local> <global>`. No exige que los tags existan. `sldb stores semantic-map <a> <b>` hace lo mismo en dos direcciones y sin pasar por la API ni refrescar el índice de aristas | `src/sldb/api/semantic/dag_writes.py:41-54`, `src/sldb/cli/commands/semantic.py:30-33`, `src/sldb/cli/commands/store_semantic_map.py:7-13` | Crear declara la equivalencia y la guarda donde git la versiona. **Sin confirmar.** |
 | Leer | `sldb semantic show <tag>` (campo `equivalents`, solo las salientes del tag). `gse.<tag>` bajo `sldb legacy`. En reglas, `model_tag` la lee en las dos direcciones | `src/sldb/api/semantic/dag_reads.py:21`, `src/sldb/store/query_engine/global_semantic.py:25-50`, `src/sldb/store/graph/language/semantic_scope.py:4-6` | Una lectura simétrica: equivalente es lo mismo en cualquier sentido. **Sin confirmar.** |
-| Cambiar | no existe. Busqué en `src/sldb/cli/parsers/semantic.py`, `stores.py` y `src/sldb/api/semantic/` | `src/sldb/cli/parsers/semantic.py:31-36` | **Sin confirmar:** sin atributos, cambiar es mover un extremo. |
-| Borrar | no existe. Busqué `remove`/`delete` de equivalencias en `src/sldb/cli/`, `src/sldb/api/semantic/` y `src/sldb/store/semantic.py`: solo hay `add`. Hoy solo se borra editando el YAML de la caché | `src/sldb/cli/parsers/semantic.py:31-36`, `src/sldb/store/semantic.py:105-111` | Borrar declara que la equivalencia se retiró, en las dos direcciones; queda dicha, con quién. **Sin confirmar.** (corregido 2026-11-27 con los fundamentos) |
+| Cambiar | no existe. Busqué en `bases/sldb/cli/parsers/semantic.py`, `stores.py` y `components/sldb/stores/tags/semantic/` | `src/sldb/cli/parsers/semantic.py:31-36` | **Sin confirmar:** sin atributos, cambiar es mover un extremo. |
+| Borrar | no existe. Busqué `remove`/`delete` de equivalencias en `bases/sldb/cli/`, `components/sldb/stores/tags/semantic/` y `components/sldb/store/semantic.py`: solo hay `add`. Hoy solo se borra editando el YAML de la caché | `src/sldb/cli/parsers/semantic.py:31-36`, `src/sldb/store/semantic.py:105-111` | Borrar declara que la equivalencia se retiró, en las dos direcciones; queda dicha, con quién. **Sin confirmar.** (corregido 2026-11-27 con los fundamentos) |
 
 ## Aristas que le llegan y que salen
 
@@ -103,8 +103,8 @@ Es una relación tipada entre nodos de significado, declarada como curaduría.
 ## Fuentes
 
 `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`, `docs/addressability_model.md`,
-`docs/architecture/derived-store-boundary.md`, `src/sldb/api/semantic/`,
-`src/sldb/store/semantic.py`, `src/sldb/store/semantic_dag_sync.py`,
-`src/sldb/store/query_engine/global_semantic.py`, `src/sldb/store/edge_index/store_contribution.py`,
-`src/sldb/store/graph/language/semantic_scope.py`, `src/sldb/cli/commands/store_semantic_map.py`,
-`src/sldb/cli/parsers/semantic.py`, `src/sldb/cli/parsers/stores.py`.
+`docs/architecture/derived-store-boundary.md`, `components/sldb/stores/tags/semantic/`,
+`components/sldb/store/semantic.py`, `components/sldb/store/semantic_dag_sync.py`,
+`components/sldb/store/query_engine/global_semantic.py`, `components/sldb/store/edge_index/store_contribution.py`,
+`components/sldb/store/graph/language/semantic_scope.py`, `bases/sldb/cli/commands/store_semantic_map.py`,
+`bases/sldb/cli/parsers/semantic.py`, `bases/sldb/cli/parsers/stores.py`.

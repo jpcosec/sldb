@@ -109,21 +109,21 @@ sacarlos del kernel en el contrato solo escondería esa deuda.
 
 | Archivo destino | Eje | Anillo | Imports que le llegan desde más adentro |
 |---|---|---|---|
-| `src/sldb/store/model_contract.py` | `modelos` | lib | 9 |
-| `src/sldb/api/model_registry/model_reference.py` | `modelos` | lib | 2 |
-| `src/sldb/code/fingerprints.py` | `anclaje` | k3 | 2 |
-| `src/sldb/code/scan.py` | `codigo_a_documentos` | lib | 2 |
-| `src/sldb/core/contracts/__init__.py` | `modelos_base` | lib | 2 |
-| `src/sldb/models/structured_doc.py` | `modelos_base` | lib | 2 |
-| `src/sldb/store/edge_index/federation.py` | `varios_stores` | lib | 2 |
-| `src/sldb/store/edge_index/unresolved_reference.py` | `relaciones` | lib | 2 |
-| `src/sldb/store/graph/language/contract_hash.py` | `modelos` | lib | 2 |
-| `src/sldb/store/migration.py` | `varios_stores` | lib | 2 |
-| `src/sldb/store/model_origin.py` | `varios_stores` | lib | 2 |
-| `src/sldb/store/models/model_entry.py` | `modelos` | lib | 2 |
-| `src/sldb/store/query_engine/store_prefix.py` | `varios_stores` | lib | 2 |
-| `src/sldb/api/anchors/check_doc_anchors.py` | `admin_del_store` | lib | 1 |
-| `src/sldb/api/anchors/resolve_pointers.py` | `semantica` | lib | 1 |
+| `components/sldb/store/model_contract.py` | `modelos` | lib | 9 |
+| `components/sldb/stores/schema/model_registry/model_reference.py` | `modelos` | lib | 2 |
+| `components/sldb/code/fingerprints.py` | `anclaje` | k3 | 2 |
+| `components/sldb/code/scan.py` | `codigo_a_documentos` | lib | 2 |
+| `components/sldb/core/contracts/__init__.py` | `modelos_base` | lib | 2 |
+| `components/sldb/models/structured_doc.py` | `modelos_base` | lib | 2 |
+| `components/sldb/store/edge_index/federation.py` | `varios_stores` | lib | 2 |
+| `components/sldb/store/edge_index/unresolved_reference.py` | `relaciones` | lib | 2 |
+| `components/sldb/store/graph/language/contract_hash.py` | `modelos` | lib | 2 |
+| `components/sldb/store/migration.py` | `varios_stores` | lib | 2 |
+| `components/sldb/store/model_origin.py` | `varios_stores` | lib | 2 |
+| `components/sldb/store/models/model_entry.py` | `modelos` | lib | 2 |
+| `components/sldb/store/query_engine/store_prefix.py` | `varios_stores` | lib | 2 |
+| `components/sldb/stores/check_doc_anchors.py` | `admin_del_store` | lib | 1 |
+| `components/sldb/anchors/resolve_pointers.py` | `semantica` | lib | 1 |
 
 ## Imports entre librerías (puerta `--libs`)
 

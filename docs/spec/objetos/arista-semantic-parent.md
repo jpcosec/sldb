@@ -43,7 +43,7 @@ no se versiona y se pierde si se borra `.sldb_cache/` o se clona de nuevo. Razó
 (`src/sldb/store/io/semantic_dag.py:30-32`), y solo agrega los tags nuevos con sus prefijos
 (`semantic_dag_sync.py:12-19`). Ninguna otra fuente guarda los padres: `.sldb/store.yaml`,
 `.sldb/core/` y los shards de documentos no los tienen (busqué `semantic_parent` y
-`semantic_dag` en `src/sldb/store/` y en `.sldb/store.yaml`). Además, el nodo se rechaza si
+`semantic_dag` en `components/sldb/store/` y en `.sldb/store.yaml`). Además, el nodo se rechaza si
 ningún documento o modelo lleva el padre (`semantic_parents.py:23,52-54`). Lo mismo anotó
 deskops en `desk/inbox/20261124-023754-suggestion-semantica-del-store-padres-declarados-solo-en-el-cache-namespace-sin-padre-y-migracion-de-tags-en-bloque.md`.
 `docs/architecture/derived-store-boundary.md:27` lista el archivo como caché regenerable, lo que
@@ -55,7 +55,7 @@ hoy es falso para los padres declarados.
 |---|---|---|---|
 | Crear | `sldb semantic parent add <tag> <parent>`. Rechaza tag o padre desconocido, auto-padre y ciclo; devuelve "Nothing to change." si ya estaba | `src/sldb/cli/commands/semantic.py:23-28`, `src/sldb/api/semantic/dag_writes.py:19-27`, `src/sldb/store/semantic_parents.py:19-29,52-61` | Crear declara la arista y la guarda donde git la versiona. **Sin confirmar.** |
 | Leer | `sldb semantic show <tag>`: padres, hijos, ancestros, descendientes. Lee el DAG de la caché. También `sldb graph cycles --relation semantic_parent` | `src/sldb/api/semantic/dag_reads.py:13-30`, `src/sldb/cli/commands/help_texts_graph.py:27` | Leer sigue igual, desde la fuente versionada. **Sin confirmar.** |
-| Cambiar | no existe. Busqué en `src/sldb/cli/commands/semantic.py` y `src/sldb/api/semantic/`. Cambiar el padre es `remove` más `add` | `src/sldb/cli/parsers/semantic.py:23-28` | **Sin confirmar:** la arista no tiene atributos; cambiar es mover el extremo padre. |
+| Cambiar | no existe. Busqué en `bases/sldb/cli/commands/semantic.py` y `components/sldb/stores/tags/semantic/`. Cambiar el padre es `remove` más `add` | `src/sldb/cli/parsers/semantic.py:23-28` | **Sin confirmar:** la arista no tiene atributos; cambiar es mover el extremo padre. |
 | Borrar | `sldb semantic parent remove <tag> <parent>`. Rechaza quitar el padre que da el nombre; "Nothing to change." si no estaba declarado | `src/sldb/cli/commands/semantic.py:23-28`, `src/sldb/store/semantic_parents.py:32-42,64-65` | Borrar declara que la relación declarada se retiró; queda dicha, con quién. La implícita no se borra: se deja de sugerir (corregido 2026-11-27 con los fundamentos). **Sin confirmar.** |
 
 ## Aristas que le llegan y que salen
@@ -113,7 +113,7 @@ Es una relación tipada (herencia) entre nodos de significado.
 ## Fuentes
 
 `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`, `docs/architecture/tags.md`,
-`docs/architecture/derived-store-boundary.md`, `src/sldb/store/semantic_parents.py`,
-`src/sldb/store/semantic_dag_sync.py`, `src/sldb/store/io/semantic_dag.py`,
-`src/sldb/store/layout.py`, `src/sldb/api/semantic/`, `src/sldb/cli/commands/semantic.py`,
-`src/sldb/cli/parsers/semantic.py`, `src/sldb/store/edge_index/`, `.gitignore`.
+`docs/architecture/derived-store-boundary.md`, `components/sldb/store/semantic_parents.py`,
+`components/sldb/store/semantic_dag_sync.py`, `components/sldb/store/io/semantic_dag.py`,
+`components/sldb/store/layout.py`, `components/sldb/stores/tags/semantic/`, `bases/sldb/cli/commands/semantic.py`,
+`bases/sldb/cli/parsers/semantic.py`, `components/sldb/store/edge_index/`, `.gitignore`.

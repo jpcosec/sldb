@@ -10,7 +10,7 @@
 
 `content_hash` (on `DocumentEntry`) answers: **did the extracted field values of this
 document change?** It is the SHA-256 of the extracted payload serialized with sorted keys
-(`hash_payload` over `codec.extract(model, text)`, `src/sldb/store/hashing.py`), so dict key
+(`hash_payload` over `codec.extract(model, text)`, `components/sldb/store/hashing.py`), so dict key
 order never moves it and a changed field always does. Text that moves while `content_hash`
 holds still is a benign mutation (reformat, trailing newline); `content_hash` moving is a
 real change to the data. Readers still accept the older single-letter alias; writers only
@@ -31,6 +31,6 @@ write `content_hash`.
 
 ## Where It Lives
 
-`DocumentEntry.content_hash` (`src/sldb/store/models/document_entry.py`), computed by
-`hash_payload`/`hash_fields` (`src/sldb/store/hashing.py`), persisted as the `content_hash`
+`DocumentEntry.content_hash` (`components/sldb/store/models/document_entry.py`), computed by
+`hash_payload`/`hash_fields` (`components/sldb/store/hashing.py`), persisted as the `content_hash`
 column of the `documents` row in `.sldb/core/index.sqlite`.

@@ -5,7 +5,7 @@ Estado (2026-11-07): contrato de semántica del nodo GO02 del plan
 la semántica bivaluada (el tercer valor `incomplete` se retiró; ver la nota de retiro en la
 sección 3), el formato de explicación, el hash de contrato y la firma de
 evaluación del lenguaje único de predicados de sldb. Los ejemplos de este documento son los
-tests de especificación de `tests/test_rules_language_spec.py` (verdes desde GO05); la
+tests de especificación de `test/project/test_rules_language_spec.py` (verdes desde GO05); la
 implementación, la API y la CLI se describen en la sección 9.
 
 Este documento no describe la API de Python ni la CLI de las reglas (`RuleDoc`,
@@ -395,7 +395,7 @@ puede ajustarlo sin cambiar la semántica de las secciones anteriores.
 
 ## 9. Implementación (GO05)
 
-- **Lenguaje:** `src/sldb/store/graph/language/`: tokens, parser (`parse_predicate(texto) ->
+- **Lenguaje:** `components/sldb/store/graph/language/`: tokens, parser (`parse_predicate(texto) ->
   Predicate`, el tipo público parseado: `text` y `root`), átomos y términos, caminos
   (`predicate_paths`, `predicate_reach`), evaluador booleano (`predicate_eval`,
   `predicate_explain`) y la vista mínima de grafo (`predicate_view`: por nodo `model`,
@@ -419,8 +419,8 @@ puede ajustarlo sin cambiar la semántica de las secciones anteriores.
   la API única es `where_matches` (y las demás de arriba) con la gramática de este documento.
   `WherePredicateError` vive en `sldb.core.exceptions` y se importa como
   `from sldb.api import WherePredicateError`.
-- **Equivalencia:** `tests/fixtures/where_goldens/` guarda el resultado de cada fila de la
+- **Equivalencia:** `test/project/fixtures/where_goldens/` guarda el resultado de cada fila de la
   sección 7 con el código anterior a GO05; la expresión vieja queda como dato y
-  `tests/store/test_predicate_language.py` evalúa la construcción nueva y compara.
+  `test/components/sldb/store/test_predicate_language.py` evalúa la construcción nueva y compara.
   Diferencias declaradas: fila 7 con número sobre campo ausente (H14), fila 16 (`in` también
   es subcadena), filas 18 y 19 (`has` rechaza `""`).

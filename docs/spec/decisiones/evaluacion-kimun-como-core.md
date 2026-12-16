@@ -2,7 +2,7 @@
 
 Clase de página: decisión (evidencia de `desk/tasks/task-evaluar-llevar-kimun-como-core-de-sldb.md`). Fecha: 2026-11-30.
 
-> **Nota de alcance (JP, 2026-11-30):** Por decisión del dueño, la evaluación medida no usa el store vivo de `deskops` como oráculo único; usa un **corpus sintético reproducible** (`tests/fixtures/kernel_eval/`) y la suite ejecutable `tests/eval/test_kimun_core_eval.py` bajo `docs/spec/mecanismos/disciplina-de-tests.md`. No implementa ni migra consumidores todavía.
+> **Nota de alcance (JP, 2026-11-30):** Por decisión del dueño, la evaluación medida no usa el store vivo de `deskops` como oráculo único; usa un **corpus sintético reproducible** (`test/project/fixtures/kernel_eval/`) y la suite ejecutable `test/project/eval/test_kimun_core_eval.py` bajo `docs/spec/mecanismos/disciplina-de-tests.md`. No implementa ni migra consumidores todavía.
 
 ---
 
@@ -30,7 +30,7 @@ Las rutas de `kimun` parten de `/home/jp/proyectos/kimun/`; las de `sldb` de `/h
 | **Proyección** (`docs/spec/modulos/proyeccion.md:6-59`) | Escritura atómica con `:expected-hash` y merge de 3 vías (`src/kimun/kernel/projection/write.cljc:1-35`, `merge.cljc:1-90`), `write-file!` en `ops/sdk.cljc:147-165`, más compilador determinista Clojure → Turtle/TriG (`lib/rdf/turtle.cljc:1-90`). | Resuelve escribir fuentes y el conflicto 3-way, pero **todavía falta** la proyección declarativa clase + forma SHACL → plantilla Markdown bidireccional (tarea en `draft` en `kimun`). | Plantillas `⸢rev•…⸥` con marcadores `⸢py•…⸥`, validadores Pydantic de cada consumidor y notaciones (`IR`). |
 | **Sostén** (`docs/spec/modulos/sosten.md:6-60`) | `src/kimun/kernel/support/support.cljc:1-90` (`anchor-status`, `compared-rows`, `standing`, `supports`, certeza `:firm`/`:moved`/`:loose` y propagación BFS). | Equivalente en lógica al spec; nombres de estado en inglés (`:firm`, `:moved`, `:loose`) frente al español del spec (`firme`, `movido`, `suelto`) y aún falta cerrar equivalencia ante limpieza de caché (`etapa-3-codex.md:17`). | Ninguna parte crítica queda en Python salvo la exposición en la fachada API. |
 | **Acción** (`docs/spec/modulos/accion.md:10-44`) | `src/kimun/kernel/action/hooks.cljc:1-90` (`def-hook`, 4 compuertas, `:manual`, `:before-write`, `:anchor-changed`, `:calculate`, `:reject`, `:observe`, `:propose`) y `contributions.cljc` (log persistente). | `kimun` ya supera al spec mínimo de `accion.md` (que solo cubría `:propose` manual) al añadir `:before-write` `:reject`, `:anchor-changed` y política de aportes `:contribution`. | Reglas `RuleDoc` (`on_write`, `on_transition`, `on_check`) de `sldb` hasta que las declaraciones/SHACL las reemplacen. |
-| **Extremo a extremo** (`docs/spec/modulos/extremo-a-extremo.md:23-84`) | Verificado empíricamente sobre el corpus sintético (`tests/eval/test_kimun_core_eval.py`) para `E2E-1`, `E2E-2`, `E2E-4`, `E2E-5` y `E2E-6` sobre archivos Markdown reales. | Quedan abiertas `E2E-10` (documento con partes) y los 3 críticos formales de `etapa-3-codex.md:5-11` que deben verificarse también sobre `kimun`. | Orquestación de los flujos de alto nivel de `deskops` y `IR` vía cliente Python residente. |
+| **Extremo a extremo** (`docs/spec/modulos/extremo-a-extremo.md:23-84`) | Verificado empíricamente sobre el corpus sintético (`test/project/eval/test_kimun_core_eval.py`) para `E2E-1`, `E2E-2`, `E2E-4`, `E2E-5` y `E2E-6` sobre archivos Markdown reales. | Quedan abiertas `E2E-10` (documento con partes) y los 3 críticos formales de `etapa-3-codex.md:5-11` que deben verificarse también sobre `kimun`. | Orquestación de los flujos de alto nivel de `deskops` y `IR` vía cliente Python residente. |
 
 ---
 
@@ -43,7 +43,7 @@ Las rutas de `kimun` parten de `/home/jp/proyectos/kimun/`; las de `sldb` de `/h
 3. **«El motor es dueño de todo el grafo» vs. motor Datalog:**
    - **Resuelto en `kimun`.** `kimun` integra `huahaiy/datalevin` (`ports/datalevin.cljc:1-90`) con el esquema unificado de `query/datalog.cljc:12-58`, más exportación determinista a Turtle/TriG (`lib/rdf/turtle.cljc`) y adaptador Python de larga vida (`adapters/semantic/kimun_semantic/`).
 4. **Consumidores Python contra un proceso residente del motor:**
-   - **Brecha abierta (medida como `xfail`).** Hoy `kimun` tiene `mcp`, `serve` HTTP y `repl`, pero no existe todavía un cliente/SDK Python en `sldb` conectado a un proceso residente de `kimun`. En CLI fría (`tests/eval/test_kimun_core_eval.py`), `kimun declare read` tarda ~510–600 ms por proceso frente a ~670–910 ms de `sldb stores check`; esto confirma la necesidad del proceso residente (daemon/MCP) para evitar cientos de milisegundos por llamada cuando `deskops` o `IR` invocan el motor repetidamente.
+   - **Brecha abierta (medida como `xfail`).** Hoy `kimun` tiene `mcp`, `serve` HTTP y `repl`, pero no existe todavía un cliente/SDK Python en `sldb` conectado a un proceso residente de `kimun`. En CLI fría (`test/project/eval/test_kimun_core_eval.py`), `kimun declare read` tarda ~510–600 ms por proceso frente a ~670–910 ms de `sldb stores check`; esto confirma la necesidad del proceso residente (daemon/MCP) para evitar cientos de milisegundos por llamada cuando `deskops` o `IR` invocan el motor repetidamente.
 5. **Modelos: clase Python (`StructuredNLDoc`) vs. declaración Clojure + SHACL:**
    - **Brecha principal restante.** `StructuredNLDoc` (`src/sldb/models/structured_doc.py:9-90`) combina campos, plantilla `⸢rev•…⸥`, aristas y validadores Pydantic en Python. En `kimun`, la tarea `task-modelo-de-documento-como-proyeccion-de-clase-y-forma-shacl` está aún en `draft`. Además, en `sldb` los validadores `before` de Pydantic alteran el payload antes de calcular el hash de `__contract__` (probado en `WorkItemDoc._normalize_status` con `"  OPEN "` → `"open"`): cualquier migración debe decidir si esos validadores se ejecutan en la frontera Python o se expresan como normalizaciones explícitas.
 
@@ -75,10 +75,10 @@ Ejecución de `PYTHONPATH=src:. python3 -m pytest -v -s tests/eval/test_kimun_co
 
 **Recomendación:** **Sí adoptar `kimun` como próximo núcleo de `sldb`**, manteniendo congelado el trabajo estructural del kernel Python en `sldb` (no cortar los 70 imports restantes de `cierre-del-refactor.md`), **pero ejecutar la migración de consumidores en dos etapas**:
 
-1. **Ahora (decisión de dirección):** declarar `kimun` como núcleo objetivo y exigir bajo `disciplina-de-tests.md` que cada capacidad portada promueva su `xfail(strict=True)` en `tests/eval/test_kimun_core_eval.py`.
+1. **Ahora (decisión de dirección):** declarar `kimun` como núcleo objetivo y exigir bajo `disciplina-de-tests.md` que cada capacidad portada promueva su `xfail(strict=True)` en `test/project/eval/test_kimun_core_eval.py`.
 2. **Antes de mover `deskops`, `IR` y `graph_ui` (condición de corte):**
    - Cerrar en `kimun` el bloque de vocabularios + OWL RL/SHACL + **modelo de documento como proyección de clase y forma SHACL** (`Board.md`).
-   - Implementar el cliente Python residente sobre `sldb.api` (`tests/eval/test_kimun_core_eval.py` con **12/12 en verde**, 0 `xfail`).
+   - Implementar el cliente Python residente sobre `sldb.api` (`test/project/eval/test_kimun_core_eval.py` con **12/12 en verde**, 0 `xfail`).
    - Resolver los 3 hallazgos críticos de `docs/spec/lean/concilio/etapa-3-codex.md` sobre el contrato del kernel.
 
 ---

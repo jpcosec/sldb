@@ -9,7 +9,7 @@ completo en GO05.
 
 ## El protocolo
 
-`src/sldb/store/graph/backend/protocol.py` declara tres operaciones:
+`components/sldb/store/graph/backend/protocol.py` declara tres operaciones:
 
 ```python
 load(index, projection) -> None

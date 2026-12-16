@@ -49,7 +49,7 @@ This is a new code-adapter profile, not an assertion that every existing SLDB mo
 
 Only an opening line exactly `---` starts metadata; a later `---` in prose is ordinary content. Require a closing delimiter, safe YAML loading, a mapping, unique keys, correct types, and no unknown keys. Malformed metadata or duplicate IDs must produce source-located diagnostics before any writes; never silently discard invalid declarations. An empty body is a documentation gap, not permission to fabricate an explanation.
 
-The blank line before the closing delimiter in the pilots is valid YAML and a rendering precaution: the materializer embeds raw docstrings as Markdown, where `tags: ...` immediately followed by `---` becomes a setext heading. The adapter accepts both forms (`tests/selfdoc/test_docstring_metadata.py`); whitespace is not a semantic requirement. Literal source content needs a safe rendering boundary rather than relying on author formatting.
+The blank line before the closing delimiter in the pilots is valid YAML and a rendering precaution: the materializer embeds raw docstrings as Markdown, where `tags: ...` immediately followed by `---` becomes a setext heading. The adapter accepts both forms (`test/bases/sldb/selfdoc/test_docstring_metadata.py`); whitespace is not a semantic requirement. Literal source content needs a safe rendering boundary rather than relying on author formatting.
 
 Ordinary docstrings without frontmatter remain valid scan inputs. Keep their text and structural facts; report absent declared identity/classification separately. A qualified source reference may serve as a provisional identity, but must not be presented as stable across renames. Parse source statically: do not import or execute the target modules.
 
@@ -109,7 +109,7 @@ Extract reference sites separately from imports. A reference fact identifies its
 
 ### 4.2. Acceptance example: imported field types
 
-In `src/sldb/selfdoc/command.py`, `from .argument import ArgumentRecord` and `arguments: list[ArgumentRecord]` provide different evidence:
+In `bases/sldb/selfdoc/command.py`, `from .argument import ArgumentRecord` and `arguments: list[ArgumentRecord]` provide different evidence:
 
 | Fact | Expected owner / target |
 |---|---|
@@ -164,7 +164,7 @@ Generated references must round-trip through SLDB, keep generated source facts d
 
 Report missing declarations, missing explanation, unresolved mapping, and stale source separately. The current `semantic_gaps` counter only detects empty authored placeholders; it cannot establish that a source docstring lacks meaning or measure compliance with this contract.
 
-Those checks are in place under `tests/selfdoc/` (metadata, tag inheritance, import context, re-exports, purpose, sync) and in spec2viz for the projection. Still open:
+Those checks are in place under `test/bases/sldb/selfdoc/` (metadata, tag inheritance, import context, re-exports, purpose, sync) and in spec2viz for the projection. Still open:
 
 - The explicit mapping from a declared source ID to its generated Markdown document. Graph nodes use the declared ID; the Markdown records keep their qualified-name document IDs (`python-sldb-sldb-...`), which are not renamed silently (section 4).
 - Effective tags and the module record in the generated Markdown, beyond the source graph.

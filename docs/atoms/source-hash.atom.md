@@ -10,7 +10,7 @@
 
 `source_hash` (on `DocumentEntry`, in the index's `documents` row) answers: **did the raw
 Markdown text of this document change?** It is the SHA-256 of the file's exact text
-(`hash_text`, `src/sldb/store/hashing.py`). It moves on any rewrite — a trailing newline, a
+(`hash_text`, `components/sldb/store/hashing.py`). It moves on any rewrite — a trailing newline, a
 reformat — including one that changes nothing a model can read; that sensitivity is its job.
 The purpose of each hash is stated here once; other documents link here instead of restating it.
 A store written before the semantic names used a single-letter alias for this value; readers
@@ -30,6 +30,6 @@ still accept it, writers only write `source_hash`.
 
 ## Where It Lives
 
-`DocumentEntry.source_hash` (`src/sldb/store/models/document_entry.py`), computed by
-`hash_text` (`src/sldb/store/hashing.py`), persisted as the `source_hash` column of the
+`DocumentEntry.source_hash` (`components/sldb/store/models/document_entry.py`), computed by
+`hash_text` (`components/sldb/store/hashing.py`), persisted as the `source_hash` column of the
 `documents` row in `.sldb/core/index.sqlite`.

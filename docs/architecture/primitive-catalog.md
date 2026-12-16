@@ -22,19 +22,19 @@ La metodología exige cuatro condiciones antes de aplicar los pasos. Verificadas
 |---|---|
 | Diseño del modelo semántico hecho y comparado con kimun | **Cumplido**: aprobado por JP el 2026-12-14 (`semantic-model-design.md`, cabecera) |
 | `contracts/modulos_por_revisar.toml` vacío | **Cumplido**: sin entradas `[[...]]`; su cabecera registra la revisión del 2026-11-30 |
-| Test de uso completo de la CLI | **Cumplido**: `tests/cli/test_cli_full_use.py` existe |
+| Test de uso completo de la CLI | **Cumplido**: `test/bases/sldb/cli/test_cli_full_use.py` existe |
 | Catálogo de operaciones de kimun publicado (`kimun.ops`) | **Cumplido como código**: `kimun/src/kimun/ops/sdk.cljc` declara `sdk-catalog-entries` (67 entradas con `:name`, `:signature`, `:read-only`) y `kimun/src/kimun/ops/envelope.cljc` fija el sobre de salida. No es un documento aparte: el catálogo *es* ese código |
 
 Borrador previo: no existe un catálogo de primitivas anterior. Lo que hay es
 [`command-taxonomy.md`](command-taxonomy.md) (2026-11-27), que es el **inventario** de las
 cuatro caras con sus marcas —el insumo del paso 2, no el resultado—, comprobado por
-`tests/test_command_taxonomy.py`. Y el registro de ejes y anillos en
+`test/project/test_command_taxonomy.py`. Y el registro de ejes y anillos en
 `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`, que ya fijó: todo tipo de nodo y
 de arista admite crear, leer, cambiar y borrar; hay operaciones sobre el store entero; y la
 navegación es una sola. Este catálogo no reescribe ninguno de los dos: los consume.
 
-El número de partida (medido hoy con los ayudantes de `tests/test_command_taxonomy.py` y
-`sldb --help`): **238 nombres en `sldb.api.__all__`** (`src/sldb/api/__init__.py`), **140
+El número de partida (medido hoy con los ayudantes de `test/project/test_command_taxonomy.py` y
+`sldb --help`): **238 nombres en `sldb.api.__all__`** (`components/sldb/api/__init__.py`), **140
 comandos hoja de CLI**, **62 menciones de rutas en `serve`** (59 rutas distintas) y **16
 herramientas MCP**: 138 filas de operación en la taxonomía. El resultado: **24 primitivas**
 (§3). La CLI para personas no es el catálogo: es un cliente fino con pocos nombres (paso 9).
@@ -51,7 +51,7 @@ kimun (`kimun/src/kimun/ops/envelope.cljc`), que ya es el contrato de sus caras:
   0 ok, 1 ausente, 2 ambiguo, 3 rechazado, 4 conflicto, 5 store, 6 uso, 7 capacidad,
   70 inesperado. sldb ya tiene los tipos que caen ahí (`ConflictError` → 4,
   `AmbiguousSelectionError` → 2, `SLDBValidationError` → 3, `SLDBStoreError` → 5, en
-  `src/sldb/core/exceptions/`).
+  `components/sldb/core/exceptions/`).
 
 Entrada común: `{"store": "<ruta o nombre del store>", "actor": "<quién escribe>", ...}`.
 Quién dijo algo nunca lo inventa la operación: viene en la entrada o se resuelve como en
@@ -64,7 +64,7 @@ bool, "stale": [ids]}`. «No hay» (`complete: true`, cero resultados) se distin
 hecha fuera de la API, eso es una escritura que se declara en `warnings`, no un efecto oculto.
 
 **Permiso y escritura (nivel 2 del spec):** los niveles ya existen en sldb
-(`src/sldb/mcp/mutability.py`: `READ=0`, `CONTENT=1`, `RULES=2`, fijados por el operador, no
+(`bases/sldb/mcp/mutability.py`: `READ=0`, `CONTENT=1`, `RULES=2`, fijados por el operador, no
 por quien llama). Una primitiva que escribe declara su nivel; escribir un documento pasa por
 **proponer** (`changes_propose`), **comprobar** (`validate` sobre el plan, con guardas
 `expected_version`/`expected_hash`) y **aplicar** (`changes_apply`). Las primitivas de
@@ -235,7 +235,7 @@ Cada uso frecuente, escrito solo con primitivas (las recetas completas están en
 
 | Uso real (fuente) | Se escribe con |
 |---|---|
-| Flujo de escritura y 17 lecturas del test de uso completo (`tests/cli/test_cli_full_use.py`, su dict `OPS`) | `text_*`, `models_declare/read`, `documents_write/patch/read`, `navigate`, `changes_*`, `validate`. Todo lo que `OPS` nombra tiene fila; `stores_init/check/update` son setup/hook (§4), no primitivas |
+| Flujo de escritura y 17 lecturas del test de uso completo (`test/bases/sldb/cli/test_cli_full_use.py`, su dict `OPS`) | `text_*`, `models_declare/read`, `documents_write/patch/read`, `navigate`, `changes_*`, `validate`. Todo lo que `OPS` nombra tiene fila; `stores_init/check/update` son setup/hook (§4), no primitivas |
 | Registrar modelos y sellar relaciones al levantar un store (arranque de consumidores vía la API pública) | setup (`stores_init/build/install_package`) + `models_declare`, `facts_assert` |
 | Salud de un desk al leer (un consumidor llama hoy a `check_store`) | `validate` (`scope:"store"`) — y lo que absorbió al leer va en `warnings`/`scope.stale`, declarado |
 | Ciclo de vida de una tarea: transiciones con predicado y efectos (un consumidor lee hoy las que «sostienen» un estado y aplica la transición) | `navigate` + `transitions_apply` |
@@ -385,9 +385,9 @@ sldb (`origin/main@288413160`): `docs/architecture/command-taxonomy.md`,
 `docs/architecture/cli-extension.md`, `docs/spec/mecanismos/metodologia-rediseno-de-comandos.md`,
 `docs/spec/mecanismos/borrar-y-unificar.md`, `docs/spec/mecanismos/estado-y-git.md`,
 `docs/spec/abiertos/hooks.md`, `docs/spec/estructuras.md`,
-`docs/spec/principios/fundamentos.md`, `tests/test_command_taxonomy.py`,
-`tests/cli/test_cli_full_use.py`, `src/sldb/api/__init__.py`, `src/sldb/cli/`,
-`src/sldb/mcp/mutability.py`, `src/sldb/core/exceptions/`,
+`docs/spec/principios/fundamentos.md`, `test/project/test_command_taxonomy.py`,
+`test/bases/sldb/cli/test_cli_full_use.py`, `components/sldb/api/__init__.py`, `bases/sldb/cli/`,
+`bases/sldb/mcp/mutability.py`, `components/sldb/core/exceptions/`,
 `contracts/schemas/sldb_document_payload.schema.json`,
 `contracts/modulos_por_revisar.toml`, salida de `sldb --help`.
 

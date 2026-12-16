@@ -50,7 +50,7 @@ def register(verbs):
 ## Taxonomy
 
 Extension verbs are the consumer's operations, not sldb's: the command taxonomy
-([`command-taxonomy.md`](command-taxonomy.md), checked by `tests/test_command_taxonomy.py`)
+([`command-taxonomy.md`](command-taxonomy.md), checked by `test/project/test_command_taxonomy.py`)
 compares the document with the **built-in** parser, built without extensions, so a
 consumer's verbs never appear there and never break that check. sldb only guarantees
 the mechanism — registration, parsing, `--help` and dispatch — never a verb's meaning.

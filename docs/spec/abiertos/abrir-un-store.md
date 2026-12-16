@@ -5,7 +5,7 @@ De esto dependen 48 de las 125 entradas de deuda de anillos.
 
 ## Lo que pasa hoy
 
-Leído en el código (`src/sldb/api/stores/open_store.py`, `src/sldb/store/migration.py`).
+Leído en el código (`components/sldb/stores/open_store.py`, `components/sldb/store/migration.py`).
 
 - Toda operación de la API empieza abriendo el store con `open_store`.
 - Si el store existe, `open_store` llama siempre a `migrate_store_layout`.

@@ -142,17 +142,17 @@ with nothing written (q11).
 
 ## Where it lives
 
-- `src/sldb/api/edges/referrers.py`: `referrers`, the target resolution and the search;
+- `components/sldb/edges/referrers.py`: `referrers`, the target resolution and the search;
   `referrer.py` the `Referrer` model.
-- `src/sldb/api/edges/rewrite_values.py`: the field hits read from the index and the payload
+- `components/sldb/edges/rewrite_values.py`: the field hits read from the index and the payload
   rewritten in the value's form; `rewrite_mentions.py`: the mention hits read from the graph
   and the line rewritten as whole tokens; `rewrite_references.py`: the plan, the in-memory
   validation, the dry run and the transaction; `rewrite_report.py` the `RewriteReport`;
   `storeless_references.py`: the mentions-only rewrite of a project without a store (`referrers.py` has `graph_store`).
-- `src/sldb/cli/commands/edges_rewrite.py`, `src/sldb/cli/parsers/edges.py`,
-  `src/sldb/cli/serve/edges_rewrite_routes.py`.
-- Tests: `tests/api/test_referrers.py`, `tests/api/test_rewrite_references.py`,
-  `tests/test_serve.py` (the HTTP routes against the CLI).
+- `bases/sldb/cli/commands/edges_rewrite.py`, `bases/sldb/cli/parsers/edges.py`,
+  `bases/sldb/cli/serve/edges_rewrite_routes.py`.
+- Tests: `test/components/sldb/edges/test_referrers.py`, `test/components/sldb/edges/test_rewrite_references.py`,
+  `test/bases/sldb/cli/test_serve.py` (the HTTP routes against the CLI).
 
 What deskops keeps without reason once it reads this: `_find_inbound_atom_references` and
 `_rewrite_inbound_atom_references` (`services/atoms.py`, through `operations.py`), the regex

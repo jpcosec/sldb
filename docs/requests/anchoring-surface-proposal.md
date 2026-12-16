@@ -61,7 +61,7 @@ src/sldb/examples/pandoc_cv/, borrado el 2026-11-30.
 
 ### 2. Anclaje: el texto gana referentes sin ganar estructura
 
-`AnchorDoc` (`src/sldb/models/anchor_doc.py`) ya modela exactamente esto:
+`AnchorDoc` (`components/sldb/models/anchor_doc.py`) ya modela exactamente esto:
 
 | Campo | Contenido |
 |---|---|

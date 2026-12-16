@@ -47,7 +47,7 @@ What the edge does *not* give you is edit-through: the composed text is still a 
 
 Use `sldb render` or a document render/create/update workflow to produce the summaries. Render-only markers are not extracted back into the parent payload. There is no implemented edit-through operation from a summary to its child document.
 
-The executable examples are in `tests/test_composition.py`.
+The executable examples are in `test/project/test_composition.py`.
 
 ## Explicit Transclusions
 

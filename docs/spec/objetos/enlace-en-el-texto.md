@@ -50,10 +50,10 @@ Los predicados se alimentan por `predicates add/sync`, por `stores declare/build
 
 | Verbo | Hoy | Evidencia | Qué significa (propuesta) |
 |---|---|---|---|
-| Crear | Escribir el texto en el documento (`docs update`, `docs replace`, editor). No hay comando que cree un enlace | `src/sldb/cli/parsers/docs1.py:33`; buscado en `src/sldb/cli/parsers/` | **Sin confirmar:** escribir un enlace en el cuerpo, con destino y tipo opcional. |
-| Leer | `docs recover` (un documento o `--all`) resuelve y marca cada enlace; `docs compose` expande `![[…]]`; `docs compose --render-links` lo convierte en `[título](ruta)`; en `serve`, `/lint` lista los no resueltos | `src/sldb/cli/commands/links.py:18`, `:53`; `src/sldb/links/render.py`; `src/sldb/cli/serve/lint_routes.py:58` | **Sin confirmar:** listar los enlaces de un documento con su destino resuelto. |
+| Crear | Escribir el texto en el documento (`docs update`, `docs replace`, editor). No hay comando que cree un enlace | `src/sldb/cli/parsers/docs1.py:33`; buscado en `bases/sldb/cli/parsers/` | **Sin confirmar:** escribir un enlace en el cuerpo, con destino y tipo opcional. |
+| Leer | `docs recover` (un documento o `--all`) resuelve y marca cada enlace; `docs compose` expande `![[…]]`; `docs compose --render-links` lo convierte en `[título](ruta)`; en `serve`, `/lint` lista los no resueltos | `src/sldb/cli/commands/links.py:18`, `:53`; `components/sldb/links/render.py`; `src/sldb/cli/serve/lint_routes.py:58` | **Sin confirmar:** listar los enlaces de un documento con su destino resuelto. |
 | Cambiar | `move` reescribe solo enlaces `[texto](ruta)` de Markdown al mover un archivo. `edges rewrite` no toca `[[…]]`: reescribe campos y menciones del grafo de proyecto | `src/sldb/api/documents/move_path_links.py:16`; `src/sldb/api/edges/rewrite_values.py:30` | **Sin confirmar:** cambiar el destino o el tipo de un enlace; hoy es editar el texto. |
-| Borrar | Borrar el texto. Sin comando | buscado en `src/sldb/cli/parsers/` | **Sin confirmar:** quitar el enlace del texto sin tocar el resto del párrafo. Adentro no se borra: la relación queda declarada como que ya no está en la fuente. (corregido 2026-11-27 con los fundamentos) |
+| Borrar | Borrar el texto. Sin comando | buscado en `bases/sldb/cli/parsers/` | **Sin confirmar:** quitar el enlace del texto sin tocar el resto del párrafo. Adentro no se borra: la relación queda declarada como que ya no está en la fuente. (corregido 2026-11-27 con los fundamentos) |
 
 ## Aristas que le llegan y que salen
 
@@ -62,7 +62,7 @@ expresión regular (`MentionPattern`, `src/sldb/api/edges/project_graph/mention_
 configuradas en `store.yaml`, que no son `[[…]]`. `edges referrers` y `edges rewrite` juntan
 campos declarados y esas menciones (`src/sldb/api/edges/referrers.py:1`).
 
-Un segundo lector de `[[id]]` existe fuera de `src/sldb/links/`:
+Un segundo lector de `[[id]]` existe fuera de `components/sldb/links/`:
 `src/sldb/api/matching/explicit_atoms.py:16` busca `[[id]]` en el cuerpo de los átomos para
 enlazar átomos de un spec, un nivel. Tampoco produce aristas.
 
@@ -70,9 +70,9 @@ enlazar átomos de un spec, un nivel. Tampoco produce aristas.
 
 Evidencia de que no entran al índice:
 
-- Los módulos del índice (`src/sldb/store/edge_index/`), `edge_sync.py` y `src/sldb/api/edges/` no
+- Los módulos del índice (`components/sldb/store/edge_index/`), `edge_sync.py` y `components/sldb/edges/` no
   importan `sldb.links` ni `parse_links`: `grep` de `sldb.links|parse_links|LINK_PATTERN` en
-  `src/sldb/store`, `src/sldb/api`, `src/sldb/core` y `src/sldb/mcp` no da resultados de esa
+  `components/sldb/store`, `components/sldb/api`, `components/sldb/core` y `bases/sldb/mcp` no da resultados de esa
   clase (solo `explicit_atoms.py:16`).
 - Los únicos importadores de `sldb.links` son `cli/commands/{docs,docs_batch,legacy,links,links_all}.py`
   y `cli/serve/lint_routes.py`. `docs_batch.py:10` solo usa `tracked_documents`, no el parser.
@@ -130,10 +130,10 @@ Es una relación más (JP), que sale de un nodo del AST del texto.
 
 ## Fuentes
 
-`src/sldb/links/` (`parser.py`, `scan_text.py`, `resolver.py`, `recovery.py`, `audit.py`,
-`composer.py`, `render.py`, `sections.py`); `src/sldb/cli/commands/links.py`, `links_all.py`,
-`docs_batch.py`, `lint.py`; `src/sldb/cli/serve/lint_routes.py`;
-`src/sldb/cli/commands/predicates.py`; `src/sldb/store/predicates.py`;
-`src/sldb/api/documents/move_path_links.py`; `src/sldb/api/matching/explicit_atoms.py`;
-`src/sldb/store/edge_index/doc_contribution.py`; `docs/architecture/references.md`,
+`components/sldb/links/` (`parser.py`, `scan_text.py`, `resolver.py`, `recovery.py`, `audit.py`,
+`composer.py`, `render.py`, `sections.py`); `bases/sldb/cli/commands/links.py`, `links_all.py`,
+`docs_batch.py`, `lint.py`; `bases/sldb/cli/serve/lint_routes.py`;
+`components/sldb/store/predicates.py`; `components/sldb/store/predicates.py`;
+`components/sldb/stores/documents/move_path_links.py`; `components/sldb/stores/tags/matching/explicit_atoms.py`;
+`components/sldb/store/edge_index/doc_contribution.py`; `docs/architecture/references.md`,
 `segments-and-transclusion.md`; `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`.

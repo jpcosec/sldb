@@ -99,7 +99,7 @@ Needed before any release: reconcile registry artifacts and Git tags with their 
 
 | Surface | Evidence in code | Missing or fragmented guidance |
 |---|---|---|
-| HTTP store server | `cli/serve/routes.py`, `tests/test_serve.py` | Request/response/error examples for `/health`, `/schema`, `/graph`, `/semantic-export`, `/save`; current knowledge record lists flags but not route contracts |
+| HTTP store server | `cli/serve/routes.py`, `test/bases/sldb/cli/test_serve.py` | Request/response/error examples for `/health`, `/schema`, `/graph`, `/semantic-export`, `/save`; current knowledge record lists flags but not route contracts |
 | AST/IR | `cli/graph_ops/`, `core/ir/` | Shape stability, source-span semantics, parser attributes lost in projection, ownership failure modes |
 | Model drafts | `cli/commands/models_validate*.py`, existing local edits | Validate active versus draft contracts, promotion failure behavior, empty/invalid tracked-document cases |
 | Source ingestion | `core/ingest/` | Supported entry point and operational status; no `ingest` command in the public parser tree |
@@ -113,7 +113,7 @@ Needed before any release: reconcile registry artifacts and Git tags with their 
 - Installed the already-declared `linkify-it-py` dependency in the existing `.venv`; it was missing. Also installed the declared development dependency `pytest` to run checks. Dependency declarations were not changed.
 - `linkify-it-py` supports automatic URL/email recognition in the `MarkdownIt("gfm-like")` parser. Explicit `[[links]]` and transclusions use `links/parser.py` instead. Without linkify installed, the GFM parser fails even for Markdown without URLs.
 - Both reference and Pandoc example validations passed after restoring the dependency.
-- `tests/test_composition.py`, `tests/test_field_ownership.py`, `tests/test_cli_v2.py`, and `tests/test_links.py`: 55 passed. Pytest warns that `asyncio_default_fixture_loop_scope` is unknown in this environment.
+- `test/project/test_composition.py`, `test/project/test_field_ownership.py`, `test/bases/sldb/cli/test_cli_v2.py`, and `test/components/sldb/links/test_links.py`: 55 passed. Pytest warns that `asyncio_default_fixture_loop_scope` is unknown in this environment.
 - Created an isolated temporary store, registered `SLDBGuide`, created its document, and exercised field access, AST output, and section navigation. This exposed the ownership defect above despite the passing tests.
 - Reproduced FAQ cwd failure and checked the explicit-path workaround.
 - Executed all four documented AST/section JSON filters, checked the composition configuration snippet, and verified local file-link destinations in the 16 changed/new Markdown documents. Documentation diffs pass whitespace checks.

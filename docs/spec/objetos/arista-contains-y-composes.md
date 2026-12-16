@@ -127,9 +127,9 @@ Lectura del agente, sin confirmar, salvo lo marcado (JP). Ver
 
 ## Fuentes
 
-`src/sldb/store/edge_index/declared_references.py`, `composition_edges.py`,
+`components/sldb/store/edge_index/declared_references.py`, `composition_edges.py`,
 `declared_resolution.py`, `unresolved_reference.py`, `acyclic.py`, `validation.py`;
-`src/sldb/models/builtin_relation_types.py`, `structured_doc.py`;
-`src/sldb/api/edges/rewrite_values.py`; `src/sldb/links/composer.py`;
-`src/sldb/cli/commands/edges.py`, `edges_rewrite.py`, `src/sldb/cli/parsers/models2.py`,
+`components/sldb/models/builtin_relation_types.py`, `structured_doc.py`;
+`components/sldb/edges/rewrite_values.py`; `components/sldb/links/composer.py`;
+`bases/sldb/cli/commands/edges.py`, `edges_rewrite.py`, `bases/sldb/cli/parsers/models2.py`,
 `fields.py`; `docs/architecture/references.md`, `segments-and-transclusion.md`.

@@ -565,7 +565,7 @@ como muertos para el repo, no como borrables sin preguntar.
 
 Sin ningún usuario en `src/` ni en `tests/` (solo reexportados), 3 archivos:
 
-- `api/edges/edges_blocked.py`: solo `src/sldb/api/__init__.py` lo importa. Se nombra en docstrings.
+- `api/edges/edges_blocked.py`: solo `components/sldb/api/__init__.py` lo importa. Se nombra en docstrings.
 - `api/graph/traverse.py`: `targets`, `sources`, `roots`, `children`, `parent`, `descendants`,
   `neighbors_via`, `exists`. Solo lo importa `api/graph/__init__.py`. La lógica real vive en
   `store/graph/traversal.py`.
@@ -575,13 +575,13 @@ Sin ningún usuario en `src/` ni en `tests/` (solo reexportados), 3 archivos:
 Con usuarios solo en `tests/`, 8 archivos (vivos solo para su prueba):
 
 - `api/documents/payload_diff.py`: lo importa una prueba (`test_model_lifecycle`); `field_label` no lo usa nadie.
-- `api/edges/apply_effects.py`: `tests/api/test_edge_effects.py`.
-- `api/edges/take_transition.py`, `api/edges/transition_edges.py`, `api/edges/state_machine.py`, `api/edges/state_history_check.py`: `tests/api/test_take_transition.py`.
-- `api/model_registry/template_anchors.py`: `tests/test_literal_paragraph_anchor.py`.
+- `api/edges/apply_effects.py`: `test/components/sldb/edges/test_edge_effects.py`.
+- `api/edges/take_transition.py`, `api/edges/transition_edges.py`, `api/edges/state_machine.py`, `api/edges/state_history_check.py`: `test/components/sldb/edges/test_take_transition.py`.
+- `api/model_registry/template_anchors.py`: `test/project/test_literal_paragraph_anchor.py`.
 - `api/schema/describe_field.py`: `describe_model_fields` solo en una prueba; `schema_snapshot` no lo usa nadie.
-- `api/stores/read_store.py`: `tests/api/test_api_stores.py`.
-- `api/tags/tag_folder.py`: `tests/api/test_tags.py`.
-- `api/code/code_facts.py` y `api/code/requested_files.py`: `tests/selfdoc/test_treesitter_symbols.py`.
+- `api/stores/read_store.py`: `test/components/sldb/stores/test_api_stores.py`.
+- `api/tags/tag_folder.py`: `test/components/sldb/stores/tags/test_tags.py`.
+- `api/code/code_facts.py` y `api/code/requested_files.py`: `test/bases/sldb/selfdoc/test_treesitter_symbols.py`.
 
 No cuento como muertos: `api/journal.py` (retirado, pero `cli/commands/journal.py` lo importa),
 `api/documents/undo_batches.py`, `api/anchors/resolve_pointers.py` y `api/stores/store_fingerprint.py`

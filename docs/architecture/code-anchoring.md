@@ -124,12 +124,12 @@ alias resuelve, y lo que quiera verificar remite al modelo de anclaje de sldb.
 
 ## 8. Origen del código
 
-Hecho (2026-10-20): el adaptador vive en `src/sldb/code/` (solo Python,
+Hecho (2026-10-20): el adaptador vive en `components/sldb/code/` (solo Python,
 partido a las reglas de tamaño de sldb), con `fingerprints.py` para los nodos de la sección 3
 más `shape` (la firma sin el nombre, para reconectar un renombre); el extra es `[code]`
 (`tree-sitter>=0.25`, `tree-sitter-python`), y los tests y fixtures están en
-`tests/selfdoc/test_treesitter_symbols.py`, `tests/selfdoc/test_treesitter_agreement.py`
-(contra `PythonScanner`, el escáner `ast` de sldb) y `tests/fixtures/treesitter/`.
+`test/bases/sldb/selfdoc/test_treesitter_symbols.py`, `test/bases/sldb/selfdoc/test_treesitter_agreement.py`
+(contra `PythonScanner`, el escáner `ast` de sldb) y `test/project/fixtures/treesitter/`.
 
 El adaptador viene de `kimun/python/kimun/adapters/treesitter_symbols.py` (MIT, mismo autor),
 con sus tests `test_treesitter_symbols.py` y `test_treesitter_agreement.py` y las fixtures que
@@ -142,7 +142,7 @@ emite la firma y la docstring, pero no el texto del cuerpo.
 ### Argumentos de una llamada de Python
 
 Los hechos de código de Python traen cada llamada como `{func, args, kwargs}` (`call_parts`, en
-`src/sldb/code/py_calls.py`); la misma forma sirve a los decoradores (`{name, args, kwargs}`), a los
+`components/sldb/code/py_calls.py`); la misma forma sirve a los decoradores (`{name, args, kwargs}`), a los
 hechos `call` y `assignment` de módulo o clase, y a cada entrada de `attrs.calls` de una función
 (`{name, line, args, kwargs}`; la relación `calls` sigue siendo solo el destino). `args` es la lista de
 posicionales en orden y `kwargs` un dict nombre -> argumento. Cada argumento es:

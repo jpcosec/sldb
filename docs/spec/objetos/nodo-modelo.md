@@ -123,6 +123,6 @@ Un modelo es un AST tipado: se declara cuando una familia de documentos comparte
 - `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`, `desk/drawer/plans/spec-de-producto-de-sldb/README.md`
 - `docs/architecture/one-address-grammar-two-spaces.md`, `docs/architecture/model-federation-on-the-graph.md`, `docs/addressability_model.md`
 - `src/sldb/cli/parsers/{models1,models2}.py`, `src/sldb/cli/commands/{models,model,models_list,models_check,models_create}.py`
-- `src/sldb/api/model_registry/`, `src/sldb/api/model_create/`, `src/sldb/api/model_drafts/`
+- `components/sldb/stores/schema/model_registry/`, `components/sldb/stores/schema/model_create/`, `components/sldb/stores/schema/model_drafts/`
 - `src/sldb/store/{hashing,model_node}.py`, `src/sldb/store/edge_index/{node_ids,federation,model_contribution,doc_kinds}.py`
 - `src/sldb/mcp/{mutability,read/models}.py`

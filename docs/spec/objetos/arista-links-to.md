@@ -122,8 +122,8 @@ Es una relación tipada entre grafos.
 
 ## Fuentes
 
-`src/sldb/api/stores/link_store.py`, `unlink_store.py`, `store_links.py`, `apply_declaration.py`;
-`src/sldb/cli/commands/store_add.py`, `stores.py`, `stores_build.py`; `src/sldb/cli/parsers/stores.py`;
-`src/sldb/store/edge_index/store_contribution.py`, `federation.py`; `src/sldb/models/builtin_relation_types.py`;
+`components/sldb/stores/link_store.py`, `unlink_store.py`, `store_links.py`, `apply_declaration.py`;
+`bases/sldb/cli/commands/store_add.py`, `stores.py`, `stores_build.py`; `bases/sldb/cli/parsers/stores.py`;
+`components/sldb/store/edge_index/store_contribution.py`, `federation.py`; `components/sldb/models/builtin_relation_types.py`;
 `.sldb/store.yaml`, `.sldb/core/store_index.yaml`; `docs/architecture/model-federation-on-the-graph.md`;
 ayuda `sldb stores --help`.

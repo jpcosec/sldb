@@ -10,7 +10,7 @@
 
 `model_hash` (on `ModelsIndex`) answers: **did anything of this model change — its document
 roster or its contract?** It is derived, never signed from content directly: the SHA-256 of
-`{roster_hash, contract_hash}` (`hash_model_layer`, `src/sldb/store/hashing.py`), with both
+`{roster_hash, contract_hash}` (`hash_model_layer`, `components/sldb/store/hashing.py`), with both
 children persisted next to it so a node that disagrees can be attributed to one of them — a
 bare "the hash moved" cannot tell an edited document from a changed contract. Readers still
 accept the older single-letter alias; writers only write `model_hash`.
@@ -29,8 +29,8 @@ accept the older single-letter alias; writers only write `model_hash`.
 
 ## Where It Lives
 
-`ModelsIndex.model_hash` (`src/sldb/store/models/models_index.py`), computed by
-`hash_model_layer` (`src/sldb/store/hashing.py`) when the model node is stamped, persisted
+`ModelsIndex.model_hash` (`components/sldb/store/models/models_index.py`), computed by
+`hash_model_layer` (`components/sldb/store/hashing.py`) when the model node is stamped, persisted
 in the model's `models` record of `.sldb/core/index.sqlite`. The edge index's own cache
 keys are composed in `sldb.store.edge_index.cache_keys`; the purpose of the hashes they
 compose is stated in these atoms, not there.

@@ -2,7 +2,7 @@
 
 The store is a database of addressable fields over Markdown. You never open a Markdown file to read or change a value: you name the value by address and SLDB reads it, filters it, or rewrites the file for you. The Markdown stays canonical; the address is how you reach into it.
 
-This document describes the address spaces as implemented in `sldb.store.query` and the CLI surfaces that speak them. Everything here is exercised by `tests/test_address_surface.py`.
+This document describes the address spaces as implemented in `sldb.store.query` and the CLI surfaces that speak them. Everything here is exercised by `test/project/test_address_surface.py`.
 
 ## One rule
 

@@ -25,7 +25,7 @@ Puertas que corren en `bash tools/check.sh --fast`, todas en verde:
 - ejes: cada archivo en un solo eje;
 - anillos: nadie importa hacia afuera, salvo la deuda escrita;
 - tamaño;
-- puertos: solo `src/sldb/ports/git.py` corre git;
+- puertos: solo `components/sldb/ports/git.py` corre git;
 - librerías: una librería importa a otra solo si lo declara (98 pares, 391 imports);
 - superficie: lo que piden deskops, specIR y graph_ui está declarado.
 
@@ -64,7 +64,7 @@ La lista de qué se borró y por qué está en [`borrar-y-unificar.md`](borrar-y
 - **Los duplicados que marca la taxonomía de comandos.** Esperan al rediseño de comandos
   ([`metodologia-rediseno-de-comandos.md`](metodologia-rediseno-de-comandos.md)).
 - **Reescribir los tests.** Hay 255 archivos de test. Existe ya el test de uso completo de la
-  CLI (`tests/cli/test_cli_full_use.py`), escrito contra operaciones. Los tests de contrato entre
+  CLI (`test/bases/sldb/cli/test_cli_full_use.py`), escrito contra operaciones. Los tests de contrato entre
   módulos y el borrado de los viejos van después del rediseño de comandos, cuando las fronteras
   no se muevan más.
 

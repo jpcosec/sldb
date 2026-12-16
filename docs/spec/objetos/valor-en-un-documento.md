@@ -160,8 +160,8 @@ Es un nodo del AST metido dentro del documento o de una sección, con relaciones
 `desk/drawer/plans/spec-de-producto-de-sldb/README.md`,
 `docs/architecture/one-address-grammar-two-spaces.md`, `docs/addressability_model.md`,
 `docs/architecture/segments-and-transclusion.md`;
-`src/sldb/cli/parsers/fields.py`, `src/sldb/cli/commands/fields*.py`,
-`src/sldb/cli/commands/sections_fields.py`, `src/sldb/api/documents/payload_path_writing.py`,
-`src/sldb/api/documents/payload_save.py`, `payload_save_steps.py`, `doc_anchor_pinning.py`,
-`src/sldb/api/segments/`, `src/sldb/store/hashing.py`, `src/sldb/store/edge_index/`,
-`src/sldb/models/structured_doc.py`, `src/sldb/models/provenance.py`.
+`bases/sldb/cli/parsers/fields.py`, `src/sldb/cli/commands/fields*.py`,
+`bases/sldb/cli/commands/sections_fields.py`, `components/sldb/stores/documents/payload_path_writing.py`,
+`components/sldb/stores/documents/payload_save.py`, `payload_save_steps.py`, `doc_anchor_pinning.py`,
+`src/sldb/api/segments/`, `components/sldb/store/hashing.py`, `components/sldb/store/edge_index/`,
+`components/sldb/models/structured_doc.py`, `components/sldb/models/provenance.py`.

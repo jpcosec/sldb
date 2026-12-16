@@ -43,7 +43,7 @@ tags de una sección son los de su documento, copiados (`src/sldb/store/section_
 
 | Verbo | Hoy | Evidencia | Qué significa (propuesta) |
 |---|---|---|---|
-| Crear | No existe. Busqué en los parsers de `sections` (solo `show`, `find`, `fields`), en `src/sldb/api/` (ninguna función de sección) y en la ruta HTTP `/sections` (solo lectura). Lo único que crea una sección es escribir un encabezado en el Markdown | `src/sldb/cli/parsers/sections.py:4-30`, `src/sldb/cli/serve/routes.py:102` | **Sin confirmar:** crear una sección es agregar un encabezado; no depende de que el modelo la declare, porque el modelo es consecuencia de lo que entró (corregido 2026-11-27 con los fundamentos) |
+| Crear | No existe. Busqué en los parsers de `sections` (solo `show`, `find`, `fields`), en `components/sldb/api/` (ninguna función de sección) y en la ruta HTTP `/sections` (solo lectura). Lo único que crea una sección es escribir un encabezado en el Markdown | `src/sldb/cli/parsers/sections.py:4-30`, `src/sldb/cli/serve/routes.py:102` | **Sin confirmar:** crear una sección es agregar un encabezado; no depende de que el modelo la declare, porque el modelo es consecuencia de lo que entró (corregido 2026-11-27 con los fundamentos) |
 | Leer | `sections show <doc>`, `sections find <término>`, `sections fields docs/<Doc>/<camino>` | `src/sldb/cli/commands/sections_show.py:13`, `sections_find.py:9`, `sections_fields.py:13` | **Sin confirmar:** leer es resolver una dirección de sección y devolver título, camino, tramo de líneas y valores que contiene |
 | Cambiar | No existe, mismas búsquedas. Cambiar el texto de un encabezado (por ejemplo con `docs replace`) cambia el camino y por tanto la dirección | `src/sldb/cli/commands/docs_replace.py:17`, `src/sldb/store/section_rebuild.py:32-38` | **Sin confirmar:** cambiar es reescribir su título o su cuerpo; cambiar el título equivale a renombrar |
 | Borrar | No existe, mismas búsquedas | `src/sldb/cli/parsers/sections.py:4-30` | **Sin confirmar:** si la sección está marcada, borrar es declarar que se borró: su nodo queda con ese hecho y la consecuencia baja por las relaciones. Si no está marcada, solo cambia el archivo (corregido 2026-11-27 con los fundamentos) |
@@ -127,9 +127,9 @@ Es un nodo del AST metido dentro del documento. Como cualquier cosa dentro de un
 `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`,
 `desk/drawer/plans/spec-de-producto-de-sldb/README.md`,
 `docs/architecture/one-address-grammar-two-spaces.md`, `docs/addressability_model.md`;
-`src/sldb/cli/parsers/sections.py`, `src/sldb/cli/commands/sections*.py`,
-`src/sldb/cli/serve/routes.py`, `src/sldb/store/section_rebuild.py`,
-`src/sldb/store/section_sync.py`, `src/sldb/store/section_paths.py`,
-`src/sldb/store/models/section_context_record.py`, `src/sldb/store/edge_index/doc_structure.py`,
-`src/sldb/store/edge_index/node_ids.py`, `src/sldb/api/documents/refuse_structural_noise.py`,
-`src/sldb/api/documents/lossy_overwrite.py`.
+`bases/sldb/cli/parsers/sections.py`, `src/sldb/cli/commands/sections*.py`,
+`bases/sldb/cli/serve/routes.py`, `components/sldb/store/section_rebuild.py`,
+`components/sldb/store/section_sync.py`, `components/sldb/store/section_paths.py`,
+`components/sldb/store/models/section_context_record.py`, `components/sldb/store/edge_index/doc_structure.py`,
+`components/sldb/store/edge_index/node_ids.py`, `components/sldb/stores/documents/refuse_structural_noise.py`,
+`components/sldb/stores/documents/lossy_overwrite.py`.

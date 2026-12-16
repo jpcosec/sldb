@@ -99,7 +99,7 @@ edge.effects  # {"sets": {"status": "review", "closed": "true"}, "terminal": Fal
 api.apply_effects(subject, edge.effects, Item)  # {..., "status": "review", "closed": "true"}
 ```
 
-Pruebas: `tests/api/test_edge_effects.py`.
+Pruebas: `test/components/sldb/edges/test_edge_effects.py`.
 
 ## 6. La máquina de estados de un modelo y `take_transition`
 
@@ -155,4 +155,4 @@ del estado en que estaba y que tomarlas en orden lleve al estado actual (`termin
 documento nuevo en el rango parte de `initial`. Cada quiebre es un error
 `states/untaken-change` y el comando sale 1. Las aristas son las del grafo actual.
 
-Pruebas: `tests/api/test_take_transition.py`.
+Pruebas: `test/components/sldb/edges/test_take_transition.py`.

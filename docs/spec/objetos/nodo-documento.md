@@ -37,7 +37,7 @@ nodo (`docs/architecture/one-address-grammar-two-spaces.md`, decisión 2 y 3).
   (`src/sldb/store/layout.py:132`) con `source_hash`, `content_hash`, `field_hashes`, tags y
   procedencia (`src/sldb/store/models/document_entry.py:6-21`).
 - La lista de archivos del store: `.sldb/store.yaml`, que `track` y `untrack` mantienen
-  (`src/sldb/api/stores/declaration_sync.py`).
+  (`components/sldb/stores/declaration_sync.py`).
 - Derivado, nadie lo escribe: secciones, índice de aristas y DAG semántico.
 
 ## Los cuatro verbos
@@ -51,7 +51,7 @@ nodo (`docs/architecture/one-address-grammar-two-spaces.md`, decisión 2 y 3).
 
 Lo que verifiqué y no coincide con el registro de ejes:
 
-- No existe `docs move`. El parser de `docs` no lo declara (`src/sldb/cli/parsers/docs1.py`,
+- No existe `docs move`. El parser de `docs` no lo declara (`bases/sldb/cli/parsers/docs1.py`,
   `docs2.py`, `docs3.py`). Lo que existe es `sldb move`, de otro nivel (`src/sldb/cli/parsers/project.py:18`).
   `move_document` (cambia la ruta y conserva el nombre) solo está en la API y en las
   transacciones (`src/sldb/api/documents/move_document.py:18`, `transaction_ops.py:47`).
@@ -137,9 +137,9 @@ Un documento entra siempre como AST, nunca crudo (JP). Es el nodo raíz de ese �
 `desk/drawer/plans/spec-de-producto-de-sldb/README.md`,
 `docs/architecture/one-address-grammar-two-spaces.md`, `docs/addressability_model.md`,
 `docs/architecture/selectors.md`, `docs/architecture/anchoring.md`;
-`src/sldb/cli/parsers/docs1.py`, `docs2.py`, `docs3.py`, `project.py`;
-`src/sldb/cli/commands/doc.py`, `docs.py`, `docs_replace.py`, `move.py`;
-`src/sldb/api/documents/` (`create_document.py`, `track_document_file.py`, `untrack_document.py`,
+`bases/sldb/cli/parsers/docs1.py`, `docs2.py`, `docs3.py`, `project.py`;
+`bases/sldb/cli/commands/doc.py`, `docs.py`, `docs_replace.py`, `move.py`;
+`components/sldb/stores/documents/` (`create_document.py`, `track_document_file.py`, `untrack_document.py`,
 `delete_document.py`, `replace_text.py`, `move_document.py`, `move_path.py`, `payload_save.py`,
 `payload_save_steps.py`, `lossy_overwrite.py`, `transaction_ops.py`);
-`src/sldb/store/` (`hashing.py`, `layout.py`, `source_guard.py`, `edge_index/`, `models/document_entry.py`).
+`components/sldb/store/` (`hashing.py`, `layout.py`, `source_guard.py`, `edge_index/`, `models/document_entry.py`).

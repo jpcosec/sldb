@@ -42,4 +42,4 @@ Un solo valor JSON en stdout por corrida:
 Un comando que corre y reporta hallazgos (por ejemplo `stores check` en FAIL) es
 `<grupo>/failed`, con el código de salida del propio comando y su salida en `data`.
 
-La tabla vive en `src/sldb/cli/error_types.py`, y el envelope, en `src/sldb/cli/envelope.py`.
+La tabla vive en `bases/sldb/cli/error_types.py`, y el envelope, en `bases/sldb/cli/envelope.py`.

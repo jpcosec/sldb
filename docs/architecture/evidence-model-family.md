@@ -61,7 +61,7 @@ comparar:
    describe, exporta y lo mete en el hash de contrato del modelo**
    (`src/sldb/store/hashing.py:92`), pero **ningún evaluador lo lee**: el lenguaje de reglas no
    tiene hoja para él (las hojas son `model <=`, `has`, `nonempty`, comparaciones;
-   `src/sldb/store/graph/language/predicate_leaves.py`), `RuleDoc.subject` no lo acepta y
+   `components/sldb/store/graph/language/predicate_leaves.py`), `RuleDoc.subject` no lo acepta y
    `st.{Model+}` no lo usa. Los nombres `refuse_unknown_family` o "family" en
    `src/sldb/api/rules/*` se refieren a la familia por herencia, no a `__family__`.
 

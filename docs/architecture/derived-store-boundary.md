@@ -7,7 +7,7 @@ Estado (2026-12-07): implementado. Decisión del dueño (2026-12-07): los Markdo
 escritura reescribía 4 a 7 archivos de `core/`, las sesiones en paralelo chocaban en ellos al
 integrar y un `.md` editado a mano dejaba el índice atrasado hasta `deskops desk update
 --apply`. El pasado de un documento se sigue leyendo de git, sobre el `.md` mismo (`sldb docs
-history`, `src/sldb/api/documents/document_history.py`).
+history`, `components/sldb/stores/documents/document_history.py`).
 
 ## 1. El layout
 
@@ -20,7 +20,7 @@ history`, `src/sldb/api/documents/document_history.py`).
   .sldb_cache/               ignorado: otras cachés (grafos, corpus, lock)
 ```
 
-Tablas de `index.sqlite` (`src/sldb/store/io/index_schema.py`):
+Tablas de `index.sqlite` (`components/sldb/store/io/index_schema.py`):
 
 - `documents`: una fila por documento trackeado (`DocumentEntry`: source_hash, content_hash,
   field_hashes...), con el mtime y el tamaño del archivo cuando se hasheó y su raíz Merkle;
@@ -88,7 +88,7 @@ solo quedan como alias de lectura y en el contrato v1 de la exportación semánt
   --check` construye una copia de los fuentes sin `.sldb/core/`, `.sldb_cache/` ni lo declarado
   en `derived`, y falla si esa copia no pasa `stores check`, si algo trackeado no está declarado
   o si trackea distinto que el store local.
-- `sldb stores check` emite dos hallazgos sobre el `.gitignore` (`src/sldb/core/finding.py`),
+- `sldb stores check` emite dos hallazgos sobre el `.gitignore` (`components/sldb/core/finding.py`),
   evaluados con `git check-ignore --no-index` desde la raíz del repo:
   - error `stores/declaration_ignored` (exit 1) si git ignora `.sldb/store.yaml`;
   - alert `stores/core_not_ignored` (exit 0) si `.sldb/core/` no está ignorado;

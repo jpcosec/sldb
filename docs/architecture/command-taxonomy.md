@@ -10,7 +10,7 @@ alineada con esta tabla.
 Cada operación de sldb aparece una vez, con el nombre que tiene hoy en cada una de las cuatro
 caras: `sldb.api`, la CLI, `sldb serve` y `sldb mcp`. Un nombre que no es una operación (alias,
 ayuda, ayudante interno, tipo de dato) está en la lista final "Sin operación", con su motivo.
-`tests/test_command_taxonomy.py` compara este documento con el código: falla si una cara tiene
+`test/project/test_command_taxonomy.py` compara este documento con el código: falla si una cara tiene
 un nombre que no está aquí, o si aquí hay un nombre que la cara ya no tiene.
 
 Criterio (JP, 2026-11-27): la tabla ordena, no conserva. Que alguien use un comando no es
@@ -45,7 +45,7 @@ Markdown; queda abierto con qué modelo.
 
 Los verbos que un paquete consumidor registra con `sldb --extension` (ver
 [`cli-extension.md`](cli-extension.md)) no son operaciones de sldb y no aparecen en esta
-tabla: `tests/test_command_taxonomy.py` compara la tabla con el parser integrado, construido
+tabla: `test/project/test_command_taxonomy.py` compara la tabla con el parser integrado, construido
 sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 
 ## Operaciones
@@ -349,4 +349,4 @@ decir una regla propia en la descripción de una herramienta ya registrada (por 
 servidor. Estos nombres no están en `sldb.api.__all__`: el servidor MCP pide el extra
 opcional `mcp`, así que el submódulo los importa al primer uso y `sldb.api` sigue siendo
 usable sin él; por eso tampoco son filas de las tablas de arriba.
-Test: `tests/mcp/test_api_mcp.py`.
+Test: `test/bases/sldb/mcp/test_api_mcp.py`.

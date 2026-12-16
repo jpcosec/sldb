@@ -43,7 +43,7 @@ El índice de aristas está en `.sldb_cache/` (ignorado, regenerable). Ver
 |---|---|---|---|
 | Crear | Poner el tag en el campo `semantic_tags` o `tags` del documento (edición del Markdown, p. ej. `docs update`, `fields update`) o en `__semantics__` del modelo. No hay comando que cree solo la arista | `src/sldb/store/semantic_tags.py:29-35`, `src/sldb/store/edge_index/doc_structure.py:17` | Crear la arista es agregar el tag al portador. **Sin confirmar.** |
 | Leer | `sldb edges show`, `sldb graph neighborhood`, `sldb graph similar` (relación por defecto `tagged_as`), `sldb find <tag> --in semantic`. Sin verificar: la sintaxis exacta de `edges show` para esta relación | `src/sldb/cli/parsers/graph_analysis.py:62`, `src/sldb/cli/commands/graph_analysis.py:92`, `src/sldb/cli/parsers/find.py:6-7` | Leer en las dos direcciones: qué tags lleva algo, qué lleva un tag. **Sin confirmar.** |
-| Cambiar | no existe. Busqué en `src/sldb/cli/` y `src/sldb/api/edges/`: `edges rewrite` es para aristas autoradas, no para esta | `src/sldb/cli/parsers/semantic.py:11-18` | **Sin confirmar:** la arista no tiene atributos; cambiarla sería mover el extremo (otro tag) y era borrar más crear; adentro no se borra: cambiar es declarar que el tag anterior ya no vale y declarar el nuevo. (corregido 2026-11-27 con los fundamentos) |
+| Cambiar | no existe. Busqué en `bases/sldb/cli/` y `components/sldb/edges/`: `edges rewrite` es para aristas autoradas, no para esta | `src/sldb/cli/parsers/semantic.py:11-18` | **Sin confirmar:** la arista no tiene atributos; cambiarla sería mover el extremo (otro tag) y era borrar más crear; adentro no se borra: cambiar es declarar que el tag anterior ya no vale y declarar el nuevo. (corregido 2026-11-27 con los fundamentos) |
 | Borrar | Quitar el tag del campo del documento o de `__semantics__`. No hay comando que borre la arista | `src/sldb/store/edge_index/doc_structure.py:17-19` | Borrar no existe adentro: es declarar que la relación ya no se sostiene. La relación queda dicha con ese hecho; el tag no se toca. **Sin confirmar.** (corregido 2026-11-27 con los fundamentos) |
 
 ## Aristas que le llegan y que salen
@@ -97,6 +97,6 @@ Es una propiedad semántica de un nodo, y una propiedad es una relación.
 
 `docs/architecture/tags.md`, `docs/architecture/edges.md`,
 `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`,
-`src/sldb/store/edge_index/` (`records.py`, `model_contribution.py`, `doc_structure.py`),
-`src/sldb/store/graph/ingest_sldb_nodes.py`, `src/sldb/models/builtin_relation_types.py`,
-`src/sldb/cli/parsers/graph_analysis.py`, `.sldb/store.yaml`.
+`components/sldb/store/edge_index/` (`records.py`, `model_contribution.py`, `doc_structure.py`),
+`components/sldb/store/graph/ingest_sldb_nodes.py`, `components/sldb/models/builtin_relation_types.py`,
+`bases/sldb/cli/parsers/graph_analysis.py`, `.sldb/store.yaml`.

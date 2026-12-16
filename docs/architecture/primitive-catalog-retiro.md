@@ -46,7 +46,7 @@ relativas a la raíz de cada repo consumidor.
 - No salió el dato: los predicados siguen viviendo en el índice y en la
   declaración `predicates:` de `store.yaml` (`PredicateEntry` no se tocó), y
   `docs recover` sigue resolviendo `[predicado:: [[destino]]]` contra ellos.
-- Test del retiro: `tests/test_retired_surface.py` (falla sin el borrado).
+- Test del retiro: `test/project/test_retired_surface.py` (falla sin el borrado).
 
 ## Fase 2: lo que salió y lo que no queda
 
@@ -55,9 +55,9 @@ relativas a la raíz de cada repo consumidor.
   `sldb.api`); la comprobación de preparación sigue dentro de `read_store`,
   sin nombre público. Fuera también sus tests
   (`tests/store/test_migrate_layout.py`, las aserciones de
-  `tests/api/test_api_stores.py` reescritas contra `read_store`), su fila de
+  `test/components/sldb/stores/test_api_stores.py` reescritas contra `read_store`), su fila de
   `command-taxonomy.md`, su mención en `current-cli-tree.md` y su entrada en
-  `contracts/layers.toml`. `tests/test_retired_surface.py` fija que ya no existen.
+  `contracts/layers.toml`. `test/project/test_retired_surface.py` fija que ya no existen.
 - Revisión de lo marcado «muere» en `primitive-catalog.md` §4: son 10 filas
   (`addresses_read`, los siete `predicates_*`, `stores_migrate_hashes` y
   `stores_migrate_layout`). Con la fase 2 no queda ninguna viva en sldb:

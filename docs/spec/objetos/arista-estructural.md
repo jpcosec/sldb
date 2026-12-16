@@ -57,7 +57,7 @@ consecuencia. Leer actúa sobre la arista.
 |---|---|---|---|
 | Crear | `has_model`: `models add`, `models create`. `has_field`: `models fields add` escribe un borrador, que pasa al modelo con `models validate --promote`. `has_document`: `docs create`, `docs track`. `has_section`: no existe comando, nace al escribir un encabezado; buscado en `sections` (solo `show`, `find`, `fields`) | `src/sldb/cli/parsers/models1.py:13`; `src/sldb/cli/commands/models_fields.py:21`; `src/sldb/cli/parsers/models2.py:13`; `src/sldb/cli/parsers/docs1.py:13`; `src/sldb/cli/parsers/sections.py:10`, `:17`, `:28` | **Sin confirmar:** crear el nodo del extremo (modelo, campo, documento, encabezado) crea su arista. |
 | Leer | `edges show <nodo>`, `edges show --to`, `graph get/list/neighborhood`; `models show`, `docs list`, `sections show` | `src/sldb/cli/commands/edges.py:30`; `src/sldb/cli/parsers/graph.py:30`, `:46` | **Sin confirmar:** dar los hijos de un nodo, o su padre con `--to`. |
-| Cambiar | no existe para ninguna: no hay verbo que mueva un campo de un modelo a otro ni un documento a otro modelo | buscado en `src/sldb/cli/parsers/` y `src/sldb/api/edges/` | **Sin confirmar:** cambiar el extremo sería cambiar de nodo, no de arista; queda sin sentido propio. |
+| Cambiar | no existe para ninguna: no hay verbo que mueva un campo de un modelo a otro ni un documento a otro modelo | buscado en `bases/sldb/cli/parsers/` y `components/sldb/edges/` | **Sin confirmar:** cambiar el extremo sería cambiar de nodo, no de arista; queda sin sentido propio. |
 | Borrar | `models remove` (quita `has_model` y sus documentos con `--with-documents`); `docs untrack`, `docs delete`; `models fields remove` (borrador); un encabezado no tiene comando | `src/sldb/cli/parsers/models1.py:26`; `src/sldb/cli/parsers/docs1.py:47`; `models2.py:55` | **Sin confirmar:** declarar que el nodo ya no está; su arista queda dicha con ese hecho. No hay borrado, y "desenlazar" es declarar que se desenlazó (corregido 2026-11-27 con los fundamentos). |
 
 ## Aristas que le llegan y que salen
@@ -119,8 +119,8 @@ Son las propiedades estructurales de los nodos del AST: quién está dentro de q
 
 ## Fuentes
 
-`src/sldb/store/edge_index/` (`store_contribution.py`, `model_contribution.py`, `doc_structure.py`,
-`node_ids.py`, `validation.py`), `src/sldb/store/section_rebuild.py`, `edge_sync.py`;
-`src/sldb/models/builtin_relation_types.py`; `src/sldb/cli/commands/models_fields.py`;
-`src/sldb/cli/parsers/models1.py`, `models2.py`, `docs1.py`, `sections.py`, `graph.py`;
-`src/sldb/store/graph/analysis/relations.py`; `docs/architecture/one-address-grammar-two-spaces.md`.
+`components/sldb/store/edge_index/` (`store_contribution.py`, `model_contribution.py`, `doc_structure.py`,
+`node_ids.py`, `validation.py`), `components/sldb/store/section_rebuild.py`, `edge_sync.py`;
+`components/sldb/models/builtin_relation_types.py`; `bases/sldb/cli/commands/models_fields.py`;
+`bases/sldb/cli/parsers/models1.py`, `models2.py`, `docs1.py`, `sections.py`, `graph.py`;
+`components/sldb/store/graph/analysis/relations.py`; `docs/architecture/one-address-grammar-two-spaces.md`.

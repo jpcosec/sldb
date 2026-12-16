@@ -49,9 +49,9 @@ declarados a mano está en `arista-semantic-parent.md`.
 
 | Verbo | Hoy | Evidencia | Qué significa (propuesta) |
 |---|---|---|---|
-| Crear | no existe como comando. Un tag aparece al ponerlo en un documento, sección o modelo. Busqué en `src/sldb/cli/parsers/` (`semantic.py`, `tags.py`) y `src/sldb/api/semantic/`: no hay `tag add` ni `create` | `src/sldb/cli/parsers/semantic.py:11-18`, `src/sldb/cli/parsers/tags.py:19-36`, `src/sldb/store/semantic_dag_sync.py:22-45` | **Sin confirmar:** crear un tag es declararlo en el vocabulario sin que nadie lo lleve aún. |
+| Crear | no existe como comando. Un tag aparece al ponerlo en un documento, sección o modelo. Busqué en `bases/sldb/cli/parsers/` (`semantic.py`, `tags.py`) y `components/sldb/stores/tags/semantic/`: no hay `tag add` ni `create` | `src/sldb/cli/parsers/semantic.py:11-18`, `src/sldb/cli/parsers/tags.py:19-36`, `src/sldb/store/semantic_dag_sync.py:22-45` | **Sin confirmar:** crear un tag es declararlo en el vocabulario sin que nadie lo lleve aún. |
 | Leer | `sldb semantic show <tag>` (padres, hijos, ancestros, descendientes, equivalentes; falla si ningún documento o modelo lo lleva). `sldb tags tree <namespace>` solo para tags de un namespace declarado. `find <tag> --in semantic` lista lo que lo lleva | `src/sldb/api/semantic/dag_reads.py:13-30`, `src/sldb/cli/parsers/tags.py:24-28`, `src/sldb/cli/parsers/find.py:6-7` | Una sola lectura de `se/<tag>`: el tag, sus aristas y lo que lo lleva. **Sin confirmar.** |
-| Cambiar | no existe. No hay renombrar tag. Busqué en `src/sldb/cli/` y `src/sldb/api/`. Renombrar hoy es editar cada documento y modelo | `src/sldb/cli/parsers/semantic.py:11-18` | **Sin confirmar:** cambiar un tag es declarar el nombre nuevo y que es el mismo que el viejo (una equivalencia, que alguien declara); no se reescribe lo que lo lleva (corregido 2026-11-27 con los fundamentos). |
+| Cambiar | no existe. No hay renombrar tag. Busqué en `bases/sldb/cli/` y `components/sldb/api/`. Renombrar hoy es editar cada documento y modelo | `src/sldb/cli/parsers/semantic.py:11-18` | **Sin confirmar:** cambiar un tag es declarar el nombre nuevo y que es el mismo que el viejo (una equivalencia, que alguien declara); no se reescribe lo que lo lleva (corregido 2026-11-27 con los fundamentos). |
 | Borrar | no existe. Quitar un tag de un documento es editar el campo `semantic_tags` de ese documento; el nodo queda en el DAG de la caché | `src/sldb/store/semantic_dag_sync.py:12-19` | **Sin confirmar:** adentro no se borra: dejar de llevar un tag es declarar que ya no se lleva, y el nodo del tag queda con ese hecho (corregido 2026-11-27 con los fundamentos). |
 
 ## Aristas que le llegan y que salen
@@ -128,8 +128,8 @@ Es un nodo de significado. Llevarlo es una propiedad semántica del nodo que lo 
 `docs/architecture/tags.md`, `docs/addressability_model.md`,
 `docs/architecture/one-address-grammar-two-spaces.md`,
 `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`,
-`src/sldb/store/semantic_tags.py`, `src/sldb/store/semantic_dag_sync.py`,
-`src/sldb/store/layout.py`, `src/sldb/store/edge_index/` (`records.py`, `node_ids.py`,
+`components/sldb/store/semantic_tags.py`, `components/sldb/store/semantic_dag_sync.py`,
+`components/sldb/store/layout.py`, `components/sldb/store/edge_index/` (`records.py`, `node_ids.py`,
 `doc_structure.py`, `model_contribution.py`, `store_contribution.py`, `acyclic.py`),
-`src/sldb/api/semantic/`, `src/sldb/api/tags/`, `src/sldb/cli/parsers/semantic.py`,
-`src/sldb/cli/parsers/tags.py`, `src/sldb/cli/parsers/find.py`.
+`components/sldb/stores/tags/semantic/`, `components/sldb/stores/tags/`, `bases/sldb/cli/parsers/semantic.py`,
+`bases/sldb/cli/parsers/tags.py`, `bases/sldb/cli/parsers/find.py`.

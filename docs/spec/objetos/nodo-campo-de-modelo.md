@@ -116,7 +116,7 @@ Un campo es un nodo dentro del AST tipado del modelo: algo metido dentro del nod
 
 - `desk/drawer/plans/ejes-y-anillos-de-operaciones/README.md`, `desk/drawer/plans/spec-de-producto-de-sldb/README.md`
 - `docs/architecture/one-address-grammar-two-spaces.md`, `docs/addressability_model.md`
-- `src/sldb/cli/parsers/models2.py`, `src/sldb/cli/commands/{models_fields,fields_show,fields_target,model}.py`
+- `bases/sldb/cli/parsers/models2.py`, `src/sldb/cli/commands/{models_fields,fields_show,fields_target,model}.py`
 - `src/sldb/api/model_drafts/{field_drafts,model_draft,draft_validation,backfill}.py`
 - `src/sldb/store/edge_index/{node_ids,model_contribution,anchor_targets,form_targets}.py`
-- `src/sldb/store/{hashing,field_set_drift}.py`, `src/sldb/models/builtin_relation_types.py`
+- `src/sldb/store/{hashing,field_set_drift}.py`, `components/sldb/models/builtin_relation_types.py`

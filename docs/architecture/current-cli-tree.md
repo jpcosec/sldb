@@ -1,6 +1,6 @@
 # Current CLI Tree
 
-Verified from `src/sldb/cli/parsers/` on 2026-09-13. This lists public command paths; use `sldb <command> --help` for arguments and defaults.
+Verified from `bases/sldb/cli/parsers/` on 2026-09-13. This lists public command paths; use `sldb <command> --help` for arguments and defaults.
 
 ```text
 sldb

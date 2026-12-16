@@ -65,7 +65,7 @@ reads the candidates from the documents indexes (never a model import), applies 
 `compose_edge_index`, `index_view` and `findings`, the same evaluator `GraphBackend.eval` and
 `sldb.api.where` use. `sldb.api.select_documents` is its public face: it opens the store,
 splits the `ref`'s alias as `doc_status` does, and turns `expect="one"` into the errors above.
-The store cannot import `sldb.api` (`tests/test_store_seams.py`), which is why the core sits
+The store cannot import `sldb.api` (`test/project/test_store_seams.py`), which is why the core sits
 below the API.
 
 `glob_structural` and `find_structural` (`sldb glob` and `sldb find` over `st.{Model}`,

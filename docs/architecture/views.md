@@ -197,7 +197,7 @@ that reference it, and the site carries `search-index.json` with a `search.html`
 `manifest.json` of what was written. No timestamps or paths enter the files: regenerating an
 unchanged store gives the same bytes, and pages a previous export listed in the manifest that
 this one no longer generates are removed. The report is a `StaticSiteReport` (`cover`, `pages`,
-`files`). Test: `tests/api/test_static_site_export.py`.
+`files`). Test: `test/components/sldb/views/test_static_site_export.py`.
 
 ## Reading cost
 
@@ -207,4 +207,4 @@ builds the project graph once (only when `store.yaml` declares one and a section
 and loads the complete payloads of just the rows naming a field the projection lacks
 (only when a section names such a field).
 The tablero above over 200 items evaluates warm in well under a second (q12, measured in
-`tests/api/test_views.py`).
+`test/components/sldb/views/test_views.py`).

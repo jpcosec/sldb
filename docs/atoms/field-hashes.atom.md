@@ -9,7 +9,7 @@
 
 `field_hashes` answers: **which fields of this document moved, not just whether any did?**
 It is a map from field name to the SHA-256 of that field's extracted value alone
-(`hash_field_map_of`, `src/sldb/store/hashing.py`: each value goes through the same
+(`hash_field_map_of`, `components/sldb/store/hashing.py`: each value goes through the same
 `hash_payload` as the whole-payload `content_hash`). It is a sibling of `content_hash`,
 never a replacement: `content_hash` stays the whole-document signature and the
 optimistic-concurrency token. An empty map means "could not be calculated" (a store written
@@ -28,6 +28,6 @@ field changed"; a consumer with nothing to compare against falls back to the who
 
 ## Where It Lives
 
-`DocumentEntry.field_hashes` (`src/sldb/store/models/document_entry.py`), computed in the
+`DocumentEntry.field_hashes` (`components/sldb/store/models/document_entry.py`), computed in the
 same single extraction as `content_hash` (`hash_fields_with_map`), persisted inside the
 document's index record in `.sldb/core/index.sqlite`.

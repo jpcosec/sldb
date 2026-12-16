@@ -10,7 +10,7 @@
 
 `store_hash` (on `StoreIndex`) answers: **did anything in the whole store change — a model
 node moved, or the set of models changed?** It is the SHA-256 of `[{name, model_hash}]` over
-every registered model (`hash_models_layer`, `src/sldb/store/hashing.py`): the root of the
+every registered model (`hash_models_layer`, `components/sldb/store/hashing.py`): the root of the
 tree that `source_hash`/`content_hash` (per document), `field_hashes` (per field),
 `roster_hash` and `contract_hash` (per model) feed from below. Every write through sldb
 moves it by cascading from the leaf up, so it is the cheapest possible "the store changed"
@@ -30,6 +30,6 @@ signal. Readers still accept the older single-letter alias; writers only write `
 
 ## Where It Lives
 
-`StoreIndex.store_hash` (`src/sldb/store/models/store_index.py`), recomputed by
-`cascade_store_hash` (`src/sldb/store/ops.py`) at the end of a write, persisted in the
+`StoreIndex.store_hash` (`components/sldb/store/models/store_index.py`), recomputed by
+`cascade_store_hash` (`components/sldb/store/ops.py`) at the end of a write, persisted in the
 `store_index` record of `.sldb/core/index.sqlite`.

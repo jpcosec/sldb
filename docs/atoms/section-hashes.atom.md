@@ -9,7 +9,7 @@
 
 The per-section hashes and the document `root_hash` answer: **which section of this
 document changed — without rehashing its sisters?** `section_hashes`
-(`src/sldb/store/section_merkle.py`) cuts a document's text at the spans its sections index
+(`components/sldb/store/section_merkle.py`) cuts a document's text at the spans its sections index
 records, hashes each piece (SHA-256 of the section's lines, or its title when it has no
 span), and derives `root_hash` as the hash of the head (frontmatter and title, everything
 before the first section) together with every `(section path, hash)` in order. A write
@@ -31,6 +31,6 @@ the section hashes sign its parts.
 
 ## Where It Lives
 
-Computed by `section_hashes`/`record_sections` (`src/sldb/store/section_merkle.py`),
+Computed by `section_hashes`/`record_sections` (`components/sldb/store/section_merkle.py`),
 persisted by `index_documents.set_sections` in the `sections_hash` table and the
 `documents.root_hash` column of `.sldb/core/index.sqlite`.

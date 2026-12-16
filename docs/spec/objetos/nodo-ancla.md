@@ -138,8 +138,8 @@ Es una propiedad de un nodo: el anclaje de referencia a su soporte (por ejemplo 
 `desk/drawer/plans/spec-de-producto-de-sldb/README.md`,
 `docs/architecture/anchoring.md`, `docs/architecture/code-anchoring.md`,
 `docs/architecture/provenance.md`, `docs/architecture/one-address-grammar-two-spaces.md`;
-`src/sldb/models/` (`anchor_doc.py`, `code_anchor_doc.py`, `doc_anchor_value.py`, `code_ref.py`,
-`anchor_state.py`); `src/sldb/api/anchors/`; `src/sldb/cli/parsers/anchors.py`,
-`src/sldb/cli/commands/anchors.py`; `src/sldb/store/edge_index/` (`doc_kinds.py`,
+`components/sldb/models/` (`anchor_doc.py`, `code_anchor_doc.py`, `doc_anchor_value.py`, `code_ref.py`,
+`anchor_state.py`); `components/sldb/anchors/`; `bases/sldb/cli/parsers/anchors.py`,
+`bases/sldb/cli/commands/anchors.py`; `components/sldb/store/edge_index/` (`doc_kinds.py`,
 `anchor_targets.py`, `doc_anchor_edges.py`, `doc_anchor_states.py`, `node_ids.py`);
 `src/sldb/api/documents/create_document.py`, `doc_anchor_pinning.py`; `.sldb/store.yaml`.

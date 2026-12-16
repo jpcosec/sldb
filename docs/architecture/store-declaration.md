@@ -2,7 +2,7 @@
 
 `.sldb/store.yaml` is the part of a store that is source: what `sldb stores build` rebuilds
 the derived indexes from (`docs/architecture/derived-store-boundary.md`). Its model is
-`sldb.api.StoreDeclaration` (`src/sldb/api/stores/store_declaration.py`): `version`, `links`,
+`sldb.api.StoreDeclaration` (`components/sldb/stores/store_declaration.py`): `version`, `links`,
 `models`, `predicates`, `generate`, `derived`, `include`, `graph_backend`, `policy`, and since
 node GD26 of the plan `generalizar-desde-deskops`, `folders` and `seeds`. A declaration
 without those two keys is read and written exactly as before: both are left out of the dump
@@ -67,7 +67,7 @@ seeds:
 
 - **`folders`**: directories, relative to the project root. Each is created with its parents.
   It has no mode: an existing directory is `present`, a path held by a file is a conflict.
-- **`seeds`**: files, one `Seed` each (`sldb.api.Seed`, `src/sldb/api/stores/seed.py`):
+- **`seeds`**: files, one `Seed` each (`sldb.api.Seed`, `components/sldb/stores/seed.py`):
   - `path`: relative to the project root (the same root `build` and `include` use); it must
     stay inside it.
   - `mode`: `if_missing` (the default) never overwrites: a file that exists is `present`, whatever
@@ -103,7 +103,7 @@ scaffold_store(store, *, declaration=None, apply=False, template_root=None) -> S
   `template_root` to point at the package's templates (or uses `pkg:`).
 - `apply`: without it nothing is written and the report says what a run with it would do.
 
-`ScaffoldReport` (`src/sldb/api/stores/scaffold_report.py`) has four lists of project-relative
+`ScaffoldReport` (`components/sldb/stores/scaffold_report.py`) has four lists of project-relative
 paths, folders first and then seeds in declaration order, plus `applied`:
 
 | list | without `apply` | with `apply` |
@@ -128,8 +128,8 @@ directory created in a run that then rolls back stays, empty.
 Each `include` rule names files under a model. A `glob` rule names every match under its file
 stem, after its optional `name_prefix` (`{model: TaskDoc, glob: desk/drawer/tasks/*.md, name_prefix: drawer-}`:
 two folders whose files share stems are tracked under one model without clashing), and a `paths` rule names each path under its stem or its given `name`
-(`src/sldb/api/stores/declared_files.py`). A path that several rules name resolves to a single
-`(model, path, name)` row (`src/sldb/api/stores/include_resolution.py`, task.debug dbltrack,
+(`components/sldb/stores/declared_files.py`). A path that several rules name resolves to a single
+`(model, path, name)` row (`components/sldb/stores/include_resolution.py`, task.debug dbltrack,
 2026-11-11):
 
 - **The rules name one model**: one row, no conflict. A `paths` entry gives the name.
@@ -149,7 +149,7 @@ Before this, `declared_files` added up the rows of every rule. A file in a paren
 in a child's `paths` was tracked under both models in a clean build, and `Parent:name` was
 ambiguous. In a store that already tracks such a file twice, the index refresh
 (`update_store_indexes`, which `sldb stores update` and `sldb stores build` run) untracks the
-losing row (`src/sldb/api/stores/include_losers.py`). It recognises the row from the rules,
+losing row (`components/sldb/stores/include_losers.py`). It recognises the row from the rules,
 never from the cache. Only the index changes: the file and `store.yaml` stay as they are, and
 a second pass finds nothing. `sldb stores declare --write` keeps an authored glob as before.
 
@@ -160,7 +160,7 @@ build_store(store, *, apply=True, generate=None) -> dict
 ```
 
 `sldb stores build` was `cli/commands/stores_build.py`'s function; it is now an API function
-(`src/sldb/api/stores/build_store.py`) with `root = project_root` of `declared_store(store)`.
+(`components/sldb/stores/build_store.py`) with `root = project_root` of `declared_store(store)`.
 With `apply=True` it is exactly the build of before (links, models, predicates, the declared
 files, the generators, the files they wrote, the indexes, `undeclared` and `missing`) followed
 by `scaffold_store(apply=True)`, in one report whose only new key is `scaffold`: the dump of

@@ -27,7 +27,7 @@ tag_namespaces:
 tag_models: [AtomDoc]        # optional: the family checks only these models and their descendants
 ```
 
-`sldb.api.TagNamespace` (`src/sldb/api/stores/tag_namespace.py`) is one entry; its invariants
+`sldb.api.TagNamespace` (`components/sldb/stores/tag_namespace.py`) is one entry; its invariants
 are its validators: a name without colon or blanks, `anchored_by` exactly `{model, field}`
 plus an optional `value` (`tag` or `bare`), no other key, `examples` tags of the namespace;
 `StoreDeclaration.tag_namespaces` refuses a repeated name. `definition`, `scope_note` and
@@ -60,7 +60,7 @@ names are not checked against the registered ones (a misspelt one leaves the sco
 ## What the family checks
 
 The checks are the built-in rule family `builtin:tag_namespace:<name>`
-(`src/sldb/api/rules/builtin_tag_rules.py`), one rule per namespace a document names, not a
+(`components/sldb/stores/rules/builtin_tag_rules.py`), one rule per namespace a document names, not a
 RuleDoc of the user (q3: the rules language has no anchor predicate). On a document, the rule
 of namespace `<name>` holds when:
 
@@ -143,7 +143,7 @@ documents (deskops forbids them in its atom pattern) instead of having them sile
   `add_semantic_equivalence`, `semantic_tag`.
 - `sldb tags namespaces | tree NAMESPACE | check` (`--store`, `--pythonpath`, `--format`,
   with envelope). `tags check` prints as `rules check` does; in JSON it is `{"findings": [...], "evaluations": [...]}` (H6): one entry `{document, namespace, rule, holds, clause, tags, missing}` per local document and namespace it carries, held or not, from the same pass as the findings. `Finding` has no new field: the node stays in `subject` and the clause in `what`; `rules explain` already returns `node, holds, clause, seen`.
-- Helpers of the store layer (`src/sldb/store/semantic_tags.py`): `payload_tags`,
+- Helpers of the store layer (`components/sldb/store/semantic_tags.py`): `payload_tags`,
   `split_namespace`, `namespaced_tags`, `tag_prefixes`.
 
 ## Hypotheses

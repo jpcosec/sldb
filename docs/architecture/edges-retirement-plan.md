@@ -11,7 +11,7 @@
 
 Inventario y plan, sin refactor. Decisión del mantenedor (documentada, no discutida): la capa
 derivada `runtime/edges/` (un YAML por documento) se retira; se queda la capa de grafo
-`src/sldb/store/graph/` (networkx + node-link JSON portable) con KGDB integrado.
+`components/sldb/store/graph/` (networkx + node-link JSON portable) con KGDB integrado.
 
 Base del inventario: commit `bb1efbb`, rama `chore/edges-retirement-inventory`.
 Línea base de tests: `PYTHONPATH=src python -m pytest -q` → **1015 passed** (2026-09-24).
@@ -25,7 +25,7 @@ se repite en el nodo del documento, en cada nodo de sección y en `about`).
 
 ## 0. Hallazgo estructural (lee esto primero)
 
-**La "capa nueva" es hoy lectora de la capa vieja.** Todo `src/sldb/store/graph/` y
+**La "capa nueva" es hoy lectora de la capa vieja.** Todo `components/sldb/store/graph/` y
 `src/sldb/api/graph/` entra al grafo por un solo punto: `load_edge_index` →
 `compose_edge_index` → shards de `runtime/edges/`:
 
@@ -227,8 +227,8 @@ fase final del retiro (PR 5, §5): durante la transición los stores tienen amba
 |---|---|---|
 | **0** (este) | El presente plan en `docs/architecture/edges-retirement-plan.md` | 1015 passed |
 | **1** | Comando `stores migrate-legacy-edges` (sin borrado efectivo todavía: escribe snapshot + `--dry-run`; el borrado de `runtime/edges` se activa con flag interno `--purge` en PR 4, o se omite) | Suite verde; sobre una KB real: el `.nx.json` generado sin leer shards tiene los mismos nodos/relaciones que `graph snapshot save` actual para las capacidades 1-3 y 13 (`ingest_sldb_nodes`) | <!-- gone -->
-| **2** | Cerrar **G1+G2** en el generador de snapshot (nodos field/relation_type/anchor, edges `has_field`/`extends`/authored/alias, con `--pythonpath`) y **G3** (reglas de `resolve.py` aplicadas al generar, no al componer) | Comparación idéntica de nodos+edges entre el snapshot nuevo y `compose_edge_index` en la KB real y en los fixtures de `tests/api/test_api_edges.py`; suite verde |
-| **3** | Cerrar **G4+G5+G6** (validación de edges + ciclos sobre el snapshot; federación por merge de snapshots; `exclude_tags` en `index_from_snapshot`); reescribir `api/edges/edge_reading.py` y `check_edges.py` para leer snapshot con `load_graph`+`index_from_snapshot` en vez de shards | `sldb graph path/cycles/order/components/central/similar`, `/graph/*`, `/lint` y `api.graph.*` pasan contra un store migrado **sin** `runtime/edges/`; `tests/store/test_graph_*.py` y `tests/api/test_api_edges.py` reescritos sobre fixtures de snapshot |
+| **2** | Cerrar **G1+G2** en el generador de snapshot (nodos field/relation_type/anchor, edges `has_field`/`extends`/authored/alias, con `--pythonpath`) y **G3** (reglas de `resolve.py` aplicadas al generar, no al componer) | Comparación idéntica de nodos+edges entre el snapshot nuevo y `compose_edge_index` en la KB real y en los fixtures de `test/components/sldb/edges/test_api_edges.py`; suite verde |
+| **3** | Cerrar **G4+G5+G6** (validación de edges + ciclos sobre el snapshot; federación por merge de snapshots; `exclude_tags` en `index_from_snapshot`); reescribir `api/edges/edge_reading.py` y `check_edges.py` para leer snapshot con `load_graph`+`index_from_snapshot` en vez de shards | `sldb graph path/cycles/order/components/central/similar`, `/graph/*`, `/lint` y `api.graph.*` pasan contra un store migrado **sin** `runtime/edges/`; `tests/store/test_graph_*.py` y `test/components/sldb/edges/test_api_edges.py` reescritos sobre fixtures de snapshot |
 | **4** | Reapuntar los writes (clase B): `payload_save_steps`, `untrack_document`, `index_commit`, `dag_writes`, `selfdoc_write`, `derived_rebuild`, `export`, `ops`, `doc` → regenerar snapshot en vez de `rebuild_edges_indexes`/`refresh_store_edges`; `models/__init__` deja de importar `DocEdges`/`EdgeContribution` | Cada write regenera el snapshot y `graph_is_current` es verdadero después; los tests de invariantes por-write (hash chain) pasan sin `runtime/edges/` |
 | **5** | Borrar la capa: los 10 archivos de la lista + lectores huérfanos (`compose`, `shard_reading`, `edge_reading` residual, `validation` residual, `init_relations` residual, `io/shards` edges fns, `layout.edges_*`), grupo `edges` del parser/dispatcher/help (`dispatcher.py:48-50`, `public.py:9,21`, `help_texts`), rama `/edges*` de serve (`routes.py:64-65`), exports muertos de `api/__init__.py`, `cli/commands/edges.py`, tests viejos. Activar el error de migración (§4) en `open_store` | `grep -r "runtime/edges\|edge_rebuild\|rebuild_edges_indexes\|edges_routes\|from sldb.api import .*edges" src tests` → vacío; suite verde con la nueva cuenta de tests; un store legacy (solo `runtime/edges/`) falla con el mensaje de §4 citando el comando exacto |
 

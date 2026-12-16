@@ -44,7 +44,7 @@ dos fallos preexistentes que ya traía esa revisión (`--rings` y `--size` de
 `check_axes.py`; identidad: 14 violaciones, las mismas). Al rebasar sobre
 el `origin/main` posterior al piloto, `check_layers.py` conserva además el
 filtro `TYPE_CHECKING` de ese avance (46 aristas, 2 ciclos contados).
-`tests/test_clean_code_rules.py` ahora barre también `components/` y
+`test/project/test_clean_code_rules.py` ahora barre también `components/` y
 `bases/`: las reglas siguen aplicando a todo el paquete.
 
 ## Lo medido
@@ -72,7 +72,7 @@ Notas de la medición, que son el hallazgo del piloto:
    reporta 0 afectados (estrategias `imports` y `path`). El selector que sí
    responde a la fuente es `poly diff --bricks` (`ports`, 0,44 s). El flujo
    útil hoy es: `poly diff --bricks` → correr los tests del brick
-   (`tests/ports`: 1,8 s contra 795 s de la suite entera, ~440×).
+   (`test/components/sldb/ports`: 1,8 s contra 795 s de la suite entera, ~440×).
 3. **Sin `--since`, `poly diff` no encuentra referencia en este repo**
    («No matching tags or commits found») pese a que existen tags `v0.1.x`.
    Hay que pasar `--since` explícito (o un tag que case con los patrones de

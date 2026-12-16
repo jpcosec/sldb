@@ -94,7 +94,7 @@ With `cards/card-a.md` saying `Touches src/app.py and src/gone.py.` on its line 
 `card:card-b`, `source_file:src/app.py`, …; the edges `card:card-a -touches->
 source_file:src/app.py` (provenance `cards/card-a.md`, `line:11:path`) and `card:card-a
 -relates-> card:card-b`; and the missing target `source_file:src/gone.py` declared at the same
-line. The fixture `tests/api/test_project_graph.py` is this example.
+line. The fixture `test/components/sldb/edges/test_project_graph.py` is this example.
 
 ## Reading the graph
 

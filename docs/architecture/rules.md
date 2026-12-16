@@ -61,7 +61,7 @@ Las invariantes de un documento son del modelo; las que dependen del store, de l
   `store` = el alias y **aplica solo a un documento cuyo modelo, o una de sus bases, el store
   hereda de ese alias**: las reglas que el dueño tiene sobre documentos de su propio proyecto no
   llegan a los de otro paquete. Su caché de `on_check` se indexa por el hash del payload (su
-  shard es del dueño). Test: `tests/api/test_linked_rules.py`.
+  shard es del dueño). Test: `test/components/sldb/stores/rules/test_linked_rules.py`.
 - Una regla **aplica** a un documento si el `subject` da `true` sobre él (el documento está en
   la familia) y, si hay `where`, el `where` da `true`.
 - El grafo sobre el que se evalúa es el índice compuesto con sus stores enlazados, de modo que
@@ -279,11 +279,11 @@ lugar, así que puede preguntar quién depende de él (`count(^inherits_from: ha
 Un hallazgo `error` rechaza el destrackeo (`SLDBRuleViolationError`): no se quita nada del
 índice y `delete_document` deja el archivo. Los alerts se enrutan y vuelven en
 `DocumentReference.alerts`. `rules check` sin `--subject` no corre las `on_delete`. Test:
-`tests/api/test_rules_on_delete.py`.
+`test/components/sldb/stores/rules/test_rules_on_delete.py`.
 
 ## 10. Ejemplo end-to-end
 
-`tests/api/test_rules_end_to_end.py`. Un store temporal con:
+`test/components/sldb/stores/rules/test_rules_end_to_end.py`. Un store temporal con:
 
 - `Task` (`__contract__ = ["title", "goal"]`), `Review` (`__doc_anchors__ = ["subject"]`,
   campo `verdict`) y `State`; dos estados `State:doing` y `State:done` y un `RelationDoc`

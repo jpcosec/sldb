@@ -21,7 +21,7 @@ fundamenta ni guarda lo que vio.
 ## 2. Las vías
 
 1. **AnchorDoc**: un documento cuyo `ref` apunta a algo del store (un modelo, un campo, un
-   documento, una relación; sldb lo resuelve en `src/sldb/store/edge_index/anchor_targets.py`).
+   documento, una relación; sldb lo resuelve en `components/sldb/store/edge_index/anchor_targets.py`).
    Hoy resuelve, pero no verifica: no guarda lo que vio.
 2. **Código, con tree-sitter**: un anclaje a un símbolo de código, `code:<ruta>::<qualified_name>`,
    resuelto por nombre y no por línea, que guarda un fingerprint de cada nodo que vio

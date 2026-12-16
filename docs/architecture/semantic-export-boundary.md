@@ -16,7 +16,7 @@ sldb stores semantic-export --store .sldb --pythonpath . --format sldb --encodin
 
 Use `-o -` or omit `-o` to write the payload to stdout. Use `--encoding yaml` when a YAML handoff is easier to inspect. `--rebuild` refreshes semantic and section indexes before export.
 
-The contract name is `sldb_kgdb_semantic_export` with version `1`, and both are frozen, with the `sldb://...` node ids: renaming a data contract breaks every reader of files already written. The `kgdb` in the name is historical, not a dependency; a format change goes behind a new contract version, never a rename. `tests/store/test_export_contract_frozen.py` pins the contract, the ids and the `.sldb/` keys readers depend on.
+The contract name is `sldb_kgdb_semantic_export` with version `1`, and both are frozen, with the `sldb://...` node ids: renaming a data contract breaks every reader of files already written. The `kgdb` in the name is historical, not a dependency; a format change goes behind a new contract version, never a rename. `test/components/sldb/store/test_export_contract_frozen.py` pins the contract, the ids and the `.sldb/` keys readers depend on.
 
 ## What The Export Includes
 
