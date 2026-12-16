@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
-from sldb.stores.doc_ref import LOCAL, matches_doc_ref, qualifier
+from sldb.stores.doc_ref import matches_doc_ref, unlinked_alias
 from sldb.stores.store_links import find_link
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.layout import project_root
@@ -18,7 +18,7 @@ def refuse_missing(store_path: Path, alias: str | None, ref: str, doc_ref: str, 
     _refuse_invalid(ref, invalid, scoped)
     _refuse_unresolved(ref, unresolved, scoped)
     _refuse_unread(store_path, alias, ref)
-    raise SLDBDocumentTargetError(_unknown_target(doc_ref, alias))
+    raise SLDBDocumentTargetError(_unknown_target(store_path, doc_ref, alias))
 
 
 def _refuse_unread(store_path: Path, alias: str | None, ref: str) -> None:
@@ -69,7 +69,7 @@ def _import_detail(reason: Exception) -> str:
     return f"{detail.rstrip('.')}: {cause}" if cause is not None and str(cause) not in detail else detail
 
 
-def _unknown_target(doc_ref: str, alias: str | None) -> str:
-    prefix = qualifier(doc_ref)
-    hint = f" (no linked store named '{prefix}')" if alias is None and prefix not in (None, LOCAL) else ""
+def _unknown_target(store_path: Path, doc_ref: str, alias: str | None) -> str:
+    prefix = unlinked_alias(store_path, doc_ref) if alias is None else None
+    hint = f" (no linked store named '{prefix}')" if prefix else ""
     return f"Unknown document target: {doc_ref}{hint}"

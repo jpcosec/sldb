@@ -9,6 +9,7 @@ the reference whole, so a local document whose name holds a colon resolves as be
 
 from __future__ import annotations
 
+from sldb.store.io import load_store_index
 import re
 from pathlib import Path
 
@@ -24,6 +25,15 @@ def qualifier(ref: str) -> str | None:
     """The store prefix `ref` is written with (`deskops` for `deskops:x`), linked or not."""
     m = _QUALIFIED.match(ref.strip("/"))
     return m.group(1) if m else None
+
+
+def unlinked_alias(store_path: Path, ref: str) -> str | None:
+    """The store prefix of `ref` when it can only be meant as a link alias nobody declared: not
+    `local`, and not a registered model (`Model:name` names a document, not a store)."""
+    prefix = qualifier(ref)
+    if prefix in (None, LOCAL):
+        return None
+    return None if prefix in {m.name for m in load_store_index(store_path).models} else prefix
 
 
 def split_doc_ref(store_path: Path, ref: str) -> tuple[str | None, str]:

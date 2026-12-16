@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.stores.doc_ref import LOCAL, matches_doc_ref, qualifier, split_doc_ref
+from sldb.stores.doc_ref import LOCAL, matches_doc_ref, unlinked_alias, split_doc_ref
 from sldb.stores.doc_ref_status import DocRefStatus
 from sldb.stores.indexed_documents import indexed_documents
 from sldb.stores.open_store import open_store
@@ -27,8 +27,8 @@ def doc_status(store: str | Path | None, ref: str) -> DocRefStatus:
     if alias is not None:
         return _linked_status(store_path, ref, alias, rest)
     found = _lookup(store_path, ref, LOCAL, rest)
-    prefix = qualifier(ref)
-    if found.status == "missing" and prefix not in (None, LOCAL):
+    prefix = unlinked_alias(store_path, ref)
+    if found.status == "missing" and prefix:
         return DocRefStatus(ref=ref, store=prefix, status="link-missing", detail=f"no linked store named '{prefix}'")
     return found
 
