@@ -22,7 +22,7 @@ def find_doc(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[Model
     """The model entry, models index and document entry of a tracked document.
 
     `doc_ref` is usually a name: one cheap shard check per model. It may also be
-    `Model/name`, which restricts the check to that model so two homonyms in
+    `Model/name` (or the node id `Model:name`), which restricts the check to that model so two homonyms in
     different models resolve each to its own; only when the prefix names a
     registered model is it read as a selector, so a tracked path keeps
     resolving as before. A path may be given as the store recorded it
@@ -72,12 +72,17 @@ def _by_path(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[Model
 
 
 def _model_scoped(idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, str] | None:
-    """(`Model/name` -> (that model's entry, bare name)) when the prefix is a registered model."""
-    model, separator, bare = doc_ref.partition("/")
-    if not separator or not bare:
-        return None
-    entry = next((m for m in idx.models if m.name == model), None)
-    return (entry, bare) if entry is not None else None
+    """(`Model/name` or `Model:name` -> (that model's entry, bare name)) when the prefix is a
+    registered model: the same two forms `matches_doc_ref` accepts, so a node id that
+    `take_transition` or the graph hands back resolves in a transaction too."""
+    for sep in ("/", ":"):
+        model, separator, bare = doc_ref.partition(sep)
+        if not separator or not bare:
+            continue
+        entry = next((m for m in idx.models if m.name == model), None)
+        if entry is not None:
+            return entry, bare
+    return None
 
 
 def _not_found_message(root: Path, doc_ref: str) -> str:
