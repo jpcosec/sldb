@@ -68,12 +68,15 @@ describir su propia casa.
 # almacén, no de los contratos. Confundí el modelo con su única instancia.
 
 [product.models]
-base = ["structured_doc", "provenance", "provenance_block"]
+base = ["structured_doc", "provenance", "provenance_block", "structured_doc_composition", "structured_doc_path"]  # partes de StructuredDoc: composición por refs y ruta por __path_pattern__
 relations = ["relation_doc", "relation_type_doc", "builtin_relation_types", "transition_attributes"]  # GO09: la convención sets/terminal de RelationDoc.attributes
 derived_surfaces = ["python_symbol_doc", "cli_command_doc", "surface_doc"]
 vocabulary = ["knowledge_tag", "anchor_doc", "knowledge_surface", "code_anchor_doc", "code_ref", "anchor_state", "doc_anchor_value"]  # GO07: doc_anchor_value es la forma doc:Model:name, par de code_ref
 rules = ["rule_doc"]  # GO06: RuleDoc, el predicado que una familia de documentos debe cumplir (docs/architecture/rules.md)
 notation = ["notation_models"]  # SV01: SpecDoc, SpecNodeDoc, NotationDoc, GlyphDoc, LinkDoc, PaletteDoc, ViewDoc (un módulo por modelo en models/notation/)
+evidence = ["evidence_doc"]  # EvidenceDoc: raíz genérica de la familia de evidencias (algo que pasó, sobre qué, cuándo)
+events = ["subscription_doc"]  # SubscriptionDoc: interés declarado en el flujo de eventos de escritura (docs/architecture/write-event-stream.md)
+kimun_export = ["kimun_compiler", "kimun_class_forms", "kimun_clojure_text", "kimun_compiled_package", "kimun_package_assembly", "kimun_relations", "kimun_shapes", "kimun_type_mapping"]  # compilador genérico de modelos StructuredNLDoc a un paquete Kimun (Ring 1 + SHACL); no nombra este repositorio
 
 # ---------------------------------------------------------------------------
 # Grupo 2 · la autoaplicación
@@ -96,7 +99,7 @@ notation = ["notation_models"]  # SV01: SpecDoc, SpecNodeDoc, NotationDoc, Glyph
 [self_application]
 packages = []
 models = []
-directories = [".sldb", "knowledge", "desk", "ledger", "runs", "contracts"]
+directories = [".sldb", "knowledge", "desk", "ledger", "runs", "contracts", "views", "kimun"]  # views: las ViewDoc del desk que siembra deskops; kimun: los modelos de este repo compilados como paquete Kimun (salida del compilador, como knowledge/ lo es de selfdoc)
 name_collision = """
 `knowledge/` acá es la salida de `selfdoc` sobre este repositorio: 1.368
 documentos con `system: sldb` en su frontmatter. No tiene relación con el
