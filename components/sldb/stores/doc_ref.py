@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 from sldb.stores.store_links import find_link
+from sldb.store.doc_ref_input import doc_ref_of
 
 LINK_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 LOCAL = "local"
@@ -32,6 +33,7 @@ def split_doc_ref(store_path: Path, ref: str) -> tuple[str | None, str]:
         store_path: The store the reference is read from; its links give prefixes meaning.
         ref: `name`, `Model/name`, `Model:name`, a tracked path, or any of those behind `alias:`.
     """
+    ref = doc_ref_of(ref)
     ref = ref.strip("/")
     name = qualifier(ref)
     rest = ref[len(name) + 1:] if name else ref

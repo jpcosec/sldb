@@ -16,6 +16,7 @@ from sldb.store.models.document_entry import DocumentEntry
 from sldb.store.models.model_entry import ModelEntry
 from sldb.store.models.models_index import ModelsIndex
 from sldb.store.models.store_index import StoreIndex
+from sldb.store.doc_ref_input import doc_ref_of
 
 
 def find_doc(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[ModelEntry, ModelsIndex, DocumentEntry]:
@@ -35,6 +36,7 @@ def find_doc(sp: Path, root: Path, idx: StoreIndex, doc_ref: str) -> tuple[Model
             the ref is a file that exists on disk but is not tracked, the message
             names `docs track` as the missing step (e.g. `docs update <ruta>`).
     """
+    doc_ref = doc_ref_of(doc_ref)
     # `Model/name` first; with no shard under that model, a tracked path whose first segment
     # happens to name a model still resolves by name or by path below.
     found = _by_scoped_name(sp, idx, doc_ref) or _by_name(sp, idx, doc_ref) or _by_path(sp, root, idx, doc_ref)

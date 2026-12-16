@@ -480,6 +480,7 @@ paths = [
   "store/address_legacy.py",
   "store/address_legacy_url.py",
   "store/address_parse.py",
+  "store/doc_ref_input.py",
   "store/model_node.py",
   "store/models/__init__.py",
   "store/models/doc_edges.py",

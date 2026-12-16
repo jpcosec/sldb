@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .failure import usage
+from sldb.store.doc_ref_input import doc_ref_of
 
 
 def require(request: dict[str, Any], *fields: str) -> None:
@@ -15,7 +16,7 @@ def require(request: dict[str, Any], *fields: str) -> None:
 
 
 def _doc_from_text(raw: Any) -> tuple[str, str] | None:
-    text = str(raw)
+    text = doc_ref_of(str(raw))
     for sep in (":", "/"):
         if sep in text:
             model, _, name = text.partition(sep)

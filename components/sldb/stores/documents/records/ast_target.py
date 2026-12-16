@@ -7,6 +7,7 @@ from .extract import extract_sections
 from .fields import query_field_records
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.source_read import read_source_text
+from sldb.store.doc_ref_input import doc_ref_of
 
 def ast_for_target(store_arg: str | None, pythonpath: str | None, target: str) -> dict[str, Any]:
     graph = build_store_ast(store_arg, pythonpath)
@@ -15,6 +16,7 @@ def ast_for_target(store_arg: str | None, pythonpath: str | None, target: str) -
     if target in {"", "store", "stores"}: return graph
     if target.startswith("models/"): return _ast_for_model(target, store)
     if target.startswith("docs/"): return _ast_for_doc(target, store_arg, pythonpath)
+    if doc_ref_of(target) != target: return _ast_for_doc(f"docs/{doc_ref_of(target)}", store_arg, pythonpath)
     if target.startswith("fields/"): return _ast_for_field(target, store_arg, pythonpath)
     raise SLDBDocumentTargetError(f"Unknown ast target: {target}")
 

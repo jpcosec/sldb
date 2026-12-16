@@ -19,6 +19,7 @@ from sldb.cli.serve.params import query_params, require_param
 from sldb.cli.serve.segments_routes import segments_response
 from sldb.cli.serve.tracked_docs import is_tracked
 from sldb.store.source_read import read_source_text
+from sldb.store.doc_ref_input import doc_ref_of
 
 JsonDict = dict[str, Any]
 DOCUMENT_ROUTES = ("/document", "/document/ir", "/document/segments")
@@ -34,6 +35,7 @@ def dispatch_document(
     name, error = require_param(query_params(handler), "id")
     if error is not None:
         return error, 400
+    name = doc_ref_of(name)
     if not is_tracked(store_path, project_root, name):
         return {"ok": False, "error": f"Unknown doc: {name}"}, 404
     return _respond(route, name, store_path, pythonpath)

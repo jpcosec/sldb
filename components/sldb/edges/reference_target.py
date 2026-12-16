@@ -12,6 +12,7 @@ from sldb.stores.doc_ref import matches_doc_ref
 from sldb.stores.indexed_documents import indexed_documents
 from sldb.stores.store_location import StoreLocation
 from sldb.core.exceptions import SLDBDocumentTargetError
+from sldb.store.doc_ref_input import doc_ref_of
 
 
 class Target(NamedTuple):
@@ -55,7 +56,7 @@ def resolve_target(location: StoreLocation, graph: ProjectGraph | None, given: s
 
 def matching_documents(store_path: Path, ref: str) -> list[dict[str, str]]:
     """The tracked documents `ref` names by name, `Model/name`, `Model:name` or tracked path."""
-    ref = ref.strip().strip("/")
+    ref = doc_ref_of(ref.strip().strip("/"))
     return [d for d in indexed_documents(store_path) if matches_doc_ref(ref, d["name"], d["path"], d["model"]) or ref == f"{d['model']}:{d['name']}"]
 
 
