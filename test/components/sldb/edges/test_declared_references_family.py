@@ -72,13 +72,13 @@ def world(tmp_path: Path):
 
 def test_a_bare_id_names_the_document_of_a_submodel(world: World) -> None:
     world.create("Memo", "m1", {"title": "m1"})
-    assert world.about("l1", "m1") == ["sldb://document/Memo:m1"]
+    assert world.about("l1", "m1") == ["st/Memo/m1"]
 
 
 def test_the_allowed_model_itself_wins_over_a_submodel(world: World) -> None:
     world.create("Note", "same", {"title": "same"})
     world.create("Memo", "same", {"title": "same"})
-    assert world.about("l1", "same") == ["sldb://document/Note:same"]
+    assert world.about("l1", "same") == ["st/Note/same"]
 
 
 def test_two_submodels_with_that_name_are_ambiguous_and_no_edge(world: World) -> None:
@@ -106,7 +106,7 @@ def test_inherited_models_resolve_through_the_bases_of_their_classes(tmp_path: P
         api.create_document(local_sp, "Memo", local / "m.md", {"title": "m1"}, "m1")
         api.create_document(local_sp, "Linked", local / "l.md", {"title": "l1", "about": "m1"}, "l1")
         api.rebuild_edges(local_sp)
-        assert [e.target for e in api.edges_from(local_sp, "Linked:l1", "references")] == ["sldb://document/Memo:m1"]
+        assert [e.target for e in api.edges_from(local_sp, "Linked:l1", "references")] == ["st/Memo/m1"]
     finally:
         sys.path.remove(str(owner))
         sys.modules.pop(MODULE, None)

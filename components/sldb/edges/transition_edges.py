@@ -12,17 +12,18 @@ from sldb.stores.edge_reading import edges_from, load_edge_index
 from sldb.stores.state_machine import StateMachine
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.query import _linked_stores
+from sldb.store.edge_index.node_id_parts import export_of, is_document, model_of
+from sldb.store.edge_index.node_ids import doc_node_id
 
-DOCUMENT = "sldb://document/"
 
 
 def state_node(store_path: Path, machine: StateMachine, value: str) -> str:
     """The export id of the state `value` names: local first, else the only linked one."""
     local = machine.node(value)
     index = load_edge_index(store_path, True)
-    if index.node(f"sldb://document/{local}") is not None:
+    if index.node(doc_node_id(local)) is not None:
         return local
-    linked = [f"{alias}:{local}" for _, alias in _linked_stores(store_path) if index.node(f"sldb://document/{alias}:{local}") is not None]
+    linked = [f"{alias}:{local}" for _, alias in _linked_stores(store_path) if index.node(doc_node_id(f"{alias}:{local}")) is not None]
     if len(linked) != 1:
         raise SLDBDocumentTargetError(f"State {value!r}: {'no' if not linked else 'more than one'} {machine.states} document has that name ({', '.join(linked) or local})")
     return linked[0]
@@ -46,15 +47,14 @@ def waiting(store_path: Path, state: str, held: list[Any], machine: StateMachine
 def is_transition(edge: Any, machine: StateMachine) -> bool:
     """Whether the edge is a transition: authored (a RelationDoc, which carries the condition and
     the attributes) and leading to a document of the machine's `states` model."""
-    prefix = "sldb://document/"
-    if edge.metadata.get("origin") != "relation_doc" or not edge.target.startswith(prefix):
+    if edge.metadata.get("origin") != "relation_doc" or not is_document(edge.target):
         return False
-    return edge.target[len(prefix):].rsplit(":", 2)[-2:][0] == machine.states
+    return model_of(edge.target) == machine.states
 
 
 def bare_state(target: str) -> str:
-    """The state value an edge target names: the document name of `[...]sldb://document/[alias:]Model:name`."""
-    return target.rsplit(":", 1)[-1]
+    """The state value an edge target names: the document name of `[alias:]st/Model/name`."""
+    return export_of(target).rsplit(":", 1)[-1]
 
 
 def targets(store_path: Path, machine: StateMachine, state: str, relation: str | None) -> list[str]:

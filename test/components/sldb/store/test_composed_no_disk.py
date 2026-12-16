@@ -86,6 +86,6 @@ def test_one_moved_document_rereads_only_its_rows_at_n_and_4n(store: Path, n: in
     monkeypatch.setattr(LayerRows, "shard", counted)
     with command_scope():
         index = compose_edge_index(created, True, (), model_type_of)
-    assert any("t0" == node_id.rsplit(":", 1)[-1] for node_id in index.nodes)
+    assert any("t0" == node_id.rsplit("/", 1)[-1] for node_id in index.nodes)
     assert calls["shards"] <= 5, (n, calls)  # the store/model shards and the moved document, not N
     _no_loose_json(created)

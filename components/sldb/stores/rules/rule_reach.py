@@ -24,6 +24,7 @@ from sldb.store.graph.language.predicate_ast import walk
 from sldb.store.graph.language.predicate_parser import parse_predicate
 from sldb.store.io import load_store_index
 from sldb.store.model_contract import doc_anchor
+from sldb.store.edge_index.node_ids import doc_node_id
 
 _ANCHOR_STATE = "__anchor_state"
 
@@ -55,7 +56,7 @@ def families_complete(index: Any, local: frozenset[str], linked_models: set[str]
     """Whether the model of every local document and its bases, transitively, read the same in
     `index` as composed: each has a model node here, or no linked store registers it (then the
     composed index has none either; a model node is its registering store's contribution)."""
-    pending = {index.node(f"sldb://document/{node}").node_type for node in local}
+    pending = {index.node(doc_node_id(node)).node_type for node in local}
     seen: set[str] = set()
     while pending:
         model = pending.pop()
@@ -102,7 +103,7 @@ def _crosses(index: Any, local: frozenset[str], fields: set[str]) -> bool:
 
 
 def _anchors_linked(index: Any, local: frozenset[str]) -> bool:
-    payloads = (index.node(f"sldb://document/{node}").payload for node in local)
+    payloads = (index.node(doc_node_id(node)).payload for node in local)
     names = ((payload, key[: -len(_ANCHOR_STATE)]) for payload in payloads for key in payload if key.endswith(_ANCHOR_STATE))
     values = (v for payload, name in names for v in _listed(payload.get(name)))
     return any(qualified((doc_anchor(v) or ("",))[0]) for v in values)

@@ -119,8 +119,8 @@ def test_the_graph_shows_the_link_and_where_a_model_comes_from(stores):
     inherit_model(sp, "deskops:NoteDoc")
     shard = load_edges_shard(edges_store_shard_path(sp), EdgeContribution)
     edges = {(e.relation, e.target): e.metadata for e in shard.edges}
-    assert ("links_to", "sldb://store/deskops") in edges
-    assert edges[("has_model", "sldb://model/NoteDoc")]["origin_store"] == "deskops"
+    assert ("links_to", "st/deskops") in edges
+    assert edges[("has_model", "st/NoteDoc")]["origin_store"] == "deskops"
 
 
 def test_a_store_that_owns_its_models_writes_no_origin_key(stores):

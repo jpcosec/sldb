@@ -60,8 +60,8 @@ def test_a_declared_parent_is_read_by_the_closure_and_by_the_graph(world):
     assert get_semantic(store, "se.type.knowledge", _resolve(py)) == ["st.{Spec}.s1"]
     assert sem.add_semantic_parent(store, "layer.topology", "type.knowledge", actor="test") is True
     assert get_semantic(store, "se.type.knowledge", _resolve(py)) == ["st.{Spec}.s1", "st.{Topology}.t1"]
-    parents = [e.target for e in api.edges_from(store, "sldb://semantic_tag/layer.topology", "semantic_parent")]
-    assert "sldb://semantic_tag/type.knowledge" in parents
+    parents = [e.target for e in api.edges_from(store, "se/layer.topology", "semantic_parent")]
+    assert "se/type.knowledge" in parents
 
 
 def test_declaring_it_twice_changes_nothing(world):

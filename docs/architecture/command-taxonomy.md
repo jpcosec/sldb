@@ -283,7 +283,7 @@ Hay dos clases de vista con el mismo nombre: las compuestas (`views`) y las de p
 | `serve`, `mcp`, `primitives-mcp` | cli | levantan una cara (el servidor de primitivas por FastMCP con code mode) |
 | `GET /health` | serve | estado del servidor |
 | `list_signals` | mcp | los avisos de cambio que recibió el servidor MCP: son de la cara |
-| `field_id`, `anchor_node_id`, `bare`, `doc_node_id`, `field_node_id`, `file_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores |
+| `field_id`, `anchor_node_id`, `as_node_id`, `bare`, `doc_node_id`, `field_node_id`, `file_node_id`, `kind`, `model_node_id`, `relation_type_node_id`, `section_node_id`, `tag_node_id` | api | construir o partir identificadores de nodo; desde AD04 cada id es la dirección canónica del nodo y `as_node_id` reescribe un id `sldb://` viejo |
 | `parse_data_value`, `deep_get`, `deep_set`, `deep_delete`, `ensure_list`, `leaf_paths` | api | leer un valor escrito como texto y recorrer rutas de un payload en memoria |
 | `anchors_covering`, `anchor_status`, `payload_tags`, `tag_reach`, `parse_code_ref`, `parse_anchor_ref` | api | anclajes para quien ya leyó los archivos: cobertura desde el índice (con la fuente de cada ancla), estado desde el payload y el texto ya leído, tags y su alcance, y la forma de una referencia de código o de texto |
 | `serialize_document`, `serialize_edge_node_records`, `serialize_edge_records` | api | serializar para una cara |

@@ -26,7 +26,8 @@ from sldb.store.edge_index.compose import compose_edge_index
 from sldb.store.edge_index.resolve_context import normalized_ref
 from sldb.store.edge_index.shard_reading import read_store_contributions
 from sldb.store.models import EdgeRecord
-from sldb.stores.stale_edge_target import DOCUMENT_PREFIX, stale_target_of
+from sldb.stores.stale_edge_target import stale_target_of
+from sldb.store.edge_index.node_ids import doc_node_id
 
 
 def store_changes(store: str | Path | None = None, project_root: Path | None = None, pythonpath: str | None = None) -> dict[str, Any]:
@@ -87,7 +88,7 @@ def _incoming(store_path: Path, stale: list[str], paths: dict[str, str]) -> dict
 
 def _named(edge: EdgeRecord, export_id: str) -> EdgeRecord:
     """The edge as composed would have left it, pointed at the stale document's node id."""
-    target = f"{DOCUMENT_PREFIX}{export_id}"
+    target = doc_node_id(export_id)
     return edge if edge.target == target else edge.model_copy(update={"target": target})
 
 

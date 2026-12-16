@@ -8,8 +8,8 @@ from sldb.edges.document_edge import DocumentEdge
 from sldb.stores.edge_reading import load_edge_index
 from sldb.stores.rebuild_edges import rebuild_edges
 from sldb.store.models.edge_record import EdgeRecord
+from sldb.store.edge_index.node_id_parts import export_of, is_document
 
-_DOCUMENT_PREFIX = "sldb://document/"
 
 
 def document_edges(store: str | Path | None, pythonpath: str | None = None, doc_id: str | None = None) -> list[DocumentEdge]:
@@ -34,8 +34,8 @@ def document_edges(store: str | Path | None, pythonpath: str | None = None, doc_
 
 
 def _as_document_edge(record: EdgeRecord) -> DocumentEdge | None:
-    if not (record.source.startswith(_DOCUMENT_PREFIX) and record.target.startswith(_DOCUMENT_PREFIX)):
+    if not (is_document(record.source) and is_document(record.target)):
         return None
-    source, target = record.source[len(_DOCUMENT_PREFIX):], record.target[len(_DOCUMENT_PREFIX):]
+    source, target = export_of(record.source), export_of(record.target)
     relation_doc = record.metadata.get("relation_doc")
     return DocumentEdge(id=relation_doc or f"{record.relation}:{source}>{target}", source=source, target=target, type=record.relation, origin=str(record.metadata.get("origin", "")), relation_doc=relation_doc)

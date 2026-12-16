@@ -95,8 +95,8 @@ def _ref_edge(result: dict) -> dict:
     found = [
         e for e in result["edges"]
         if e["relation_type"] == "references"
-        and e["source"].endswith("Holder:h1")
-        and e["target"].endswith("Target:t1")
+        and e["source"].endswith("Holder/h1")
+        and e["target"].endswith("Target/t1")
     ]
     assert len(found) == 1, result["edges"]
     return found[0]

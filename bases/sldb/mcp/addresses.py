@@ -1,6 +1,6 @@
 """Stable addresses: the node ids SLDB gives documents, models and relation types.
 
-The address of a document is `sldb://document/<export_id>` (`sldb.api.doc_node_id`), the one
+The address of a document is `st/<Model>/<name>` (`sldb.api.doc_node_id`), the one
 the edge index and the semantic export use; `alias:Model:name` names a document of a linked
 store. Nothing is minted here: every address comes from `sldb.api`."""
 
@@ -9,8 +9,8 @@ from __future__ import annotations
 from typing import Any
 
 import sldb.api as api
+from sldb.store.edge_index.node_id_legacy import as_node_id
 
-NODE_PREFIX = "sldb://"
 
 
 def document_address(export_id: str) -> str:
@@ -29,8 +29,8 @@ def relation_type_address(name: str) -> str:
 
 
 def node_or_document(ref: str) -> str:
-    """A node id as given (`sldb://...`), or the address of a document export id."""
-    return ref if ref.startswith(NODE_PREFIX) else document_address(ref)
+    """A node id as given (`st/...`, `se/...`; an old `sldb://` one rewritten), or the address of a document export id."""
+    return as_node_id(ref)
 
 
 def addressed_row(row: dict[str, Any]) -> dict[str, Any]:

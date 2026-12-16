@@ -31,7 +31,7 @@ points at. Reading composes the shards (and the linked stores'); nothing is rebu
 Examples:
   sldb edges init
   sldb edges show Reservation:res-1
-  sldb edges show sldb://model/Table --relation has_document
+  sldb edges show st/Table --relation has_document
   sldb edges show Table:table-12 --to --relation assigned_to
   sldb edges check --exclude-tag type.pron.move
   sldb edges rebuild

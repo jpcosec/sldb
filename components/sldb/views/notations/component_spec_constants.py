@@ -10,7 +10,6 @@ __all__ = [
     "CONTAINS_RELATION",
     "DEFAULT_EXCLUDED_RELATIONS",
     "DEFAULT_NODE_TYPES",
-    "SLDB_SCHEME",
     "GraphAttrs",
     "GraphEdges",
     "GraphFilter",
@@ -35,7 +34,6 @@ _AST_KINDS = {
     "AnnAssign": "variable",
 }
 
-SLDB_SCHEME = "sldb://"
 
 # Tipos de nodo que se conservan si el usuario no indica `--node-type`.
 DEFAULT_NODE_TYPES: tuple[str, ...] = ("document", "model")

@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 import sldb.api as sldb_api
+from sldb.api import bare, kind
 from sldb.views.notations import SpecSync, catalog_entries, edge_name, find_store, load_spec, relation_token, resolve_view, spec_edges, spec_elements, to_slash_ref
 from sldb.cli import main
 from sldb.notations.exceptions import NotationMismatchError
@@ -57,8 +58,12 @@ def _notation(project, name):
     return project / "docs" / "notations" / f"{name}.yml"
 
 
+def _export(node_id):
+    return bare(node_id) if kind(node_id) == "document" else node_id
+
+
 def _rels(records, attr):
-    return sorted((r.relation, getattr(r, attr).removeprefix("sldb://document/")) for r in records
+    return sorted((r.relation, _export(getattr(r, attr))) for r in records
                   if r.relation in ("uses", "loads_path", "transitions_to", "references", "contains"))
 
 
@@ -202,7 +207,7 @@ def test_refs_across_specs_show_up_as_edges_the_catalog_reads(project):
 
     assert ("references", "SpecNodeDoc:flow.a") in _rels(sldb_api.edges_to(store, "SpecNodeDoc:arq.core"), "source")
     incoming = [(str(r.relation), str(r.source)) for r in sldb_api.edges_to(store, "SpecNodeDoc:arq.core")]
-    assert ("references", "sldb://document/SpecNodeDoc:flow.a") in incoming
+    assert ("references", "st/SpecNodeDoc/flow.a") in incoming
 
 
 def test_resync_is_idempotent_and_deletes_what_left_the_spec(project):

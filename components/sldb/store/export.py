@@ -1,6 +1,6 @@
 """The `sldb_kgdb_semantic_export` payload, built from the persisted indexes.
 
-The contract name, the `sldb://...` node ids and the tag forms are frozen data identifiers:
+The contract name and the tag forms are frozen data identifiers:
 readers of exports already written depend on them. The function names may move; what is
 written may not.
 

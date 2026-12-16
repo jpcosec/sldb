@@ -14,11 +14,11 @@ from typing import TYPE_CHECKING, Any
 from sldb.stores.edge_reading import load_edge_index
 from sldb.edges.referrer import Referrer
 from sldb.models.doc_anchor_value import parse_doc_anchor
+from sldb.store.edge_index.node_id_parts import export_of
 
 if TYPE_CHECKING:
     from sldb.edges.reference_target import Target
 
-_DOC = "sldb://document/"
 
 
 def schema_hits(store_path: Path, export_id: str) -> list[tuple[Referrer, str]]:
@@ -30,7 +30,7 @@ def schema_hits(store_path: Path, export_id: str) -> list[tuple[Referrer, str]]:
         if edge.metadata.get("origin") == "schema" and field and isinstance(declared, str):
             node = index.nodes.get(edge.source)
             position = position_of(node.payload.get(field) if node is not None else None, declared)
-            found.append((Referrer(source=edge.source[len(_DOC):], field=field, index=position, origin="schema"), declared))
+            found.append((Referrer(source=export_of(edge.source), field=field, index=position, origin="schema"), declared))
     return sorted(found, key=lambda hit: (hit[0].source, hit[0].field or "", -1 if hit[0].index is None else hit[0].index))
 
 

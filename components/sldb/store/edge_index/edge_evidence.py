@@ -13,8 +13,10 @@ an earlier evidence and compares (deskops, inbox 20261019-140852).
 from __future__ import annotations
 
 from sldb.store.models import EdgeRecord
+from sldb.store.edge_index.node_id_reading import kind
+from sldb.store.edge_index.node_id_parts import export_of, model_of
+from sldb.store.edge_index.node_ids import doc_node_id
 
-_DOCUMENT, _SECTION, _MODEL = "sldb://document/", "sldb://section/", "sldb://model/"
 
 
 def stamp(edges: list[EdgeRecord], hashes: dict[str, str], contracts: dict[str, str], engine: dict) -> list[EdgeRecord]:
@@ -34,15 +36,11 @@ def _evidence(edge: EdgeRecord, hashes: dict[str, str], contracts: dict[str, str
 
 def _owner(node_id: str) -> tuple[str, str | None]:
     """The node whose hash stands for `node_id`: a section's document, else the node itself."""
-    if node_id.startswith(_SECTION):
-        return _DOCUMENT + node_id[len(_SECTION):].split("#", 1)[0], "document"
+    if kind(node_id) == "section":
+        return doc_node_id(export_of(node_id)), "document"
     return node_id, None
 
 
 def _model_of(node_id: str) -> str | None:
     """The model a document, section or model node belongs to (`store:Model:name` qualified ids too)."""
-    for prefix in (_DOCUMENT, _SECTION):
-        if node_id.startswith(prefix):
-            export_id = node_id[len(prefix):].split("#", 1)[0]
-            return export_id.split(":")[-2] if export_id.count(":") >= 1 else None
-    return node_id[len(_MODEL):] if node_id.startswith(_MODEL) else None
+    return model_of(node_id) if kind(node_id) != "field" else None

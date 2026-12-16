@@ -46,5 +46,5 @@ def test_view_doc_in_a_store_references_its_notation(tmp_path):
     front = yaml.safe_load((tmp_path / "sldb" / "views" / "atoms-by-task.md").read_text(encoding="utf-8").split("---")[1])
     assert front["nodes"] == [{"model": "SpecNodeDoc", "where": 'kind = "entry"'}] and front["notation"] == "NotationDoc:demo-component"
     targets = {r.target for r in sldb_api.edges_from(store, "ViewDoc:atoms-by-task") if r.relation == "references"}
-    assert targets == {"sldb://document/NotationDoc:demo-component"}
+    assert targets == {"st/NotationDoc/demo-component"}
     assert sldb_api.check_edges(store).errors == []

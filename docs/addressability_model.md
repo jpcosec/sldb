@@ -162,6 +162,21 @@ canonical grammar names a store explicitly instead.
 | `se.type.knowledge.anchor` | `se/type.knowledge.anchor` |
 | `gse.type.note` | `se/type.note` |
 
+### Graph node ids
+
+Every node of the edge index and of a graph snapshot has its canonical address as its id
+(edge index version 9, snapshot version 2.0). Three kinds of node are not things of the
+store and keep a reference spelling instead of an address:
+
+| Node | Id |
+|---|---|
+| A relation type (its RelationTypeDoc) | `st/RelationTypeDoc/<name>` |
+| A versioned file a RelationDoc points at | `file:<path>` |
+| A code anchor | `anchor:<symbol>` |
+| A reference that names nothing yet | `unresolved:ref/<value>`, `unresolved:path/<value>`, `unresolved:doc/<name>` |
+
+`sldb://` ids are still read wherever a node id is taken as input; none is written.
+
 ## Malformed addresses
 
 A malformed address is an error that names the address as written; it is never an empty

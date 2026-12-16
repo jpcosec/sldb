@@ -1,172 +1,172 @@
 [
   [
-    "sldb://document/Spec:s1",
-    "sldb://document/Spec:s2",
-    "sldb://document/Spec:s3"
+    "st/Spec/s1",
+    "st/Spec/s2",
+    "st/Spec/s3"
   ],
   [
-    "sldb://document/Spec:lonely"
+    "se/layer"
   ],
   [
-    "sldb://field/RelationDoc.attributes"
+    "se/layer.topology"
   ],
   [
-    "sldb://field/RelationDoc.condition"
+    "se/representation"
   ],
   [
-    "sldb://field/RelationDoc.notes"
+    "se/representation.markdown"
   ],
   [
-    "sldb://field/RelationDoc.relation_type"
+    "se/source"
   ],
   [
-    "sldb://field/RelationDoc.source_id"
+    "se/source.document"
   ],
   [
-    "sldb://field/RelationDoc.target_id"
+    "se/source.document.markdown"
   ],
   [
-    "sldb://field/RelationDoc.title"
+    "se/type"
   ],
   [
-    "sldb://field/RelationTypeDoc.axis"
+    "se/type.doc"
   ],
   [
-    "sldb://field/RelationTypeDoc.cardinality"
+    "se/type.doc.spec"
   ],
   [
-    "sldb://field/RelationTypeDoc.condition"
+    "se/type.relation"
   ],
   [
-    "sldb://field/RelationTypeDoc.description"
+    "se/type.relation.instance"
   ],
   [
-    "sldb://field/RelationTypeDoc.direction"
+    "se/type.relation.type"
   ],
   [
-    "sldb://field/RelationTypeDoc.name"
+    "st"
   ],
   [
-    "sldb://field/RelationTypeDoc.source_types"
+    "st/RelationDoc"
   ],
   [
-    "sldb://field/RelationTypeDoc.target_types"
+    "st/RelationDoc/@attributes"
   ],
   [
-    "sldb://field/RelationTypeDoc.title"
+    "st/RelationDoc/@condition"
   ],
   [
-    "sldb://field/Spec.title"
+    "st/RelationDoc/@notes"
   ],
   [
-    "sldb://model/RelationDoc"
+    "st/RelationDoc/@relation_type"
   ],
   [
-    "sldb://model/RelationTypeDoc"
+    "st/RelationDoc/@source_id"
   ],
   [
-    "sldb://model/Spec"
+    "st/RelationDoc/@target_id"
   ],
   [
-    "sldb://relation_type/applies_to_source"
+    "st/RelationDoc/@title"
   ],
   [
-    "sldb://relation_type/applies_to_target"
+    "st/RelationTypeDoc"
   ],
   [
-    "sldb://relation_type/composes"
+    "st/RelationTypeDoc/@axis"
   ],
   [
-    "sldb://relation_type/contains"
+    "st/RelationTypeDoc/@cardinality"
   ],
   [
-    "sldb://relation_type/extends"
+    "st/RelationTypeDoc/@condition"
   ],
   [
-    "sldb://relation_type/has_document"
+    "st/RelationTypeDoc/@description"
   ],
   [
-    "sldb://relation_type/has_field"
+    "st/RelationTypeDoc/@direction"
   ],
   [
-    "sldb://relation_type/has_model"
+    "st/RelationTypeDoc/@name"
   ],
   [
-    "sldb://relation_type/has_section"
+    "st/RelationTypeDoc/@source_types"
   ],
   [
-    "sldb://relation_type/links_to"
+    "st/RelationTypeDoc/@target_types"
   ],
   [
-    "sldb://relation_type/names"
+    "st/RelationTypeDoc/@title"
   ],
   [
-    "sldb://relation_type/references"
+    "st/RelationTypeDoc/applies_to_source"
   ],
   [
-    "sldb://relation_type/refines"
+    "st/RelationTypeDoc/applies_to_target"
   ],
   [
-    "sldb://relation_type/semantic_equivalent"
+    "st/RelationTypeDoc/composes"
   ],
   [
-    "sldb://relation_type/semantic_parent"
+    "st/RelationTypeDoc/contains"
   ],
   [
-    "sldb://relation_type/tagged_as"
+    "st/RelationTypeDoc/extends"
   ],
   [
-    "sldb://section/Spec:lonely#lonely"
+    "st/RelationTypeDoc/has_document"
   ],
   [
-    "sldb://section/Spec:s1#s1"
+    "st/RelationTypeDoc/has_field"
   ],
   [
-    "sldb://section/Spec:s2#s2"
+    "st/RelationTypeDoc/has_model"
   ],
   [
-    "sldb://section/Spec:s3#s3"
+    "st/RelationTypeDoc/has_section"
   ],
   [
-    "sldb://semantic_tag/layer"
+    "st/RelationTypeDoc/links_to"
   ],
   [
-    "sldb://semantic_tag/layer.topology"
+    "st/RelationTypeDoc/names"
   ],
   [
-    "sldb://semantic_tag/representation"
+    "st/RelationTypeDoc/references"
   ],
   [
-    "sldb://semantic_tag/representation.markdown"
+    "st/RelationTypeDoc/refines"
   ],
   [
-    "sldb://semantic_tag/source"
+    "st/RelationTypeDoc/semantic_equivalent"
   ],
   [
-    "sldb://semantic_tag/source.document"
+    "st/RelationTypeDoc/semantic_parent"
   ],
   [
-    "sldb://semantic_tag/source.document.markdown"
+    "st/RelationTypeDoc/tagged_as"
   ],
   [
-    "sldb://semantic_tag/type"
+    "st/Spec"
   ],
   [
-    "sldb://semantic_tag/type.doc"
+    "st/Spec/@title"
   ],
   [
-    "sldb://semantic_tag/type.doc.spec"
+    "st/Spec/lonely"
   ],
   [
-    "sldb://semantic_tag/type.relation"
+    "st/Spec/lonely#lonely"
   ],
   [
-    "sldb://semantic_tag/type.relation.instance"
+    "st/Spec/s1#s1"
   ],
   [
-    "sldb://semantic_tag/type.relation.type"
+    "st/Spec/s2#s2"
   ],
   [
-    "sldb://store"
+    "st/Spec/s3#s3"
   ]
 ]

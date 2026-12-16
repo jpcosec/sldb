@@ -99,24 +99,24 @@ def test_a_write_leaves_a_shard_per_document_model_and_store(world: EdgeWorld):
 
 
 def test_structural_edges_and_typed_nodes(world: EdgeWorld):
-    assert ("sldb://document/Table:t12", "has_document") in _pairs(api.edges_from(world.store, "sldb://model/Table"))
-    assert ("sldb://section/Table:t12#table-12/notes", "has_section") in _pairs(api.edges_from(world.store, "Table:t12"))
-    assert ("sldb://semantic_tag/type.restaurant.table", "tagged_as") in _pairs(api.edges_from(world.store, "Table:t12", "tagged_as"))
+    assert ("st/Table/t12", "has_document") in _pairs(api.edges_from(world.store, "st/Table"))
+    assert ("st/Table/t12#table-12/notes", "has_section") in _pairs(api.edges_from(world.store, "Table:t12"))
+    assert ("se/type.restaurant.table", "tagged_as") in _pairs(api.edges_from(world.store, "Table:t12", "tagged_as"))
     assert api.edge_node(world.store, "Table:t12").node_type == "Table"
-    assert [n.id for n in api.edge_nodes_of_type(world.store, "Booking")] == ["sldb://document/Booking:b1"]
-    field = api.edge_node(world.store, "sldb://field/Table.capacity")
+    assert [n.id for n in api.edge_nodes_of_type(world.store, "Booking")] == ["st/Booking/b1"]
+    field = api.edge_node(world.store, "st/Table/@capacity")
     assert field.node_type == "sldb_field" and field.semantics["kind"] == "integer"
-    assert [e.source for e in api.edges_to(world.store, "sldb://model/Table", "has_model")] == ["sldb://store"]
+    assert [e.source for e in api.edges_to(world.store, "st/Table", "has_model")] == ["st"]
 
 
 def test_a_relation_doc_is_an_edge_that_inherits_from_its_type(world: EdgeWorld):
     [edge] = api.edges_from(world.store, "Booking:b1", "assigned_to")
-    assert (edge.source, edge.target) == ("sldb://document/Booking:b1", "sldb://document/Table:t12")
+    assert (edge.source, edge.target) == ("st/Booking/b1", "st/Table/t12")
     assert edge.metadata == {"origin": "relation_doc", "relation_doc": "b1-t12", "condition": "capacity >= {party_size}", "axis": "WHERE"}
     assert api.edges_to(world.store, "Table:t12", "assigned_to") == [edge]
     assert api.edge_node(world.store, "RelationDoc:b1-t12") is None
-    applies = api.edges_from(world.store, "sldb://relation_type/assigned_to")
-    assert _pairs(applies) == [("sldb://model/Booking", "applies_to_source"), ("sldb://model/Table", "applies_to_target")]
+    applies = api.edges_from(world.store, "st/RelationTypeDoc/assigned_to")
+    assert _pairs(applies) == [("st/Booking", "applies_to_source"), ("st/Table", "applies_to_target")]
     assert api.check_edges(world.store).ok
 
 
@@ -154,7 +154,7 @@ def test_problem_details_structure_each_problem(world: EdgeWorld):
 
 
 def test_a_relation_doc_may_cite_from_a_versioned_file_path(world: EdgeWorld):
-    """`file:<path>` is an endpoint kind of its own (`sldb://file/<path>`), not a document:
+    """`file:<path>` is an endpoint kind of its own (`file:<path>`), not a document:
     the edge is not reported as naming an untracked document, whatever document class the
     type names for its source, and it reads back from both ends."""
     (world.root / "src").mkdir()
@@ -162,7 +162,7 @@ def test_a_relation_doc_may_cite_from_a_versioned_file_path(world: EdgeWorld):
     world.relation_type("cited_by", ["sldb_document"], ["Table"])
     world.relation("code-t12", "file:src/code.py", "Table:t12", "cited_by")
     [edge] = api.edges_to(world.store, "Table:t12", "cited_by")
-    assert (edge.source, edge.target) == ("sldb://file/src/code.py", "sldb://document/Table:t12")
+    assert (edge.source, edge.target) == ("file:src/code.py", "st/Table/t12")
     assert api.edges_from(world.store, "file:src/code.py", "cited_by") == [edge]
     node = api.edge_node(world.store, "file:src/code.py")
     assert node is not None and node.node_type == "file" and node.semantics == {"path": "src/code.py"}
@@ -174,7 +174,7 @@ def test_undirected_types_read_both_ways_and_bad_classes_are_reported(world: Edg
     world.relation_type("near", ["Table"], ["Table"], direction="undirected")
     world.relation("t12-t14", "Table:t12", "Table:t14", "near")
     [back] = api.edges_from(world.store, "Table:t14", "near")
-    assert back.target == "sldb://document/Table:t12" and back.metadata["reverse"] is True
+    assert back.target == "st/Table/t12" and back.metadata["reverse"] is True
     world.relation("b1-near", "Booking:b1", "Table:t14", "near")
     errors = api.check_edges(world.store).errors
     assert any("source class 'Booking' not in source_types ['Table']" in e for e in errors)
@@ -185,15 +185,15 @@ def test_exclude_tags_is_the_readers_choice(world: EdgeWorld):
     assert api.edge_node(world.store, "Move:m1") is not None
     hidden = api.load_edge_index(world.store, exclude_tags=["type.pron.move"])
     assert hidden.node("Move:m1") is None
-    assert hidden.edges_from("sldb://model/Move", "has_document") == []
-    assert hidden.node("sldb://semantic_tag/type.pron.move") is not None
+    assert hidden.edges_from("st/Move", "has_document") == []
+    assert hidden.node("se/type.pron.move") is not None
 
 
 def test_anchors_name_what_their_ref_points_at(world: EdgeWorld):
     world.create("Alias", "mesa", {"symbol": "mesa", "ref": "model:Table"})
     world.create("Alias", "cupo", {"symbol": "cupo", "ref": "(field Table capacity)"})
-    assert _pairs(api.edges_from(world.store, "sldb://anchor/mesa")) == [("sldb://model/Table", "names")]
-    assert _pairs(api.edges_from(world.store, "sldb://anchor/cupo")) == [("sldb://field/Table.capacity", "names")]
+    assert _pairs(api.edges_from(world.store, "anchor:mesa")) == [("st/Table", "names")]
+    assert _pairs(api.edges_from(world.store, "anchor:cupo")) == [("st/Table/@capacity", "names")]
     assert api.edge_node(world.store, "Alias:mesa") is None
 
 
@@ -204,8 +204,8 @@ def test_linked_store_documents_come_back_qualified(world: EdgeWorld, tmp_path: 
     world.relation("b1-t99", "Booking:b1", "annex:Table:t99", "assigned_to")
     index = api.load_edge_index(world.store)
     assert index.node("annex:Table:t99").semantics["store"] == "annex"
-    assert "sldb://document/annex:Table:t99" in [e.target for e in index.edges_from("sldb://model/Table", "has_document")]
-    assert [e.target for e in index.edges_from("Booking:b1", "assigned_to")] == ["sldb://document/Table:t12", "sldb://document/annex:Table:t99"]
+    assert "annex:st/Table/t99" in [e.target for e in index.edges_from("st/Table", "has_document")]
+    assert [e.target for e in index.edges_from("Booking:b1", "assigned_to")] == ["st/Table/t12", "annex:st/Table/t99"]
     assert api.load_edge_index(world.store, include_linked=False).node("annex:Table:t99") is None
 
 
@@ -226,14 +226,14 @@ def test_init_relations_is_idempotent(world: EdgeWorld):
     report = api.init_relations(world.store, world.py)
     assert (report.models_added, report.types_written, report.predicates_added) == ([], [], [])
     assert (world.root / "sldb" / "relation_types" / "tagged_as.md").exists()
-    assert "sldb://relation_type/has_document" in [n.id for n in api.edge_nodes_of_type(world.store, "relation_type")]
+    assert "st/RelationTypeDoc/has_document" in [n.id for n in api.edge_nodes_of_type(world.store, "relation_type")]
 
 
 def test_cli_edges_uses_the_api(world: EdgeWorld, capsys):
     from sldb.cli import main as cli_main
 
     assert cli_main(["edges", "show", "Booking:b1", "--relation", "assigned_to", "--store", str(world.store)]) == 0
-    assert '"target": "sldb://document/Table:t12"' in capsys.readouterr().out
+    assert '"target": "st/Table/t12"' in capsys.readouterr().out
     assert cli_main(["edges", "check", "--store", str(world.store)]) == 0
     assert cli_main(["edges", "rebuild", "--store", str(world.store), "--pythonpath", world.py]) == 0
     assert "0 shard(s) written" in capsys.readouterr().out
@@ -250,7 +250,7 @@ def test_store_changes_keeps_the_incoming_edges_of_a_stale_document(world: EdgeW
     changes = api.store_changes(world.store, pythonpath=world.py)
     assert "Table:t12" in changes["stale"]
     incoming = changes["incoming_edges"]["Table:t12"]
-    assert [(e["source"], e["target"], e["relation"]) for e in incoming] == [("sldb://document/Booking:b1", "sldb://document/Table:t12", "assigned_to")]
+    assert [(e["source"], e["target"], e["relation"]) for e in incoming] == [("st/Booking/b1", "st/Table/t12", "assigned_to")]
 
 
 def test_a_hand_edit_reaches_the_index_through_stores_update(world: EdgeWorld, monkeypatch):
@@ -316,9 +316,9 @@ def test_a_relation_carries_free_attributes_to_its_edge(world: EdgeWorld):
     """spec2viz loses a class relation's multiplicities and roles, a transition's action."""
     world.create("Booking", "b2", {"title": "Luis", "party_size": 2})
     world.relation("b2-t14", "Booking:b2", "Table:t14", "assigned_to", attributes={"multiplicity": "1..*", "role": "guest"})
-    edge = next(e for e in api.load_edge_index(world.store).edges_from("sldb://document/Booking:b2", "assigned_to"))
+    edge = next(e for e in api.load_edge_index(world.store).edges_from("st/Booking/b2", "assigned_to"))
     assert edge.metadata["attributes"] == {"multiplicity": "1..*", "role": "guest"}
-    plain = next(e for e in api.load_edge_index(world.store).edges_from("sldb://document/Booking:b1", "assigned_to"))
+    plain = next(e for e in api.load_edge_index(world.store).edges_from("st/Booking/b1", "assigned_to"))
     assert "attributes" not in plain.metadata, "an edge without attributes keeps its shard"
 
 
@@ -327,6 +327,6 @@ def test_query_snapshot_runs_a_query_without_a_store(world: EdgeWorld, tmp_path:
 
     output = tmp_path / "snap.json"
     graph_api.snapshot_save(world.store, output, include_linked=False)
-    query = graph_api.StructuredQuery(scope=graph_api.GraphScope(node_id_prefix="sldb://document/Table:"))
+    query = graph_api.StructuredQuery(scope=graph_api.GraphScope(node_id_prefix="st/Table/t"))  # its documents (t12, t14), not its `@field` nodes
     assert sorted(n.id for n in graph_api.query_snapshot(graph_api.snapshot_load(output), query)) == sorted(n.id for n in graph_api.execute_query(world.store, query, include_linked=False))
     assert graph_api.Edge and graph_api.SystemIdentity

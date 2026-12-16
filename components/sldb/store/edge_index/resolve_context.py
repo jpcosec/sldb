@@ -13,8 +13,9 @@ from typing import Any, Iterable
 
 from sldb.store.edge_index.node_ids import RELATION_TYPE_MODEL, doc_node_id
 from sldb.store.models import EdgeNodeRecord
+from sldb.store.edge_index.node_id_reading import kind
+from sldb.store.edge_index.node_id_parts import is_document, model_of
 
-_MODEL = "sldb://model/"
 
 
 @dataclass(frozen=True)
@@ -55,7 +56,7 @@ def owners_by_path(nodes: dict[str, EdgeNodeRecord] | Iterable[EdgeNodeRecord]) 
     owners: dict[str, str] = {}
     for node in _records(nodes):
         # A section's semantics carry a `path` too (its heading path): only documents own files.
-        path = node.semantics.get("path") if node.id.startswith("sldb://document/") else None
+        path = node.semantics.get("path") if is_document(node.id) else None
         if path and not node.semantics.get("store"):
             owners.setdefault(normalized_ref(str(path)), node.id)
     return owners
@@ -73,14 +74,14 @@ def moved_of(nodes: Iterable[EdgeNodeRecord]) -> dict[str, str]:
 
 def models_of(nodes: Iterable[EdgeNodeRecord]) -> tuple[tuple[str, tuple[str, ...]], ...]:
     """(name, base models) of every model node, in node order."""
-    return tuple((n.id[len(_MODEL):], tuple(n.semantics.get("base_models") or [])) for n in nodes if n.id.startswith(_MODEL))
+    return tuple((model_of(n.id), tuple(n.semantics.get("base_models") or [])) for n in nodes if kind(n.id) == "model")
 
 
 def is_special(node: EdgeNodeRecord) -> bool:
     """Whether the node adds to a context: a local document with a path, a relation type, a model."""
-    if node.id.startswith("sldb://document/"):
+    if is_document(node.id):
         return bool(node.semantics.get("path")) and not node.semantics.get("store")
-    return node.node_type == "relation_type" or node.id.startswith(_MODEL)
+    return node.node_type == "relation_type" or kind(node.id) == "model"
 
 
 def _records(nodes: dict[str, EdgeNodeRecord] | Iterable[EdgeNodeRecord]) -> Iterable[EdgeNodeRecord]:

@@ -12,6 +12,7 @@ import sys
 
 import sldb.api as api
 from sldb.store.runtime_cache import invalidate_runtime_cache
+from sldb.api import bare
 
 MODULE = "sldb_edges_contract_test_models"
 _MODELS = '''from pydantic import Field
@@ -68,15 +69,15 @@ def test_text_links_are_edges_of_the_index(tmp_path):
         api.rebuild_edges(sp, py)
 
         references = [e for e in api.edges_from(sp, "Task:a", "references") if e.metadata.get("origin") == "text"]
-        assert [e.target for e in references] == ["sldb://document/Task:b"] * 3
+        assert [e.target for e in references] == ["st/Task/b"] * 3
         by_kind = {e.metadata.get("kind"): e for e in references}
         assert by_kind["predicate_link"].metadata["predicate"] == "depends"
         assert "b" in {e.metadata["declared"] for e in references if e.metadata.get("kind") == "link"}
         anchored = [e for e in references if e.metadata.get("anchor") == "Detalle"]
-        assert [e.target for e in anchored] == ["sldb://document/Task:b"]
+        assert [e.target for e in anchored] == ["st/Task/b"]
         composes = [e for e in api.edges_from(sp, "Task:a", "composes") if e.metadata.get("origin") == "text"]
-        assert [(e.target, e.metadata.get("kind")) for e in composes] == [("sldb://document/Task:b", "transclusion")]
-        assert "Task:a" in {e.source[len("sldb://document/"):] for e in api.edges_to(sp, "Task:b", "references")}
+        assert [(e.target, e.metadata.get("kind")) for e in composes] == [("st/Task/b", "transclusion")]
+        assert "Task:a" in {bare(e.source) for e in api.edges_to(sp, "Task:b", "references")}
 
         unresolved = {(u.target, u.reason, u.relation) for u in api.unresolved_references(sp)}
         assert ("gone", "missing_document", "references") in unresolved
@@ -104,7 +105,7 @@ def test_a_new_reference_declaration_reaches_the_edges_on_update(tmp_path):
         sys.modules.pop(MODULE, None)
         invalidate_runtime_cache()
         api.update_store_indexes(sp, root, py)
-        assert [e.target for e in api.edges_from(sp, "Task:a", "references")] == ["sldb://document/Task:b"]
+        assert [e.target for e in api.edges_from(sp, "Task:a", "references")] == ["st/Task/b"]
         assert api.rebuild_edges(sp, py).docs_written == 0, "and the next rebuild has nothing left to do"
     finally:
         sys.path.remove(py)

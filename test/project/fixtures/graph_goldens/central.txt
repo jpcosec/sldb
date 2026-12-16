@@ -1,82 +1,82 @@
 [
   {
-    "node": "sldb://document/Spec:s2",
+    "node": "st/Spec/s2",
     "score": 2.0
   },
   {
-    "node": "sldb://document/Spec:s1",
+    "node": "st/Spec/s1",
     "score": 1.0
   },
   {
-    "node": "sldb://document/Spec:s3",
+    "node": "st/Spec/s3",
     "score": 1.0
   },
   {
-    "node": "sldb://document/Spec:lonely",
+    "node": "se/layer",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationDoc.attributes",
+    "node": "se/layer.topology",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationDoc.condition",
+    "node": "se/representation",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationDoc.notes",
+    "node": "se/representation.markdown",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationDoc.relation_type",
+    "node": "se/source",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationDoc.source_id",
+    "node": "se/source.document",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationDoc.target_id",
+    "node": "se/source.document.markdown",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationDoc.title",
+    "node": "se/type",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.axis",
+    "node": "se/type.doc",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.cardinality",
+    "node": "se/type.doc.spec",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.condition",
+    "node": "se/type.relation",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.description",
+    "node": "se/type.relation.instance",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.direction",
+    "node": "se/type.relation.type",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.name",
+    "node": "st",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.source_types",
+    "node": "st/RelationDoc",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.target_types",
+    "node": "st/RelationDoc/@attributes",
     "score": 0.0
   },
   {
-    "node": "sldb://field/RelationTypeDoc.title",
+    "node": "st/RelationDoc/@condition",
     "score": 0.0
   }
 ]

@@ -1,6 +1,6 @@
 """`sldb_kgdb_semantic_export` v1 -> GraphSnapshot.
 
-The contract name is frozen with the `sldb://...` node ids: renaming a data contract breaks
+The contract name is frozen: renaming a data contract breaks
 every reader of files already written, so a format change goes behind a new contract version,
 never a rename. sldb writes only `sldb_kgdb_semantic_export`. Unreleased main briefly wrote
 `sldb_semantic_export`; a payload under that name is still read, never written.
@@ -18,6 +18,8 @@ from sldb.store.graph.ingest_sldb_nodes import (
     _store_node,
 )
 from sldb.store.graph.snapshot import GraphSnapshot
+from sldb.store.edge_index.node_ids import STORE_NODE_ID
+from sldb.store.graph.snapshot import SNAPSHOT_VERSION
 
 CONTRACT_NAME = "sldb_kgdb_semantic_export"
 LEGACY_CONTRACT_NAMES = ("sldb_semantic_export",)  # read, never written
@@ -29,7 +31,7 @@ def sldb_semantic_export_to_snapshot(payload: dict[str, Any]) -> GraphSnapshot:
     _validate_contract(payload)
     provenance = _base_provenance(payload)
     tag_ids = _collect_semantic_tags(payload)
-    return GraphSnapshot(version="1.0", nodes=_build_nodes(payload, provenance, tag_ids), metadata=_metadata(payload))
+    return GraphSnapshot(version=SNAPSHOT_VERSION, nodes=_build_nodes(payload, provenance, tag_ids), metadata=_metadata(payload))
 
 
 def _validate_contract(payload: dict[str, Any]) -> None:
@@ -69,7 +71,7 @@ def _dag_tags(dag: dict[str, Any]) -> set[str]:
 
 
 def _build_nodes(payload: dict[str, Any], provenance: dict[str, Any], tag_ids: set[str]) -> list:
-    store_node_id = "sldb://store"
+    store_node_id = STORE_NODE_ID
     nodes = [_store_node(payload, store_node_id, provenance)]
     nodes += [_semantic_tag_node(tag, payload, provenance) for tag in sorted(tag_ids)]
     nodes += [_model_node(m, _documents_of(payload, m), store_node_id, provenance) for m in payload["models"]]

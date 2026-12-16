@@ -4,7 +4,7 @@ A directory becomes one glob only when the glob would track exactly what is trac
 under one model, each document named after its file, and never the project root itself (a
 new README there is not a new document of that model), nor a folder holding a single tracked
 file: `desk/tasks/` with only `Board.md` would make every new task a board. Anything else is listed by path, with
-the name when it differs from the file stem: document names enter the `sldb://document/...`
+the name when it differs from the file stem: document names enter the `st/Model/<name>`
 ids, so a rule may not rename what it tracks.
 """
 

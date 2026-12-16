@@ -76,14 +76,14 @@ def _relation(attributes: object) -> dict:
 def test_the_holding_transition_carries_its_resolved_effects(machine):
     store, _, _ = machine
     [edge] = api.edges_holding(store, "State:open", {"title": "i", "status": "open", "done": True}, "moves_to")
-    assert edge.target == "sldb://document/State:review"
+    assert edge.target == "st/State/review"
     assert edge.effects == {"sets": {"status": "review", "closed": "true"}, "terminal": False}
 
 
 def test_an_edge_without_attributes_has_empty_effects(machine):
     store, _, _ = machine
     [edge] = api.edges_holding(store, "State:open", {"status": "abandoned", "done": False}, "moves_to")
-    assert edge.target == "sldb://document/State:closed"
+    assert edge.target == "st/State/closed"
     assert edge.effects == {"sets": {}, "terminal": False}
 
 

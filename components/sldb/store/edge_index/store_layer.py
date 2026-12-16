@@ -20,9 +20,9 @@ from sldb.store.edge_index.layer_reading import LayerRows, documents_state, live
 from sldb.store.edge_index.resolve_context import is_special
 from sldb.store.io import load_store_index
 from sldb.store.models import DocEdges, EdgeContribution, ModelEdges
+from sldb.store.edge_index.node_id_parts import is_document
 
 STORE_KIND, MODEL_KIND, DOC_KIND = "edges_store", "edges_model", "edges"
-DOCUMENT = "sldb://document/"
 
 
 @dataclass
@@ -74,7 +74,7 @@ class StoreLayer:
     def _stamped(self, part: Part) -> Part:
         source = self.source
         nodes = [n.model_copy(update={"facets": {**n.facets, "source": source}}) for n in part.raw]
-        documents = [n for n in nodes if n.id.startswith(DOCUMENT)]
+        documents = [n for n in nodes if is_document(n.id)]
         return Part(part.key, part.rev, part.shard, part.raw, nodes, part.edges, [n for n in nodes if is_special(n)], documents)
 
     def _derive(self) -> None:

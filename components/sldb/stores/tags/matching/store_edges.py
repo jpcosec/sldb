@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from sldb.stores.edge_reading import edges_from, edges_to, load_edge_index
+from sldb.store.edge_index.node_id_parts import export_of, is_document
 
 STRUCTURAL_RELATIONS = frozenset(
     {
@@ -16,12 +17,11 @@ STRUCTURAL_RELATIONS = frozenset(
         "semantic_parent", "semantic_equivalent", "applies_to_source", "applies_to_target",
     }
 )
-_DOC_NODE_PREFIX = "sldb://document/"
 
 
 def _edge(record, direction: str, titles: dict[str, str]) -> dict:
     other = str(record.target if direction == "out" else record.source)
-    other_ref = other[len(_DOC_NODE_PREFIX):] if other.startswith(_DOC_NODE_PREFIX) else ""
+    other_ref = export_of(other) if is_document(other) else ""
     return {"relation": str(record.relation), "direction": direction, "node": other, "ref": other_ref, "title": titles.get(other_ref, other_ref or other)}
 
 

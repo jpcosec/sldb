@@ -41,11 +41,11 @@ def world(tmp_path: Path):
 def test_graph_reads_the_store_edge_index(world):
     root, store, py = world
     api.create_document(store, "TaskDoc", root / "task.md", {"title": "Alpha", "body": "Body"}, "task", py)
-    assert "sldb://document/TaskDoc:task" in graph_api.graph_list(store)
-    node = graph_api.graph_get(store, "sldb://document/TaskDoc:task")
+    assert "st/TaskDoc/task" in graph_api.graph_list(store)
+    node = graph_api.graph_get(store, "st/TaskDoc/task")
     assert node.node_type == "TaskDoc"
-    query = StructuredQuery.model_validate({"scope": {"descendant_of": "sldb://model/TaskDoc"}, "filters": [{"facet": "identity", "where": 'node_type = "TaskDoc"'}]})
-    assert [n.id for n in graph_api.execute_query(store, query)] == ["sldb://document/TaskDoc:task"]
+    query = StructuredQuery.model_validate({"scope": {"descendant_of": "st/TaskDoc"}, "filters": [{"facet": "identity", "where": 'node_type = "TaskDoc"'}]})
+    assert [n.id for n in graph_api.execute_query(store, query)] == ["st/TaskDoc/task"]
 
 
 def test_snapshot_round_trip_and_cli(world, tmp_path, capsys):
@@ -56,8 +56,8 @@ def test_snapshot_round_trip_and_cli(world, tmp_path, capsys):
     output = tmp_path / "graph.json"
     graph_api.snapshot_save(store, output, include_linked=False)
     reloaded = graph_api.snapshot_load(output)
-    assert any(n.identity.node_id == "sldb://model/TaskDoc" for n in reloaded.nodes)
-    assert cli_main(["graph", "get", "sldb://model/TaskDoc", "--store", str(store)]) == 0
+    assert any(n.identity.node_id == "st/TaskDoc" for n in reloaded.nodes)
+    assert cli_main(["graph", "get", "st/TaskDoc", "--store", str(store)]) == 0
     assert '"sldb_model"' in capsys.readouterr().out
     assert cli_main(["graph", "list", "--store", str(store)]) == 0
-    assert cli_main(["graph", "neighborhood", "sldb://model/TaskDoc", "--store", str(store)]) == 0
+    assert cli_main(["graph", "neighborhood", "st/TaskDoc", "--store", str(store)]) == 0

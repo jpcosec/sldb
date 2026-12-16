@@ -43,7 +43,7 @@ def model_type_of(model_ref: str, root: Path) -> Any | None:
 
 
 def edges_from(store: str | Path | None, export_id: str, relation: str | None = None, include_linked: bool = True, exclude_tags: Iterable[str] = ()) -> list[EdgeRecord]:
-    """Edges leaving a document (`Model:name`) or any node (`sldb://<kind>/...`).
+    """Edges leaving a document (`Model:name`) or any node (`st/...`, `se/...`).
 
     Args:
         store: The store (path, alias, or None to discover it).

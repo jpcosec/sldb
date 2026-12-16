@@ -13,6 +13,7 @@ import sldb.api as api
 from ..addresses import node_or_document
 from .changes import apply_changes, translate
 from .envelope import missing, rejected, require, scope, usage
+from sldb.store.edge_index.node_id_reading import kind
 
 
 def _edge_rows(ctx: Any, address: str, relation: str | None) -> list[dict[str, Any]]:
@@ -26,7 +27,7 @@ def _node(ctx: Any, ref: str, include: list[str]) -> dict[str, Any]:
         raise missing(f"the edge index has no node {address}", {"node": ref})
     row: dict[str, Any] = {"id": node.id, "facts": _edge_rows(ctx, address, None) if "facts" in include else []}
     if "anchors" in include:
-        row["anchors"] = api.anchors_covering(ctx.store_path, ref) if not ref.startswith("sldb://") else []
+        row["anchors"] = api.anchors_covering(ctx.store_path, ref) if kind(ref) is None else []
     return row
 
 

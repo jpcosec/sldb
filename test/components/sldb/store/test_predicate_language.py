@@ -132,11 +132,12 @@ def test_the_new_api_does_not_warn():
 
 def _index(payloads: dict[str, dict], edges: list[tuple], bases: dict[str, list[str]] | None = None):
     from sldb.store.edge_index.edge_index import EdgeIndex
+    from sldb.store.edge_index.node_ids import doc_node_id
     from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
-    docs = [EdgeNodeRecord(id=f"sldb://document/{i}", node_type=i.split(":")[0], payload=p) for i, p in payloads.items()]
-    models = [EdgeNodeRecord(id=f"sldb://model/{m}", node_type="sldb_model", semantics={"base_models": b}) for m, b in (bases or {}).items()]
-    records = [EdgeRecord(source=f"sldb://document/{s}", target=f"sldb://document/{t}", relation=r, metadata=m) for s, r, t, m in edges]
+    docs = [EdgeNodeRecord(id=doc_node_id(i), node_type=i.split(":")[0], payload=p) for i, p in payloads.items()]
+    models = [EdgeNodeRecord(id=f"st/{m}", node_type="sldb_model", semantics={"base_models": b}) for m, b in (bases or {}).items()]
+    records = [EdgeRecord(source=doc_node_id(s), target=doc_node_id(t), relation=r, metadata=m) for s, r, t, m in edges]
     return EdgeIndex(nodes={n.id: n for n in docs + models}, edges=records)
 
 
@@ -299,7 +300,7 @@ def test_graph_query_with_a_where_filter_answers_without_warnings(tasks, tmp_pat
     code, printed = _cli("--envelope", "graph", "query", "--query-file", str(query), "--store", str(sp), "--local")
     envelope = json.loads(printed)
     assert plain_code == code == 0 and envelope["data"] == json.loads(plain)
-    assert [n["id"] for n in envelope["data"]] == ["sldb://document/Task:b"]
+    assert [n["id"] for n in envelope["data"]] == ["st/Task/b"]
     assert envelope["warnings"] == []
 
 

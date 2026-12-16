@@ -7,8 +7,8 @@ real node with no edges, so a caller could not tell a typo from an isolated docu
 from __future__ import annotations
 
 from typing import Any
+from sldb.store.edge_index.node_id_parts import export_of, is_document
 
-_DOC = "sldb://document/"
 
 
 def unknown_node_message(args: Any) -> str | None:
@@ -18,6 +18,6 @@ def unknown_node_message(args: Any) -> str | None:
     index = load_edge_index(args.store, not args.local, args.exclude_tag)
     if index.node(args.node) is not None:
         return None
-    named = sorted(n[len(_DOC):] for n in index.nodes if n.startswith(_DOC) and n.split("#", 1)[0].endswith(f":{args.node}"))
-    hint = f" Did you mean {', '.join(named)}?" if named else " A document is named by its export id (`Model:name`), any other node by its id (`sldb://<kind>/...`)."
+    named = sorted(export_of(n) for n in index.nodes if is_document(n) and export_of(n).endswith(f":{args.node}"))
+    hint = f" Did you mean {', '.join(named)}?" if named else " A document is named by its export id (`Model:name`), any other node by its id (`st/Model`, `se/tag`...)."
     return f"No node '{args.node}' in the edge index.{hint}"

@@ -7,11 +7,12 @@ import sldb.api as api
 
 from ..addresses import node_or_document
 from .envelope import missing, require, scope
+from sldb.store.edge_index.node_id_parts import export_of, is_document
 
 
 def _payload_of(ctx: Any, address: str) -> dict[str, Any]:
-    if address.startswith("sldb://document/"):
-        ref = address.removeprefix("sldb://document/")
+    if is_document(address):
+        ref = export_of(address)
         return dict(api.runtime_document(ctx.store_path, None, ref.replace(":", "/", 1)).payload)
     return {}
 

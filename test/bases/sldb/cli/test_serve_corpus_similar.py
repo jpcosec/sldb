@@ -77,10 +77,10 @@ def test_similar_lists_nodes_sharing_targets(tmp_path: Path) -> None:
     try:
         status, body = _get(base, f"/similar?id={quote('NoteDoc:n1')}&types=ItemDoc")
         assert status == 200
-        assert body == {"similar": [["sldb://document/ItemDoc:i1", 2]]}
+        assert body == {"similar": [["st/ItemDoc/i1", 2]]}
         _, limited = _get(base, "/similar?id=NoteDoc:n1&limit=1")
         assert len(limited["similar"]) == 1
-        _, by_node = _get(base, "/similar?id=sldb://document/NoteDoc:n1&relations=references")
+        _, by_node = _get(base, "/similar?id=st/NoteDoc/n1&relations=references")
         assert by_node == {"similar": []}
     finally:
         _stop(server, thread)

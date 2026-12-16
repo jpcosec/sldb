@@ -10,6 +10,10 @@ from pydantic import BaseModel, Field
 from sldb.store.graph.node import KnowledgeNode
 
 
+# 2.0: node ids are canonical addresses (`st/Model/name`, `se/tag`...), no longer `sldb://` (AD04).
+SNAPSHOT_VERSION = "2.0"
+
+
 class GraphSnapshot(BaseModel):
     """The portable capture used for persistence, backups and inter-module transfers."""
 

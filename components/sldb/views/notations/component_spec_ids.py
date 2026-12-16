@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
-from sldb.views.notations.component_spec_constants import _RESERVED_IDS, SLDB_SCHEME
+from sldb.store.edge_index.node_id_reading import bare, kind
+from sldb.views.notations.component_spec_constants import _RESERVED_IDS
 
 
 def _normalize_type(node_type: str) -> str:
@@ -14,29 +15,23 @@ def _normalize_type(node_type: str) -> str:
 
 
 def node_kind(node_id: str, node_type: str) -> str:
-    """Tipo canonico del nodo: el segmento tras `sldb://` (document, model, ...).
+    """Tipo canonico del nodo segun su id (document, model, ...).
 
     Cae al `node_type` de la fuente (sin el prefijo `sldb_`) cuando el id no sigue
     el esquema; el store index tipa los documentos con el nombre del modelo, por eso
     el id manda.
     """
-    if node_id.startswith(SLDB_SCHEME):
-        head = node_id[len(SLDB_SCHEME):].split("/", 1)[0]
-        if head:
-            return head
-    return _normalize_type(node_type)
+    head = kind(node_id)
+    return head if head else _normalize_type(node_type)
 
 
 def _id_tail(node_id: str) -> str:
-    """Parte del id despues de `sldb://<kind>/` (o el id completo si no aplica)."""
-    if node_id.startswith(SLDB_SCHEME):
-        rest = node_id[len(SLDB_SCHEME):]
-        return rest.split("/", 1)[1] if "/" in rest else rest
-    return node_id
+    """Forma corta del id (`Model:name` de un documento; el id completo si no es un nodo)."""
+    return bare(node_id)
 
 
 def document_ref(node_id: str, node_type: str = "") -> tuple[str | None, str | None]:
-    """(modelo, nombre) de un nodo documento `sldb://document/[store:]Model:name`.
+    """(modelo, nombre) de un nodo documento `[store:]st/Model/name`.
 
     Devuelve `(None, None)` si el nodo no es un documento. El modelo cae al
     `node_type` cuando el id no trae la parte `Model:` (store index tipa asi).
@@ -54,8 +49,9 @@ def document_ref(node_id: str, node_type: str = "") -> tuple[str | None, str | N
 
 
 def sanitize_id(node_id: str) -> str:
-    """Identificador seguro `[A-Za-z0-9_]` a partir de un id `sldb://...`."""
-    text = node_id[len(SLDB_SCHEME):] if node_id.startswith(SLDB_SCHEME) else node_id
+    """Identificador seguro `[A-Za-z0-9_]` a partir de un id de nodo: su tipo y su forma corta, estables aunque cambie la forma del id."""
+    found, short = kind(node_id), bare(node_id)
+    text = (found if short == found else f"{found}/{short}") if found else node_id
     text = re.sub(r"[^A-Za-z0-9_]+", "_", text).strip("_")
     if not text:
         text = "node"

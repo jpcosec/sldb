@@ -84,13 +84,13 @@ def _pairs(edges) -> set:
 
 def test_a_declared_reference_becomes_an_edge_that_names_its_field(world: World) -> None:
     world.link("l1", about="Note:n1")
-    assert ("sldb://document/Note:n1", "references", "about") in _pairs(world.edges_of("l1"))
+    assert ("st/Note/n1", "references", "about") in _pairs(world.edges_of("l1"))
 
 
 def test_a_containment_field_becomes_contains_and_carries_the_models_it_allows(world: World) -> None:
     world.link("l1", steps=["Note:n1"])
     edge = next(e for e in world.edges_of("l1", "contains"))
-    assert edge.target == "sldb://document/Note:n1"
+    assert edge.target == "st/Note/n1"
     assert edge.metadata["allowed_models"] == ["Note"]
 
 
@@ -124,5 +124,5 @@ def test_a_reference_to_a_relation_type_document_reaches_its_relation_type_node(
     written as its export id used to dangle and be dropped while `doc_exists` said it was there."""
     world.create("RelationTypeDoc", "rt-x", {"title": "x", "name": "x", "direction": "directed", "cardinality": "many_to_many", "axis": "WHAT", "source_types": [], "target_types": [], "condition": "", "description": "x."})
     world.link("l1", about="RelationTypeDoc:rt-x")
-    assert ("sldb://relation_type/x", "references", "about") in _pairs(world.edges_of("l1"))
+    assert ("st/RelationTypeDoc/x", "references", "about") in _pairs(world.edges_of("l1"))
     assert api.check_edges(world.store).ok

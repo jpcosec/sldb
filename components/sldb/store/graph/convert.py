@@ -9,12 +9,13 @@ from sldb.store.graph.node import KnowledgeNode
 from sldb.store.graph.snapshot import GraphSnapshot
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
+from sldb.store.graph.snapshot import SNAPSHOT_VERSION
 
 
 def snapshot_from_index(index: EdgeIndex) -> GraphSnapshot:
     """Build a GraphSnapshot from an edge index: every node, its outgoing edges."""
     nodes = [_knowledge_node(index, node) for node in sorted(index.nodes.values(), key=lambda n: n.id)]
-    return GraphSnapshot(version="1.0", nodes=nodes, metadata={"generated_from": "sldb.store.edge_index"})
+    return GraphSnapshot(version=SNAPSHOT_VERSION, nodes=nodes, metadata={"generated_from": "sldb.store.edge_index"})
 
 
 def index_from_snapshot(snapshot: GraphSnapshot) -> EdgeIndex:

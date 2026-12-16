@@ -7,7 +7,6 @@ from pathlib import Path
 import sldb.api as api
 from sldb.mcp.read.views import view_items
 
-DOCUMENT_PREFIX = "sldb://document/"
 
 
 def models(store_path: Path) -> list[str]:

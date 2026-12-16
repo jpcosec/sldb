@@ -14,7 +14,7 @@ __all__ = ["ENDPOINT_NOT_A_NODE", "EdgeIndex", "EdgeProblem", "edge_problem"]
 
 class EdgeIndex(BaseModel):
     """What the shards say, composed: the one door for reading edges. Ids are node ids
-    (`sldb://document/Model:name`...); a bare export id `Model:name` is read as its document's."""
+    (`st/Model/name`...); a bare export id `Model:name` is read as its document's."""
 
     nodes: dict[str, EdgeNodeRecord] = Field(default_factory=dict, description="Every node by id; the same id contributed twice is one node.")
     edges: list[EdgeRecord] = Field(default_factory=list, description="Every edge, cross-document rules applied (inherited conditions, reverse edges, edges to nothing dropped).")

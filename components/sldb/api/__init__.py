@@ -190,7 +190,7 @@ from sldb.stores.store_update_report import StoreUpdateReport
 from sldb.stores.update_store_indexes import update_store_indexes
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.edge_rebuild_report import EdgeRebuildReport
-from sldb.store.edge_index.node_ids import anchor_node_id, bare, doc_node_id, field_node_id, file_node_id, kind, model_node_id, relation_type_node_id, section_node_id, tag_node_id
+from sldb.store.edge_index.node_ids import anchor_node_id, as_node_id, bare, doc_node_id, field_node_id, file_node_id, kind, model_node_id, relation_type_node_id, section_node_id, tag_node_id
 from sldb.store.models.edge_node_record import EdgeNodeRecord
 from sldb.store.models.edge_record import EdgeRecord
 from sldb.store.models.document_hashes import DocumentHashes
@@ -305,7 +305,7 @@ __all__ = [
     "ModelDocumentSummary", "ModelDraft", "ModelFieldSummary", "ModelRegistration",
     "ModelSource", "RegisteredModel", "RelationsInitReport", "StoreFingerprint",
     "StoreLocation", "DeclaredStore", "has_rules", "install_merge_driver", "federated_stores", "StoreUpdateReport", "add_model", "add_model_field",
-    "create_model", "render_model_module", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "bare", "anchors_covering", "anchor_status", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store", "parse_anchor_ref", "parse_code_ref", "payload_tags", "record_anchor_from_selection", "resolve_selection", "tag_reach",
+    "create_model", "render_model_module", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "as_node_id", "bare", "anchors_covering", "anchor_status", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store", "parse_anchor_ref", "parse_code_ref", "payload_tags", "record_anchor_from_selection", "resolve_selection", "tag_reach",
     "store_fingerprint", "require_store_hash", "recent_writes", "events", "SubscriptionDoc", "create_document", "deep_delete", "deep_get", "deep_set",
     "delete_document", "describe_field", "describe_model", "describe_model_fields",
     "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from", "store_changes",

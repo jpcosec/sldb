@@ -12,7 +12,8 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from sldb.store.edge_index.inherited_field import InheritedField  # noqa: F401 - re-exported
-from sldb.store.edge_index.inherited_resolver import DOC_PREFIX, InheritedResolver
+from sldb.store.edge_index.inherited_resolver import InheritedResolver
+from sldb.store.edge_index.node_id_parts import is_document
 from sldb.store.edge_index.model_inherits import Inherits
 from sldb.store.models import EdgeNodeRecord
 
@@ -57,7 +58,7 @@ def inheriting(nodes: dict[str, EdgeNodeRecord], classes: dict, class_key: Calla
 
 def _note_inheriting(node_id: str, node: EdgeNodeRecord, classes: dict, class_key: Callable, known: dict, found: dict) -> None:
     """One node's checked `__inherits__` into `found`, reading its class once (`known`)."""
-    if not node_id.startswith(DOC_PREFIX):
+    if not is_document(node_id):
         return
     cls = classes.get(class_key(node))
     if cls not in known:

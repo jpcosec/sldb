@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.views.notations.projection_constants import DIRECTIONS, DOCUMENT_PREFIX, VIEW_MODEL, VIEWS_DIR, node_id
+from sldb.views.notations.projection_constants import DIRECTIONS, VIEW_MODEL, VIEWS_DIR, node_id
 from sldb.views.notations.projection_edges import collect_edges
 from sldb.views.notations.projection_filters import doc_title, is_selected, plan
 from sldb.views.notations.projection_save import save_projection_view

@@ -81,11 +81,11 @@ def test_cli_from_graph_module_prefix(tmp_path, capsys):
 def test_cli_from_graph_reports_dangling_edges_on_stderr(tmp_path, capsys):
     graph = tmp_path / "ghost.json"
     nodes = [{"id": nid, "type": ntype} for nid, ntype in NODES.items()]
-    links = [{"source": "sldb://document/AtomDoc:atom-x", "target": "sldb://document/Ghost:g", "relation": "uses"}]
+    links = [{"source": "st/AtomDoc/atom-x", "target": "st/Ghost/g", "relation": "uses"}]
     graph.write_text(json.dumps({"nodes": nodes, "links": links}), encoding="utf-8")
     assert main(["notations", "from-graph", "--snapshot", str(graph)]) == 0
     captured = capsys.readouterr()
-    assert "alert: [component-spec/dangling-edge] sldb://document/AtomDoc:atom-x -> sldb://document/Ghost:g" in captured.err
+    assert "alert: [component-spec/dangling-edge] st/AtomDoc/atom-x -> st/Ghost/g" in captured.err
     _validated(yaml.safe_load(captured.out))
 
 

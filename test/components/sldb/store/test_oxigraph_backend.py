@@ -143,12 +143,12 @@ def test_oxigraph_analyze_matches_networkx(tmp_path: Path):
     ox_be.load(idx, None)
 
     for op, kwargs in (
-        ("path", {"source": "sldb://document/Spec:s3", "target": "sldb://document/Spec:s1", "relations": None, "directed": False}),
+        ("path", {"source": "st/Spec/s3", "target": "st/Spec/s1", "relations": None, "directed": False}),
         ("cycles", {"relations": None, "limit": 10}),
         ("order", {"relations": None}),
         ("components", {"relations": None, "node_types": None}),
         ("central", {"kind": "degree", "relations": None, "node_types": None, "limit": 5}),
-        ("similar", {"node_id": "sldb://document/Spec:s1", "relations": ("tagged_as",), "limit": 5, "node_types": None}),
+        ("similar", {"node_id": "st/Spec/s1", "relations": ("tagged_as",), "limit": 5, "node_types": None}),
     ):
         assert ox_be.analyze(op, **kwargs) == nx_be.analyze(op, **kwargs), op
 

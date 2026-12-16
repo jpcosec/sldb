@@ -52,7 +52,7 @@ def _endpoint_violations(name: str, payload: dict[str, Any], edge_record: EdgeRe
     being named, mirroring `resolve._authored`)."""
     for end, node_id in (("source", edge_record.source), ("target", edge_record.target)):
         if node_id not in nodes and not is_file_node_id(node_id):
-            missing = node_id[len("sldb://document/"):] if node_id.startswith("sldb://document/") else bare(node_id)
+            missing = bare(node_id)
             return [{"code": "endpoint", "level": "error", "message": f"relation '{name}': {end} '{missing}' is not a tracked document", "relation_doc": name, "relation": {"source": str(payload.get("source_id", "")), "type": str(payload.get("relation_type", "")), "target": str(payload.get("target_id", ""))}}]
     return []
 

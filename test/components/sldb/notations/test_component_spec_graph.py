@@ -24,22 +24,22 @@ from sldb.models.notation.diagram_specs.component import ComponentDiagram
 
 # Grafo minimo: dos atoms, una task, un modelo, un tag y una seccion.
 NODES = {
-    "sldb://store": "sldb_store",
-    "sldb://model/AtomDoc": "sldb_model",
-    "sldb://document/AtomDoc:atom-x": "sldb_document",
-    "sldb://document/AtomDoc:atom-y": "AtomDoc",
-    "sldb://document/TaskDoc:task-z": "sldb_document",
-    "sldb://section/AtomDoc:atom-x#intro": "sldb_section",
-    "sldb://semantic_tag/system:spec2viz": "semantic_tag",
+    "st": "sldb_store",
+    "st/AtomDoc": "sldb_model",
+    "st/AtomDoc/atom-x": "sldb_document",
+    "st/AtomDoc/atom-y": "AtomDoc",
+    "st/TaskDoc/task-z": "sldb_document",
+    "st/AtomDoc/atom-x#intro": "sldb_section",
+    "se/system:spec2viz": "semantic_tag",
 }
 EDGES = [
-    ("sldb://store", "sldb://model/AtomDoc", "has_model"),
-    ("sldb://model/AtomDoc", "sldb://document/AtomDoc:atom-x", "has_document"),
-    ("sldb://document/AtomDoc:atom-x", "sldb://section/AtomDoc:atom-x#intro", "has_section"),
-    ("sldb://document/AtomDoc:atom-x", "sldb://semantic_tag/system:spec2viz", "tagged_as"),
-    ("sldb://document/AtomDoc:atom-x", "sldb://document/AtomDoc:atom-y", "contains"),
-    ("sldb://document/AtomDoc:atom-y", "sldb://document/TaskDoc:task-z", "explains"),
-    ("sldb://document/AtomDoc:atom-y", "sldb://document/TaskDoc:task-z", "explains"),
+    ("st", "st/AtomDoc", "has_model"),
+    ("st/AtomDoc", "st/AtomDoc/atom-x", "has_document"),
+    ("st/AtomDoc/atom-x", "st/AtomDoc/atom-x#intro", "has_section"),
+    ("st/AtomDoc/atom-x", "se/system:spec2viz", "tagged_as"),
+    ("st/AtomDoc/atom-x", "st/AtomDoc/atom-y", "contains"),
+    ("st/AtomDoc/atom-y", "st/TaskDoc/task-z", "explains"),
+    ("st/AtomDoc/atom-y", "st/TaskDoc/task-z", "explains"),
 ]
 
 
@@ -52,24 +52,24 @@ def _validated(spec: dict):
 # --- helpers de ids -------------------------------------------------------------
 
 def test_node_kind_prefers_uri_segment_over_source_type():
-    assert node_kind("sldb://document/AtomDoc:atom-x", "AtomDoc") == "document"
-    assert node_kind("sldb://document/AtomDoc:atom-x", "sldb_document") == "document"
-    assert node_kind("sldb://semantic_tag/a:b", "semantic_tag") == "semantic_tag"
-    assert node_kind("sldb://store", "sldb_store") == "store"
+    assert node_kind("st/AtomDoc/atom-x", "AtomDoc") == "document"
+    assert node_kind("st/AtomDoc/atom-x", "sldb_document") == "document"
+    assert node_kind("se/a:b", "semantic_tag") == "semantic_tag"
+    assert node_kind("st", "sldb_store") == "store"
     assert node_kind("plain-id", "sldb_model") == "model"
 
 
 def test_document_ref_parses_model_name_and_linked_store():
-    assert document_ref("sldb://document/AtomDoc:atom-x") == ("AtomDoc", "atom-x")
-    assert document_ref("sldb://document/desk:TaskDoc:task-z") == ("TaskDoc", "task-z")
+    assert document_ref("st/AtomDoc/atom-x") == ("AtomDoc", "atom-x")
+    assert document_ref("desk:st/TaskDoc/task-z") == ("TaskDoc", "task-z")
     assert document_ref("sldb://document/atom-x", "AtomDoc") == ("AtomDoc", "atom-x")
-    assert document_ref("sldb://model/AtomDoc", "sldb_model") == (None, None)
+    assert document_ref("st/AtomDoc", "sldb_model") == (None, None)
 
 
 def test_sanitize_id_is_safe_identifier():
-    assert sanitize_id("sldb://document/AtomDoc:atom-x") == "document_AtomDoc_atom_x"
-    assert sanitize_id("sldb://section/AtomDoc:atom-x#intro") == "section_AtomDoc_atom_x_intro"
-    assert sanitize_id("sldb://store") == "store"
+    assert sanitize_id("st/AtomDoc/atom-x") == "document_AtomDoc_atom_x"
+    assert sanitize_id("st/AtomDoc/atom-x#intro") == "section_AtomDoc_atom_x_intro"
+    assert sanitize_id("st") == "store"
     assert sanitize_id("123abc") == "n_123abc"
     assert sanitize_id("end") == "n_end"
     assert sanitize_id("///") == "node"
@@ -147,16 +147,16 @@ def test_drop_isolated_removes_nodes_without_edges_or_nesting():
 
 
 def test_sanitized_ids_stay_unique():
-    nodes = {"sldb://document/AtomDoc:a-b": "sldb_document", "sldb://document/AtomDoc:a_b": "sldb_document",
-             "sldb://document/AtomDoc:a.b": "sldb_document"}
-    spec = component_spec_from_graph(nodes, [("sldb://document/AtomDoc:a-b", "sldb://document/AtomDoc:a.b", "uses")])
+    nodes = {"st/AtomDoc/a-b": "sldb_document", "st/AtomDoc/a_b": "sldb_document",
+             "st/AtomDoc/a.b": "sldb_document"}
+    spec = component_spec_from_graph(nodes, [("st/AtomDoc/a-b", "st/AtomDoc/a.b", "uses")])
     assert set(spec["data"]["nodes"]) == {"document_AtomDoc_a_b", "document_AtomDoc_a_b_2", "document_AtomDoc_a_b_3"}
     assert spec["data"]["edges"] == [{"from": "document_AtomDoc_a_b", "to": "document_AtomDoc_a_b_3", "relation": "uses"}]
     _validated(spec)
 
 
 def test_edges_to_unknown_nodes_are_dropped():
-    edges = EDGES + [("sldb://document/AtomDoc:atom-x", "sldb://document/Ghost:g", "uses")]
+    edges = EDGES + [("st/AtomDoc/atom-x", "st/Ghost/g", "uses")]
     spec = component_spec_from_graph(NODES, edges)
     assert all(e["to"] != "document_Ghost_g" for e in spec["data"]["edges"])
     _validated(spec)

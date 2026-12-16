@@ -77,7 +77,7 @@ def test_code_mode_recipe_of_the_catalog_runs_on_the_synthetic_store(prim_store:
     assert not result.is_error, result.content
     answer = result.structured_content
     assert answer["title"] == "Item 0" and answer["patched"] is True and answer["scope_complete"] is True
-    assert "sldb://document/Stage:done" in answer["nodes"]
+    assert "st/Stage/done" in answer["nodes"]
     assert api.runtime_document(prim_store, None, "Item/i0").payload["owner"] == "prim-team"
 
 

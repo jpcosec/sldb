@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 import sldb.api as api
+from sldb.store.edge_index.node_id_reading import kind
 from sldb.stores.edge_reading import load_edge_index
 from sldb.edges.graph import snapshot_load, snapshot_save
 from sldb.store.export import export_semantic_payload
@@ -51,7 +52,8 @@ class Move(StructuredNLDoc):
     title: str = Field(description="Title.")
 '''
 
-STRUCTURAL_KINDS = ("sldb://store", "sldb://model/", "sldb://document/", "sldb://section/", "sldb://semantic_tag/")
+STRUCTURAL_KINDS = ("store", "model", "document", "section", "semantic_tag")
+TYPED = ("relation_type", "anchor")
 STRUCTURAL_RELATIONS = {"has_model", "has_document", "has_section", "tagged_as", "semantic_parent", "semantic_equivalent"}
 
 
@@ -129,7 +131,7 @@ def _semantics(node) -> dict:
 def test_the_five_structural_kinds_have_the_same_node_ids(clean_world):
     old, new = clean_world.old_snapshot(), clean_world.new_snapshot()
     old_ids, new_ids = set(_by_id(old)), set(_by_id(new))
-    old_fields = {i for i in old_ids if i.startswith("sldb://field/")}
+    old_fields = {i for i in old_ids if kind(i) == "field"}
     # The only old-layer ids the source route cannot produce are the field nodes: GAP G1.
     assert old_ids - new_ids == old_fields and old_fields
     assert not new_ids - old_ids
@@ -137,13 +139,13 @@ def test_the_five_structural_kinds_have_the_same_node_ids(clean_world):
 
 def test_every_document_section_and_tag_node_is_in_both_routes(clean_world):
     old, new = clean_world.old_snapshot(), clean_world.new_snapshot()
-    assert all(i in _by_id(new) for i in _by_id(old) if i.startswith(STRUCTURAL_KINDS))
+    assert all(i in _by_id(new) for i, n in _by_id(old).items() if kind(i) in STRUCTURAL_KINDS and n.identity.node_type not in TYPED)
 
 
 def test_a_model_without_documents_is_present_in_both(clean_world):
     old, new = _by_id(clean_world.old_snapshot()), _by_id(clean_world.new_snapshot())
-    assert "sldb://model/Move" in old and "sldb://model/Move" in new
-    assert not any(e.relation_type == "has_document" for e in new["sldb://model/Move"].edges)
+    assert "st/Move" in old and "st/Move" in new
+    assert not any(e.relation_type == "has_document" for e in new["st/Move"].edges)
 
 
 # --- parity of semantics ----------------------------------------------------------
@@ -152,7 +154,7 @@ def test_a_model_without_documents_is_present_in_both(clean_world):
 def test_document_section_and_tag_semantics_are_identical(clean_world):
     old, new = clean_world.old_snapshot(), clean_world.new_snapshot()
     old_ids, new_ids = _by_id(old), _by_id(new)
-    for node_id in sorted(i for i in old_ids if i.startswith(("sldb://document/", "sldb://section/", "sldb://semantic_tag/"))):
+    for node_id in sorted(i for i in old_ids if kind(i) in ("document", "section", "semantic_tag")):
         assert _semantics(old_ids[node_id]) == _semantics(new_ids[node_id]), node_id
 
 
@@ -162,9 +164,9 @@ def test_store_and_model_nodes_carry_the_old_semantics_plus_documented_extras(cl
     is left out on purpose"). Every old key keeps its old value; the extras are additive."""
     old, new = clean_world.old_snapshot(), clean_world.new_snapshot()
     old_ids, new_ids = _by_id(old), _by_id(new)
-    store_old, store_new = _semantics(old_ids["sldb://store"]), _semantics(new_ids["sldb://store"])
+    store_old, store_new = _semantics(old_ids["st"]), _semantics(new_ids["st"])
     assert store_old == {} and set(store_new) == {"root", "store_path", "hash_a"}
-    for node_id in sorted(i for i in old_ids if i.startswith("sldb://model/")):
+    for node_id in sorted(i for i in old_ids if kind(i) == "model"):
         o, n = _semantics(old_ids[node_id]), _semantics(new_ids[node_id])
         assert {k: o[k] for k in o} == {k: n[k] for k in o}, node_id
         assert set(n) - set(o) == {"hash_b"}, node_id
@@ -197,28 +199,33 @@ def test_gap_G1_field_nodes_and_edges_have_no_source_producer(relations_world):
     old, new = _by_id(relations_world.old_snapshot()), _by_id(relations_world.new_snapshot())
     old_edges = set(_triples(relations_world.old_snapshot()))
     new_edges = set(_triples(relations_world.new_snapshot()))
-    assert {i for i in old if i.startswith("sldb://field/")}
-    assert not {i for i in new if i.startswith("sldb://field/")}
+    assert {i for i in old if kind(i) == "field"}
+    assert not {i for i in new if kind(i) == "field"}
     assert {t for t in old_edges if t[2] in ("has_field", "extends")}
     assert not {t for t in new_edges if t[2] in ("has_field", "extends")}
+
+
+def _raw_relation_doc(node_id, node) -> bool:
+    """A RelationTypeDoc/RelationDoc document or section kept as such, not re-typed."""
+    return node_id.startswith(("st/RelationTypeDoc/", "st/RelationDoc/")) and kind(node_id) != "field" and node.identity.node_type not in TYPED
 
 
 def test_gap_G2_typed_contribution_is_old_only_and_the_docs_appear_raw_in_new(relations_world):
     """The old layer re-types RelationTypeDoc/RelationDoc documents into relation_type/anchor
     nodes and authored edges. The source route has no typed producer yet: those documents
-    surface as their raw `sldb://document/...` nodes instead (their sections and tags too)."""
+    surface as their raw `st/RelationTypeDoc/<name>` document nodes instead (their sections and tags too)."""
     old, new = _by_id(relations_world.old_snapshot()), _by_id(relations_world.new_snapshot())
     old_edges, new_edges = set(_triples(relations_world.old_snapshot())), set(_triples(relations_world.new_snapshot()))
-    old_typed = {i for i in old if i.startswith(("sldb://relation_type/", "sldb://anchor/"))}
-    assert old_typed and not {i for i in new if i.startswith(("sldb://relation_type/", "sldb://anchor/"))}
+    old_typed = {i for i, n in old.items() if n.identity.node_type in TYPED}
+    assert old_typed and not {i for i, n in new.items() if n.identity.node_type in TYPED}
     authored = {"relation_doc", "applies_to_source", "applies_to_target", "alias"}
     assert {t for t in old_edges if t[2] in authored}
     assert not {t for t in new_edges if t[2] in authored}
     # The raw materialization in the new route, declared as the G2 difference:
-    materialized = {i for i in new if i.startswith(("sldb://document/RelationTypeDoc:", "sldb://document/RelationDoc:", "sldb://section/RelationTypeDoc:", "sldb://section/RelationDoc:"))}
-    assert materialized and not {i for i in old if i.startswith(("sldb://document/RelationTypeDoc:", "sldb://document/RelationDoc:", "sldb://section/RelationTypeDoc:", "sldb://section/RelationDoc:"))}
+    materialized = {i for i, n in new.items() if _raw_relation_doc(i, n)}
+    assert materialized and not {i for i, n in old.items() if _raw_relation_doc(i, n)}
     # The structural subset still matches around the G2 materializations:
-    raw = {i for i in new if i.startswith(("sldb://document/RelationTypeDoc:", "sldb://document/RelationDoc:", "sldb://section/RelationTypeDoc:", "sldb://section/RelationDoc:", "sldb://model/RelationTypeDoc", "sldb://model/RelationDoc"))}
+    raw = materialized | {"st/RelationTypeDoc", "st/RelationDoc"}
     assert _triples(relations_world.old_snapshot(), STRUCTURAL_RELATIONS) <= _triples(relations_world.new_snapshot(), STRUCTURAL_RELATIONS)
     extra = _triples(relations_world.new_snapshot(), STRUCTURAL_RELATIONS) - _triples(relations_world.old_snapshot(), STRUCTURAL_RELATIONS)
     assert {t for t in extra if t[0] in raw or t[1] in raw} == extra
@@ -248,7 +255,7 @@ def test_snapshot_save_generates_from_the_source_indexes(clean_world, tmp_path):
     assert all(_semantics(loaded[i]) == _semantics(reference[i]) for i in loaded)
     assert _triples(snapshot_load(out)) == _triples(clean_world.new_snapshot())
     # and the shard route's field nodes are gone from the saved graph (G1), not silently kept
-    assert not any(i.startswith("sldb://field/") for i in loaded)
+    assert not any(kind(i) == "field" for i in loaded)
 
 
 def test_snapshot_save_keeps_the_legacy_route_for_exclude_tags_gap_G6(clean_world, tmp_path):
@@ -261,7 +268,7 @@ def test_snapshot_save_keeps_the_legacy_route_for_exclude_tags_gap_G6(clean_worl
     assert set(_by_id(loaded)) == set(_by_id(legacy))
     assert _triples(loaded) == _triples(legacy)
     # the filter is real: excluded documents are not in the saved graph
-    assert not any(i.startswith("sldb://document/Table:") for i in _by_id(loaded))
+    assert not any(kind(i) == "document" and i.startswith("st/Table/") for i in _by_id(loaded))
     # (the legacy route keeps its field nodes: that is GAP G1, not a parity regression)
 
 
@@ -278,11 +285,11 @@ def test_snapshot_save_keeps_the_legacy_route_for_linked_stores_gap_G5(clean_wor
     legacy = snapshot_from_index(load_edge_index(clean_world.store, include_linked=True))
     assert set(_by_id(loaded)) == set(_by_id(legacy))
     assert _triples(loaded) == _triples(legacy)
-    assert any(i.startswith("sldb://document/bee:") for i in _by_id(loaded))
+    assert any(i.startswith("bee:st/") for i in _by_id(loaded))
 
     out_local = tmp_path / "local.json"
     snapshot_save(clean_world.store, out_local, include_linked=False)
     local = snapshot_load(out_local)
-    assert not any(i.startswith("sldb://document/bee:") for i in _by_id(local))
+    assert not any(i.startswith("bee:st/") for i in _by_id(local))
     assert set(_by_id(local)) == set(_by_id(clean_world.new_snapshot()))
     assert _triples(local) == _triples(clean_world.new_snapshot())

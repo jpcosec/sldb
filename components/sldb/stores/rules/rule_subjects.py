@@ -19,6 +19,7 @@ from sldb.stores.rules.rule_graph_type import RuleGraph
 from sldb.stores.rules.rule_reach import qualified
 from sldb.core.exceptions import SLDBDocumentTargetError
 from sldb.store.layout import project_root
+from sldb.store.edge_index.node_id_reading import kind
 
 RULE_MODEL = "RuleDoc"
 
@@ -47,7 +48,7 @@ def resolve_subject(graph: RuleGraph, ref: str, pythonpath: str | None = None) -
     """The export id of the document `ref` names: an export id (`Model:name`, `store:Model:name`)
     of the index, else a name, `Model/name` or path, local or behind `alias:`. An unknown
     reference is sldb's `SLDBDocumentTargetError`."""
-    if not ref.startswith("sldb://") and graph.semantics(ref):
+    if kind(ref) is None and graph.semantics(ref):
         return ref
     relation = _relation_subject(graph, ref)
     if relation is not None:

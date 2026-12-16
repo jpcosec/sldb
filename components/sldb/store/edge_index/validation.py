@@ -18,7 +18,7 @@ from typing import Any
 from sldb.store.edge_index.edge_cardinality import cardinality_violations
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.edge_violation import EdgeViolation  # noqa: F401 - re-exported
-from sldb.store.edge_index.node_ids import FILE_NODE_TYPE, is_file_node_id
+from sldb.store.edge_index.node_ids import FILE_NODE_TYPE, is_file_node_id, model_node_id
 from sldb.store.edge_index.resolve import relation_types_of
 from sldb.store.graph.language.predicate_parser import parse_predicate
 from sldb.store.model_contract import BUILTIN_RELATION_TYPES, builtin_payload
@@ -115,7 +115,7 @@ def _condition_violations(e: EdgeRecord) -> list[EdgeViolation]:
 def _class_ok(nodes: dict[str, EdgeNodeRecord], node: EdgeNodeRecord, allowed: list[str]) -> bool:
     if node.node_type == FILE_NODE_TYPE:  # a versioned file is not a document class: the type's model lists do not govern it
         return True
-    model = nodes.get(f"sldb://model/{node.node_type}")
+    model = nodes.get(model_node_id(node.node_type))
     if not allowed or ("sldb_document" in allowed and model is not None):
         return True
     lineage = [node.node_type] + list(model.semantics.get("base_models", []) if model else [])

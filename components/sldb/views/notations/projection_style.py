@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.views.notations.projection_constants import DOCUMENT_PREFIX
 from sldb.views.notations.resolve_documents import resolve_documents
+from sldb.store.edge_index.node_id_parts import export_of, is_document
 
 _NODE_KEYS = ("glyph", "shape", "function", "keyword", "label", "style")
 _LINK_KEYS = ("link", "draw", "line", "color", "source_end", "target_end", "label")
@@ -41,7 +41,7 @@ def _styled_nodes(nodes: list[dict[str, Any]], resolved: dict[str, Any]) -> dict
 
 def _plain(ref: str) -> str:
     """The `Model:name` of an edge-index id."""
-    return ref[len(DOCUMENT_PREFIX) :] if ref.startswith(DOCUMENT_PREFIX) else ref
+    return export_of(ref) if is_document(ref) else ref
 
 
 def _edge_styles(edges: list[dict[str, Any]], resolved: dict[str, Any]) -> list[dict[str, Any] | None]:

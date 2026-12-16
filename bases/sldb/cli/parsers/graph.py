@@ -29,7 +29,7 @@ def _add_read_commands(sub) -> None:
 
 def _add_get(sub) -> None:
     p = sub.add_parser("get", help="One node from the store's edge index.")
-    p.add_argument("node", help="Node id `sldb://<kind>/...` or export id `Model:name`.")
+    p.add_argument("node", help="Node id (`st/Model/name`, `st/Model`, `se/tag`...) or export id `Model:name`.")
     _read_args(p)
 
 

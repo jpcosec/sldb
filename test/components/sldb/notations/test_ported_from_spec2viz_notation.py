@@ -162,11 +162,11 @@ def test_notation_sync_writes_docs_and_edges(store, tmp_path):
     assert notation["glyphs"] == ["GlyphDoc:demo-state.composite", "GlyphDoc:demo-state.state"]
 
     rels = sorted((r.relation, r.target) for r in sldb_api.edges_from(store, "NotationDoc:demo-state") if r.relation == "references")
-    assert ("references", "sldb://document/GlyphDoc:demo-state.state") in rels
-    assert ("references", "sldb://document/LinkDoc:demo-state.transition") in rels
+    assert ("references", "st/GlyphDoc/demo-state.state") in rels
+    assert ("references", "st/LinkDoc/demo-state.transition") in rels
     link_rels = {(r.relation, r.target) for r in sldb_api.edges_from(store, "LinkDoc:demo-state.transition")}
-    assert ("references", "sldb://relation_type/transitions_to") in link_rels
-    assert ("references", "sldb://document/NotationDoc:demo-state") in link_rels
+    assert ("references", "st/RelationTypeDoc/transitions_to") in link_rels
+    assert ("references", "st/NotationDoc/demo-state") in link_rels
 
 
 def test_notation_sync_is_idempotent_and_prunes(store, tmp_path):
@@ -209,4 +209,4 @@ def test_wildcard_link_leaves_no_dangling_relation_type(store, tmp_path):
     link = yaml.safe_load((store.parent / "sldb" / "notations" / "demo-component" / "links" / "relation.md").read_text(encoding="utf-8").split("---")[1])
     assert link["relation"] == "*" and link["relation_type"] == ""
     targets = {r.target for r in sldb_api.edges_from(store, "LinkDoc:demo-component.relation") if r.relation == "references"}
-    assert targets == {"sldb://document/NotationDoc:demo-component"}
+    assert targets == {"st/NotationDoc/demo-component"}

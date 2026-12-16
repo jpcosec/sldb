@@ -98,14 +98,14 @@ def test_edges_holding_keeps_the_transitions_the_subject_may_take(desk):
     store, py = desk
     ready = api.extract_document_payload(store, py, "task-ready")
     unchecked = api.extract_document_payload(store, py, "task-unchecked")
-    assert [e.target for e in api.edges_holding(store, "Ritual:execution", ready, "hands_to_closeout")] == ["sldb://document/Ritual:closeout"]
+    assert [e.target for e in api.edges_holding(store, "Ritual:execution", ready, "hands_to_closeout")] == ["st/Ritual/closeout"]
     assert api.edges_holding(store, "Ritual:execution", unchecked, "hands_to_closeout") == []
 
 
 def test_a_self_loop_is_a_valid_terminal_transition(desk):
     store, _ = desk
     [edge] = api.edges_holding(store, "Ritual:closeout", {}, "completes")
-    assert edge.source == edge.target == "sldb://document/Ritual:closeout"
+    assert edge.source == edge.target == "st/Ritual/closeout"
     assert api.check_edges(store).ok
 
 

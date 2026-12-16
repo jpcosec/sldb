@@ -21,7 +21,7 @@ from typing import Any
 from sldb.store.models import EdgeRecord
 
 COMPOSES = "composes"
-UNRESOLVED_TARGET = "sldb://unresolved_path/"
+UNRESOLVED_TARGET = "unresolved:path/"
 Payload = dict[str, Any]
 
 

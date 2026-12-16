@@ -181,11 +181,11 @@ def test_rules_add_the_findings_with_the_clause_that_decided_them(world: World) 
 def test_transitions_give_the_holding_edges_with_effects_and_the_blocked_ones_with_their_finding(world: World) -> None:
     cards = _cards(api.run_view(world.store, "tablero"))
     [edge] = cards["i1"]["holding"]
-    assert (edge["source"], edge["target"], edge["effects"], edge["findings"]) == ("sldb://document/Stage:open", "sldb://document/Stage:review", {"sets": {"status": "review"}, "terminal": False}, [])
+    assert (edge["source"], edge["target"], edge["effects"], edge["findings"]) == ("st/Stage/open", "st/Stage/review", {"sets": {"status": "review"}, "terminal": False}, [])
     assert cards["i1"]["blocked"] == []
     assert cards["i2"]["holding"] == []
     [blocked] = cards["i2"]["blocked"]
-    assert blocked["target"] == "sldb://document/Stage:review" and [f["code"] for f in blocked["findings"]] == ["rules/owned"]
+    assert blocked["target"] == "st/Stage/review" and [f["code"] for f in blocked["findings"]] == ["rules/owned"]
     assert cards["i3"]["holding"][0]["effects"] == {"sets": {"status": "done"}, "terminal": True}
     assert cards["i4"]["holding"] == [] and cards["i4"]["blocked"] == []
 
@@ -318,8 +318,8 @@ def test_transitions_qualify_a_bare_node_follow_several_relations_and_list_the_e
     section = {"key": "bare", "select": {"model": "Item", "ref": "bare"}, "fields": ["title"], "transitions": {"from_field": "stage", "from_model": "Stage", "relation": ["moves_to", "skips_to"]}}
     world.doc("ViewDoc", "bare-view", {"id": "bare-view", "name": "bare-view", "title": "Bare", "sections": [section]})
     [row] = api.run_view(world.store, "bare-view")["sections"]["bare"]["rows"]
-    assert [e["target"] for e in row["holding"]] == ["sldb://document/Stage:review"]
-    assert [(e["target"], e["metadata"]["condition"]) for e in row["waiting"]] == [("sldb://document/Stage:done", 'owner = "nobody"')]
+    assert [e["target"] for e in row["holding"]] == ["st/Stage/review"]
+    assert [(e["target"], e["metadata"]["condition"]) for e in row["waiting"]] == [("st/Stage/done", 'owner = "nobody"')]
 
 
 def test_a_view_row_brings_a_declared_list_of_nested_models(world: World) -> None:

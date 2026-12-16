@@ -25,8 +25,8 @@ from sldb.store.edge_index.validation import (
     validate_edge_index_structured,
 )
 from sldb.store.io import load_store_index
+from sldb.store.edge_index.node_id_parts import export_of, is_document
 
-_DOCUMENT = "sldb://document/"
 _EDGE_MODELS = (RELATION_MODEL, RELATION_TYPE_MODEL)
 
 
@@ -77,7 +77,7 @@ def _known_key(v: EdgeViolation) -> tuple[str, str, str, str, str, str]:
 
 
 def _export(node_id: str) -> str:
-    return node_id[len(_DOCUMENT):] if node_id.startswith(_DOCUMENT) else node_id
+    return export_of(node_id) if is_document(node_id) else node_id
 
 
 def _entries(v: EdgeViolation, authored: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:

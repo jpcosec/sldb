@@ -216,13 +216,13 @@ def test_las_aristas_tipadas_del_grafo_salen_de_los_refs_y_relaciones_autoradas(
     _machine_graph_edges(world)
     # relation_doc authorados: transition_from/to, triggered_by, invokes_action, has_state
     trans = _pairs(world.edges_of("TransitionDoc:t1"))
-    assert "transition_from" in _edge_type_into(trans, "sldb://document/StateDoc:solicitado")
-    assert "transition_to" in _edge_type_into(trans, "sldb://document/StateDoc:otorgado")
-    assert "triggered_by" in _edge_type_into(trans, "sldb://document/EventTypeDoc:otorgar")
-    assert "invokes_action" in _edge_type_into(trans, "sldb://document/ActionDoc:registrar")
+    assert "transition_from" in _edge_type_into(trans, "st/StateDoc/solicitado")
+    assert "transition_to" in _edge_type_into(trans, "st/StateDoc/otorgado")
+    assert "triggered_by" in _edge_type_into(trans, "st/EventTypeDoc/otorgar")
+    assert "invokes_action" in _edge_type_into(trans, "st/ActionDoc/registrar")
     mach = _pairs(world.edges_of("MachineDoc:consentimiento"))
-    assert "has_state" in _edge_type_into(mach, "sldb://document/StateDoc:solicitado")
-    assert "has_state" in _edge_type_into(mach, "sldb://document/StateDoc:otorgado")
+    assert "has_state" in _edge_type_into(mach, "st/StateDoc/solicitado")
+    assert "has_state" in _edge_type_into(mach, "st/StateDoc/otorgado")
 
 
 def test_las_references_y_contains_salen_de_los_dunder_declarativos(world: MachineEditorWorld) -> None:
@@ -230,11 +230,11 @@ def test_las_references_y_contains_salen_de_los_dunder_declarativos(world: Machi
     build_machine(world)
     world.rebuild()
     trans = _pairs(world.edges_of("TransitionDoc:t1"))
-    assert ("sldb://document/MachineDoc:consentimiento", "contains") in trans
-    assert ("sldb://document/StateDoc:solicitado", "contains") in trans
+    assert ("st/MachineDoc/consentimiento", "contains") in trans
+    assert ("st/StateDoc/solicitado", "contains") in trans
     mach = _pairs(world.edges_of("MachineDoc:consentimiento"))
-    assert ("sldb://document/StateDoc:solicitado", "contains") in mach
-    assert ("sldb://document/TransitionDoc:t1", "contains") in mach
+    assert ("st/StateDoc/solicitado", "contains") in mach
+    assert ("st/TransitionDoc/t1", "contains") in mach
 
 
 @pytest.mark.parametrize("source,target", [("otorgado", "solicitado"), ("solicitado", "otorgado")])
@@ -270,13 +270,13 @@ def test_el_cambio_de_transicion_es_reversible_y_actualiza_el_grafo(
 
     world.rebuild()
     edges = _pairs(world.edges_of("TransitionDoc:t1"))
-    assert "transition_from" in _edge_type_into(edges, f"sldb://document/StateDoc:{source}")
-    assert "transition_to" in _edge_type_into(edges, f"sldb://document/StateDoc:{target}")
+    assert "transition_from" in _edge_type_into(edges, f"st/StateDoc/{source}")
+    assert "transition_to" in _edge_type_into(edges, f"st/StateDoc/{target}")
     # la ref estructural del campo actualizada también está presente
-    assert (f"sldb://document/StateDoc:{source}", "contains") in edges
+    assert (f"st/StateDoc/{source}", "contains") in edges
     # el extremo previo dejó de ser origen tipado
     other = "otorgado" if source == "solicitado" else "solicitado"
-    assert "transition_from" not in _edge_type_into(edges, f"sldb://document/StateDoc:{other}")
+    assert "transition_from" not in _edge_type_into(edges, f"st/StateDoc/{other}")
 
 
 def test_el_conflicto_concurrente_se_rechaza_sin_pisar_el_cambio(world: MachineEditorWorld) -> None:

@@ -10,6 +10,7 @@ from sldb.store.graph.backend.lazy_oxigraph import pyoxigraph
 from sldb.store.graph.backend.rdf_documents import document_quads
 from sldb.store.graph.backend.rdf_iris import DEFAULT_STORE
 from sldb.store.graph.backend.rdf_schema import schema_quads
+from sldb.store.edge_index.node_ids import doc_node_id
 
 _FORMATS = ("trig", "nquads", "turtle", "nt")
 
@@ -45,7 +46,7 @@ def _place_node(node: Any, docs: dict, sec_by_doc: dict) -> None:
 
 def _projected_quads(export_id: str, record: Any, pay: Any, grouped: tuple, store_name: str) -> list[Any]:
     out_by_src, sec_by_doc, unres_by_src, _ = grouped
-    src = record.id if record is not None else f"sldb://document/{export_id}"
+    src = record.id if record is not None else doc_node_id(export_id)
     sections = sec_by_doc.get(export_id, ()) if record is not None else ()
     return document_quads(export_id, record, pay, out_by_src[src], sections=sections, unresolved=unres_by_src[src], store_name=store_name)
 

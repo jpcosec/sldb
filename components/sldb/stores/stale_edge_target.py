@@ -6,15 +6,15 @@ from __future__ import annotations
 
 from sldb.store.edge_index.resolve_context import normalized_ref
 from sldb.store.models import EdgeRecord
+from sldb.store.edge_index.node_id_parts import export_of, is_document
 
 
-DOCUMENT_PREFIX = "sldb://document/"
 
 
 def stale_target_of(edge: EdgeRecord, stale: set[str], by_path: dict[str, str], bases_by_model: dict[str, list[str]]) -> str | None:
     """The stale document an edge points at, as written in its shard; None when it points elsewhere or nowhere known."""
-    if edge.target.startswith(DOCUMENT_PREFIX) and ":" in edge.target[len(DOCUMENT_PREFIX):]:
-        export_id = edge.target[len(DOCUMENT_PREFIX):].split("#", 1)[0]
+    if is_document(edge.target):
+        export_id = export_of(edge.target)
         return export_id if export_id in stale else None
     declared = str(edge.metadata.get("declared") or "")
     if declared:

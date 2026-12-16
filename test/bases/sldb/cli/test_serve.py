@@ -137,7 +137,7 @@ def test_edges_endpoints_use_real_api(tmp_path: Path) -> None:
 
         status, nodes = _request_json(f"{base_url}/edges/nodes?type=sldb_model")
         assert status == 200
-        assert [(node["id"], node["node_type"]) for node in nodes["nodes"]] == [("sldb://model/SimpleBook", "sldb_model")]
+        assert [(node["id"], node["node_type"]) for node in nodes["nodes"]] == [("st/SimpleBook", "sldb_model")]
 
         status, missing = _request_json(f"{base_url}/edges?from=", expected_error=400)
         assert status == 400
@@ -167,7 +167,7 @@ def test_graph_endpoints_use_real_api(tmp_path: Path) -> None:
 
         status, components = _request_json(f"{base_url}/graph/components")
         assert status == 200
-        assert "sldb://document/SimpleBook:book" in components["components"][0]
+        assert "st/SimpleBook/book" in components["components"][0]
 
         pytest.importorskip("scipy", reason="the `graph` extra (scipy) is not installed")
         status, central = _request_json(f"{base_url}/graph/central?limit=5")
@@ -181,11 +181,11 @@ def test_graph_endpoints_use_real_api(tmp_path: Path) -> None:
 
         status, neighborhood = _request_json(f"{base_url}/graph/neighborhood?node=SimpleBook:book")
         assert status == 200
-        assert "sldb://section/SimpleBook:book#my-book" in neighborhood["nodes"]
+        assert "st/SimpleBook/book#my-book" in neighborhood["nodes"]
 
-        status, path = _request_json(f"{base_url}/graph/path?source=sldb://model/SimpleBook&target=sldb://section/SimpleBook:book%23my-book")
+        status, path = _request_json(f"{base_url}/graph/path?source=st/SimpleBook&target=st/SimpleBook/book%23my-book#")
         assert status == 200
-        assert path["path"][0] == "sldb://model/SimpleBook"
+        assert path["path"][0] == "st/SimpleBook"
 
         status, missing = _request_json(f"{base_url}/graph/neighborhood", expected_error=400)
         assert status == 400

@@ -128,7 +128,7 @@ def test_an_edge_against_its_relation_type_is_refused_before_writing(writer, wri
     wrong = {**edge, "source": item["export_id"]}
     answer = writer.call("propose_changes", changes=[wrong])
     assert answer["applied"] is False and answer["rejected"] == "edges" and not (write_copy / wrong["path"]).exists()
-    assert answer["findings"][0]["code"] == "types" and item["export_id"] in answer["findings"][0]["message"]
+    assert answer["findings"][0]["code"] == "types" and api.doc_node_id(item["export_id"]) in answer["findings"][0]["message"]
 
 
 def retitled(item: dict[str, Any], title: str) -> list[dict[str, Any]]:

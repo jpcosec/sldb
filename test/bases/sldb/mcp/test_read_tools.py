@@ -39,9 +39,9 @@ def test_list_models_is_the_store_registry(mcp, store_copy: Path) -> None:
     registered = api.registered_models(store_copy / ".sldb")
     models = page_items(mcp, "list_models", limit=2)
     assert {m.name for m in registered} == {m["name"] for m in models}
-    assert all(m["address"] == f"sldb://model/{m['name']}" for m in models)
+    assert all(m["address"] == f"st/{m['name']}" for m in models)
     described = mcp.call("describe_model", model="Item")
-    assert described["found"] and described["address"] == "sldb://model/Item"
+    assert described["found"] and described["address"] == "st/Item"
     fields = {f["name"] for f in described["fields"]}
     written = front_matter(files(store_copy, "item")[0])
     assert {"title", "status", "owner", "stage", "depends_on"} <= fields and set(written) - {"sldb"} <= fields
@@ -53,7 +53,7 @@ def test_documents_are_the_files_of_the_store(mcp, store_copy: Path, model: str,
     rows = page_items(mcp, "select_documents", model=model)
     assert len(rows) == len(files(store_copy, folder)) > 0, f"no {model} selected"
     for row in rows:
-        assert row["address"] == f"sldb://document/{row['export_id']}"
+        assert row["address"] == api.doc_node_id(row["export_id"])
         original = store_copy / row["path"]
         assert original.is_file(), f"{row['export_id']} is not a file of the store: {row['path']}"
         document = mcp.call("read_document", ref=row["export_id"])
@@ -102,7 +102,7 @@ def test_neighbors_by_relation(mcp, store_copy: Path, item: dict[str, Any]) -> N
     written = front_matter(store_copy / item["path"])
     edges = page_items(mcp, "neighbors", node=item["export_id"], direction="outgoing", relation="references")
     assert edges and all(e["relation"] == "references" and e["source"] == item["address"] for e in edges)
-    dependencies = {f"sldb://document/{ref}" for ref in written["depends_on"]}
+    dependencies = {api.doc_node_id(ref) for ref in written["depends_on"]}
     assert dependencies <= {e["target"] for e in edges if e["metadata"].get("field") == "depends_on"}
     dependency = next(iter(dependencies))
     incoming = page_items(mcp, "neighbors", node=dependency, direction="incoming", relation="references")
@@ -121,7 +121,7 @@ def test_neighborhood_by_direction(mcp, item: dict[str, Any]) -> None:
 
 def test_relation_types(mcp, store_copy: Path) -> None:
     types = page_items(mcp, "list_relation_types", limit=3)
-    assert all(t["address"] == f"sldb://relation_type/{t['name']}" for t in types)
+    assert all(t["address"] == f"st/RelationTypeDoc/{t['name']}" for t in types)
     declared = [front_matter(p) for p in files(store_copy, "relationtypedoc")]
     assert declared and {d["name"] for d in declared} <= {t["name"] for t in types}
     for written in declared:

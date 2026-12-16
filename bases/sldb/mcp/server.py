@@ -23,7 +23,7 @@ from sldb.mcp.write import WriteTools
 INSTRUCTIONS = (
     "Read-only access to one SLDB store and the stores it links. Documents are named "
     "`Model:name` (`alias:Model:name` in a linked store); every document carries its stable "
-    "address `sldb://document/<export id>`. Sets come as pages {items, total, offset, limit, "
+    "address `st/<Model>/<name>`. Sets come as pages {items, total, offset, limit, "
     "truncated, next_offset}; an empty set carries an `explanation`. Asking for what does not "
     "exist (a tool, model, document, field, relation type, view or argument) is not an error: "
     "it is registered as a signal, answered with near names, and listed by list_signals."

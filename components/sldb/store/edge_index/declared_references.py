@@ -32,7 +32,7 @@ Payload = dict[str, Any]
 CONTAINS = "contains"
 REFERENCES = "references"
 #: Where a declared value that is not an export id points until the index is composed.
-PENDING_TARGET = "sldb://unresolved_ref/"
+PENDING_TARGET = "unresolved:ref/"
 
 
 def declared_reference_edges(model_name: str, doc_name: str, model_type: Any | None, payload: Payload | None) -> list[EdgeRecord]:

@@ -17,20 +17,20 @@ from sldb.store.graph.convert import index_from_snapshot
 ROOT = Path(__file__).resolve().parents[4] / "contracts"
 EXPECTED = {
     "documents_near_domain_workflow_task_tag.json": [
-        "sldb://document/TaskDoc:001-define-kgdb-semantic-export-payload"
+        "st/TaskDoc/001-define-kgdb-semantic-export-payload"
     ],
     "documents_near_taskdoc_model.json": [
-        "sldb://document/TaskDoc:001-define-kgdb-semantic-export-payload"
+        "st/TaskDoc/001-define-kgdb-semantic-export-payload"
     ],
     "documents_tagged_domain_contract.json": [
-        "sldb://document/TaskDoc:001-define-kgdb-semantic-export-payload"
+        "st/TaskDoc/001-define-kgdb-semantic-export-payload"
     ],
     "sections_for_taskdoc_document.json": [
-        "sldb://section/TaskDoc:001-define-kgdb-semantic-export-payload#define-kgdb-semantic-export-payload"
+        "st/TaskDoc/001-define-kgdb-semantic-export-payload#define-kgdb-semantic-export-payload"
     ],
     "semantic_neighborhood_integration_kgdb.json": [
-        "sldb://semantic_tag/integration",
-        "sldb://semantic_tag/knowledge_graph.kgdb"
+        "se/integration",
+        "se/knowledge_graph.kgdb"
     ]
 }
 

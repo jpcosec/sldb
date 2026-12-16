@@ -77,8 +77,8 @@ def _targets(sp, relation: str) -> list[str]:
 
 
 def test_a_bare_id_and_a_path_reach_their_documents(store):
-    assert _targets(store, "references") == ["sldb://document/Task:b", "sldb://document/Task:b"]  # depends_on b, about b.md
-    assert _targets(store, "contains") == ["sldb://document/Pill:p1"]
+    assert _targets(store, "references") == ["st/Task/b", "st/Task/b"]  # depends_on b, about b.md
+    assert _targets(store, "contains") == ["st/Pill/p1"]
 
 
 def test_what_names_no_document_is_reported_with_why(store):
@@ -100,7 +100,7 @@ def test_tracking_the_missing_document_resolves_it_without_touching_the_source(s
     root = tmp_path / "world"
     api.create_document(store, "Task", root / "nope.md", {"title": "nope"}, "nope", str(tmp_path))
     api.rebuild_edges(store, str(tmp_path))
-    assert "sldb://document/Task:nope" in _targets(store, "references")
+    assert "st/Task/nope" in _targets(store, "references")
     assert ("depends_on", "nope") not in {(r.field, r.target) for r in api.unresolved_references(store)}
 
 

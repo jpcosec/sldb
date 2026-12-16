@@ -36,7 +36,7 @@ def edge_page(store_path: Path, address: str, direction: str, relation: str | No
 
 def neighbors(store_path: Path, node: str, direction: str, relation: str | None, offset: int, limit: int) -> dict[str, Any]:
     """The edges leaving (`outgoing`, `edges_from`) or reaching (`incoming`, `edges_to`) a
-    document (`[alias:]Model:name`) or any node id (`sldb://...`), optionally of one relation type."""
+    document (`[alias:]Model:name`) or any node id (`st/...`, `se/...`), optionally of one relation type."""
     if direction not in NEIGHBOR_DIRECTIONS:
         raise ValueError(f"direction must be one of {NEIGHBOR_DIRECTIONS}, not {direction!r}")
     address = node_or_document(node)

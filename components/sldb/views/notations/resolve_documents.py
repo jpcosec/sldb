@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 from sldb.views.notations.fragments import fragments_of
-from sldb.views.notations.projection_constants import DOCUMENT_PREFIX
 from sldb.views.notations.legend import legend
 from sldb.views.notations.node_view import node_view, pick_glyph
 from sldb.views.notations.notation_context import notation_context
@@ -15,10 +14,11 @@ from sldb.views.notations.store_docs import load_docs
 from sldb.views.notations.view_links import REFERENCES_RELATION, collect_links
 from sldb.notations.notation import ANY_RELATION
 from sldb.stores.edge_reading import load_edge_index
+from sldb.store.edge_index.node_id_parts import export_of, is_document
 
 def _plain(ref: str) -> str:
     """The `Model:name` of an edge-index document id; anything else stays as it is."""
-    return ref[len(DOCUMENT_PREFIX) :] if ref.startswith(DOCUMENT_PREFIX) else ref
+    return export_of(ref) if is_document(ref) else ref
 
 
 def _reference_edges(store_path: Path, node_refs: list[str], links: list) -> list[tuple[str, str, str]]:

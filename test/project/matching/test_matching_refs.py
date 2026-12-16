@@ -25,8 +25,8 @@ def _view(store, refs=None, atoms=None):
     return SpecView(key="v1", id="v1", specs=[spec], store=store)
 
 
-IN_FROM_TASK = {"relation": "references", "direction": "in", "node": "sldb://document/TaskDoc:task-x", "ref": "TaskDoc:task-x", "title": "Tarea X"}
-OUT_TO_ATOM = {"relation": "references", "direction": "out", "node": "sldb://document/AtomDoc:atom-y", "ref": "AtomDoc:atom-y", "title": "Atomo Y"}
+IN_FROM_TASK = {"relation": "references", "direction": "in", "node": "st/TaskDoc/task-x", "ref": "TaskDoc:task-x", "title": "Tarea X"}
+OUT_TO_ATOM = {"relation": "references", "direction": "out", "node": "st/AtomDoc/atom-y", "ref": "AtomDoc:atom-y", "title": "Atomo Y"}
 
 
 def test_collect_explicit_refs_indexes_by_label_and_id():

@@ -14,7 +14,7 @@ from sldb.cli.serve.params import optional_int, query_params, require_param
 def similar_payload(handler: BaseHTTPRequestHandler, store_path: Path) -> tuple[dict[str, Any], int]:
     """Serve `?id=&relations=&limit=&types=`.
 
-    `id` is a node id (`sldb://document/Model:name`) or an export id (`Model:name`); `relations`
+    `id` is a node id (`st/Model/name`) or an export id (`Model:name`); `relations`
     defaults to `tagged_as`, `types` filters the answer by node class (e.g. `NoteDoc`).
     Returns `{"similar": [[node_id, shared_targets], ...]}` (most shared first, ties by id,
     exactly what `similar_to` returns) and 200; 400 without `id` or with a bad `limit`;

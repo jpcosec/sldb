@@ -86,7 +86,7 @@ def test_a_composed_field_contributes_a_composes_edge(world: World):
 
     edges = world.composes()
 
-    assert [e.target for e in edges] == ["sldb://document/Task:task-a"]
+    assert [e.target for e in edges] == ["st/Task/task-a"]
 
 
 def test_the_edge_carries_the_field_and_the_ref_as_authored(world: World):
@@ -107,13 +107,13 @@ def test_impact_radius_finds_the_parents_that_compose_a_document(world: World):
 
     composing = api.edges_to(world.store, "Task:task-a", "composes")
 
-    assert sorted(e.source for e in composing) == ["sldb://document/Board:board-one", "sldb://document/Board:board-two"]
+    assert sorted(e.source for e in composing) == ["st/Board/board-one", "st/Board/board-two"]
 
 
 def test_a_ref_written_differently_resolves_to_the_same_document(world: World):
     world.board(["./sub/task-a.md"])
 
-    assert [e.target for e in world.composes()] == ["sldb://document/Task:task-a"]
+    assert [e.target for e in world.composes()] == ["st/Task/task-a"]
 
 
 def test_a_ref_no_document_owns_keeps_no_edge(world: World):

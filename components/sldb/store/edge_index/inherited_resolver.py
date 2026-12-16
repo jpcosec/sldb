@@ -7,8 +7,9 @@ from typing import Any
 from sldb.store.edge_index.inherited_field import InheritedField
 from sldb.store.edge_index.model_inherits import Inherits
 from sldb.store.models import EdgeNodeRecord
+from sldb.store.edge_index.node_id_parts import export_of
+from sldb.store.edge_index.node_ids import doc_node_id
 
-DOC_PREFIX = "sldb://document/"
 
 
 class InheritedResolver:
@@ -36,7 +37,7 @@ class InheritedResolver:
         if not value:
             return []
         if ":" in value:
-            candidate = DOC_PREFIX + prefix + value
+            candidate = doc_node_id(prefix + value)
             return [candidate] if candidate in self.inherits else []
         named = self.by_name.get((prefix, value), [])
         return named if len(named) == 1 else []
@@ -83,7 +84,7 @@ def _filled(value: Any) -> bool:
 
 def _split(node_id: str) -> tuple[str, str]:
     """(`store:` prefix or "", export id) of a document node id."""
-    export_id = node_id.removeprefix(DOC_PREFIX)
+    export_id = export_of(node_id)
     head, _, rest = export_id.partition(":")
     if ":" in rest:  # `store:Model:name`
         return head + ":", rest

@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "sldb"
 #: Piloto Polylith: un paquete del producto puede vivir en cualquiera de las tres raíces.
-ROOTS = [SRC, ROOT / "components" / "sldb", ROOT / "bases" / "sldb"]
+ROOTS = [r for r in (SRC, ROOT / "components" / "sldb", ROOT / "bases" / "sldb") if r.is_dir()]  # src/ is gone since Polylith; a clean clone has no leftover
 CONTRACT = ROOT / "contracts" / "identity.toml"
 
 #: Directorios y archivos de primer nivel que no se clasifican: son del entorno,

@@ -72,13 +72,13 @@ def world(tmp_path: Path) -> AnalysisWorld:
     return AnalysisWorld(tmp_path)
 
 
-S1, S2, S3 = (f"sldb://document/Spec:{n}" for n in ("s1", "s2", "s3"))
+S1, S2, S3 = (f"st/Spec/{n}" for n in ("s1", "s2", "s3"))
 
 
 def test_the_authored_relation_is_what_gets_walked_not_the_structural_spine(world: AnalysisWorld):
     """Without this, every pair of specs is two hops apart through their model node."""
     assert graph_path(world.store, S3, S1) == [S3, S2, S1]
-    assert graph_path(world.store, S3, S1, relations=["has_document"]) == [S3, "sldb://model/Spec", S1]
+    assert graph_path(world.store, S3, S1, relations=["has_document"]) == [S3, "st/Spec", S1]
 
 
 def test_order_and_cycles_over_what_the_store_asserts(world: AnalysisWorld):
@@ -89,15 +89,15 @@ def test_order_and_cycles_over_what_the_store_asserts(world: AnalysisWorld):
 
 def test_a_document_nobody_relates_to_shows_up_as_isolated(world: AnalysisWorld):
     """Restricted to one class: unrestricted, every field and section node is isolated too."""
-    assert graph_isolated(world.store, node_types=["Spec"]) == ["sldb://document/Spec:lonely"]
+    assert graph_isolated(world.store, node_types=["Spec"]) == ["st/Spec/lonely"]
     assert graph_components(world.store, node_types=["Spec"])[0] == [S1, S2, S3]
-    assert "sldb://field/RelationDoc.condition" in graph_isolated(world.store)
+    assert "st/RelationDoc/@condition" in graph_isolated(world.store)
 
 
 def test_centrality_and_resemblance_over_a_real_store(world: AnalysisWorld):
     assert graph_central(world.store, kind="in_degree", limit=1) == [(S1, 1.0)]
     resembling = dict(graph_similar(world.store, S1, node_types=["Spec"]))
-    assert resembling == {S2: 3, S3: 3, "sldb://document/Spec:lonely": 3}
+    assert resembling == {S2: 3, S3: 3, "st/Spec/lonely": 3}
 
 
 def test_the_cli_prints_each_analysis(world: AnalysisWorld, capsys):
@@ -107,7 +107,7 @@ def test_the_cli_prints_each_analysis(world: AnalysisWorld, capsys):
 
 
 def test_the_cli_says_so_when_there_is_no_path_and_exits_nonzero(world: AnalysisWorld, capsys):
-    assert cli_main(["graph", "path", S1, "sldb://document/Spec:lonely", "--store", str(world.store)]) == 1
+    assert cli_main(["graph", "path", S1, "st/Spec/lonely", "--store", str(world.store)]) == 1
     assert "No path" in capsys.readouterr().out
 
 
@@ -125,7 +125,7 @@ def test_explain_says_which_edge_joins_each_hop_and_where_it_came_from(world: An
 
 
 def test_a_hop_lists_every_edge_by_precedence_and_a_mirror_is_its_authored_edge_read_backward():
-    a, b = "sldb://document/M:a", "sldb://document/M:b"
+    a, b = "st/M/a", "st/M/b"
     meta = {"origin": "relation_doc", "relation_doc": "r1", "evidence": "x"}
     edges = [EdgeRecord(source=b, target=a, relation="peer", metadata=meta), EdgeRecord(source=a, target=b, relation="peer", metadata={**meta, "reverse": True}),
              EdgeRecord(source=a, target=b, relation="mentions", metadata={"origin": "alias"}), EdgeRecord(source=a, target=b, relation="owns", metadata={"origin": "schema", "field": "owner", "from_store": "other"}),
@@ -151,7 +151,7 @@ def test_explain_names_origin_and_relation_doc_or_field_over_a_store_built_in_tm
     built here, so it holds in a clean clone without the checkout's .sldb or its caches."""
     api.add_model(world.store, f"{MODULE}:Card", world.py)
     world.create("Card", "c1", {"title": "C1", "about": "Spec:s3"})
-    found = graph_path(world.store, "sldb://document/Card:c1", S1, relations=["references", "refines"], explain=True, include_linked=False)
+    found = graph_path(world.store, "st/Card/c1", S1, relations=["references", "refines"], explain=True, include_linked=False)
     edges = [e for step in found["steps"] for e in step["edges"]]
     assert {e["provenance"]["origin"] for e in edges} == {"schema", "relation_doc"}
     assert edges[0]["provenance"] == {"origin": "schema", "field": "about"} and edges[1:] == [_refines("s3-s2"), _refines("s2-s1")]

@@ -69,7 +69,7 @@ class World:
 
     def effective(self, name: str) -> dict:
         with command_scope():
-            payload = compose_edge_index(self.store, False, (), model_type_of).nodes[f"sldb://document/Item:{name}"].payload
+            payload = compose_edge_index(self.store, False, (), model_type_of).nodes[f"st/Item/{name}"].payload
         return {k: v for k, v in payload.items() if k.endswith("__effective")}
 
 

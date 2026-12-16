@@ -19,8 +19,8 @@ from sldb.store.edge_index.declared_references import looks_like_path
 from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.edge_index.unresolved_reference import UnresolvedReference
 from sldb.store.models import EdgeRecord
+from sldb.store.edge_index.node_id_parts import export_of, is_document, store_of
 
-_DOC = "sldb://document/"
 
 
 def place_text(e: EdgeRecord, ctx: Any, kept: list[EdgeRecord], unresolved: list[UnresolvedReference]) -> None:
@@ -61,15 +61,14 @@ def _by_path(source: str, base: str, ctx: Any) -> str | None:
 
 
 def _store_of(source: str) -> str | None:
-    """The link name of a linked store's document (`sldb://document/store:Model:name`)."""
-    parts = source[len(_DOC):].split("#", 1)[0].split(":")
-    return parts[0] if source.startswith(_DOC) and len(parts) == 3 else None
+    """The link name of a linked store's document (`store:st/Model/name`)."""
+    return store_of(source) if is_document(source) else None
 
 
 def _report_text(e: EdgeRecord, nodes: dict, reason: str) -> UnresolvedReference:
     """A text link that named nothing: field `text`, its own relation (`references`/`composes`)."""
     source = nodes.get(e.source)
     semantics = source.semantics if source is not None else {}
-    export = e.source[len(_DOC):] if e.source.startswith(_DOC) else e.source
+    export = export_of(e.source) if is_document(e.source) else e.source
     return UnresolvedReference(source=export, model=semantics.get("model") or export.rsplit(":", 2)[-2], field="text", target=e.metadata["declared"],
                                relation=e.relation, reason=reason, source_path=semantics.get("path"))

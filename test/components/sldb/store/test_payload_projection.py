@@ -100,8 +100,8 @@ def _status_is(value: str) -> StructuredQuery:
     return StructuredQuery(filters=[FacetFilter(facet="payload", where=f'status = "{value}"')])
 
 
-def test_the_index_version_is_8():
-    assert EDGE_INDEX_VERSION == "8"
+def test_the_index_version_is_9():
+    assert EDGE_INDEX_VERSION == "9"
 
 
 def test_a_written_document_node_exposes_its_projection_including_nested_fields(world):
@@ -119,7 +119,7 @@ def test_a_written_document_node_exposes_its_projection_including_nested_fields(
 def test_the_shard_persists_the_four_fields_only_on_the_document_node(world):
     _, _, sp, _ = world
     shard = _stored_shard(sp, "Ticket", "a")
-    doc = next(n for n in shard["nodes"] if n["id"] == "sldb://document/Ticket:a")
+    doc = next(n for n in shard["nodes"] if n["id"] == "st/Ticket/a")
     assert {"payload", "field_hashes", "source_hash", "contract_signature"} <= set(doc)
     others = [n for n in shard["nodes"] if n["id"] != doc["id"]]
     assert others and not any({"payload", "field_hashes", "source_hash", "contract_signature"} & set(n) for n in others)
@@ -133,7 +133,7 @@ def test_status_closed_is_answered_with_zero_extractions(world, monkeypatch):
     _fresh_read()
     invalidate_runtime_cache()
     nodes = api_execute_query(sp, _status_is("closed"))
-    assert [n.id for n in nodes] == ["sldb://document/Ticket:b"]
+    assert [n.id for n in nodes] == ["st/Ticket/b"]
     assert calls == []
 
 
@@ -141,7 +141,7 @@ def test_existing_facets_answer_as_before_and_nodes_show_no_new_keys(world):
     _, _, sp, _ = world
     query = StructuredQuery(filters=[FacetFilter(facet="identity", where='node_type = "Ticket"')])
     nodes = api_execute_query(sp, query)
-    assert [n.id for n in nodes] == ["sldb://document/Ticket:a", "sldb://document/Ticket:b"]
+    assert [n.id for n in nodes] == ["st/Ticket/a", "st/Ticket/b"]
     assert "payload" not in nodes[0].model_dump()
 
 
@@ -154,7 +154,7 @@ def test_a_filter_on_a_field_not_projected_is_a_query_error_naming_it(world):
 
 
 def _doc(id_: str, payload: dict) -> EdgeNodeRecord:
-    return EdgeNodeRecord(id=f"sldb://document/M:{id_}", node_type="M", payload=payload)
+    return EdgeNodeRecord(id=f"st/M/{id_}", node_type="M", payload=payload)
 
 
 def test_a_projectable_field_absent_from_every_payload_gives_the_empty_set():
@@ -164,10 +164,10 @@ def test_a_projectable_field_absent_from_every_payload_gives_the_empty_set():
 
 
 def test_only_document_nodes_match_a_payload_filter():
-    tag = EdgeNodeRecord(id="sldb://semantic_tag/t", node_type="semantic_tag")
+    tag = EdgeNodeRecord(id="se/t", node_type="semantic_tag")
     index = EdgeIndex(nodes={n.id: n for n in [_doc("a", {"s": "x"}), _doc("b", {}), tag]}, payload_fields={"M": ["s"]})
     query = StructuredQuery(filters=[FacetFilter(facet="payload", where="not has(s)")])
-    assert [n.id for n in execute_query(index, query)] == ["sldb://document/M:b"]
+    assert [n.id for n in execute_query(index, query)] == ["st/M/b"]
 
 
 @pytest.mark.parametrize(("value", "where", "expected"), [
@@ -282,7 +282,7 @@ def test_a_model_that_cannot_be_loaded_projects_nothing_and_signs_empty(world):
     _, _, sp, _ = world
     doc = DocumentEntry(name="a", path="a.md", hash_c="h", field_hashes={"title": "t"})
     shard = build_doc_edges("Ticket", doc, [], lambda: None, None)
-    node = next(n for n in shard.nodes if n.id == "sldb://document/Ticket:a")
+    node = next(n for n in shard.nodes if n.id == "st/Ticket/a")
     assert (node.payload, node.contract_signature, node.source_hash, node.field_hashes) == ({}, "", "h", {"title": "t"})
     _fresh_read()
     assert sorted(compose_edge_index(sp, model_type_of=lambda ref, root: None).stale) == ["Ticket:a", "Ticket:b"]

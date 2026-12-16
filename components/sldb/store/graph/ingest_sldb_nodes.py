@@ -7,6 +7,7 @@ from typing import Any
 from sldb.store.graph.edge import Edge
 from sldb.store.graph.identity import SystemIdentity
 from sldb.store.graph.node import KnowledgeNode
+from sldb.store.edge_index.node_ids import doc_node_id, model_node_id, section_node_id, tag_node_id
 
 
 def _store_node(payload, store_node_id, provenance):
@@ -71,16 +72,17 @@ def _section_semantics(section):
 
 
 def _model_id(name):
-    return f"sldb://model/{name}"
+    return model_node_id(name)
 
 
 def _document_id(document_id):
-    return f"sldb://document/{document_id}"
+    return doc_node_id(document_id)
 
 
 def _section_id(section_id):
-    return f"sldb://section/{section_id}"
+    export, _, path = section_id.partition("#")
+    return section_node_id(export, path)
 
 
 def _semantic_tag_id(tag):
-    return f"sldb://semantic_tag/{tag}"
+    return tag_node_id(tag)

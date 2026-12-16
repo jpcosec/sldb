@@ -84,7 +84,7 @@ def _transition(store: Path, task: dict) -> tuple[list, list]:
 def test_the_transition_follows_the_review_and_its_anchor(store, capsys) -> None:
     store, py, create = store
     holding, [blocked] = _transition(store, TASK)
-    assert holding == [] and blocked.target == "sldb://document/State:done"
+    assert holding == [] and blocked.target == "st/State/done"
     [finding] = blocked.findings
     assert (finding.level, finding.code, finding.subject) == ("error", "rules/reviewed", "Task:t")
     assert finding.what.startswith(CLAUSE)
@@ -94,7 +94,7 @@ def test_the_transition_follows_the_review_and_its_anchor(store, capsys) -> None
     api.save_document_payload(store, "Review", "r", review, py)
     assert api.edge_node(store, "Review:r").payload["subject"].startswith("doc:Task:t@sha256:")
     [held], blocked_now = _transition(store, TASK)
-    assert held.target == "sldb://document/State:done" and held.findings == [] and blocked_now == []
+    assert held.target == "st/State/done" and held.findings == [] and blocked_now == []
 
     edited = {**TASK, "goal": "ship it twice"}
     api.save_document_payload(store, "Task", "t", edited, py)

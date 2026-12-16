@@ -75,7 +75,7 @@ def _missing_end(e: EdgeRecord, nodes: Any, problems: list[str]) -> bool:
     named); True when one is missing, so the edge is refused."""
     for end, node_id in (("source", e.source), ("target", e.target)):
         if node_id not in nodes and not is_file_node_id(node_id):
-            export_id = node_id[len("sldb://document/"):] if node_id.startswith("sldb://document/") else bare(node_id)
+            export_id = bare(node_id)
             problems.append(f"relation '{e.metadata.get('relation_doc')}': {end} '{export_id}' is not a tracked document")
             return True
     return False
@@ -86,7 +86,7 @@ def _onto_relation_type_nodes(moved: dict[str, str], edges: list[EdgeRecord]) ->
     (`moved`, `resolve_context.moved_of`).
 
     A reference field holding `RelationTypeDoc:<doc>` names a tracked document, but the index
-    holds that document as `sldb://relation_type/<payload name>`, so the edge used to dangle
+    holds that document as `st/RelationTypeDoc/<payload name>`, so the edge used to dangle
     and be dropped in silence while `doc_exists` said the target was there.
     """
     if not moved:

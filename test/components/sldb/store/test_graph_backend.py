@@ -13,8 +13,8 @@ from sldb.cli import main as cli_main
 from test_api_graph_analysis import MODELS, MODULE, AnalysisWorld
 
 GOLDENS = Path(__file__).resolve().parents[3] / "project" / "fixtures" / "graph_goldens"
-S1 = "sldb://document/Spec:s1"
-S3 = "sldb://document/Spec:s3"
+S1 = "st/Spec/s1"
+S3 = "st/Spec/s3"
 
 GOLDEN_COMMANDS = {
     "path": ["graph", "path", S3, S1],

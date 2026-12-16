@@ -1,6 +1,6 @@
 """Each store has its own index; a federated read walks the linked stores (as
 `load_runtime_documents(include_linked=True)` does) and qualifies what is theirs with the
-name they are linked under: `sldb://document/<store>:Model:name`."""
+name they are linked under: `<store>:st/Model/name`."""
 
 from __future__ import annotations
 
@@ -8,8 +8,10 @@ from pathlib import Path
 
 from sldb.store.edge_index.node_ids import STORE_NODE_ID
 from sldb.store.models import EdgeContribution, EdgeNodeRecord, EdgeRecord
+from sldb.store.edge_index.node_id_reading import kind
+from sldb.store.edge_index.node_id_legacy import as_node_id
+from sldb.store.edge_index.node_id_parts import store_of
 
-_QUALIFIED_KINDS = ("sldb://document/", "sldb://section/")
 
 
 def federated_stores(store_path: Path, include_linked: bool) -> list[tuple[Path, str | None]]:
@@ -31,11 +33,10 @@ def qualify_id(node_id: str, store_name: str | None) -> str:
     if store_name is None:
         return node_id
     if node_id == STORE_NODE_ID:
-        return f"{STORE_NODE_ID}/{store_name}"
-    prefix = next((p for p in _QUALIFIED_KINDS if node_id.startswith(p)), None)
-    if prefix is None or node_id[len(prefix):].split("#", 1)[0].count(":") != 1:
+        return f"{store_name}:{STORE_NODE_ID}"
+    if kind(node_id) not in ("document", "section") or store_of(node_id) is not None:
         return node_id
-    return f"{prefix}{store_name}:{node_id[len(prefix):]}"
+    return f"{store_name}:{as_node_id(node_id)}"
 
 
 def qualify(part: EdgeContribution, store_name: str | None) -> EdgeContribution:

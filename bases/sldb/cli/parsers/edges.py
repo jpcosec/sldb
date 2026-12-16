@@ -59,7 +59,7 @@ def _rewrite_args(p: argparse.ArgumentParser) -> None:
 
 
 def _show_args(show: argparse.ArgumentParser) -> None:
-    show.add_argument("node", help="Export id `Model:name`, or a node id `sldb://<kind>/...`")
+    show.add_argument("node", help="Export id `Model:name`, or a node id (`st/Model`, `st/Model/name`, `se/tag`...)")
     show.add_argument("--to", action="store_true", help="Edges pointing at the node instead of leaving it")
     show.add_argument("--relation", help="Only edges of this relation type")
     show.add_argument("--holds-for", metavar="DOC", help="Only edges whose condition holds on this document's fields (name, path or Model/name)")

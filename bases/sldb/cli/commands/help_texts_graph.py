@@ -18,10 +18,10 @@ Which relations get walked
   everything.
 
 Examples:
-  sldb graph get sldb://model/TaskDoc
+  sldb graph get st/TaskDoc
   sldb graph list
   sldb graph query --query-file contracts/queries/sldb/documents_tagged_domain_contract.json
-  sldb graph neighborhood sldb://model/TaskDoc --depth 2 --direction outgoing
+  sldb graph neighborhood st/TaskDoc --depth 2 --direction outgoing
   sldb graph path Spec:spec-11 Spec:spec-02
   sldb graph path Spec:spec-11 Spec:spec-02 --all --cutoff 4
   sldb graph cycles --relation semantic_parent

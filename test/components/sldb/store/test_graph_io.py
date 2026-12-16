@@ -17,12 +17,12 @@ def _snapshot():
 def test_ingest_sldb_builds_the_structural_nodes():
     snapshot = _snapshot()
     by_id = {n.identity.node_id: n for n in snapshot.nodes}
-    assert by_id["sldb://store"].identity.node_type == "sldb_store"
-    document = by_id["sldb://document/TaskDoc:001-define-kgdb-semantic-export-payload"]
+    assert by_id["st"].identity.node_type == "sldb_store"
+    document = by_id["st/TaskDoc/001-define-kgdb-semantic-export-payload"]
     assert document.identity.node_type == "sldb_document"
     assert document.semantics.hash_c == "hash-doc-index-001"
     assert document.source.store["hash_a"] == "hash-store-001"
-    assert any(e.relation_type == "tagged_as" and e.target_id == "sldb://semantic_tag/domain.contract" for e in document.edges)
+    assert any(e.relation_type == "tagged_as" and e.target_id == "se/domain.contract" for e in document.edges)
 
 
 def test_save_and_load_round_trip(tmp_path):

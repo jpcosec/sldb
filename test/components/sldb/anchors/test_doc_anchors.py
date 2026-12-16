@@ -161,9 +161,9 @@ def test_an_anchor_to_a_missing_target_is_saved_without_hash_and_pinned_by_a_lat
 def test_the_subject_anchor_is_an_edge_and_the_derived_state_never_reaches_the_shard(world: World) -> None:
     world.review()
     edges = api.edges_from(world.store, "Review:a", "references")
-    assert [(e.target, e.metadata["field"]) for e in edges] == [("sldb://document/TaskDoc:b", "subject")]
+    assert [(e.target, e.metadata["field"]) for e in edges] == [("st/TaskDoc/b", "subject")]
     _, shard = index_db.read(index_db.key_of(edges_shard_path(world.store, "Review", "a")))
-    assert "__anchor_state" not in json.dumps(shard) and EDGE_INDEX_VERSION == "8"
+    assert "__anchor_state" not in json.dumps(shard) and EDGE_INDEX_VERSION == "9"
 
 
 def test_the_rule_reads_anchor_state_through_the_inverse_subject(world: World) -> None:
@@ -181,7 +181,7 @@ def test_a_list_field_has_one_state_and_one_edge_per_anchor(world: World) -> Non
     world.create("Bundle", "set", payload)
     world.save("Bundle", "set", payload)
     assert world.payload("Bundle:set")["subjects__anchor_state"] == ["intact", "lost"]
-    assert [e.target for e in api.edges_from(world.store, "Bundle:set", "references")] == ["sldb://document/TaskDoc:b"]
+    assert [e.target for e in api.edges_from(world.store, "Bundle:set", "references")] == ["st/TaskDoc/b"]
     assert world.codes() == [("alert", "anchors/doc_lost", "Bundle:set")]
     assert field_states(["doc:A:x", "", "  "], lambda _: (True, None)) == ["lost", None, None]
 
@@ -300,7 +300,7 @@ def test_doc_anchors_added_to_a_model_with_indexed_documents_is_stale_and_the_re
         api.rebuild_edges(store, py)
         assert api.load_edge_index(store).stale == []
         edges = api.edges_from(store, "Pointer:p", "references")
-        assert [(e.target, e.metadata["field"]) for e in edges] == [("sldb://document/Target:t", "about")]
+        assert [(e.target, e.metadata["field"]) for e in edges] == [("st/Target/t", "about")]
     finally:
         sys.path.remove(py)
         sys.modules.pop(LATE, None)

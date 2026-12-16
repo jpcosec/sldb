@@ -176,7 +176,7 @@ def test_edges_holding_carries_the_alerts_and_an_error_moves_the_edge_to_edges_b
     world.rule("closed", moment="on_transition")
     assert api.edges_holding(world.store, "State:open", subject, "moves_to", document="X:x1") == []
     [blocked] = api.edges_blocked(world.store, "State:open", subject, "moves_to", document="X:x1")
-    assert blocked.target == "sldb://document/State:done" and blocked.effects == edge.effects
+    assert blocked.target == "st/State/done" and blocked.effects == edge.effects
     assert _codes(blocked.findings) == [("error", "rules/closed", "X:x1"), ("alert", "rules/titled", "X:x1")]
     assert "findings" not in api.edges_holding(world.store, "State:open", subject, "moves_to")[0].model_dump()
 
@@ -276,7 +276,7 @@ def test_edges_check_fails_on_a_condition_that_does_not_parse(world: World, caps
     payload = {"title": "bad", "source_id": "State:done", "target_id": "State:open", "relation_type": "moves_to", "condition": 'status = = "x"'}
     world.doc("RelationDoc", "e-bad", payload)
     [error] = api.check_edges(world.store).errors
-    assert "State:done -[moves_to]-> sldb://document/State:open: condition does not parse" in error
+    assert "st/State/done -[moves_to]-> st/State/open: condition does not parse" in error
     envelope = world.envelope(capsys, "edges", "check", pythonpath=False)
     assert (envelope["ok"], envelope["exit"]) == (False, 1)
 

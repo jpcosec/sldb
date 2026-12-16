@@ -1,7 +1,7 @@
 """Compile an sldb graph `(nodes, edges)` into a component spec (migrated from `spec2viz.graph_import`).
 
 `component_spec_from_graph` filtra por tipo de nodo, modelo y relacion, traduce los ids
-`sldb://...` a identificadores seguros y devuelve un dict listo para `yaml.dump` que valida
+de nodo a identificadores seguros y devuelve un dict listo para `yaml.dump` que valida
 como `ComponentDiagram`. Same behaviour as in spec2viz; the options are grouped in `GraphFilter`,
 `SpecHeader` and `NodeFields` (borrar-y-unificar.md, 2026-11-30).
 """

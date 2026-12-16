@@ -20,6 +20,7 @@ from sldb.store.io.shards import list_shard_names, load_document_shard
 from sldb.store.graph.ingest_sldb import sldb_semantic_export_to_snapshot
 
 from .test_semantic_export import _build_tracked_store
+from sldb.api import kind
 
 
 @pytest.fixture(autouse=True)
@@ -72,8 +73,11 @@ def test_the_export_keeps_its_contract_name_version_and_keys(tmp_path, capsys):
     assert {"nodes", "equivalences"} <= payload["semantic_dag"].keys()
 
 
-def test_snapshot_ids_keep_the_sldb_uri_forms(tmp_path, capsys):
+def test_snapshot_ids_are_canonical_addresses(tmp_path, capsys):
+    """The export payload is frozen (v1); the snapshot built from it names its nodes by their
+    canonical address since snapshot 2.0 (AD04): no `sldb://` id comes out."""
     store, root = _build_tracked_store(tmp_path, capsys)
     ids = {node.identity.node_id for node in sldb_semantic_export_to_snapshot(_export(store, root, capsys)).nodes}
-    for prefix in ("sldb://store", "sldb://model/TaskDoc", "sldb://document/", "sldb://section/", "sldb://semantic_tag/"):
-        assert any(i.startswith(prefix) for i in ids), prefix
+    assert {"st", "st/TaskDoc"} <= ids and not [i for i in ids if i.startswith("sldb://")]
+    for found in ("document", "section", "semantic_tag"):
+        assert any(kind(i) == found for i in ids), found

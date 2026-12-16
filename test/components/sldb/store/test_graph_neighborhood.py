@@ -6,7 +6,7 @@ from sldb.store.graph import collect_neighborhood, collect_neighborhood_by_direc
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 
-A, B, C, D = ("sldb://document/a", "sldb://document/b", "sldb://document/c", "sldb://document/d")
+A, B, C, D = ("st/M/a", "st/M/b", "st/M/c", "st/M/d")
 
 
 def _index() -> EdgeIndex:

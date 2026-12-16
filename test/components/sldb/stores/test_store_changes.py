@@ -65,12 +65,12 @@ def test_store_changes_keeps_an_incoming_edge_whose_target_is_a_submodel_of_the_
     world.create("Memo", "m1", {"title": "m1"})
     world.create("Linked", "l1", {"title": "l1", "about": "m1"})
     api.rebuild_edges(world.store, world.py)
-    assert [e.target for e in api.edges_from(world.store, "Linked:l1", "references")] == ["sldb://document/Memo:m1"]
+    assert [e.target for e in api.edges_from(world.store, "Linked:l1", "references")] == ["st/Memo/m1"]
 
     api.mark_document_stale(world.store, "Memo", "m1")
     changes = api.store_changes(world.store, pythonpath=world.py)
     assert "Memo:m1" in changes["stale"]
     incoming = changes["incoming_edges"]["Memo:m1"]
     assert [(e["source"], e["target"], e["relation"]) for e in incoming] == [
-        ("sldb://document/Linked:l1", "sldb://document/Memo:m1", "references")
+        ("st/Linked/l1", "st/Memo/m1", "references")
     ]

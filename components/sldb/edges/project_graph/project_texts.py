@@ -9,6 +9,7 @@ from sldb.edges.project_graph.frontmatter_mapping import frontmatter_mapping, is
 from sldb.stores.project_graph.project_graph_config import ProjectGraphConfig
 from sldb.store.source_guard import aggregate_text
 from sldb.stores.where_matches import where_matches
+from sldb.store.edge_index.node_id_parts import is_document
 
 
 class ProjectTexts:
@@ -71,6 +72,6 @@ def indexed_payloads(index: Any) -> dict[str, dict[str, Any]]:
     found: dict[str, dict[str, Any]] = {}
     for node in index.nodes.values():
         path = node.semantics.get("path")
-        if node.id.startswith("sldb://document/") and isinstance(path, str):
+        if is_document(node.id) and isinstance(path, str):
             found[path] = node.payload
     return found

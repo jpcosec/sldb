@@ -37,7 +37,7 @@ EXPECTED_ALL = frozenset({
     "ViewDoc", "WherePredicateError", "add_model", "add_model_field",
     "add_semantic_equivalence", "add_semantic_parent", "anchor_node_id",
     "anchor_status", "anchors_covering", "anchors_resolve", "apply_batch",
-    "apply_effects", "bare", "build_document_segments", "build_store",
+    "apply_effects", "as_node_id", "bare", "build_document_segments", "build_store",
     "catalog_store", "check_doc_anchors", "check_edges", "check_store",
     "compose_document", "create_document", "create_model", "deep_delete",
     "deep_get", "deep_set", "delete_document", "describe_field",
