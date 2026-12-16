@@ -21,7 +21,7 @@ class ViewSection(BaseModel):
     key: str = Field(description="The section's key in the result; unique within the view.")
     select: dict[str, Any] = Field(description="Selector keys (`ref`, `prefix`, `path_glob`, `model`, `where`, `include_linked`); `{param}` in a value is filled when the view runs.")
     fields: list[str] = Field(default_factory=lambda: ["*"], description="Projected fields each row returns; `*` = every projected field.")
-    edges: list[ViewEdge] = Field(default_factory=list, description="Neighbour ids to add to each row, one key per entry.")
+    edges: list[ViewEdge] = Field(default_factory=list, description="Neighbours to add to each row, one key per entry: ids, or `{export_id, version, fields}` when the entry declares `fields`.")
     group_by: str = Field(default="", description="Field the rows are grouped by; empty = no groups.")
     group_order: list[str] = Field(default_factory=list, description="Order of the groups' values; other values follow, sorted.")
     rules: list[str] = Field(default_factory=list, description="Names of RuleDocs evaluated on each row (`findings`).")

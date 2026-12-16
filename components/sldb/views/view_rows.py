@@ -34,9 +34,16 @@ def section_rows(store_path: Path, index: Any, section: Any, values: dict[str, s
                    if any(name not in payload for name in section.fields)]
         if needing:
             complete = payloads_for(needing)
-    versions = {f"{model}:{name}": content for model, name, _path, _source, content, _mtime, _size in document_rows(store_path)}
+    versions = document_versions(store_path)
     return [row_of(found, section.fields, payload, complete.get(found["export_id"]), versions.get(found["export_id"]))
             for found, payload in zip(chosen, projected_payloads)]
+
+
+def document_versions(store_path: Path) -> dict[str, str]:
+    """`{export_id: content_hash}` of every tracked document of the store: the `version`
+    of a row or, with `fields`, of a neighbour (a linked export id is absent, so its
+    version reads as None, as a linked row's does)."""
+    return {f"{model}:{name}": content for model, name, _path, _source, content, _mtime, _size in document_rows(store_path)}
 
 
 def substituted(select: dict[str, Any], values: dict[str, str]) -> dict[str, Any]:

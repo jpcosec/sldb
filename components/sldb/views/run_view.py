@@ -18,7 +18,7 @@ from sldb.views.view_edges import row_neighbours
 from sldb.views.view_links import view_needs_linked
 from sldb.views.view_groups import grouped
 from sldb.views.view_revision import revision
-from sldb.views.view_rows import projected, resolve_params, section_rows
+from sldb.views.view_rows import document_versions, projected, resolve_params, section_rows
 from sldb.views.view_transitions import row_transitions
 
 
@@ -48,15 +48,19 @@ def run_section(reading: "ViewReading", view: Any, section: Any, values: dict[st
     rows = section_rows(reading.store_path, reading.index, section, values, reading.payloads_for)
     rules = named_rules(reading.rules(), view.name, section.key, section.rules) if section.rules else []
     reading.rule_ids += [rule["id"] for rule in rules]
+    versions = document_versions(reading.store_path) if any(edge.fields for edge in section.edges) else {}
     for row in rows:
         reading.rows.add(row["export_id"])
-        add_row_keys(reading, section, rules, row)
+        add_row_keys(reading, section, rules, row, versions)
     return {"groups": grouped(rows, section.group_by, section.group_order)} if section.group_by else {"rows": rows}
 
 
-def add_row_keys(reading: "ViewReading", section: Any, rules: list[dict[str, Any]], row: dict[str, Any]) -> None:
+def add_row_keys(reading: "ViewReading", section: Any, rules: list[dict[str, Any]], row: dict[str, Any], versions: dict[str, str] | None = None) -> None:
     for edge in section.edges:
-        row[edge.row_key()] = row_neighbours(reading.index, reading.project(), row, edge, reading.tracked)
+        neighbours = row_neighbours(reading.index, reading.project(), row, edge, reading.tracked, reading.payloads_for, versions or {})
+        row[edge.row_key()] = neighbours
+        if edge.fields:
+            reading.rows.update(neighbour["export_id"] for neighbour in neighbours)
     if section.rules:
         row["findings"] = row_findings(reading.rules(), rules, row["export_id"])
     if section.transitions:

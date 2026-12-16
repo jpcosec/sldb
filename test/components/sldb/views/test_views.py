@@ -379,3 +379,89 @@ def test_each_row_carries_its_document_version_and_editing_the_view_does_not_mov
     api.apply_batch(world.store, [{"id": "Item:i1", "action": "update", "payload": payload, "expected_version": item["version"]}], world.py)
     moved = next(row for row in _rows(api.run_view(world.store, "tablero")) if row["export_id"] == "Item:i1")
     assert moved["version"] != item["version"]
+
+
+def _view_with_edges(world: World, name: str, edges: list[dict]) -> dict:
+    section = {"key": "cards", "select": {"model": "Item"}, "fields": ["title", "status", "owner"], "edges": edges}
+    world.doc("ViewDoc", name, {"id": name, "name": name, "title": name, "sections": [section]})
+    return api.run_view(world.store, name)
+
+
+def _plain_rows(result: dict) -> dict[str, dict]:
+    return {row["name"]: row for row in result["sections"]["cards"]["rows"]}
+
+
+def test_edges_with_fields_bring_each_neighbour_as_export_id_version_and_fields(world: World) -> None:
+    edges = [
+        {"relation": "depends_on", "direction": "out", "as": "depends_on", "fields": ["title", "status", "owner"]},
+        {"relation": "depends_on", "direction": "in", "as": "blocked_by", "fields": ["title"]},
+        {"relation": "item", "direction": "in", "as": "receipts", "fields": ["title", "kind"]},
+    ]
+    result = _view_with_edges(world, "rich", edges)
+    cards = _plain_rows(result)
+    assert cards["i3"]["depends_on"] == [
+        {"export_id": "Item:i1", "version": cards["i1"]["version"], "fields": {"title": "I1", "status": "open", "owner": "ana"}},
+        {"export_id": "Item:i2", "version": cards["i2"]["version"], "fields": {"title": "I2", "status": "open", "owner": ""}},
+    ]
+    assert cards["i1"]["blocked_by"] == [
+        {"export_id": "Item:i2", "version": cards["i2"]["version"], "fields": {"title": "I2"}},
+        {"export_id": "Item:i3", "version": cards["i3"]["version"], "fields": {"title": "I3"}},
+    ]
+    [receipt] = cards["i1"]["receipts"]
+    assert set(receipt) == {"export_id", "version", "fields"}
+    assert receipt["export_id"] == "Receipt:r1" and receipt["fields"] == {"title": "merged upstream", "kind": "evidence"}
+    assert isinstance(receipt["version"], str) and receipt["version"]
+
+
+def test_edges_without_fields_and_with_empty_fields_give_the_identical_id_output(world: World) -> None:
+    plain = [
+        {"relation": "depends_on", "direction": "out", "as": "depends_on"},
+        {"relation": "depends_on", "direction": "in", "as": "blocked_by"},
+        {"relation": "item", "direction": "in", "as": "receipts"},
+    ]
+    empty = [{**edge, "fields": []} for edge in plain]
+    without = _view_with_edges(world, "plain", plain)
+    with_empty = _view_with_edges(world, "plain-empty", empty)
+    assert with_empty["sections"] == without["sections"]
+    cards = _plain_rows(without)
+    assert cards["i3"]["depends_on"] == ["Item:i1", "Item:i2"] and all(isinstance(n, str) for n in cards["i3"]["depends_on"])
+    assert cards["i1"]["blocked_by"] == ["Item:i2", "Item:i3"] and cards["i1"]["receipts"] == ["Receipt:r1"]
+
+
+def test_a_neighbour_field_outside_the_projection_is_read_from_the_document(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    from sldb.views import view_reading
+
+    edges = [{"relation": "item", "direction": "in", "as": "receipts", "fields": ["title", "kind", "note"]}]
+    wanted_seen: list = []
+    original = view_reading.load_runtime_documents_for
+
+    def spy(store_path, resolver, wanted, include_linked=False):
+        wanted_seen.extend(wanted)
+        return original(store_path, resolver, wanted, include_linked=include_linked)
+
+    monkeypatch.setattr(view_reading, "load_runtime_documents_for", spy)
+    cards = _plain_rows(_view_with_edges(world, "receipt-fields", edges))
+    [receipt] = cards["i1"]["receipts"]
+    assert receipt["fields"] == {"title": "merged upstream", "kind": "evidence", "note": None}
+    assert any(wanted[2] == "r1" for wanted in wanted_seen)
+
+
+def test_the_revision_and_neighbour_version_move_when_a_neighbour_document_moves(world: World) -> None:
+    edges = [{"relation": "item", "direction": "in", "as": "receipts", "fields": ["kind"]}]
+    first = _view_with_edges(world, "receipt-revision", edges)
+    assert api.run_view(world.store, "receipt-revision")["revision"] == first["revision"]
+    [before] = _plain_rows(first)["i1"]["receipts"]
+    assert before["fields"] == {"kind": "evidence"}
+    world.save("Receipt", "r1", {"title": "merged upstream", "item": "Item:i1", "kind": "reviewed"})
+    moved = api.run_view(world.store, "receipt-revision")
+    [after] = _plain_rows(moved)["i1"]["receipts"]
+    assert moved["revision"] != first["revision"]
+    assert after["fields"] == {"kind": "reviewed"} and after["version"] != before["version"]
+
+
+def test_an_edges_entry_with_blank_fields_is_refused_on_write(world: World) -> None:
+    edges = [{"relation": "depends_on", "direction": "out", "as": "depends_on", "fields": [""]}]
+    section = {"key": "cards", "select": {"model": "Item"}, "edges": edges}
+    with pytest.raises(Exception, match="fields"):
+        world.doc("ViewDoc", "bad-fields", {"id": "bad-fields", "name": "bad-fields", "title": "Bad", "sections": [section]})
+    assert not api.doc_exists(world.store, "ViewDoc/bad-fields")

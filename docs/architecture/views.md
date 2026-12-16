@@ -26,8 +26,8 @@ sections:              # ordered; each key is a key of the result
     fields: [title, status, owner]        # projected fields of each row; `*` = all (default)
     group_by: status                      # groups the rows by this field...
     group_order: [open, review, done]     # ...in this order (a value without rows still appears)
-    edges:                                # neighbour ids added to each row, one key per entry
-      - {relation: depends_on, direction: out, as: depends_on}
+    edges:                                # neighbours added to each row, one key per entry
+      - {relation: depends_on, direction: out, as: depends_on, fields: [title, status]}
       - {relation: depends_on, direction: in, as: blocked_by}
       - {relation: item, direction: in, as: receipts}
     rules: [owned]                        # RuleDocs evaluated on each row (`findings`)
@@ -43,7 +43,8 @@ written (`create_document`, `save_document_payload`, `sldb docs ...`): `params` 
 section keys are unique; `select` is a non-empty mapping of selector keys (`ref`, `prefix`,
 `path_glob`, `model`, `where`, `include_linked`) whose strings are not blank and whose
 `where` parses; every `{param}` a selector value references is declared; `edges` entries have
-a `relation` and a `direction` (`out` | `in`); `transitions` is `{from_field, relation}` and
+a `relation` and a `direction` (`out` | `in`), and their optional `fields` is a list of
+non-blank field names; `transitions` is `{from_field, relation}` and
 optionally `from_model`, where `relation` is one relation type or a non-empty list of them; the name `projection` is refused. A rejected document is not written.
 
 Whether a rule names a RuleDoc the store has depends on the store, so `run_view` checks it:
@@ -88,18 +89,19 @@ only when the section declares them:
 
 | Key | Declared by | Value |
 |---|---|---|
-| one per `edges` entry, named by its `as` (default `<direction>:<relation>`) | `edges` | the sorted ids reached along that relation in that direction: the index's neighbours (a relation type, or a declaring field of a references or contains (containment) edge) first, then, when the store declares a `project_graph` (GD21), the project graph's for the same relation, each as the document's export id when the index tracks it and as its project node id otherwise, without duplicates |
+| one per `edges` entry, named by its `as` (default `<direction>:<relation>`) | `edges` | the sorted neighbours reached along that relation in that direction: the index's neighbours (a relation type, or a declaring field of a references or contains (containment) edge) first, then, when the store declares a `project_graph` (GD21), the project graph's for the same relation, each as the document's export id when the index tracks it and as its project node id otherwise, without duplicates. Without `fields`, each neighbour is that id, exactly as before. With `fields: [...]` on the entry, each neighbour is `{export_id, version, fields}` in the same order: `version` is the neighbour document's `content_hash` (null for a linked or untracked neighbour, as a linked row's), and `fields` holds those fields of the neighbour read from the index projection like a row's (`*` = every projected field; a field the document lacks is `null`; a named field the projection lacks is read from the neighbour's document itself, loading only those neighbours' documents) |
 | `findings` | `rules` | the findings (`Finding.as_dict()`: level, code `rules/<name>`, subject, what, fix, document) of the named rules that apply to the row's document and do not hold, as `sldb rules check` reports them; `what` carries the clause that decided it |
 | `holding`, `blocked` | `transitions` | what `edges_holding` and `edges_blocked` answer for the node whose id is the row's `from_field` value (`Model:name`), with the row's projected payload as subject and the row's document for its `on_transition` rules: each edge with its `effects` and, in a store with RuleDocs, its `findings`; an `error` finding moves every edge to `blocked`. Both empty when the row has no `from_field` value |
 | `waiting` | `transitions` | the edges leaving that node (along every listed relation) whose condition does not hold on the row's payload yet, as `edges_from` dumps them, without effects or findings: with `holding` and `blocked` they are every edge leaving the node. `from_model` qualifies a bare `from_field` value (`open` with `from_model: Stage` leaves from `Stage:open`). The payload includes the `<field>__effective` values of `__inherits__` (model-authoring.md), so a condition reads an inherited value by that name |
 
 ## The revision
 
-`revision` is the sha256 of: the `source_hash` of every document in the rows (sorted), the
+`revision` is the sha256 of: the `source_hash` of every document in the rows (sorted) and,
+when an `edges` entry declares `fields`, of every neighbour document it returned, the
 `content_hash` of the ViewDoc and of every RuleDoc a section used, and the store's shards
 signature. The shards signature is always in, because a new edge reaching a row (another
 document that starts pointing at it) moves the shards and not the row's own document; so
-edges, rules and transitions are covered. Writing a document of the rows, editing the ViewDoc
+edges, rules and transitions are covered, and editing a neighbour a section reads moves it too. Writing a document of the rows, editing the ViewDoc
 or a RuleDoc, or writing any document that moves the shards changes it (it keys the whole
 result, so it is not a per-document ETag: a UI uses each row's `version` for that); two evaluations with
 nothing written in between give the same value. A surface no document models (a file the
@@ -208,6 +210,7 @@ One evaluation loads the edge index once, builds the rule graph once (only when 
 `rules` or `transitions`) and reads it over one view of the index shared by every row, and
 builds the project graph once (only when `store.yaml` declares one and a section has `edges`),
 and loads the complete payloads of just the rows naming a field the projection lacks
-(only when a section names such a field).
+(only when a section names such a field), and likewise of just the neighbours naming one
+(only when an `edges` entry declares `fields` and a neighbour's projection lacks one).
 The tablero above over 200 items evaluates warm in well under a second (q12, measured in
 `test/components/sldb/views/test_views.py`).

@@ -11,13 +11,17 @@ TRANSITION_KEYS = ("from_field", "relation")
 
 
 class ViewEdge(BaseModel):
-    """The neighbours of each row along one relation, in one direction, under one row key."""
+    """The neighbours of each row along one relation, in one direction, under one row key.
+
+    Without `fields` each neighbour is its id; with `fields` each neighbour is
+    `{export_id, version, fields}` with those fields of the neighbour's document."""
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     relation: str = Field(description="Relation type of the edges followed.")
     direction: str = Field(description="`out` (edges leaving the row) or `in` (edges reaching it).")
-    key: str = Field(default="", alias="as", description="Row key the neighbour ids go under; `<direction>:<relation>` when absent.")
+    key: str = Field(default="", alias="as", description="Row key the neighbours go under; `<direction>:<relation>` when absent.")
+    fields: list[str] = Field(default_factory=list, description="Fields of each neighbour to return (`*` = every projected field); empty = neighbour ids only.")
 
     @field_validator("relation")
     @classmethod
@@ -33,11 +37,17 @@ class ViewEdge(BaseModel):
             raise ValueError(f"direction {value!r} must be out or in")
         return value
 
+    @field_validator("fields", mode="before")
+    @classmethod
+    def _fields(cls, value: Any) -> list[str]:
+        return normalize_names(value, "fields")
+
     @model_serializer(mode="wrap")
     def _as_declared(self, handler) -> dict[str, Any]:
-        """The dump names the key `as`, as the document declares it."""
+        """The dump names the key `as`, as the document declares it; `fields` only when declared."""
         dumped = handler(self)
-        return {"relation": dumped["relation"], "direction": dumped["direction"], "as": dumped["key"]}
+        declared = {"relation": dumped["relation"], "direction": dumped["direction"], "as": dumped["key"]}
+        return {**declared, "fields": dumped["fields"]} if dumped["fields"] else declared
 
     def row_key(self) -> str:
         """`as`, else `<direction>:<relation>`."""
