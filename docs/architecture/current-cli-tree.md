@@ -39,6 +39,8 @@ sldb
 ├── move
 ├── notations
 │   └── list / resolve / sync / validate / view / from-graph
+├── plugins
+│   └── lint
 ├── rules
 │   └── check / explain
 ├── semantic
@@ -56,6 +58,7 @@ sldb
 ## Command Groups
 
 - Direct model workflows: `extract`, `render`, `validate`; no store required.
+- Plugin checks: `plugins lint` (the domain interface of a plugin, `architecture/plugins.md` §6).
 - Store workflows: `stores`, `models`, `docs`, `fields`, `sections`, `find`, `ast show`.
 - Structural inspection: [AST/IR CLI queries](../ast_query_primitives.md).
 - HTTP access: `serve --store PATH --pythonpath PATH`, default `127.0.0.1:8787`; optional `--cors`.
