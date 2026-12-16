@@ -260,7 +260,6 @@ include:
 - model: InboxNoteDoc
   paths:
   - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
-  - desk/inbox/20261216-165900-suggestion-sldb-api-correr-un-viewdoc-empaquetado-sobre-un-store-sin-guardarlo.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
