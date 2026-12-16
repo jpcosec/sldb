@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from sldb.stores.rules.rules_on_write import check_on_write
-from sldb.core.exceptions import SLDBRuleViolationError
+from sldb.core.exceptions import SLDBRuleViolationError, SLDBValidationError
 from sldb.runtime.validation import extract_model_data
 
 _DEFERRED: list[list[Any]] = []
@@ -88,8 +88,8 @@ def check_entering_text(store_path: Path, model_type: type, model_name: str, doc
     model cannot extract (tracked with `force`) has no payload to read and is not evaluated."""
     try:
         payload = extract_model_data(model_type, text)
-    except Exception:  # noqa: BLE001 - pydantic or extractor errors alike
+    except Exception as exc:  # noqa: BLE001 - pydantic or extractor errors alike
         if force:
             return []
-        raise
+        raise SLDBValidationError(f"{model_name}:{doc_name}: does not validate under {model_type.__name__}: {exc}") from exc
     return check_entering(store_path, model_type, model_name, doc_name, payload)

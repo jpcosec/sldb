@@ -38,8 +38,11 @@ def _render_roundtrip(model_type: type, payload: dict[str, Any], ref_root: Path)
     `ref_root` is the project root, so a composed field resolves its refs the way the project
     names them; without it they would resolve against whatever directory the caller runs in.
     """
-    rendered = render_model_markdown(model_type, payload, ref_root)
-    valid, details = validate_model_input_roundtrip(model_type, rendered)
+    try:
+        rendered = render_model_markdown(model_type, payload, ref_root)
+        valid, details = validate_model_input_roundtrip(model_type, rendered)
+    except Exception as exc:  # noqa: BLE001 - a model rejection (pydantic) leaves as the one validation error
+        raise SLDBValidationError(f"payload does not validate under {model_type.__name__}: {exc}") from exc
     if not valid:
         raise SLDBValidationError("Idempotency fail", details)
     return rendered

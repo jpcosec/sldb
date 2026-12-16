@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
 
 import sldb.api as api
 from sldb.cli import main as cli_main
@@ -113,7 +112,7 @@ def test_apply_batch_rejects_what_the_model_rejects(guarded: Guarded) -> None:
 
 
 def test_transaction_rejects_what_the_model_rejects_and_rolls_back(guarded: Guarded) -> None:
-    with pytest.raises((SLDBValidationError, ValidationError), match="rejects the title"):
+    with pytest.raises(SLDBValidationError, match="rejects the title"):
         with api.transaction(guarded.store, guarded.py) as tx:
             tx.update("g1", REJECTED)
     assert guarded.unchanged()

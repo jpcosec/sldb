@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
-from sldb.core.exceptions import SLDBModelError, SLDBPayloadSaveError
+from sldb.core.exceptions import SLDBModelError, SLDBPayloadSaveError, SLDBValidationError
 from sldb.models.provenance_block import index_block
 from sldb.runtime.validation import (
     render_model_markdown,
@@ -73,11 +73,20 @@ def render_checked(model_type: type, payload: dict[str, Any], ref_root: Path, st
     from sldb.stores.documents.doc_anchor_pinning import pin_payload
 
     payload = pin_payload(store_path, model_type, payload) if store_path is not None else payload
-    rendered = render_model_markdown(model_type, payload, ref_root)
-    valid, details = validate_model_input_roundtrip(model_type, rendered)
+    rendered, valid, details = _render_validated(model_type, payload, ref_root)
     if not valid:
         raise SLDBPayloadSaveError(f"Field mutation broke idempotency: {details}")
     return rendered
+
+
+def _render_validated(model_type: type, payload: dict[str, Any], ref_root: Path) -> tuple[str, bool, dict[str, Any]]:
+    """`(rendered, valid, details)` of `payload`, or the one validation error when the model rejects it."""
+    try:
+        rendered = render_model_markdown(model_type, payload, ref_root)
+        valid, details = validate_model_input_roundtrip(model_type, rendered)
+        return rendered, valid, details
+    except Exception as exc:  # noqa: BLE001 - a model rejection (pydantic) leaves as the one validation error
+        raise SLDBValidationError(f"payload does not validate under {model_type.__name__}: {exc}") from exc
 
 
 def check_rules_on_write(store_path: Path, model_type: type, node: str, payload: dict[str, Any]) -> list[dict[str, Any]]:

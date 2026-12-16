@@ -25,22 +25,25 @@ def canonical_text(model_type: type, model_name: str, text: str, doc_path: Path)
     """
     try:
         payload = extract_model_data(model_type, text)
+        rendered = render_model_markdown(model_type, payload)
     except Exception as exc:  # noqa: BLE001 - the CLI reports the extraction failure as the refusal
         raise SLDBValidationError(f"error: cannot extract {doc_path} as {model_name}: {exc}") from exc
-    rendered = render_model_markdown(model_type, payload)
     diff = "".join(difflib.unified_diff(text.splitlines(keepends=True), rendered.splitlines(keepends=True), fromfile=str(doc_path), tofile=f"{doc_path} (canonical)"))
     return rendered, diff
 
 
 def refuse_unfit(model_type: type, text: str, doc_name: str, store_path: Path) -> None:
     """Refuse a text that does not round-trip, or carries noise or frontmatter the model does not declare."""
-    _check_roundtrip(model_type, text)
+    _check_roundtrip(model_type, text, doc_name)
     refuse_structural_noise(model_type, text, doc_name, Policy.of_store(store_path))
     refuse_undeclared_frontmatter(model_type, text, doc_name)
 
 
-def _check_roundtrip(model_type: type, text: str) -> None:
+def _check_roundtrip(model_type: type, text: str, doc_name: str = "") -> None:
     """Refuse a file that does not extract and re-render identically under the model."""
-    valid, details = validate_model_input_roundtrip(model_type, text)
+    try:
+        valid, details = validate_model_input_roundtrip(model_type, text)
+    except Exception as exc:  # noqa: BLE001 - a model rejection (pydantic) leaves as the one validation error
+        raise SLDBValidationError(f"{doc_name}: does not validate under {model_type.__name__}: {exc}") from exc
     if not valid:
         raise SLDBValidationError("Idempotency fail", details)
