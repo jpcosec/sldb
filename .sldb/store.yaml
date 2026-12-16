@@ -260,7 +260,6 @@ include:
 - model: InboxNoteDoc
   paths:
   - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
-  - desk/inbox/20261216-155148-unclear-store-enlazado-stores-add-replace-no-actualiza-store-yaml-y-no-linked-store-named-taskcodedoc-confunde-modelo-nombre-con-alias-ref.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2432,6 +2431,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-las-salidas-traen-address-junto-a-export-id-ad07-salidas-transicion.md
+  - desk/tasks/task-stores-add-replace-persiste-la-ruta-en-store-yaml-el-error-de-alias-no-confunde-modelo-nombre.md
 graph_backend: networkx
 policy: {}
 seeds:
