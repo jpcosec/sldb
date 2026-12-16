@@ -520,3 +520,49 @@ def test_a_view_with_an_invalid_computed_field_is_refused_on_write(world: World,
     view = {"id": "bad", "name": "bad", "title": "Bad", "sections": [{"key": "s", "select": {"model": "Tagged"}, "computed": [computed]}]}
     with pytest.raises(SLDBValidationError, match=message):
         world.doc("ViewDoc", "bad", view)
+
+
+NESTED_VIEW = {
+    "id": "nested", "name": "nested", "title": "Nested",
+    "sections": [
+        {"key": "stages", "select": {"model": "Stage"}, "fields": ["title"]},
+        {"key": "items", "select": {"model": "Item"}, "fields": ["title"], "within": {"section": "stages", "by": "stage"}},
+        {"key": "receipts", "select": {"model": "Receipt"}, "fields": ["kind"], "within": {"section": "items", "relation": "item"}},
+    ],
+}
+
+
+def test_nested_rows_go_inside_their_parent_and_a_row_without_parent_stays_in_orphans(world: World) -> None:
+    world.doc("Item", "i5", {"title": "I5", "status": "open", "owner": "ana", "stage": "Stage:limbo", "depends_on": []})
+    world.doc("ViewDoc", "nested", NESTED_VIEW)
+    sections = api.run_view(world.store, "nested")["sections"]
+    stages = {row["name"]: [item["name"] for item in row["items"]] for row in sections["stages"]["rows"]}
+    assert stages == {"done": ["i4"], "open": ["i1", "i2"], "review": ["i3"]}
+    assert sections["items"]["within"] == "stages" and [row["name"] for row in sections["items"]["orphans"]] == ["i5"]
+
+
+def test_a_section_within_a_nested_section_joins_by_relation_and_ends_up_in_the_parent_rows(world: World) -> None:
+    world.doc("ViewDoc", "nested", NESTED_VIEW)
+    sections = api.run_view(world.store, "nested")["sections"]
+    open_items = {item["name"]: item for row in sections["stages"]["rows"] for item in row["items"]}
+    assert [r["name"] for r in open_items["i1"]["receipts"]] == ["r1"] and open_items["i2"]["receipts"] == []
+    assert sections["receipts"] == {"within": "items", "orphans": []}
+
+
+def test_the_revision_moves_when_a_document_of_a_nested_section_moves(world: World) -> None:
+    world.doc("ViewDoc", "nested", NESTED_VIEW)
+    before = api.run_view(world.store, "nested")["revision"]
+    world.save("Receipt", "r1", {"title": "merged upstream", "item": "Item:i1", "kind": "other"})
+    assert api.run_view(world.store, "nested")["revision"] != before
+
+
+@pytest.mark.parametrize("sections, message", [
+    ([{"key": "a", "select": {"model": "Item"}, "within": {"section": "zz", "by": "stage"}}], "not another section"),
+    ([{"key": "a", "select": {"model": "Item"}, "within": {"section": "a", "by": "stage"}}], "not another section"),
+    ([{"key": "a", "select": {"model": "Stage"}, "within": {"section": "b", "by": "x"}}, {"key": "b", "select": {"model": "Item"}, "within": {"section": "a", "by": "stage"}}], "cycle"),
+    ([{"key": "a", "select": {"model": "Stage"}}, {"key": "b", "select": {"model": "Item"}, "group_by": "status", "within": {"section": "a", "by": "stage"}}], "has no group_by"),
+    ([{"key": "a", "select": {"model": "Stage"}}, {"key": "b", "select": {"model": "Item"}, "within": {"section": "a", "by": "stage", "relation": "x"}}], "exactly one of by and relation"),
+])
+def test_a_view_with_an_invalid_within_is_refused_on_write(world: World, sections: list, message: str) -> None:
+    with pytest.raises(SLDBValidationError, match=message):
+        world.doc("ViewDoc", "bad", {"id": "bad", "name": "bad", "title": "Bad", "sections": sections})

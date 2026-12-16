@@ -40,6 +40,9 @@ sections:              # ordered; each key is a key of the result
   - key: mine
     select: {model: Item, where: "owner = {owner}"}
     fields: [title]
+  - key: receipts
+    select: {model: Receipt}
+    within: {section: cards, relation: item}   # each receipt goes inside the card it points at
 ```
 
 What one document must say on its own is checked by the model's validators when it is
@@ -89,6 +92,17 @@ same name. An `order` entry sorts a list the row shows: first the values its `or
 that order, then the others sorted by their text; a field that is not a list stays as it is. An
 `expr` that does not parse, an entry with both or neither source, or one without a name is refused
 when the ViewDoc is written. A section without `computed` or `order` dumps and runs as before.
+
+A section with `within: {section, by | relation}` goes inside the rows of another section of
+the view. It is evaluated once, like any other, and then shared out: a row goes inside every
+parent row it names, by `by` (a field of the row holding the parent's export id or name, or a
+list of them) or by `relation` (its outgoing edges of that type). Each parent row gets the
+nested section's key with its rows, in selection order (an empty list when none names it), and
+the nested section's own entry in the result is `{"within": <parent key>, "orphans": [...]}`:
+the rows that name no parent row, never dropped. A nested section may hold another one at any
+depth. A `within` that names no other section of the view, forms a cycle, sits next to a
+`group_by`, or declares both or neither of `by` and `relation` is refused when the ViewDoc is
+written. The `revision` covers the rows of every section, nested ones included.
 
 Each row is `{export_id, model, name, path, version, fields}`. `version` is the document's
 `content_hash`, the token `apply_batch` checks as `expected_version`: a client edits a row with it

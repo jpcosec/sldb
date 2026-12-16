@@ -32,12 +32,30 @@ def check_sections(sections: list[Any], params: list[Any]) -> None:
     repeated = sorted({key for key in keys if keys.count(key) > 1})
     if repeated:
         raise ValueError(f"section keys declared more than once: {repeated}")
+    check_within(sections)
     declared = {param.name for param in params}
     for section in sections:
         check_select(section.key, section.select)
         unknown = sorted(placeholders(section.select) - declared)
         if unknown:
             raise ValueError(f"section {section.key!r} references undeclared params: {unknown}")
+
+
+def check_within(sections: list[Any]) -> None:
+    """`within` names another declared section, and following `within` never comes back."""
+    by_key = {section.key: section for section in sections}
+    for section in sections:
+        if section.within is None:
+            continue
+        parent = by_key.get(section.within.section)
+        if parent is None or parent is section:
+            raise ValueError(f"section {section.key!r}: within names {section.within.section!r}, not another section of the view")
+        seen = {section.key}
+        while parent is not None:
+            if parent.key in seen:
+                raise ValueError(f"section {section.key!r}: within forms a cycle through {parent.key!r}")
+            seen.add(parent.key)
+            parent = by_key.get(parent.within.section) if parent.within is not None else None
 
 
 def check_select(key: str, select: dict[str, Any]) -> None:
