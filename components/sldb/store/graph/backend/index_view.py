@@ -20,10 +20,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.store.edge_index.node_ids import RELATION_MODEL, bare, kind, model_node_id
+from sldb.store.edge_index.node_ids import RELATION_MODEL, bare, kind
 from sldb.store.graph.backend.index_semantics import index_semantics
 from sldb.store.graph.backend.relation_elements import relations_of
 from sldb.store.graph.language.predicate_view import edge, node
+from sldb.store.edge_index.model_lookup import model_record
 
 
 def index_view(index: Any, projection: dict[str, dict[str, Any] | None] | None = None) -> dict[str, Any]:
@@ -79,7 +80,7 @@ def family(index: Any, model: str) -> list[str]:
     found: list[str] = []
     pending = [model]
     while pending and index is not None:
-        record = index.node(model_node_id(pending.pop()))
+        record = model_record(index, pending.pop())
         bases = (record.semantics.get("base_models") or []) if record is not None else []
         new = [b for b in bases if b not in found and b != model]
         found += new

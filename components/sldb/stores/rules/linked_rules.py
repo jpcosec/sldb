@@ -19,11 +19,12 @@ from pathlib import Path
 from typing import Any
 
 from sldb.stores.edge_reading import load_edge_index
-from sldb.store.edge_index.node_ids import bare, kind, model_node_id
+from sldb.store.edge_index.node_ids import bare, kind
 from sldb.store.io import load_store_index
 from sldb.store.query import _linked_stores
 from sldb.ports.process_caches import register_process_cache
 from sldb.ports.bounded_cache import BoundedCache
+from sldb.store.edge_index.model_lookup import document_model
 
 RULE_MODEL = "RuleDoc"
 
@@ -64,15 +65,15 @@ def _own_rules(store_path: Path) -> list[dict[str, Any]]:
     hit = _RULES.get(str(store_path))
     if hit is not None and hit[0] is index:
         return hit[1]
-    rules = [_rule(node) for node in index.nodes.values() if kind(node.id) == "document" and _is_rule(index, node.node_type)]
+    rules = [_rule(node) for node in index.nodes.values() if kind(node.id) == "document" and _is_rule(index, node)]
     _RULES[str(store_path)] = (index, rules)
     return rules
 
 
-def _is_rule(index: Any, model: str | None) -> bool:
-    if model == RULE_MODEL:
+def _is_rule(index: Any, node: Any) -> bool:
+    if node.node_type == RULE_MODEL:
         return True
-    record = index.node(model_node_id(model)) if model else None
+    record = document_model(index, node)
     return record is not None and RULE_MODEL in (record.semantics.get("base_models") or [])
 
 

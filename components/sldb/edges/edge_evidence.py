@@ -32,7 +32,7 @@ def _collect(store_path: Path, link: str | None, hashes: dict[str, str], contrac
     root = project_root(store_path)
     for model in load_store_index(store_path).models:
         index = load_models_index(root / model.models_index)
-        hashes[qualify_id(model_node_id(model.name), link)] = index.model_hash
+        hashes[qualify_id(model_node_id(model.name), link, {model.name: model.origin} if model.origin else None)] = index.model_hash
         contracts.setdefault(model.name, index.contract_hash)
         for doc in load_documents_index(root / index.documents_index).documents:
             hashes[qualify_id(doc_node_id(f"{model.name}:{doc.name}"), link)] = doc.content_hash

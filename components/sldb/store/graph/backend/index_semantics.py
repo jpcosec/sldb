@@ -5,8 +5,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from sldb.store.edge_index.node_ids import bare, model_node_id, tag_node_id
+from sldb.store.edge_index.node_ids import bare, tag_node_id
 from sldb.store.graph.language.semantic_scope import scope
+from sldb.store.edge_index.model_lookup import model_record
 
 
 def index_semantics(index: Any) -> dict[str, Any]:
@@ -19,7 +20,7 @@ def index_semantics(index: Any) -> dict[str, Any]:
 
 
 def _model_tags(index: Any, model: str) -> set[str]:
-    record = index.node(model_node_id(model)) if index is not None else None
+    record = model_record(index, model)
     return set(record.semantics.get("semantic_tags") or []) if record is not None else set()
 
 

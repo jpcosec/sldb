@@ -18,12 +18,13 @@ from typing import Any
 from sldb.store.edge_index.edge_cardinality import cardinality_violations
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.edge_index.edge_violation import EdgeViolation  # noqa: F401 - re-exported
-from sldb.store.edge_index.node_ids import FILE_NODE_TYPE, is_file_node_id, model_node_id
+from sldb.store.edge_index.node_ids import FILE_NODE_TYPE, is_file_node_id
 from sldb.store.edge_index.resolve import relation_types_of
 from sldb.store.graph.language.predicate_parser import parse_predicate
 from sldb.store.model_contract import BUILTIN_RELATION_TYPES, builtin_payload
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
 from sldb.store.edge_index.edge_path_check import missing_paths
+from sldb.store.edge_index.model_lookup import document_model
 
 _BUILTIN_ORIGINS = ("structural", "schema", "alias", "text")
 _SHIPPED = {spec["name"]: builtin_payload(spec) for spec in BUILTIN_RELATION_TYPES}
@@ -52,7 +53,7 @@ def _all_violations(index: EdgeIndex, tracked: dict, effective: dict, own_keys: 
     own: list[EdgeViolation] = []
     linked: list[EdgeViolation] = []
     for e in index.edges:
-        (own if _key(e) in own_keys else linked).extend(_edge_violations(index.nodes, e, (effective if _derived(e) else tracked).get(e.relation)) + _condition_violations(e) + [_violation("path", m, e) for m in missing_paths(index.nodes, e)])
+        (own if _key(e) in own_keys else linked).extend(_edge_violations(index, e, (effective if _derived(e) else tracked).get(e.relation)) + _condition_violations(e) + [_violation("path", m, e) for m in missing_paths(index.nodes, e)])
     cardinality = cardinality_violations([e for e in index.edges if _derived(e)], effective, own_keys) + cardinality_violations([e for e in index.edges if not _derived(e)], {**_SHIPPED, **tracked}, own_keys)
     return own, linked, cardinality
 
@@ -87,15 +88,15 @@ def _violation(code: str, message: str, e: EdgeRecord) -> EdgeViolation:
     return EdgeViolation(code=code, message=message, source=e.source, relation=e.relation, target=e.target)
 
 
-def _edge_violations(nodes: dict[str, EdgeNodeRecord], e: EdgeRecord, rt: dict[str, Any] | None) -> list[EdgeViolation]:
+def _edge_violations(index: EdgeIndex, e: EdgeRecord, rt: dict[str, Any] | None) -> list[EdgeViolation]:
     where = f"edge {e.source} -[{e.relation}]-> {e.target}"
     if rt is None:
         hint = " (run `sldb edges init` to track the builtin relation types)" if e.metadata.get("origin") in _BUILTIN_ORIGINS else ""
         return [_violation("types", f"{where}: unknown relation type '{e.relation}'{hint}", e)]
-    if not _exists(nodes, e.target) or not _exists(nodes, e.source):
+    if not _exists(index.nodes, e.target) or not _exists(index.nodes, e.source):
         return [_violation("types", f"{where}: target does not exist", e)]
-    ends = (("source", nodes.get(e.source), rt.get("source_types") or []), ("target", nodes.get(e.target), rt.get("target_types") or []))
-    return [_violation("types", f"{where}: {end} class '{node.node_type}' not in {end}_types {allowed}", e) for end, node, allowed in ends if node is not None and not _class_ok(nodes, node, allowed)]
+    ends = (("source", index.nodes.get(e.source), rt.get("source_types") or []), ("target", index.nodes.get(e.target), rt.get("target_types") or []))
+    return [_violation("types", f"{where}: {end} class '{node.node_type}' not in {end}_types {allowed}", e) for end, node, allowed in ends if node is not None and not _class_ok(index, node, allowed)]
 
 
 def _exists(nodes: dict[str, EdgeNodeRecord], node_id: str) -> bool:
@@ -113,10 +114,10 @@ def _condition_violations(e: EdgeRecord) -> list[EdgeViolation]:
     return []
 
 
-def _class_ok(nodes: dict[str, EdgeNodeRecord], node: EdgeNodeRecord, allowed: list[str]) -> bool:
+def _class_ok(index: EdgeIndex, node: EdgeNodeRecord, allowed: list[str]) -> bool:
     if node.node_type == FILE_NODE_TYPE:  # a versioned file is not a document class: the type's model lists do not govern it
         return True
-    model = nodes.get(model_node_id(node.node_type))
+    model = document_model(index, node)
     if not allowed or ("sldb_document" in allowed and model is not None):
         return True
     lineage = [node.node_type] + list(model.semantics.get("base_models", []) if model else [])

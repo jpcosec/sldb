@@ -19,12 +19,13 @@ from __future__ import annotations
 from typing import Any, Iterable
 
 from sldb.store.edge_index.federation import federated_stores
-from sldb.store.edge_index.node_ids import bare, kind, model_node_id
+from sldb.store.edge_index.node_ids import bare, kind
 from sldb.store.graph.language.predicate_ast import walk
 from sldb.store.graph.language.predicate_parser import parse_predicate
 from sldb.store.io import load_store_index
 from sldb.store.model_contract import doc_anchor
 from sldb.store.edge_index.node_ids import doc_node_id
+from sldb.store.edge_index.model_lookup import model_record
 
 _ANCHOR_STATE = "__anchor_state"
 
@@ -61,7 +62,7 @@ def families_complete(index: Any, local: frozenset[str], linked_models: set[str]
     while pending:
         model = pending.pop()
         seen.add(model)
-        record = index.node(model_node_id(model))
+        record = model_record(index, model)
         if record is None and model in linked_models:
             return False
         pending |= set(record.semantics.get("base_models") or [] if record is not None else []) - seen

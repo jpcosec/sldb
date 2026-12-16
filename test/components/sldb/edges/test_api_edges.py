@@ -204,7 +204,7 @@ def test_linked_store_documents_come_back_qualified(world: EdgeWorld, tmp_path: 
     world.relation("b1-t99", "Booking:b1", "annex:Table:t99", "assigned_to")
     index = api.load_edge_index(world.store)
     assert index.node("annex:Table:t99").semantics["store"] == "annex"
-    assert "annex:st/Table/t99" in [e.target for e in index.edges_from("st/Table", "has_document")]
+    assert "annex:st/Table/t99" in [e.target for e in index.edges_from("annex:st/Table", "has_document")]  # AD05: its own store's model
     assert [e.target for e in index.edges_from("Booking:b1", "assigned_to")] == ["st/Table/t12", "annex:st/Table/t99"]
     assert api.load_edge_index(world.store, include_linked=False).node("annex:Table:t99") is None
 

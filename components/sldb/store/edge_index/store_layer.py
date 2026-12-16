@@ -39,6 +39,7 @@ class StoreLayer:
     fields: list[tuple[str, list[str]]] = field(default_factory=list)
     facts: list[dict[str, Any]] = field(default_factory=list)
     models: tuple[tuple[str, str], ...] = ()
+    origins: dict[str, str] = field(default_factory=dict)  # inherited model -> owner store (AD05)
     source: dict[str, Any] = field(default_factory=dict)
     version: int = 0
 
@@ -47,13 +48,21 @@ class StoreLayer:
         which moves each time the layer is read again (it may be shared by compositions)."""
         if signature == self.signature:
             return self.version
-        self.models = tuple((m.name, m.model_ref) for m in load_store_index(self.path, copy=False).models)
+        self._read_models()
         # No `hash_a` here: every write moves the store's root, and a root stamped on each node
         # made every write restamp every node of the store (the root is the store node's).
         self.source = {"generated_from": "sldb.store.edge_index", "store_path": str(self.path)}
         self._refresh_parts()
         self.signature, self.version = signature, self.version + 1
         return self.version
+
+    def _read_models(self) -> None:
+        """The store's models, and the owner of each one it inherits (AD05): a part read under
+        other owners is read again."""
+        models = load_store_index(self.path, copy=False).models
+        self.models = tuple((m.name, m.model_ref) for m in models)
+        origins = {m.name: m.origin for m in models if m.origin}
+        self.parts, self.origins = (self.parts if origins == self.origins else []), origins
 
     def _refresh_parts(self) -> None:
         """The parts at their current revs (known ones kept), and what derives from them."""
@@ -68,7 +77,7 @@ class StoreLayer:
             return known if known.nodes[:1] and known.nodes[0].facets.get("source") == self.source else self._stamped(known)
         shard = rows.shard(key, rev)
         part = _filtered(shard, self.exclude_tags) if key[0] == DOC_KIND else shard
-        qualified = self.qualify(part, self.name)
+        qualified = self.qualify(part, self.name, self.origins)
         return self._stamped(Part(key, rev, shard, list(qualified.nodes), [], list(qualified.edges), [], []))
 
     def _stamped(self, part: Part) -> Part:

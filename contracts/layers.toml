@@ -412,6 +412,8 @@ paths = [
   "store/edge_index/live_stale.py",
   "store/edge_index/file_probe.py",
   "store/edge_index/model_contribution.py",
+  "store/edge_index/model_lookup.py",
+  "store/edge_index/model_owner.py",
   "store/edge_index/node_ids.py",
   "store/edge_index/node_id_legacy.py",
   "store/edge_index/node_id_parts.py",

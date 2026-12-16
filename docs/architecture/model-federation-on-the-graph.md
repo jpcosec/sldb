@@ -64,6 +64,22 @@ contrato, cada store lo ve como `contract moved` contra su propia firma y lo res
 Así "¿de dónde sale el TaskDoc de este store?" y "¿qué stores usan el TaskDoc de deskops?" se
 responden consultando el grafo, no con código aparte.
 
+#### Estado (AD05, 2026-12-16)
+
+Implementado en el índice de aristas. El nodo de un modelo lleva el store que lo define:
+
+| Caso | Nodo del modelo | Sus campos |
+|---|---|---|
+| Modelo propio del store local | `st/Book` | `st/Book/@title` |
+| Modelo propio de un store enlazado como `annex` | `annex:st/Book` | `annex:st/Book/@isbn` |
+| Modelo que el store local hereda de `annex` (`origin: annex`) | `annex:st/Note` | `annex:st/Note/@text` |
+
+Dos clases con el mismo nombre en dos stores son dos nodos y sus campos no se mezclan. La
+arista `has_model` de un modelo heredado apunta al nodo del dueño y lleva `origin_store`; los
+documentos del store local cuelgan de él (`has_document`). Esto vale también al leer solo el
+store local, sin componer los enlazados. Para buscar el modelo que un store ve bajo un nombre,
+`sldb.store.edge_index.model_lookup` sigue las aristas `has_model` de ese store.
+
 ### 4. Pisar un modelo es extenderlo, con nombre propio
 
 Como el grafo tiene **un** nodo por nombre de modelo, dos clases distintas con el mismo nombre

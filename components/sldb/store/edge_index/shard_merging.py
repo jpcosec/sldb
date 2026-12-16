@@ -11,6 +11,7 @@ from typing import Iterable
 
 from sldb.store.edge_index.shard_reading import read_store_contributions
 from sldb.store.models import EdgeContribution, EdgeNodeRecord, EdgeRecord, ModelEdges
+from sldb.store.edge_index.model_owner import origins_of
 
 
 def merge_store_contributions(path: Path, name: str | None, exclude_tags: frozenset[str], nodes: dict, edges: list[EdgeRecord], fields: dict[str, list[str]], qualify) -> list[str]:
@@ -21,7 +22,8 @@ def merge_store_contributions(path: Path, name: str | None, exclude_tags: frozen
     for part in parts:
         if isinstance(part, ModelEdges):
             fields.setdefault(part.model_name, part.projected_fields)
-    _merge((qualify(p, name) for p in parts), nodes, edges, _source(path))
+    origins = origins_of(path)
+    _merge((qualify(p, name, origins) for p in parts), nodes, edges, _source(path))
     return [f"{name}:{export_id}" if name else export_id for export_id in stale_here]
 
 
