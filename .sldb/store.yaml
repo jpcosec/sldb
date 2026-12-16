@@ -2428,9 +2428,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-el-id-de-un-nodo-del-grafo-es-su-direccion-estructural-ad04.md
 graph_backend: networkx
 policy: {}
 seeds:
