@@ -2652,6 +2652,9 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-sldb-ofrece-el-linteo-de-la-interfaz-de-un-plugin-sin-docstring-o-con-nombres-genericos-de-sldb-fall.md
 graph_backend: networkx
 policy: {}
 seeds:
