@@ -28,10 +28,7 @@ def check_params(params: list[Any]) -> None:
 
 
 def check_sections(sections: list[Any], params: list[Any]) -> None:
-    keys = [section.key for section in sections]
-    repeated = sorted({key for key in keys if keys.count(key) > 1})
-    if repeated:
-        raise ValueError(f"section keys declared more than once: {repeated}")
+    _check_unique_keys(sections)
     check_within(sections)
     declared = {param.name for param in params}
     for section in sections:
@@ -39,6 +36,13 @@ def check_sections(sections: list[Any], params: list[Any]) -> None:
         unknown = sorted(placeholders(section.select) - declared)
         if unknown:
             raise ValueError(f"section {section.key!r} references undeclared params: {unknown}")
+
+
+def _check_unique_keys(sections: list[Any]) -> None:
+    keys = [section.key for section in sections]
+    repeated = sorted({key for key in keys if keys.count(key) > 1})
+    if repeated:
+        raise ValueError(f"section keys declared more than once: {repeated}")
 
 
 def check_within(sections: list[Any]) -> None:
@@ -50,12 +54,16 @@ def check_within(sections: list[Any]) -> None:
         parent = by_key.get(section.within.section)
         if parent is None or parent is section:
             raise ValueError(f"section {section.key!r}: within names {section.within.section!r}, not another section of the view")
-        seen = {section.key}
-        while parent is not None:
-            if parent.key in seen:
-                raise ValueError(f"section {section.key!r}: within forms a cycle through {parent.key!r}")
-            seen.add(parent.key)
-            parent = by_key.get(parent.within.section) if parent.within is not None else None
+        _check_no_cycle(section, parent, by_key)
+
+
+def _check_no_cycle(section: Any, parent: Any, by_key: dict[str, Any]) -> None:
+    seen = {section.key}
+    while parent is not None:
+        if parent.key in seen:
+            raise ValueError(f"section {section.key!r}: within forms a cycle through {parent.key!r}")
+        seen.add(parent.key)
+        parent = by_key.get(parent.within.section) if parent.within is not None else None
 
 
 def check_select(key: str, select: dict[str, Any]) -> None:

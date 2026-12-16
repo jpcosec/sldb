@@ -6,7 +6,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer, model_validator
 
-from sldb.models.notation.view_section_computed import ViewComputed, ViewOrder
+from sldb.models.notation.view_section_computed import ViewComputed
+from sldb.models.notation.view_section_order import ViewOrder
 from sldb.models.notation.view_section_within import ViewWithin
 from sldb.models.notation.view_section_parts import ViewEdge, normalize_names, normalize_transitions
 

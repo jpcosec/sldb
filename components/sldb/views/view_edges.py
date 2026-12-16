@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from sldb.store.edge_index.node_ids import bare, kind
+from sldb.views.view_payloads import missing_payloads
 from sldb.views.view_rows import projected, row_of
 
 
@@ -34,16 +35,9 @@ def neighbour_rows(index: Any, export_ids: list[str], fields: list[str], payload
     document itself through `payloads_for`, loaded only for the neighbours that name one."""
     found = [_found(index, export_id) for export_id in export_ids]
     payloads = [projected(index, export_id) for export_id in export_ids]
-    complete: dict[str, dict[str, Any]] = {}
-    if payloads_for is not None and "*" not in fields:
-        needing = [one for one, payload in zip(found, payloads) if one["_tracked"] and any(name not in payload for name in fields)]
-        if needing:
-            complete = payloads_for(needing)
-    neighbours = []
-    for one, payload in zip(found, payloads):
-        full = row_of(one, fields, payload, complete.get(one["export_id"]), versions.get(one["export_id"]))
-        neighbours.append({key: full[key] for key in ("export_id", "version", "fields")})
-    return neighbours
+    complete = missing_payloads(found, payloads, fields, payloads_for)
+    rows = [row_of(one, fields, payload, complete.get(one["export_id"]), versions.get(one["export_id"])) for one, payload in zip(found, payloads)]
+    return [{key: full[key] for key in ("export_id", "version", "fields")} for full in rows]
 
 
 def _found(index: Any, export_id: str) -> dict[str, Any]:

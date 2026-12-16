@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from sldb.stores.documents.select_documents import select_documents
-from sldb.views.view_computed import computed_fields, ordered_fields
+from sldb.views.view_computed import add_declared
+from sldb.views.view_payloads import missing_payloads
 from sldb.store.io.index_documents import document_rows
 from sldb.core.exceptions import SLDBValidationError
 
@@ -29,20 +30,12 @@ def section_rows(store_path: Path, index: Any, section: Any, values: dict[str, s
     only those rows' documents are read. `*` keeps meaning every projected field."""
     chosen = select_documents(store_path, substituted(section.select, values))
     projected_payloads = [projected(index, found["export_id"]) for found in chosen]
-    complete: dict[str, dict[str, Any]] = {}
-    if payloads_for is not None and "*" not in section.fields:
-        needing = [found for found, payload in zip(chosen, projected_payloads)
-                   if any(name not in payload for name in section.fields)]
-        if needing:
-            complete = payloads_for(needing)
+    complete = missing_payloads(chosen, projected_payloads, section.fields, payloads_for)
     versions = document_versions(store_path)
     rows = [row_of(found, section.fields, payload, complete.get(found["export_id"]), versions.get(found["export_id"]))
             for found, payload in zip(chosen, projected_payloads)]
     for row, payload in zip(rows, projected_payloads):
-        if section.computed:
-            row["fields"].update(computed_fields({**payload, **complete.get(row["export_id"], {})}, section.computed))
-        if section.order:
-            row["fields"] = ordered_fields(row["fields"], section.order)
+        add_declared(row, section, {**payload, **complete.get(row["export_id"], {})})
     return rows
 
 

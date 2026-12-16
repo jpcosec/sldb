@@ -32,3 +32,11 @@ def _tag_value(source: dict[str, Any], prefix: str) -> str | None:
         if isinstance(tag, str) and tag.startswith(prefix):
             return tag[len(prefix):]
     return None
+
+
+def add_declared(row: dict[str, Any], section: Any, source: dict[str, Any]) -> None:
+    """The section's computed fields and list orders, applied to one row's `fields`."""
+    if section.computed:
+        row["fields"].update(computed_fields(source, section.computed))
+    if section.order:
+        row["fields"] = ordered_fields(row["fields"], section.order)

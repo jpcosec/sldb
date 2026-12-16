@@ -21,20 +21,28 @@ def nest_sections(reading: Any, view: Any, sections: dict[str, dict[str, Any]]) 
     moves, so a section within a nested section works at any depth."""
     own = {key: list(_rows(result)) for key, result in sections.items()}
     for section in view.sections:
-        if section.within is None:
-            continue
-        parents = own[section.within.section]
-        for parent in parents:
-            parent[section.key] = []
-        orphans = []
-        for row in own[section.key]:
-            named = set(_parent_ids(reading, row, section.within))
-            homes = [parent for parent in parents if parent["export_id"] in named or parent["name"] in named]
-            for parent in homes:
-                parent[section.key].append(row)
-            if not homes:
-                orphans.append(row)
-        sections[section.key] = {"within": section.within.section, "orphans": orphans}
+        if section.within is not None:
+            orphans = _share(reading, own[section.key], own[section.within.section], section.key, section.within)
+            sections[section.key] = {"within": section.within.section, "orphans": orphans}
+
+
+def _share(reading: Any, rows: list[dict[str, Any]], parents: list[dict[str, Any]], key: str, within: Any) -> list[dict[str, Any]]:
+    """Each row into every parent it names, under `key`; the rows that name none, returned."""
+    for parent in parents:
+        parent[key] = []
+    orphans = []
+    for row in rows:
+        homes = _homes(reading, row, parents, within)
+        for parent in homes:
+            parent[key].append(row)
+        if not homes:
+            orphans.append(row)
+    return orphans
+
+
+def _homes(reading: Any, row: dict[str, Any], parents: list[dict[str, Any]], within: Any) -> list[dict[str, Any]]:
+    named = set(_parent_ids(reading, row, within))
+    return [parent for parent in parents if parent["export_id"] in named or parent["name"] in named]
 
 
 def _rows(result: dict[str, Any]):
