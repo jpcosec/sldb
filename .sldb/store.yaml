@@ -486,6 +486,7 @@ include:
   - desk/inbox/20261215-214846-unclear-sldb-api-excepciones-e-invalidaci-n-de-cach-s-para-minegocio.md
   - desk/inbox/20261215-222535-unclear-cuatro-huecos-de-sldb-api-al-armar-el-n-cleo-de-deskops2-solo-con-la-api-p-blica.md
   - desk/inbox/20261215-223920-unclear-publicar-en-pypi-la-versi-n-con-forget-process-caches.md
+  - desk/inbox/20261216-072719-suggestion-lo-que-le-falta-a-viewdoc-run-view-para-que-las-vistas-de-deskops2-sean-solo-datos.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
