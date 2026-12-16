@@ -338,6 +338,7 @@ paths = [
   "notations/errors/validation_error.py",
   "notations/exceptions.py",
   "store/exceptions.py",
+  "store/address_error.py",
 ]
 external = []
 does = "excepciones y hallazgos compartidos"
@@ -466,6 +467,11 @@ paths = [
   "store/shard_paths.py",
   "store/store_paths.py",
   "store/link_path.py",
+  "store/address.py",
+  "store/address_format.py",
+  "store/address_legacy.py",
+  "store/address_legacy_url.py",
+  "store/address_parse.py",
   "store/model_node.py",
   "store/models/__init__.py",
   "store/models/doc_edges.py",

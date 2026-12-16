@@ -11,6 +11,11 @@ from __future__ import annotations
 
 from sldb.anchors.anchor_status import anchor_status
 from sldb.stores.check_doc_anchors import check_doc_anchors
+from sldb.store.address import Address
+from sldb.store.address_error import AddressError
+from sldb.store.address_format import format_address
+from sldb.store.address_legacy import normalize_legacy as normalize_address
+from sldb.store.address_parse import parse_address
 from sldb.anchors.anchors_covering import anchors_covering
 from sldb.anchors.resolve_pointers import anchors_resolve, payload_tags, tag_reach
 from sldb.anchors.anchor_ref import parse_anchor_ref
@@ -288,6 +293,7 @@ from sldb.stores.store_declaration import load_declaration as load_store_declara
 from sldb.stores.store_declaration import save_declaration as save_store_declaration
 
 __all__ = [
+    "Address", "AddressError", "format_address", "normalize_address", "parse_address",
     "Corpus", "CorpusEntry", "FieldEntry", "FieldHit", "FieldProjection",
     "Hit", "IndexProjection", "field_id", "CompositionPiece", "CompositionSpec", "DocumentSegments", "FieldSegment",
     "LiteralSegment", "Segment", "SourceRef", "build_document_segments",

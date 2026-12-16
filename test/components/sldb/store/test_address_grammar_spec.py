@@ -1,22 +1,17 @@
 """Specification of the address grammar in docs/addressability_model.md.
 
 One case per example in the document: parsing an example, printing it and
-parsing the printed form gives the same address. The cases stay xfail until
-the parser exists (AD02).
+parsing the printed form gives the same address.
 """
 
 from __future__ import annotations
 
 import pytest
 
-try:
-    from sldb.store.address import AddressError, format_address, parse_address
-    from sldb.store.address import normalize_legacy
-except ImportError:  # AD02 has not landed: every case below is the contract
-    AddressError = ValueError  # type: ignore[assignment,misc]
-    format_address = parse_address = normalize_legacy = None  # type: ignore[assignment]
-
-pytestmark = pytest.mark.xfail(strict=True, reason="AD02: the address parser does not exist yet")
+from sldb.store.address_error import AddressError
+from sldb.store.address_format import format_address
+from sldb.store.address_legacy import normalize_legacy
+from sldb.store.address_parse import parse_address
 
 CANONICAL = [
     "st", "b:st", "st/Book", "b:st/Book", "st/Book/@title", "st/Book/my-book",
@@ -52,7 +47,6 @@ MALFORMED = ["", "st/", "st//my-book", "st/Book/", "st/Book/@", "se/", "st/Book/
 
 
 def _parse(text: str):
-    assert parse_address is not None, "sldb.store.address does not exist yet"
     return parse_address(text)
 
 
@@ -65,7 +59,6 @@ def test_a_canonical_example_parses_prints_and_reparses_the_same(example: str) -
 
 @pytest.mark.parametrize(("old", "canonical"), LEGACY)
 def test_an_old_spelling_normalises_to_its_canonical_form(old: str, canonical: str) -> None:
-    assert normalize_legacy is not None
     assert format_address(normalize_legacy(old)) == canonical
     assert normalize_legacy(old) == _parse(canonical)
 
