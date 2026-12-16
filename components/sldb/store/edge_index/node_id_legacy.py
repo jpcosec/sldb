@@ -41,9 +41,17 @@ def _canonical_other(found: str | None, rest: str, node_id: str) -> str:
         return ids.field_node_id(*_split(rest, "."))
     if found == "file":
         return rest  # `bare` of an old file id is already `file:<path>`
-    return ids.STORE_NODE_ID if node_id == "sldb://store" else node_id
+    return _store_id(node_id)
 
 
 def _split(text: str, mark: str) -> tuple[str, str]:
     head, _, tail = text.partition(mark)
     return head, tail
+
+
+def _store_id(node_id: str) -> str:
+    """`sldb://store` is the local store's node, `sldb://store/<name>` a linked one's."""
+    from sldb.store.edge_index.node_ids import STORE_NODE_ID
+
+    name = node_id[len("sldb://store/"):] if node_id.startswith("sldb://store/") else ""
+    return f"{name}:{STORE_NODE_ID}" if name else (STORE_NODE_ID if node_id == "sldb://store" else node_id)

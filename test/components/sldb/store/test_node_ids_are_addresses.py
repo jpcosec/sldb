@@ -85,3 +85,22 @@ def test_an_old_id_given_as_input_still_finds_its_node(store):
     index = api.load_edge_index(store)
     for old, new in (("sldb://document/Book:my-book", "st/Book/my-book"), ("sldb://model/Book", "st/Book"), ("sldb://document/b:Book:theirs", "b:st/Book/theirs")):
         assert api.as_node_id(old) == new and index.node(api.as_node_id(old)) is not None
+
+
+def test_a_shard_built_under_the_old_version_is_read_with_canonical_ids(store):
+    """A linked store nobody rebuilt after AD04 still has shards with `sldb://` ids: read
+    through the composing store, they come out as addresses, never mixed with them."""
+    from sldb.store.io.shards import load_edges_shard, save_edges_shard
+    from sldb.store.layout import edges_store_shard_path
+    from sldb.store.models import EdgeContribution, EdgeNodeRecord, EdgeRecord
+
+    linked = store.parent.parent / "b" / ".sldb"
+    path = edges_store_shard_path(linked)
+    shard = load_edges_shard(path, EdgeContribution)
+    old = EdgeContribution(edges_version="8|sections:1", nodes=[*shard.nodes, EdgeNodeRecord(id="sldb://semantic_tag/old.tag", node_type="semantic_tag")],
+                           edges=[*shard.edges, EdgeRecord(source="sldb://model/Book", target="sldb://semantic_tag/old.tag", relation="tagged_as")])
+    save_edges_shard(path, old)
+    invalidate_index_cache()
+    ids = set(api.load_edge_index(store).nodes)
+    assert "b:se/old.tag" in ids or "se/old.tag" in ids
+    assert not [i for i in ids if i.startswith("sldb://")]

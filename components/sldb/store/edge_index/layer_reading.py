@@ -15,6 +15,7 @@ from sldb.store.io.index_documents import document_rows
 from sldb.store.io.shard_cache import cached
 from sldb.store.layout import edges_model_shard_path, edges_shard_path, edges_store_shard_path, project_root
 from sldb.store.models import DocEdges, EdgeContribution, ModelEdges
+from sldb.store.edge_index.shard_ids import with_current_ids
 
 KINDS = ("edges_store", "edges_model", "edges")
 _TYPES = {"edges_store": EdgeContribution, "edges_model": ModelEdges, "edges": DocEdges}
@@ -54,7 +55,7 @@ class LayerRows:
         found = self._read(key)
         if found is None:  # deleted since it was listed: read as empty
             return _TYPES[key[0]]() if key[0] != "edges" else DocEdges(doc_name=key[2], model_name=key[1])
-        return cached(str(self._path(key)), found[0], found[1], _TYPES[key[0]])
+        return with_current_ids(cached(str(self._path(key)), found[0], found[1], _TYPES[key[0]]))
 
     def _read(self, key: tuple[str, str, str]) -> tuple[int, dict[str, Any]] | None:
         if self._bulk is None and self.missing > _BULK:

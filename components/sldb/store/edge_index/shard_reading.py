@@ -13,6 +13,7 @@ from sldb.store.io.shard_compose import compose_edges_documents
 from sldb.store.io.shards import load_edges_shard
 from sldb.store.layout import edges_model_shard_path, edges_store_shard_path
 from sldb.store.models import DocEdges, EdgeContribution, ModelEdges
+from sldb.store.edge_index.shard_ids import with_current_ids
 
 
 def read_store_contributions(store_path: Path, exclude_tags: frozenset[str]) -> tuple[list[EdgeContribution], list[str]]:
@@ -25,7 +26,7 @@ def read_store_contributions(store_path: Path, exclude_tags: frozenset[str]) -> 
         shards = compose_edges_documents(store_path, m.name, copy=False)
         parts += [_filtered(shard, exclude_tags) for shard in shards]
         stale += _stale_documents(store_path, m.name, {s.doc_name: (s.source_hash, s.content_hash, s.edges_version) for s in shards})
-    return parts, stale
+    return [with_current_ids(p) for p in parts], stale
 
 
 def _filtered(shard: DocEdges, exclude_tags: frozenset[str]) -> EdgeContribution:

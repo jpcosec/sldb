@@ -421,6 +421,7 @@ paths = [
   "store/edge_index/ref_symbol.py",
   "store/edge_index/resolve.py",
   "store/edge_index/resolve_context.py",
+  "store/edge_index/shard_ids.py",
   "store/edge_index/shard_reading.py",
   "store/edge_index/shard_signature.py",
   "store/edge_index/store_contribution.py",
