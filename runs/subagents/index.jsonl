@@ -369,3 +369,4 @@
 {"task_id": "task-la-puerta-de-anillos-y-las-librerias-de-check-axes-vuelven-a-pasar-tras-polylith-sin-esconder-deuda", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-ofrece-el-linteo-de-la-interfaz-de-un-plugin-sin-docstring-o-con-nombres-genericos-de-sldb-fall", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-sldb-api-exporta-sldbdocumenttargeterror-y-forget-process-caches-tambien-vacia-indice-shards-y-runti", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-las-operaciones-de-sldb-api-aceptan-la-referencia-modelo-id-en-todas-partes-no-solo-en-take-transiti", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
