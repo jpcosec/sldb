@@ -2430,7 +2430,6 @@ include:
   - views/task.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-la-gramatica-de-direcciones-tiene-su-contrato-escrito-y-sus-casos-de-especificacion-ad01.md
   - desk/tasks/task-una-direccion-se-parsea-se-imprime-en-forma-canonica-y-las-escrituras-viejas-se-normalizan-a-ella-ad.md
   - desk/tasks/task-un-solo-resolvedor-lleva-cualquier-direccion-a-lo-que-nombra-ad03.md
 graph_backend: networkx
