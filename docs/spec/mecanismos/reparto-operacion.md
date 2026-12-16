@@ -17,7 +17,7 @@ Alcance: los siete ejes de `contracts/layers.toml` que forman "operación", resu
 | vistas_compuestas | 13 |
 | anclaje | 12 |
 
-Las rutas son relativas a `src/sldb/`. Las frases de cada archivo son la primera línea de su
+Las rutas son relativas a src/sldb/ (layout anterior a Polylith). Las frases de cada archivo son la primera línea de su
 docstring (en inglés, como está en el código), recortada. Cada archivo tiene un solo destino; los
 que hacen dos cosas están además en la sección "Partir".
 
@@ -325,8 +325,8 @@ Los módulos del kernel primero, luego las librerías, luego los candidatos nuev
 - `api/stores/doc_status.py` (op_almacen): Does a document reference resolve? Answered from the stores' indexes, without importing it.
 - `api/stores/link_store.py` (op_almacen): Link one store into another so its documents can be read through the linking store.
 - `api/stores/linked_store.py` (op_almacen): A store link recorded in another store's index, as returned by `link_store`.
-- `api/stores/migrate_hash_names.py` (op_almacen): `sldb stores migrate-hashes`: rewrite the persisted letter keys as their semantic names.
-- `api/stores/migrate_layout.py` (op_almacen): `sldb stores migrate-layout`: move a store's cache from `.sldb/runtime/` to `.sldb_cache/`.
+- `api/stores/migrate_hash_names.py` (op_almacen): stores migrate-hashes (retirado el 2026-12-14): rewrite the persisted letter keys as their semantic names.
+- `api/stores/migrate_layout.py` (op_almacen): stores migrate-layout (retirado el 2026-12-14): move a store's cache from `.sldb/runtime/` to `.sldb_cache/`.
 - `api/stores/store_links.py` (op_almacen): The links a store records, each with the state of its target computed when asked.
 - `api/stores/tracked_documents.py` (op_almacen): Which of many references name a tracked document: `doc_status` asked once for all of them.
 - `api/stores/unlink_store.py` (op_almacen): Remove a store link, or let `link_store(..., replace=True)` point it somewhere else.

@@ -71,9 +71,9 @@ Do not add redundant docstring-only test files. The later implementation slice n
 
 ## Implementation entry points for a separate agent
 
-SLDB: `selfdoc/python_scanner.py`, `selfdoc/python_symbol.py`, `selfdoc/python_materialize.py`, `models/python_symbol_doc.py`, `models/knowledge_tag.py`, `store/semantic_tags.py`, `store/export.py`, and `cli/selfdoc_inspect.py` (all under `src/sldb`).
+SLDB: `selfdoc/python_scanner.py`, `selfdoc/python_symbol.py`, `selfdoc/python_materialize.py`, `models/python_symbol_doc.py`, `models/knowledge_tag.py`, `store/semantic_tags.py`, `store/export.py`, and `cli/selfdoc_inspect.py` (all under src/sldb, the pre-Polylith layout).
 
-Graph-layer contracts (formerly the sibling kgdb package): `relation_doc.py`, `relation_type_doc.py`, and `builtin.py` under `src/sldb`. Python containment is not a currently shipped builtin; reuse the registry mechanism, not model-only `extends` for code classes.
+Graph-layer contracts (formerly the sibling kgdb package): `relation_doc.py`, `relation_type_doc.py`, and `builtin.py` under src/sldb (the pre-Polylith layout). Python containment is not a currently shipped builtin; reuse the registry mechanism, not model-only `extends` for code classes.
 
 spec2viz: run `specir diagram schema`. The local sibling source is `spec2viz/spec2viz/models/component.py`; existing curated examples are in `docs/architecture/spec2viz/`. Preserve node/edge meanings through an adapter; do not create a parallel semantic taxonomy or match curated nodes by fuzzy labels.
 

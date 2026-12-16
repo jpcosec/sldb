@@ -25,7 +25,7 @@ Hoy hay varias escrituras, ninguna cubre todo:
   (`src/sldb/cli/commands/fields_target.py:13`).
 - Id de grafo `sldb://document/Modelo:nombre`, y `store:Modelo:nombre` si es de un store
   enlazado (`src/sldb/store/edge_index/node_ids.py:18`).
-- `st.{Modelo}.doc` en `sldb legacy` (`docs/addressability_model.md`).
+- `st.{Modelo}.doc` en el grupo `legacy`, retirado el 2026-12-14 (`docs/addressability_model.md`).
 
 Con la gramática propuesta (borrador) es `[store:]st/<Modelo>/<doc>`, y es también el id del
 nodo (`docs/architecture/one-address-grammar-two-spaces.md`, decisión 2 y 3).

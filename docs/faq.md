@@ -142,7 +142,7 @@ They do different jobs:
 - `docs recover`: resolve `[[links]]` and `[predicate:: [[links]]]`, then report their targets and registered predicate axes
 - `docs compose`: expand `![[transclusions]]` into a composed output
 
-Predicate definitions belong to the selected store and are managed through `sldb predicates add|list|show|validate|remove`.
+Predicate definitions belong to the selected store: they are declared in the `predicates:` section of `.sldb/store.yaml` (and as relation types) and applied by rebuilding the store with `sldb stores build`; there is no `predicates` command group (retired on 2026-12-14).
 
 The important distinction is that `recover` and `compose` are link/transclusion commands, not payload extraction commands.
 
@@ -242,8 +242,7 @@ Name it by address. The store knows the document's path and model, the model's t
 
 ```bash
 sldb fields show docs/my-book/title --store .sldb
-sldb legacy get 'st.{Book}.my-book.title' --format text --store .sldb
-sldb legacy ls 'st.{Book}.my-book' --store .sldb          # fields with their descriptions
+sldb ast show docs/my-book --store .sldb          # fields with their descriptions
 ```
 
 `docs/<doc>/<field>` and `st.{Model}.<doc>.<field>` are two spellings of the same address. Dotted field paths reach into dict fields (`metadata.author`).
@@ -255,7 +254,6 @@ See the [Address Space atom](atoms/address-space.atom.md) and [`addressability_m
 One command, scoped to the family and filtered by one predicate:
 
 ```bash
-sldb legacy find 'st.{Note+}' --where 'status = "open"' --store .sldb
 sldb find "" --in physical --type doc --where 'model <= Note' --store .sldb
 sldb fields query status --global --store .sldb              # the value of one field everywhere
 ```

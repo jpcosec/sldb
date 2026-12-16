@@ -6,7 +6,7 @@ SLDB can operate on a repo's own working surfaces, not only on end-user content.
 
 This repo separates concerns across three explicit layers:
 
-- **sldb** — structured document infrastructure (store, CLI, rendering, extraction, models framework, AST). Reusable across projects. Lives in `src/sldb/`.
+- **sldb** — structured document infrastructure (store, CLI, rendering, extraction, models framework, AST). Reusable across projects. Lives in `components/sldb/` and `bases/sldb/`.
 - **specyaml** — canonical semantic contracts. The specYaml package is the shared semantic source-of-truth. Not owned by this repo.
 - **opsys** — workflow-domain instance that lives in a sibling repo and owns `desk/` plus `desk/drawer/`. Includes tasks, pills, rituals, features, atoms, routines, edges, and materializers. Opsys-specific logic belongs there, not in sldb infra.
 

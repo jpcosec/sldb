@@ -19,7 +19,7 @@ a renderizar el Markdown completo y comprueba que el resultado se extrae igual.
 
 - En la CLI de `fields`: `docs/<Doc>/<campo>[/<sub>...]` o `docs/<Modelo>/<Doc>/<campo>...`;
   las barras se vuelven la ruta con puntos del payload (`src/sldb/cli/commands/fields_target.py:13,35`).
-- En `sldb legacy`: `st.{Modelo}.<doc>.<campo>.<sub>`, con índices numéricos para listas
+- En el grupo `legacy`, retirado el 2026-12-14: `st.{Modelo}.<doc>.<campo>.<sub>`, con índices numéricos para listas
   (`docs/addressability_model.md`).
 - En las composiciones de campo: `Modelo:nombre#campo` y `docs/<Modelo>/<nombre>/<campo>`
   (`docs/architecture/segments-and-transclusion.md`, "Field Transclusion").
@@ -163,5 +163,5 @@ Es un nodo del AST metido dentro del documento o de una sección, con relaciones
 `bases/sldb/cli/parsers/fields.py`, `src/sldb/cli/commands/fields*.py`,
 `bases/sldb/cli/commands/sections_fields.py`, `components/sldb/stores/documents/payload_path_writing.py`,
 `components/sldb/stores/documents/payload_save.py`, `payload_save_steps.py`, `doc_anchor_pinning.py`,
-`src/sldb/api/segments/`, `components/sldb/store/hashing.py`, `components/sldb/store/edge_index/`,
+`components/sldb/anchors/segments/`, `components/sldb/store/hashing.py`, `components/sldb/store/edge_index/`,
 `components/sldb/models/structured_doc.py`, `components/sldb/models/provenance.py`.

@@ -236,7 +236,7 @@ del store. Ver `primitive-catalog-retiro.md`.
 | stores_build | 2 | escribe | `build_store` | `stores build` | — | — | |
 | stores_scaffold | 2 | externo | `scaffold_store` | `stores scaffold` | — | — | |
 | stores_prune_missing | 2 | escribe | `prune_missing_includes` | `stores prune-missing` | — | — | saca de los include.paths de .sldb/store.yaml las rutas cuyo archivo ya no existe (y una regla que queda vacía); sin --apply solo reporta |
-| stores_install_package | 2 | escribe | `install_package` | `stores install-package` | — | — | instala lo que un paquete declara (`sldb.plugins`); ver packages.md |
+| stores_install_package | 2 | escribe | `install_package` | `stores install-package` | — | — | instala lo que un paquete declara (entry point sldb.plugins); ver packages.md |
 | stores_reconcile | 2 | externo | — | `stores reconcile` | — | — | hueco: api; escribe el catálogo global |
 | stores_merge_driver | 2 | externo | `install_merge_driver` | `stores merge-driver` | — | — | lo llama git; la API solo lo instala |
 | plugins_interface_lint | 1 | lee | `lint_plugin_interface` | `plugins lint` | — | — | linteo por AST de la interfaz de un plugin (plugins.md §6), sin importarlo |

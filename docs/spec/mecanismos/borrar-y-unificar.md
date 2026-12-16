@@ -7,9 +7,9 @@ use un comando no es razón para dejarlo.
 
 ## Cómo se armó
 
-- **Sin usuarios**: un índice de `src/sldb` (imports resueltos con `ast`, también los relativos, y
+- **Sin usuarios**: un índice de src/sldb (layout anterior a Polylith; imports resueltos con `ast`, también los relativos, y
   toda mención de un módulo de sldb con puntos, como texto, para los imports dinámicos) contra cuatro corpus: el resto
-  de `src/sldb`, `tools/` y `contracts/`, los tests, y los consumidores (`deskops`, `IR`,
+  de src/sldb, `tools/` y `contracts/`, los tests, y los consumidores (`deskops`, `IR`,
   `UIs/graph_ui`, `UIs/marcado`). "Sin usuarios" es cero en todos salvo, a lo sumo, los tests,
   que se reescriben al cerrar el refactor.
 - **Duplicados**: las marcas `dup`, `reemplazo` y `retirar` de

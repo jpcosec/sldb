@@ -10,7 +10,7 @@ abajo, con su razón.
 | | Antes (2026-11-27) | Ahora |
 |---|---|---|
 | Contrato | 33 ejes por tecnología, 6 anillos | 27 ejes, uno por módulo de [`modulos.md`](modulos.md), en 8 anillos (`k0` a `k5`, `lib`, `faces`) |
-| Archivos de `src/sldb` | 1.252 | 1.210 |
+| Archivos de src/sldb (layout anterior a Polylith) | 1.252 | 1.210 |
 | Imports hacia un anillo externo | 138 (con la vara vieja) | 70 (con la vara nueva, más estricta) |
 | Funciones sobre el techo de tamaño | 3 | 0 |
 | Llamadas a git fuera del puerto | 14 | 0 |

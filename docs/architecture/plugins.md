@@ -1,19 +1,19 @@
 # Qué es un plugin de sldb (aprobado por JP el 2026-12-15)
-Estado: aprobado; se implementa por tareas. Base en `origin/main` limpio: sldb `3bad011f5`, deskops `71f4cdd1b`, specIR `29b7d67d`; kimun `docs/v2/18` §0 y `19-polylith.md` (solo lectura).
+Estado: aprobado; se implementa por tareas. Base en `origin/main` limpio: sldb `3bad011f5`, deskops `71f4cdd1b`, specIR `29b7d67d`; kimun docs/v2/18 §0 y 19-polylith.md, en el repo de kimun (solo lectura).
 
 ## 0. Esqueleto: Django apps, adaptado
 Un plugin es una **app** al estilo Django, no un paquete Polylith de sldb: aporta modelos y datos versionados, dependencias entre apps, comandos y datos iniciales.
 
 | Django | Plugin de sldb |
 |---|---|
-| app en `INSTALLED_APPS` | distribución con entry point `sldb.plugins`; presencia registrada en SQLite (§4) |
+| app en `INSTALLED_APPS` | distribución con entry point sldb.plugins; presencia registrada en SQLite (§4) |
 | `models.py` | clases de documento (`module:Clase`, pydantic) registradas por nombre |
 | `migrations/` con dependencias | en v0 no: un `MIGRATE.md` que sigue un agente (§4); migraciones automáticas a futuro |
 | `management/commands/` | comandos del plugin: CLI propio o verbos de `sldb` (§6) |
 | fixtures | semillas (`document`/`text`/`file`) de la declaración (§1) |
 | `AppConfig` | manifiesto del plugin (§1–2) |
 
-Hoy el contrato a medias ya existe: `PackageDeclaration` declara modelos, predicados, carpetas, semillas y notaciones (`components/sldb/stores/packages/package_declaration.py:37-47`), `sldb stores install-package` lo fusiona en `.sldb/store.yaml` y construye el store (`components/sldb/stores/packages/install_package.py:34-61`), y se descubren paquetes por `sldb.plugins` (`components/sldb/stores/packages/discovery.py:1-21`). Esta spec reemplaza “declaración que se fusiona” por “manifiesto + migraciones”.
+Hoy el contrato a medias ya existe: `PackageDeclaration` declara modelos, predicados, carpetas, semillas y notaciones (`components/sldb/stores/packages/package_declaration.py:37-47`), `sldb stores install-package` lo fusiona en `.sldb/store.yaml` y construye el store (`components/sldb/stores/packages/install_package.py:34-61`), y se descubren paquetes por el entry point sldb.plugins (`components/sldb/stores/packages/discovery.py:1-21`). Esta spec reemplaza “declaración que se fusiona” por “manifiesto + migraciones”.
 
 ## 1. Qué aporta: un manifiesto de datos, único y completo
 **Decisión** [Django `AppConfig` + manifiesto VS Code `contributes`]: el plugin aporta **un solo manifiesto declarativo** (`plugin.yaml` en su repo; el mismo contenido como dict tras el entry point) y nada más entra a un store salvo por él. Claves cerradas (`extra="forbid"` ya vive en `package_declaration.py:40`):

@@ -464,11 +464,11 @@ Dependencies:
 - sldb.core.node.SLDBNode
 - sldb.core.node_handler.SharedNodeHandler
 
-### `sldb.examples.pandoc_cv.cv_model`
+### sldb.examples.pandoc_cv.cv_model (snapshot histórico; el módulo ya no existe)
 Dependencies:
 - sldb.StructuredNLDoc
 
-### `sldb.examples.reference_bundle.guide_model`
+### sldb.examples.reference_bundle.guide_model (snapshot histórico; hoy `sldb.cli.examples.reference_bundle.guide_model`)
 Dependencies:
 - sldb.StructuredNLDoc
 

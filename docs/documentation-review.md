@@ -28,7 +28,7 @@ Resolved for project stores on 2026-09-14: `faq` accepts `--store` and anchors a
 
 ## Ancestor Discovery and the Global Store Registry
 
-Follow-up inspection on 2026-09-13 confirms that `store/resolver.py:find_local_store` already walks the current directory and its ancestors, returning the nearest valid `.sldb`. From this repository's `src/sldb` directory it resolves the repository store correctly. Resolver and linked-structural tests: 6 passed.
+Follow-up inspection on 2026-09-13 confirms that `store/resolver.py:find_local_store` already walks the current directory and its ancestors, returning the nearest valid `.sldb`. From this repository's src/sldb directory (the pre-Polylith layout) it resolves the repository store correctly. Resolver and linked-structural tests: 6 passed.
 
 The missing behavior is broader context consistency and registry maintenance:
 

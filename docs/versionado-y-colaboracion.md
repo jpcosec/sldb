@@ -25,7 +25,7 @@ evidencia del código actual; no implementa el protocolo.
 | `content_hash` (alias deprecado `hash_d`) | campos: SHA-256 del JSON del payload extraído, claves ordenadas (`hash_payload`/`hash_fields`) | documento shard | solo cuando cambian los campos |
 
 Los cuatro valores conservan su nombre viejo (`hash_a`..`hash_d`) como alias de lectura:
-un store viejo sigue cargando y la primera escritura, o `sldb stores migrate-hashes`,
+un store viejo sigue cargando y la primera escritura
 reescribe las claves nuevas. Los valores no cambian con el renombre.
 
 `hash_d` es **función pura del payload**: `hash_payload(codec.extract(model, markdown))`.
@@ -37,7 +37,7 @@ Dos prints del mismo payload → mismo `hash_d`; un cambio de campo lo rota siem
 El journal (un YAML por write en `.sldb/runtime/journal/`, encadenado por hash) fue retirado:
 `.sldb/core/` se versiona entero y el pasado del árbol es la historia de git de sus shards
 (`sldb docs history <doc>`, `git log -- .sldb/core/`). Ninguna escritura lo produce,
-`sldb stores migrate-layout` borra el que un store tenía; el comando journal se quitó el 2026-11-30
+el comando stores migrate-layout, retirado el 2026-12-14, borraba el que un store tenía; el comando journal se quitó el 2026-11-30
 ([architecture/journal-authority.md](architecture/journal-authority.md)).
 
 ### Pasos de una escritura (`payload_save_steps.py` + `payload_save.py`)

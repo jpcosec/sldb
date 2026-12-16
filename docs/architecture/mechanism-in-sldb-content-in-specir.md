@@ -7,7 +7,7 @@
 
 ## Context
 
-SLDB ships eight notations (`src/sldb/notations/builtin/`: UML class and sequence, statechart,
+SLDB ships eight notations (`components/sldb/notations/`: UML class and sequence, statechart,
 activity, component, deployment, a component-view matrix and `reflection`) and one spec class per
 diagram type (`sldb.models.notation.diagram_specs`). specIR, which replaced spec2viz, imports those
 classes from internal modules and adds its own notations for its domain types.

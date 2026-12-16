@@ -54,7 +54,7 @@ relativas a la raíz de cada repo consumidor.
   helper `rewrite_for_split`) y `sldb.api.store_is_prepared` (exportado en
   `sldb.api`); la comprobación de preparación sigue dentro de `read_store`,
   sin nombre público. Fuera también sus tests
-  (`tests/store/test_migrate_layout.py`, las aserciones de
+  (tests/store/test_migrate_layout.py, en la ruta de tests anterior a Polylith, las aserciones de
   `test/components/sldb/stores/test_api_stores.py` reescritas contra `read_store`), su fila de
   `command-taxonomy.md`, su mención en `current-cli-tree.md` y su entrada en
   `contracts/layers.toml`. `test/project/test_retired_surface.py` fija que ya no existen.
@@ -79,7 +79,7 @@ relativas a la raíz de cada repo consumidor.
 > `.sldb/store.yaml` y correr `stores build`.
 >
 > Lo que **sí** usa deskops y **queda vivo en esta vuelta** es
-> `sldb stores migrate-layout`: `deskops/ops/migrations/sldb_layout.py:25`
+> el comando stores migrate-layout (retirado el 2026-12-14): `deskops/ops/migrations/sldb_layout.py:25`
 > arma el remedio que imprimen `doctor` e `init`, y lo fijan
 > `tests/test_doctor_sldb_layout.py:57,100,127` (más la prosa de
 > `.claude/skills/deskops-workflow/SKILL.md:119` y `README.md:134`). Cuando
@@ -97,7 +97,7 @@ relativas a la raíz de cada repo consumidor.
 > comandos. Nada que cambiar. Si en el futuro hiciera falta el vocabulario de
 > predicados de enlace, el camino es la declaración del store
 > (`predicates:` en `store.yaml` + `stores build`) y `relation_types_*`, no
-> resucitar `sldb predicates ...`.
+> resucitar el grupo predicates, retirado el 2026-12-14.
 
 ### graph_ui
 

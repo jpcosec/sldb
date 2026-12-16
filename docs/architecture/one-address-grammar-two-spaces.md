@@ -17,10 +17,10 @@ stopped on a prior question: the commands cannot be ordered because what they na
 ordered. Measured on 2026-11-25:
 
 - The same structural address is written four ways, and none covers everything:
-  `st.{Model}.doc.field` (`sldb legacy`), `docs/Model/doc/field` (`fields`, `sections`),
+  `st.{Model}.doc.field` (el grupo `legacy`, retirado el 2026-12-14), `docs/Model/doc/field` (`fields`, `sections`),
   `Model:name` (relations, rules) and `sldb://document/Model:name` (graph, MCP). Sections are
   outside `st.`; graph ids stop at document and section and do not reach a value.
-- The semantic address (`se.tag`, `gse.tag`) only exists under `sldb legacy`.
+- The semantic address (`se.tag`, `gse.tag`) only existed under the `legacy` group, retired on 2026-12-14.
 - A file path and a `module:Class` reference are used as if they were addresses. They are
   locations: a document can move without changing what it is.
 - The graph has eight node types (store, model, field, document, section, tag, relation type,

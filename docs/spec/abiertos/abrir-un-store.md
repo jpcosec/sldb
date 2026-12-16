@@ -14,7 +14,7 @@ Leído en el código (`components/sldb/stores/open_store.py`, `components/sldb/s
 - En un store con layout viejo, mueve archivos de índice, reescribe los índices por modelo y
   los semánticos, y guarda el índice del store. Eso pasa también cuando la operación era de
   solo lectura.
-- Ya existe un comando explícito para migrar: `sldb stores migrate-layout`. Y `deskops doctor`
+- Hubo un comando explícito para migrar, stores migrate-layout, retirado el 2026-12-14. Y `deskops doctor`
   ya manda a correrlo cuando ve un layout viejo.
 - Tres tests llaman a la migración directo; uno documenta que "abrir migra".
 
@@ -30,7 +30,7 @@ Leído en el código (`components/sldb/stores/open_store.py`, `components/sldb/s
 | | Qué cambia | Costo |
 |---|---|---|
 | **A. Dejarlo** | Nada. | Las 48 entradas quedan para siempre; abrir sigue siendo del anillo 2. |
-| **B. Abrir detecta, migrar se pide** | Abrir comprueba si el layout es viejo (lectura pura) y, si lo es, falla con un mensaje que dice qué comando correr. Migrar queda solo en `sldb stores migrate-layout`. | Un store viejo deja de funcionar hasta que alguien lo migre. Es un cambio visible para quien tenga stores antiguos. |
+| **B. Abrir detecta, migrar se pide** | Abrir comprueba si el layout es viejo (lectura pura) y, si lo es, falla con un mensaje que dice qué comando correr. Migrar queda solo en stores migrate-layout (retirado el 2026-12-14). | Un store viejo deja de funcionar hasta que alguien lo migre. Es un cambio visible para quien tenga stores antiguos. |
 | **C. Dos formas de abrir** | Una del centro que no migra, y otra del anillo 2 que migra y después abre, usada por las caras. | Hay que decidir en cada uno de los 48 lugares cuál se llama. Es el más invasivo. |
 
 ## Recomendación del agente

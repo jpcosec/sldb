@@ -29,12 +29,11 @@ Los predicates iniciales son editables y removibles. Los predicates no registrad
 
 ## CLI
 
+No hay un grupo de comandos de predicados (el grupo `predicates` se retiró el 2026-12-14): las definiciones se declaran en la sección `predicates:` de `.sldb/store.yaml` y se aplican al índice reconstruyendo el store:
+
 ```bash
-sldb predicates add depends_on --axis DEPENDENCY --description "Declares a dependency." --store .sldb
-sldb predicates list --store .sldb
-sldb predicates show depends_on --store .sldb
-sldb predicates validate --store .sldb
-sldb predicates remove depends_on --store .sldb
+sldb stores build --store .sldb
+sldb stores check --store .sldb
 ```
 
 `docs recover` consulta el registro del store:

@@ -37,7 +37,7 @@ que se lista, no se resuelve solo.
 | 4 | Decisiones aceptadas | ADR con estado aceptado en `docs/architecture/`; lo fijado en `docs/spec/decisiones/` |
 | 5 | Propuestas, specs viejos y borradores | `propuesta/` (16 documentos), `docs/*.spec.yaml`, `docs/target_architecture.md`, `desk/drawer/plans/`, resto de `docs/` (125 documentos) |
 | 6 | Átomos del desk | `desk/atoms/` (123) |
-| 7 | Código y tests | `src/sldb`, `tests/` |
+| 7 | Código y tests | src/sldb y tests/ (layout anterior a Polylith; hoy `components/`, `bases/` y `test/`) |
 
 El código dice cómo es, nunca cómo tiene que ser. Un documento viejo no tiene autoridad por
 existir: vale solo si cita a JP, si es una decisión aceptada, o si se comprueba contra el código.

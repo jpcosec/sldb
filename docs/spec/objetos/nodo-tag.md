@@ -23,7 +23,7 @@ Hoy:
 - Id de nodo en el índice de aristas: `sldb://semantic_tag/<tag>`
   (`src/sldb/store/edge_index/node_ids.py:38-40`).
 - Dirección legacy: `se.<tag>`, y `gse.<tag>` entre stores enlazados
-  (`docs/addressability_model.md:35-55`); solo existe bajo `sldb legacy`.
+  (`docs/addressability_model.md:35-55`); solo existía bajo el grupo `legacy`, retirado el 2026-12-14.
 - `find <tag> --in semantic` lo busca como término (`src/sldb/cli/parsers/find.py:6-7`).
 
 Con la gramática propuesta (borrador): `[store:]se/<tag.con.puntos>`

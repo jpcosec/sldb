@@ -125,13 +125,13 @@ Dos cosas que pasaron solas:
 ### 2.4 · Leer por dirección
 
 ```bash
-python -m sldb ls st --store .sldb --pythonpath .
-# st.{NoteDoc}
+python -m sldb docs list --store .sldb --pythonpath .
+# nota-uno (NoteDoc)
 
-python -m sldb get st.{NoteDoc}.nota-uno.title --store .sldb --pythonpath .
+python -m sldb fields show docs/nota-uno/title --store .sldb --pythonpath .
 # { "result": "Primera nota" }
 
-python -m sldb get st.{NoteDoc}.nota-uno.tags.0 --store .sldb --pythonpath .
+python -m sldb fields show docs/nota-uno/tags/0 --store .sldb --pythonpath .
 # { "result": "demo" }
 ```
 
@@ -225,7 +225,7 @@ declaración `rev` en algún lado.
 ```
 
 (Hasta el 2026-11-04 la caché era `.sldb/runtime/`, con un `journal/` que ya no existe:
-`sldb stores migrate-layout` la mueve. El pasado del store se consulta con
+la caché vieja se rehace con `sldb stores build`. El pasado del store se consulta con
 `sldb docs history <doc>`.)
 
 **`.sldb` es estado, `.sldb_cache` es caché.** Si la caché se corrompe,
@@ -600,7 +600,7 @@ IndexProxies aporta: summary, summary_en
 Y la herencia es **consultable**:
 
 ```bash
-python -m sldb ls "st.{IndexProxies+}" --store .sldb --pythonpath .
+python -m sldb find "" --in physical --type doc --where 'model <= IndexProxies' --store .sldb --pythonpath .
 ```
 
 El `+` significa "este modelo y todos sus descendientes". Recorre el MRO, así que
@@ -845,7 +845,7 @@ Cosas que cuestan tiempo la primera vez:
 
 Todo el contenido fue ejecutado contra stores reales antes de escribirse, y
 despues auditado por tres revisores independientes que re-verificaron cada
-afirmacion contra `src/sldb/`.
+afirmacion contra el código en `components/sldb/` y `bases/sldb/`.
 
 Correcciones que salieron de esa auditoria:
 

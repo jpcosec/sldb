@@ -205,7 +205,7 @@ más grande. Se planea cuando las etapas 1 y 2 muestren cuánto queda.
 - `python tools/check_axes.py --rings` pasa y la lista de deuda bajó; se informa de 138 a
   cuánto, y qué entradas salieron por cada paso.
 - La suite entera da lo mismo que la línea base, o mejor.
-- `grep` de `subprocess` con `git` en `src/sldb` solo encuentra `ports/git.py`, o lo que quedó
+- `grep` de `subprocess` con `git` en src/sldb (layout anterior a Polylith) solo encuentra `ports/git.py`, o lo que quedó
   en la lista de deuda nueva.
 - `python tools/check_surface.py` pasa: nada de lo que usan deskops, specIR y graph_ui cambió de
   ruta.

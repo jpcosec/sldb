@@ -2,7 +2,7 @@
 
 Piloto (tema loose, namespace `sldb`): `sldb.ports` es un componente en
 `components/sldb/ports` y `sldb.cli` una base en `bases/sldb/cli`. Ya no queda
-nada en `src/sldb`: `sldb` es un paquete namespace (PEP 420) formado por las
+nada en src/sldb: `sldb` es un paquete namespace (PEP 420) formado por las
 porciones de `components/` y `bases/`, sin `__init__.py` de raíz ni
 reexportes — los nombres públicos se piden a `sldb.api` o al módulo dueño
 (`from sldb import …` dejó de funcionar). `sldb.ports…` y `sldb.cli…` se
@@ -12,10 +12,10 @@ usa hatchling + `hatch-polylith-bricks`, con los bricks declarados en
 
 ## Qué hizo falta para que la mezcla funcionara
 
-La mezcla bricks + `src/sldb` **no** funciona tal cual, y conviene que quede
+La mezcla bricks + src/sldb **no** funciona tal cual, y conviene que quede
 escrito por qué:
 
-- `src/sldb/__init__.py` es un paquete regular (tiene `__init__.py` con los
+- src/sldb/__init__.py era un paquete regular (tiene `__init__.py` con los
   reexportes perezosos de la raíz). Un paquete regular en el `sys.path` tapa
   las porciones namespace de las otras raíces en cualquier orden: sin mezclar,
   `sldb.ports` no se encuentra aunque `components` vaya antes que `src`
@@ -62,7 +62,7 @@ Entorno: checkout en SSD, venv propio con `polylith-cli` (extra `dev`).
 
 Notas de la medición, que son el hallazgo del piloto:
 
-1. **`poly check` pasa pero no ve `src/sldb`.** Solo conoce bricks: `ports` y
+1. **`poly check` pasa pero no ve src/sldb.** Solo conoce bricks: `ports` y
    `cli`. Todo el resto del paquete no es un brick, así que los imports de
    `cli` hacia `sldb.api`, `sldb.store`, etc. no se contrastan contra nada.
    Es un verde parcial: valida los dos bricks y su grafo entre ellos, no el
@@ -184,10 +184,10 @@ queda en `test/project/` (con `fixtures`, `eval`, `perf`, `security`,
 | `poly test diff --since HEAD --short` tras tocar solo código de `ports` | vacío (0 bricks) | — |
 | `poly test diff --since HEAD --short` tras tocar solo un test de `ports` | `ports` | — |
 | `pytest test/components/sldb/ports` | 12 passed | 1,9 s |
-| `pytest -q -n 4` (suite entera, esta rama) | 4126 passed, 17 failed, 41 skipped, 1 xfailed en la primera corrida; tras corregir 3 rutas de tests que leían `tests/...` (catálogo de `spec_catalog_sync`, fixtures de gobernabilidad y el `pythonpath` del proceso externo de `test_serve_cache_externo`), las áreas afectadas re-corren en verde y quedan 4140 passed con solo los 3 fallos preexistentes de `origin/main` | 763 s |
+| `pytest -q -n 4` (suite entera, esta rama) | 4126 passed, 17 failed, 41 skipped, 1 xfailed en la primera corrida; tras corregir 3 rutas de tests que leían tests/... (catálogo de `spec_catalog_sync`, fixtures de gobernabilidad y el `pythonpath` del proceso externo de `test_serve_cache_externo`), las áreas afectadas re-corren en verde y quedan 4140 passed con solo los 3 fallos preexistentes de `origin/main` | 763 s |
 | `pytest -q -n 4` (`origin/main`, worktree limpio) | 4140 passed, 3 failed, 41 skipped, 1 xfailed | 893 s |
 | `tools/check_layers.py` y `tools/check_axes.py` | salida idéntica a `origin/main` (diff vacío, incluidos los 2 ciclos contados y las notas de deuda) | — |
-| `bash tools/check.sh --fast` | mismas puertas en fallo en ambas ramas (`núcleo aislado identidad anillos tamaño`, preexistentes); la única diferencia en la salida son los prefijos de ruta en los tracebacks (`components/sldb/...` en vez de `src/sldb/...`). `check_identity.py` se adaptó a las tres raíces para que su salida también sea idéntica | — |
+| `bash tools/check.sh --fast` | mismas puertas en fallo en ambas ramas (`núcleo aislado identidad anillos tamaño`, preexistentes); la única diferencia en la salida son los prefijos de ruta en los tracebacks (`components/sldb/...` en vez de src/sldb/...). `check_identity.py` se adaptó a las tres raíces para que su salida también sea idéntica | — |
 | wheel (`python -m build`) | trae los 13 bricks bajo `sldb/` con sus datos (`cli/assets/skills/sldb.md`, `cli/examples/reference_bundle/…`, `notations/palettes/default.yml`); instalado en un venv limpio: `from sldb import StructuredNLDoc`, `sldb --help` y `python -m sldb --help` funcionan | — |
 
 Los 3 fallos preexistentes, iguales en ambas ramas y con la misma
@@ -214,7 +214,7 @@ Notas de la medición:
 ### El bloqueo: la raíz `sldb` no puede ser namespace puro sin perder su API
 
 Queda sin cumplir un punto del Done When: **sigue existiendo
-`src/sldb/`**, reducido a `__init__.py` (`__main__.py` ya vive en la
+src/sldb/**, reducido a `__init__.py` (`__main__.py` ya vive en la
 raíz de la porción namespace de la base, `bases/sldb/__main__.py`: en
 el checkout editable lo encuentra el `extend_path` de la raíz y en
 el wheel lo suma un `force-include` de `pyproject.toml`, así que
@@ -240,14 +240,14 @@ es la raíz del paquete, y hay una razón mecánica, verificada en
   `__init__.py` no hay dónde ponerlos: un namespace package no
   ejecuta código.
 - En el wheel no hay problema (una sola raíz): el `__init__.py`
-  viaja en `src/sldb` y todo funciona, como se midió arriba. El
+  viaja en src/sldb y todo funciona, como se midió arriba. El
   problema es solo el checkout editable, donde las porciones viven
   en raíces distintas.
 
 Opciones para cerrarlo, a decisión de JP (no se inventó un rodeo
 fuera de la herramienta):
 
-1. **Aceptar el parche** (estado actual): `src/sldb/__init__.py`
+1. **Aceptar el parche** (estado actual): src/sldb/__init__.py
    suma las porciones con `pkgutil.extend_path`. Es el mecanismo
    estándar de la stdlib para esto; en el wheel no suma nada.
 2. **Soltar la API de raíz**: borrar el `__init__.py` perezoso,
@@ -263,7 +263,7 @@ fuera de la herramienta):
    distintas, lo peor de ambos.
 
 **Resuelto (2026-12-15)**: los consumidores externos migraron a
-`from sldb.api import StructuredNLDoc`, se borró `src/sldb` entero (la raíz
+`from sldb.api import StructuredNLDoc`, se borró src/sldb entero (la raíz
 perezosa y su `pkgutil.extend_path`) y `sldb` quedó como namespace package:
 en el editable, Hatch suma `components/` y `bases/` vía `dev-mode-dirs`; en
 el wheel, el hook de `hatch-polylith-bricks` suma los bricks bajo `sldb/`
@@ -289,17 +289,19 @@ de mover nada); ningún consumidor cambia un import.
 
 | Componente | Módulos que recibe | Tests en su brick |
 |---|---|---|
-| `sldb.rules` | `api/rules` | 43 |
-| `sldb.tags` | `api/tags`, `api/semantic` → `sldb.tags.semantic`, `api/matching` → `sldb.tags.matching` | 60 |
+| sldb.rules | `api/rules` | 43 |
+| sldb.tags | `api/tags`, `api/semantic` → sldb.tags.semantic, `api/matching` → sldb.tags.matching | 60 |
 | `sldb.anchors` | `api/anchors`, `api/code` → `sldb.anchors.code`, `api/segments` → `sldb.anchors.segments` | 64 |
 | `sldb.views` | `api/views`, `api/notations` → `sldb.views.notations` (el brick previo `sldb.notations` no cambia) | 72 |
-| `sldb.schema` | `api/schema`, `api/model_create`, `api/model_drafts`, `api/model_registry` como submódulos | 69 |
+| sldb.schema | `api/schema`, `api/model_create`, `api/model_drafts`, `api/model_registry` como submódulos | 69 |
 | `sldb.stores` | `api/stores`, `api/packages` → `sldb.stores.packages`, `api/corpus` → `sldb.stores.corpus` | 106 |
 | `sldb.edges` | `api/edges`, `api/graph` → `sldb.edges.graph` | 202 |
-| `sldb.documents` | `api/documents`, `api/records` → `sldb.documents.records` | 193 |
+| sldb.documents | `api/documents`, `api/records` → sldb.documents.records | 193 |
+
+(Paso intermedio: `2b7fa4e7e` juntó después documents, schema, rules y tags dentro de `sldb.stores`; los nombres sin formato de esta tabla ya no son módulos.)
 
 En `sldb.api` quedan la fachada y ocho archivos sueltos (`actor` no:
-bajó a `sldb.documents.actor` porque importarlo ejecutaba la fachada
+bajó a sldb.documents.actor porque importarlo ejecutaba la fachada
 entera desde los documentos; quedan `change_translation`,
 `changes_ops`, `kimun_bridge`, `kimun_lock`, `mcp`, `search` y
 `where`), que cruzan varios componentes y no son de un solo dominio.

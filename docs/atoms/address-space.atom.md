@@ -21,7 +21,7 @@ A read resolves store index to document path and model, applies the model's comp
 
 ## When It Shows Up
 
-In `sldb legacy ls|get|glob|find` (the raw address spelling), in `fields show|query|update|create|append|clean` and `find --type doc|field|section --where` (the public spelling), in `serve` `/graph` and `POST /save`, and in the `sldb://` node ids that `stores semantic-export` hands to KGDB.
+In the retired `legacy` group (2026-12-14; the raw address spelling), in `fields show|query|update|create|append|clean` and `find --type doc|field|section --where` (the public spelling), in `serve` `/graph` and `POST /save`, and in the `sldb://` node ids that `stores semantic-export` hands to KGDB.
 
 ## Where It Lives
 

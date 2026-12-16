@@ -1,4 +1,4 @@
-# Auditoría de código superseded en `src/sldb/`
+# Auditoría de código superseded en src/sldb/ (layout anterior a Polylith)
 
 Inventario con evidencia, sin refactor y sin borrar nada. Complementa y extiende
 [`edges-retirement-plan.md`](edges-retirement-plan.md): este documento cubre lo que el plan de
@@ -160,7 +160,7 @@ avisar a pron/kgdb/deskops — no es un borrado silencioso.
 | 4 | `doc_helpers.py`, `predicates_format.py`, `model_source.py`, `federated_utils.py`, `model_update.py` | 230 lín. | Módulos sueltos sin importadores (o test-only); limpieza de bajo riesgo que reduce superficie de confusión |
 | 5 | Compat bridges vivos (`legacy.py` x2) | 79 lín. | No urgente: es surface deliberado con alias activos; se retira solo si el mantenedor decide abandonar el DSL `ls/get/glob` |
 
-Los 5 hallazgos más grandes suman ≈ **2.553 líneas** de las 22.390 de `src/sldb/` (≈ 11%):
+Los 5 hallazgos más grandes suman ≈ **2.553 líneas** de las 22.390 de src/sldb/ (≈ 11%):
 1.613 (capa edges) + 328 (core/ingest) + 134 (cli/graph) + 100 (doc_helpers) + 79 (cli/graph_old).
 
 ---

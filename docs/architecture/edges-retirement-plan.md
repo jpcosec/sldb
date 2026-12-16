@@ -26,7 +26,7 @@ se repite en el nodo del documento, en cada nodo de sección y en `about`).
 ## 0. Hallazgo estructural (lee esto primero)
 
 **La "capa nueva" es hoy lectora de la capa vieja.** Todo `components/sldb/store/graph/` y
-`src/sldb/api/graph/` entra al grafo por un solo punto: `load_edge_index` →
+`components/sldb/edges/graph/` entra al grafo por un solo punto: `load_edge_index` →
 `compose_edge_index` → shards de `runtime/edges/`:
 
 - `src/sldb/api/graph/analyze.py:12`, `execute.py:7`, `neighborhood.py:7`, `snapshot.py:7`,

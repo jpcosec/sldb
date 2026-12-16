@@ -95,7 +95,7 @@ The raw address commands and the public `fields`/`find` commands reach the same 
 | create a missing field / normalize a list | — | `fields create` / `fields clean` |
 | replace the whole payload | — | `docs update my-book payload.yaml`, or `serve` `POST /save` |
 
-`sldb legacy` is the compatibility spelling; the singular top-level aliases (`ls`, `get`, `glob`, `raw-find`) route to the same handler and are deprecated.
+The `legacy` group was the compatibility spelling; it and the singular top-level aliases (`ls`, `get`, `glob`, `raw-find`) were retired on 2026-12-14. The public surface in the right-hand column is the current spelling.
 
 ## Sections are addressed by path, not by `st.`
 

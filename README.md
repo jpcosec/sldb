@@ -80,7 +80,7 @@ sldb explore store
 `faq` reads `docs/faq.md` relative to the current directory; it does not resolve a store. Outside this checkout, pass `--faq-path /absolute/path/to/sldb/docs/faq.md`. Likewise, `explore` uses `--docs-root` and `--code-root`, not the store root. See the [anchoring gap](docs/documentation-review.md#faq-and-explore-do-not-use-the-store).
 
 The public workflow is now organized around `stores`, `models`, `docs`, `fields`, `sections`, `find`, and `ast`.
-The raw address surface (`st.{Model}.doc.field`, `se.tag`, `gse.tag`) lives under `sldb legacy ls|get|glob|find`; it is the same engine spelled as addresses.
+The raw address surface (`st.{Model}.doc.field`, `se.tag`, `gse.tag`) was the retired `legacy` group (2026-12-14); the same engine is now spelled as addresses through `docs show`, `fields show` and `find`.
 
 ### Read and write by address, never by opening Markdown
 
@@ -92,13 +92,12 @@ A linked store is reached by prefix: `b:st.{Model+}.doc.field` for the store lin
 # one value, or a subfield: a key of a dict field, an item of a list field, a table row
 sldb fields show docs/recipe/title --store .sldb --pythonpath src
 sldb fields show docs/recipe/steps/0/title --store .sldb --pythonpath src
-sldb legacy get 'st.{RecipeDoc}.recipe.metadata.author' --format text --store .sldb --pythonpath src
+sldb fields show docs/recipe/metadata/author --store .sldb --pythonpath src
 
 # one field across every document (and linked stores)
 sldb fields query status --global --store .sldb --pythonpath src
 
 # every document of a family where a field has a value — one command
-sldb legacy find 'st.{RecipeDoc+}' --where 'status = "draft"' --store .sldb --pythonpath src
 sldb find "" --in physical --type doc --where 'model <= RecipeDoc' --store .sldb --pythonpath src
 
 # change the value; SLDB rewrites the Markdown, validates the roundtrip, updates hashes and indexes
@@ -114,7 +113,7 @@ If you are new to the CLI concepts, read `docs/faq.md` after `sldb help`. The FA
 
 You can also browse those answers directly from the CLI with `sldb faq`. Unclear points and suggestions go to a project's inbox with `deskops message send`.
 
-> **Compatibility:** Singular aliases (`store`, `model`, `doc`, `ls`, `get`, `glob`, `raw-find`, `recover`, `compose`) are deprecated. Use plural surfaces (`stores`, `models`, `docs`) or `sldb legacy ...`. The former v0.6 removal target was a historical plan, not a confirmed release commitment for this frozen checkout. Set `SLDB_SUPPRESS_DEPRECATION=1` to suppress deprecation warnings.
+> **Compatibility:** The singular aliases (`store`, `model`, `doc`, `ls`, `get`, `glob`, `raw-find`) and the `legacy` group were retired on 2026-12-14. Use the plural surfaces (`stores`, `models`, `docs`); `recover` and `compose` remain under `docs`.
 
 The CLI is still model-first: it operates on a `StructuredNLDoc` reference in the form `package.module:ModelName`. If the model lives in your current project rather than the installed `sldb` package, pass `--pythonpath /path/to/project`.
 
@@ -389,7 +388,7 @@ below is generated from those atoms (regenerate it by editing the atoms, not thi
 
 Older stores persisted these values under single-letter names; the models still read those
 as deprecated aliases and write only the semantic names above, so older stores keep
-loading. Run `sldb stores migrate-hashes` to rewrite a store's `.sldb/core/` once.
+loading. The one-shot rewrite (`stores migrate-hashes`) was retired on 2026-12-14.
 
 `stores check` walks the tree and reports fractures without modifying anything:
 
