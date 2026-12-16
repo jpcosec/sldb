@@ -29,6 +29,8 @@ from fixtures.kernel_eval.models import SpecTaskDoc, WorkItemDoc
 
 SLDB_ROOT = Path(__file__).resolve().parents[3]
 SLDB_SRC = SLDB_ROOT / "components"
+SLDB_BASES = SLDB_ROOT / "bases"
+TEST_PROJECT = SLDB_ROOT / "test" / "project"  # `fixtures.kernel_eval.models` se importa desde aquí
 KIMUN_ROOT = Path("/home/jp/proyectos/kimun")
 KIMUN_BIN = KIMUN_ROOT / "bin" / "kimun"
 KIMUN_POD = KIMUN_ROOT / "pods" / "treesitter" / "target" / "release" / "pod-kimun-treesitter"
@@ -42,7 +44,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def _run_sldb(cwd: Path, home: Path, *args: str, ok: bool = True) -> subprocess.CompletedProcess:
-    env = {**os.environ, "PYTHONPATH": f"{SLDB_SRC}:{SLDB_ROOT}", "HOME": str(home)}
+    env = {**os.environ, "PYTHONPATH": f"{SLDB_SRC}:{SLDB_BASES}:{TEST_PROJECT}:{SLDB_ROOT}", "HOME": str(home)}
     done = subprocess.run(
         [sys.executable, "-m", "sldb", *args],
         cwd=cwd,
