@@ -73,7 +73,9 @@ values of `group_order`, each present even with no rows (the columns of a status
 then the other values sorted, then, only when there are such rows, the rows without the field
 under `"value": null`.
 
-Each row is `{export_id, model, name, path, fields}`, `fields` being the projected fields the
+Each row is `{export_id, model, name, path, version, fields}`. `version` is the document's
+`content_hash`, the token `apply_batch` checks as `expected_version`: a client edits a row with it
+(a row from a linked store has `version` null; edit it through its own store). `fields` holds the projected fields the
 section asked for (the edge index's payload projection: top-level scalars and lists of
 scalars; `*` = all of them; a field the document lacks is `null`). A field the section names
 that the projection lacks — a nested model, a list of them, or a field outside `__indexed__` —
@@ -98,7 +100,8 @@ only when the section declares them:
 signature. The shards signature is always in, because a new edge reaching a row (another
 document that starts pointing at it) moves the shards and not the row's own document; so
 edges, rules and transitions are covered. Writing a document of the rows, editing the ViewDoc
-or a RuleDoc, or writing any document that moves the shards changes it; two evaluations with
+or a RuleDoc, or writing any document that moves the shards changes it (it keys the whole
+result, so it is not a per-document ETag: a UI uses each row's `version` for that); two evaluations with
 nothing written in between give the same value. A surface no document models (a file the
 project graph reads, say) does not move it.
 

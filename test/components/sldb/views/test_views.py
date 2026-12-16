@@ -136,7 +136,7 @@ def test_the_tablero_groups_the_columns_in_the_declared_order_and_a_column_witho
 def test_a_row_has_its_fields_and_the_keys_its_section_declares(world: World) -> None:
     row = _cards(api.run_view(world.store, "tablero"))["i3"]
     assert {k: row[k] for k in ("export_id", "model", "name", "path", "fields")} == {"export_id": "Item:i3", "model": "Item", "name": "i3", "path": "item/i3.md", "fields": {"title": "I3", "status": "review", "owner": "bo"}}
-    assert sorted(row) == ["blocked", "blocked_by", "depends_on", "export_id", "fields", "findings", "holding", "model", "name", "path", "receipts", "waiting"]
+    assert sorted(row) == ["blocked", "blocked_by", "depends_on", "export_id", "fields", "findings", "holding", "model", "name", "path", "receipts", "version", "waiting"]
 
 
 def test_edges_add_the_incoming_and_outgoing_depends_on_ids(world: World) -> None:
@@ -351,3 +351,31 @@ def test_a_view_with_a_nested_field_reads_it_from_the_index(world: World, monkey
     [row] = api.run_view(world.store, "one-board")["sections"]["boards"]["rows"]
     assert row["fields"] == {"title": "B1", "phases": phases}
     assert wanted_seen == []
+
+
+def _rows(result: dict) -> list[dict]:
+    """Every row of a run_view result, grouped sections included."""
+    found = []
+    for section in result["sections"].values():
+        found += section.get("rows", [])
+        for group in section.get("groups", []):
+            found += group.get("rows", [])
+    return found
+
+
+def test_each_row_carries_its_document_version_and_editing_the_view_does_not_move_it(world: World) -> None:
+    """A UI edits a row with the row's `version` (the `expected_version` of `apply_batch`);
+    the view's `revision` keys the whole result and moves when the ViewDoc changes, the rows'
+    versions do not."""
+    before = api.run_view(world.store, "tablero")
+    versions = {row["export_id"]: row["version"] for row in _rows(before)}
+    assert versions and all(versions.values())
+    world.save("ViewDoc", "tablero", {**TABLERO, "title": "Tablero renamed"})
+    after = api.run_view(world.store, "tablero")
+    assert after["revision"] != before["revision"]
+    assert {row["export_id"]: row["version"] for row in _rows(after)} == versions
+    item = next(row for row in _rows(after) if row["export_id"] == "Item:i1")
+    payload = {"title": "I1 edited", "status": "open", "owner": "ana", "stage": "Stage:open", "depends_on": []}
+    api.apply_batch(world.store, [{"id": "Item:i1", "action": "update", "payload": payload, "expected_version": item["version"]}], world.py)
+    moved = next(row for row in _rows(api.run_view(world.store, "tablero")) if row["export_id"] == "Item:i1")
+    assert moved["version"] != item["version"]

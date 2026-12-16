@@ -3,6 +3,7 @@
 Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12`; it was `0.1.0` while PyPI already had `0.1.1`. Existing entries below are historical development records, not a verified registry release inventory. The product-generation label “v1” is separate from package versioning. No new package version or release is created by this documentation reconciliation.
 
 ## Unreleased
+- `feat(views)`: cada fila de `run_view` trae `version`, el `content_hash` de su documento, el mismo token que `apply_batch` compara en `expected_version`: una UI edita una fila con su `version` sin depender del `revision` de la vista, que sigue moviéndose al editar el ViewDoc porque identifica el resultado entero (una fila de un store enlazado trae `version` null). Pedido de deskops2 (nota 20261216-072719, punto 5). Tests: `test/components/sldb/views/test_views.py::test_each_row_carries_its_document_version_and_editing_the_view_does_not_move_it`.
 
 ## 0.1.17 - 2026-12-15 — Polylith (components/ y bases/) con una sola puerta `sldb.api`, spec y linteo de plugins (`sldb plugins lint`), `install_package` en una llamada, `SLDBValidationError` única para escrituras rechazadas, refs `Model:name` en todas las operaciones, `forget_process_caches` tras escrituras externas, backend Oxigraph opcional
 - `build`: el sdist guarda `bases/sldb/__main__.py` en su ruta y el wheel toma el paquete `sldb` aplanado, así `uv build` (sdist y luego wheel, como en CI y PyPI) arma el mismo wheel que desde el árbol fuente.

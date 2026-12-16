@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from sldb.stores.documents.select_documents import select_documents
+from sldb.store.io.index_documents import document_rows
 from sldb.core.exceptions import SLDBValidationError
 
 PLACEHOLDER = re.compile(r"\{([A-Za-z_]\w*)\}")
@@ -15,7 +16,12 @@ ROW_KEYS = ("export_id", "model", "name", "path")
 
 
 def section_rows(store_path: Path, index: Any, section: Any, values: dict[str, str], payloads_for: Callable[[list[dict[str, str]]], dict[str, dict[str, Any]]] | None = None) -> list[dict[str, Any]]:
-    """`{export_id, model, name, path, fields}` per selected document, in selection order.
+    """`{export_id, model, name, path, version, fields}` per selected document, in selection order.
+
+    `version` is the document's `content_hash`, the token `apply_batch` contrasts
+    `expected_version` against: a client edits a row with it, while the view's `revision`
+    (which also moves when the ViewDoc changes) only keys the whole result. A row from a
+    linked store has `version` None: edit it through its own store.
 
     `payloads_for` loads the complete payloads of just the rows naming a field the index
     projection lacks (a nested model, a list of them, or a field outside `__indexed__`):
@@ -28,7 +34,8 @@ def section_rows(store_path: Path, index: Any, section: Any, values: dict[str, s
                    if any(name not in payload for name in section.fields)]
         if needing:
             complete = payloads_for(needing)
-    return [row_of(found, section.fields, payload, complete.get(found["export_id"]))
+    versions = {f"{model}:{name}": content for model, name, _path, _source, content, _mtime, _size in document_rows(store_path)}
+    return [row_of(found, section.fields, payload, complete.get(found["export_id"]), versions.get(found["export_id"]))
             for found, payload in zip(chosen, projected_payloads)]
 
 
@@ -71,7 +78,7 @@ def check_params(view: str, declared: dict[str, Any], given: dict[str, Any]) -> 
         raise SLDBValidationError(f"params must be strings: {not_text}")
 
 
-def row_of(found: dict[str, str], fields: list[str], payload: dict[str, Any], complete: dict[str, Any] | None = None) -> dict[str, Any]:
+def row_of(found: dict[str, str], fields: list[str], payload: dict[str, Any], complete: dict[str, Any] | None = None, version: str | None = None) -> dict[str, Any]:
     """The row of one selected document, its `fields` read from the index's projection (`payload`);
     a named field the projection lacks (nested values are never projected) is read from the
     document itself through `complete`, its complete payload, when one is given."""
@@ -83,7 +90,7 @@ def row_of(found: dict[str, str], fields: list[str], payload: dict[str, Any], co
             for name in fields:
                 if name not in payload:
                     chosen[name] = deepcopy(complete.get(name))
-    return {**{key: found[key] for key in ROW_KEYS}, "fields": chosen}
+    return {**{key: found[key] for key in ROW_KEYS}, "version": version, "fields": chosen}
 
 
 def projected(index: Any, export_id: str) -> dict[str, Any]:
