@@ -483,6 +483,7 @@ include:
   - desk/inbox/20261215-064812-unclear-deskops-lo-que-falta-en-sldb-api-adem-s-de-los-13-de-ember-int-stack.md
   - desk/inbox/20261215-112903-suggestion-las-cach-s-de-proceso-de-sldb-crecen-sin-l-mite-una-funci-n-en-sldb-api-para-vaciarlas-o-lru.md
   - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
+  - desk/inbox/20261215-214846-unclear-sldb-api-excepciones-e-invalidaci-n-de-cach-s-para-minegocio.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
