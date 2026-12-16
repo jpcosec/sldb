@@ -374,3 +374,4 @@
 {"task_id": "task-install-package-aplica-la-declaracion-completa-de-un-paquete-en-una-llamada-ruledoc-incluido", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-una-seccion-de-viewdoc-pide-campos-de-los-vecinos-de-cada-fila-no-solo-sus-ids", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-una-seccion-de-viewdoc-declara-campos-calculados-prefijo-de-tag-y-expresion-del-lenguaje-de-reglas-y", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-un-viewdoc-anida-secciones-las-filas-de-una-seccion-llevan-adentro-las-de-otra-unidas-por-una-arista", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

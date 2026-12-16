@@ -2655,9 +2655,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-un-viewdoc-anida-secciones-las-filas-de-una-seccion-llevan-adentro-las-de-otra-unidas-por-una-arista.md
 graph_backend: networkx
 policy: {}
 seeds:
