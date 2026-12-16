@@ -143,7 +143,7 @@ def test_apply_effects_rejects_a_value_that_is_not_scalar(machine, value, kind):
 )
 def test_the_convention_is_rejected_when_writing_the_relation_doc(machine, attributes, reason):
     _, _, create = machine
-    with pytest.raises(ValidationError, match=f"(?s)attributes.*{reason}"):
+    with pytest.raises(api.SLDBValidationError, match=f"(?s)attributes.*{reason}"):
         create("RelationDoc", "e-bad", _relation(attributes))
 
 

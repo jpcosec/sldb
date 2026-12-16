@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
 
 import sldb.api as api
 from sldb.cli import main
@@ -141,9 +140,9 @@ def test_an_unknown_rule_or_subject_is_the_unknown_document_error(world: World, 
     ("subject", 'model <= X or status = "open"'),
 ])
 def test_a_malformed_rule_is_refused_when_written(world: World, field: str, value: str) -> None:
-    with pytest.raises(ValidationError) as refused:
+    with pytest.raises(api.SLDBValidationError) as refused:
         world.rule("bad", **{field: value})
-    assert [e["loc"] for e in refused.value.errors()] == [(field,)]
+    assert [e["loc"] for e in refused.value.__cause__.errors()] == [(field,)]
     assert not (world.root / "rules" / "bad.md").exists()
 
 
