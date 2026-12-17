@@ -12,9 +12,9 @@ estimate_legend:
 gates:
   G_ORDER_WITH_ENGINE:
     title: Orden entre el cambio de ids (AD04) y el almacen del motor Datalog (DL03 de grafo-datalog-daemon)
-    state: pending
+    state: resolved
     resolver: JP
-    evidence: 'pendiente; los dos reescriben el almacenamiento del indice de aristas'
+    evidence: 'AD04 cerrado (031d79591, EDGE_INDEX_VERSION 9); el orden quedo resuelto al cerrar AD04, 2026-12-17'
   G_D4_D5:
     title: JP confirma modelos calificados por store (D4) y aristas hacia cualquier direccion estructural (D5)
     state: resolved
