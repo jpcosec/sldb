@@ -266,6 +266,7 @@ include:
   - desk/inbox/20261217-030314-suggestion-corrige-la-nota-anterior-sobre-autoridad-por-cambio.md
   - desk/inbox/20261217-111318-suggestion-hydra-como-est-ndar-para-describir-apis-en-todos-nuestros-sistemas.md
   - desk/inbox/20261217-115520-alert-el-rollback-tapa-el-error-original-y-trata-de-restaurar-el-log-del-residente.md
+  - desk/inbox/20261217-121236-suggestion-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaraci-n.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
