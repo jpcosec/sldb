@@ -259,7 +259,6 @@ include:
   - docs/faq.md
 - model: InboxNoteDoc
   paths:
-  - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
   - desk/inbox/20261217-201930-suggestion-el-aviso-sections-rebuild-nombra-documentos-de-worktrees-ya-borrados-en-cada-comando.md
 - model: MoveDoc
   glob: ledger/*.md
