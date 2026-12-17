@@ -2442,6 +2442,9 @@ include:
   - desk/tasks/task-el-lenguaje-de-reglas-tiene-predicados-sobre-el-actor.md
   - desk/tasks/task-un-ancla-se-reubica-cuando-el-texto-se-mueve-y-su-cambio-de-estado-es-un-evento.md
   - desk/tasks/task-borrar-un-documento-lleva-razon-y-revisa-sus-referencias.md
+  - desk/tasks/task-viewdoc-transitions-gates-une-holding-blocked-y-waiting-en-una-lista.md
+  - desk/tasks/task-viewdoc-joins-resuelve-una-lista-de-ids-de-la-fila-contra-otra-seccion.md
+  - desk/tasks/task-viewdoc-joins-sobre-la-fila-misma-resuelve-pills-y-atomos-heredados.md
 - model: TaskDecisionDoc
   paths:
   - desk/tasks/task-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaracion.md
