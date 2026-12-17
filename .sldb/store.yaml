@@ -262,6 +262,7 @@ include:
   - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
   - desk/inbox/20261216-222243-suggestion-seis-capacidades-que-deskops-necesita-de-sldb-como-capa-de-workflow.md
   - desk/inbox/20261217-020310-alert-kimunworkspacebridge-pierde-la-respuesta-de-kimun.md
+  - desk/inbox/20261217-023502-suggestion-autoridad-por-cambio-dentro-de-un-apply-batch.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
