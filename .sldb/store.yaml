@@ -2441,7 +2441,6 @@ include:
   - desk/tasks/task-un-comando-de-sldb-reescribe-los-source-id-y-target-id-viejos-de-los-relationdoc-a-la-direccion-cano.md
 - model: TaskDebugDoc
   paths:
-  - desk/tasks/task-kimunworkspacebridge-pierde-la-respuesta-de-kimun-models-check.md
   - desk/tasks/task-el-rollback-tapa-el-error-original-y-restaura-el-log-del-residente.md
 - model: TaskDecisionDoc
   paths:
