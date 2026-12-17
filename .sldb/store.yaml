@@ -265,6 +265,7 @@ include:
   - desk/inbox/20261217-023502-suggestion-autoridad-por-cambio-dentro-de-un-apply-batch.md
   - desk/inbox/20261217-030314-suggestion-corrige-la-nota-anterior-sobre-autoridad-por-cambio.md
   - desk/inbox/20261217-111318-suggestion-hydra-como-est-ndar-para-describir-apis-en-todos-nuestros-sistemas.md
+  - desk/inbox/20261217-115520-alert-el-rollback-tapa-el-error-original-y-trata-de-restaurar-el-log-del-residente.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
