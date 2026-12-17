@@ -240,7 +240,7 @@ def test_sldb_builtin_models_package_and_workspace_bridge(tmp_path: Path) -> Non
     from compile_kimun_packages import compile_sldb_models_onto, discover_sldb_builtin_models
 
     models = discover_sldb_builtin_models()
-    assert len(models) == 15
+    assert len(models) == 17  # + EvidenceDoc, SubscriptionDoc (already on main)
     pkg = compile_sldb_models_onto()
     onto_dir = sldb_root / "kimun" / "packages" / "sldb" / "models"
     assert (onto_dir / "pkg.edn").read_text(encoding="utf-8") == pkg.pkg_edn
