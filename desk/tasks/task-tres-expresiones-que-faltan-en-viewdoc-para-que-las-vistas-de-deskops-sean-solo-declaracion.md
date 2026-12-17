@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:29:05Z'
+  at: '2026-12-17T19:48:20Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaracion
 status: draft
 summary: ''
@@ -45,7 +45,7 @@ ViewDoc y run_view
 
 _Outline the expected implementation route or affected surface._
 
-
+Casos que debe cubrir la decisión (ejemplos de la sesión de deskops, 2026-12-17; origen: deskops2/operations/_vistas_forma.py, _gates, _board_phases y _card). 1) Compuertas: une holding, blocked y waiting en una lista, una fila por relación, con precedencia holding > blocked > waiting y en el orden de relaciones declarado; cada fila lleva relation_type, target (lo que sigue al último ':'), condition, holds (viene de holding) y summary (findings[0].what antes de ' | '); agrega gates_holding y gates_total. 2) Join por lista de ids: fase p1 con tasks [t1, t9] da t1 resuelta, t9 con complete false más un error 'phase task does not resolve', y al final, sin duplicar y en orden de ruta, las tareas cuyo campo phase es p1; una tarea está completa si status es closed o current_node es complete, y la fase si todas lo están. 3) Herencia: pills__effective y atoms__effective ya existen; falta resolver cada referencia (id, archivo, ruta o Modelo:id) a su documento, sumar las pills del board que no estén ya, con source task o board, y omitir sin error los átomos que no resuelven.
 
 ## Validation
 
