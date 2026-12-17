@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:51:33Z'
+  at: '2026-12-17T20:18:44Z'
   authority: generated
   via: save_document_payload
 id: task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror
@@ -14,14 +14,11 @@ references: []
 depends_on:
 - task-ad08-los-consumidores-migran-a-la-direccion-canonica
 - task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy
-- task-el-rollback-tapa-el-error-original-y-restaura-el-log-del-residente
-- task-kimunworkspacebridge-pierde-la-respuesta-de-kimun-models-check
 - task-las-salidas-traen-address-junto-a-export-id-ad07-salidas-transicion
 - task-sldb-serve-describe-sus-rutas-con-hydra-apidocumentation-generada-desde-las-rutas
 - task-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaracion
 - task-triar-las-seis-capacidades-que-deskops-necesita-de-sldb-como-capa-de-workflow
 - task-un-comando-de-sldb-reescribe-los-source-id-y-target-id-viejos-de-los-relationdoc-a-la-direccion-cano
-- task-verificar-que-apply-batch-sella-la-autoridad-por-lote-y-que-specir-no-hace-undo
 pills: []
 files: []
 pointers: []
