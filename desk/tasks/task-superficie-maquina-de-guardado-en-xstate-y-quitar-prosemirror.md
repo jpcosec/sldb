@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T20:18:44Z'
+  at: '2026-12-17T22:25:57Z'
   authority: generated
   via: save_document_payload
 id: task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror
@@ -14,11 +14,14 @@ references: []
 depends_on:
 - task-ad08-los-consumidores-migran-a-la-direccion-canonica
 - task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy
-- task-las-salidas-traen-address-junto-a-export-id-ad07-salidas-transicion
+- task-borrar-un-documento-lleva-razon-y-revisa-sus-referencias
+- task-el-lenguaje-de-reglas-tiene-predicados-sobre-el-actor
 - task-sldb-serve-describe-sus-rutas-con-hydra-apidocumentation-generada-desde-las-rutas
-- task-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaracion
-- task-triar-las-seis-capacidades-que-deskops-necesita-de-sldb-como-capa-de-workflow
-- task-un-comando-de-sldb-reescribe-los-source-id-y-target-id-viejos-de-los-relationdoc-a-la-direccion-cano
+- task-un-ancla-se-reubica-cuando-el-texto-se-mueve-y-su-cambio-de-estado-es-un-evento
+- task-un-modelo-declara-sus-hooks-de-crear-cambiar-de-estado-y-borrar
+- task-viewdoc-joins-resuelve-una-lista-de-ids-de-la-fila-contra-otra-seccion
+- task-viewdoc-joins-sobre-la-fila-misma-resuelve-pills-y-atomos-heredados
+- task-viewdoc-transitions-gates-une-holding-blocked-y-waiting-en-una-lista
 pills: []
 files: []
 pointers: []
