@@ -56,13 +56,14 @@ def default_document_path(sp: Path, root: Path, model: str, name: str) -> Path:
 
 
 def store_signatures(sp: Path) -> dict[Path, tuple[int, int]]:
-    """(mtime, size) of every file of the store and of its cache, lock files and the SQLite
-    index aside (its own transaction rolls it back)."""
-    locks = lock_path(sp).parent
+    """(mtime, size) of every file of the store and of its cache, aside from the lock files, the
+    resident's own files (its log grows while any command runs) and the SQLite index (its own
+    transaction rolls it back)."""
+    not_ours = {lock_path(sp).parent, cache_dir(sp) / "resident"}
     found = {}
     for base in (sp, cache_dir(sp)):
         for path in base.rglob("*") if base.is_dir() else []:
-            if path.is_file() and locks not in path.parents and not path.name.startswith(DB_NAME):
+            if path.is_file() and not_ours.isdisjoint(path.parents) and not path.name.startswith(DB_NAME):
                 found[path] = _signature(path)
     return found
 

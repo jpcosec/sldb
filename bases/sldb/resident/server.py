@@ -57,8 +57,12 @@ class Resident:
             conn, waited, exit_now = self._accept(listener, step, waited)
             if exit_now:
                 return
-            with conn:
-                self.stopping = self.stopping or not self._one(conn)
+            if conn is not None:  # None: a poll that found nobody waiting
+                self._attend(conn)
+
+    def _attend(self, conn: socket.socket) -> None:
+        with conn:
+            self.stopping = self.stopping or not self._one(conn)
 
     def _accept(self, listener: socket.socket, step: float, waited: float) -> tuple[socket.socket | None, float, bool]:
         """La próxima conexión, el idle acumulado y si hay que salir (store cambiado, idle vencido o SIGTERM)."""

@@ -16,10 +16,11 @@ from sldb.store.exceptions import SLDBStoreError
 class RollbackError(SLDBStoreError):
     """A rollback could not put every file back. `unrestored` lists the ones still not as they
     were: paths relative to the project root, in the order their restore was tried. The
-    exception that triggered the rollback is `__cause__`."""
+    exception that triggered the rollback is `__cause__`, and the message opens with it."""
 
-    def __init__(self, unrestored: list[str]) -> None:
-        super().__init__(f"Rollback incomplete; not restored: {', '.join(unrestored)}")
+    def __init__(self, unrestored: list[str], original: BaseException | None = None) -> None:
+        cause = f"{str(original) or type(original).__name__}\n" if original is not None else ""
+        super().__init__(f"{cause}Rollback incomplete; not restored: {', '.join(unrestored)}")
         self.unrestored = unrestored
 
 

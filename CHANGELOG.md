@@ -3,6 +3,9 @@
 Version note (2026-09-13, updated 2026-10-18): `pyproject.toml` declares `0.1.12`; it was `0.1.0` while PyPI already had `0.1.1`. Existing entries below are historical development records, not a verified registry release inventory. The product-generation label “v1” is separate from package versioning. No new package version or release is created by this documentation reconciliation.
 
 ## Unreleased
+- `fix(kimun)`: el puente lee la salida que el residente de kimun manda después de la cabecera (`output-chars`); antes llegaba vacía. Una salida cortada es un error.
+- `fix(resident)`: el residente de sldb ya no se cae en el primer segundo sin clientes; vive hasta su `idle`.
+- `fix(transaction)`: `RollbackError` empieza por el error que causó el rollback, y los archivos del residente (`.sldb_cache/resident/`) quedan fuera de lo que el rollback vigila.
 - `feat(views)`: `api.run_view(store, view, params)` acepta, además del nombre de un ViewDoc guardado, un `ViewDoc` o su payload, que se evalúa igual sin guardarlo (para paquetes que traen sus vistas, como deskops2).
 - `fix(stores)`: una referencia `Modelo:nombre` a un documento que no existe ya no se reporta como 'no linked store named Modelo': el prefijo de un modelo registrado nombra un documento, no un alias. `stores add --replace` queda cubierto por un test (la ruta nueva va a `store.yaml` y al índice).
 - `feat(surface)`: `surface/` pasa a React 19 con Astryx (tema stone) y su plugin de build (`astryxStylex()`): Vite 8, plugin-react 6, Vitest 5, `@astryxdesign/core` 0.7, `@stylexjs/*` 0.19; el árbol va dentro de `<Theme>` y las variables `--xy-*` de React Flow leen los tokens de Astryx. Las vistas siguen sin reescribirse con componentes Astryx.

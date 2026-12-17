@@ -20,7 +20,7 @@ from sldb.core.exceptions import ConflictError, SLDBStoreError, SLDBValidationEr
 from sldb.store.io.rollback import RollbackError
 from sldb.store.io import index_documents, rollback
 from sldb.store.io.shards import load_document_shard
-from sldb.store.layout import documents_shard_path
+from sldb.store.layout import cache_dir, documents_shard_path
 
 from .conftest import PAYLOAD
 from sldb.stores.documents.move_document import move_document
@@ -190,6 +190,19 @@ def test_a_failure_during_the_rollback_is_raised_with_the_unrestored_paths(api_s
             raise RuntimeError("original failure")
     assert info.value.unrestored == ["login.md"]
     assert isinstance(info.value.__cause__, RuntimeError) and str(info.value.__cause__) == "original failure"
+    assert str(info.value).startswith("original failure\n")
+
+
+def test_the_residents_log_is_not_part_of_the_rollback(api_store):
+    log = cache_dir(api_store.store) / "resident" / "abc.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text("started\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="^original failure$"):
+        with api.transaction(api_store.store, api_store.pythonpath) as tx:
+            tx.update("login", {**PAYLOAD, "title": "Half"})
+            log.write_text("started\nserved one command\n", encoding="utf-8")
+            raise RuntimeError("original failure")
+    assert log.read_text(encoding="utf-8").endswith("served one command\n")
 
 
 def test_apply_batch_refuses_everything_when_one_change_is_invalid_and_writes_nothing(api_store):

@@ -95,7 +95,7 @@ class TransactionState:
         self.forget_caches()
         failed += self._restore_dirty_file()
         if failed:
-            raise RollbackError([self.relative(path) for path in failed]) from original
+            raise RollbackError([self.relative(path) for path in failed], original) from original
 
     def _restore_dirty_file(self) -> list[Path]:
         """Forgetting the model caches may rewrite the persisted document dirty set from memory:

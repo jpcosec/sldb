@@ -218,6 +218,14 @@ def test_idle_resident_exits_and_removes_its_socket(app):
     assert not _resident_pids(root)
 
 
+def test_a_resident_outlives_the_polls_where_nobody_calls(app):
+    root, runner, env, _ = app
+    _warm(root, runner, env)
+    first = _resident_pids(root)
+    time.sleep(2.5)  # more than two polls of one second, far less than its 30 s of idle
+    assert first and _resident_pids(root) == first
+
+
 def test_changed_code_is_never_served(app):
     root, runner, env, package = app
     _warm(root, runner, env)
