@@ -389,3 +389,4 @@
 {"task_id": "task-verificar-que-apply-batch-sella-la-autoridad-por-lote-y-que-specir-no-hace-undo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-triar-las-seis-capacidades-que-deskops-necesita-de-sldb-como-capa-de-workflow", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaracion", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-las-salidas-traen-address-junto-a-export-id-ad07-salidas-transicion", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

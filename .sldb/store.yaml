@@ -2430,7 +2430,6 @@ include:
   - views/task.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-las-salidas-traen-address-junto-a-export-id-ad07-salidas-transicion.md
   - desk/tasks/task-sldb-serve-describe-sus-rutas-con-hydra-apidocumentation-generada-desde-las-rutas.md
   - desk/tasks/task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror.md
   - desk/tasks/task-superficie-editor-de-texto-sobre-codemirror-con-segmentos-y-anclas-como-decoraciones.md
