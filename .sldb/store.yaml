@@ -2436,7 +2436,6 @@ include:
   - desk/tasks/task-superficie-conversacion-con-el-agente-dentro-del-editor-de-texto.md
   - desk/tasks/task-superficie-compositor-que-asigna-componentes-a-operaciones.md
   - desk/tasks/task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy.md
-  - desk/tasks/task-un-comando-de-sldb-reescribe-los-source-id-y-target-id-viejos-de-los-relationdoc-a-la-direccion-cano.md
   - desk/tasks/task-un-modelo-declara-sus-hooks-de-crear-cambiar-de-estado-y-borrar.md
   - desk/tasks/task-el-lenguaje-de-reglas-tiene-predicados-sobre-el-actor.md
   - desk/tasks/task-un-ancla-se-reubica-cuando-el-texto-se-mueve-y-su-cambio-de-estado-es-un-evento.md
