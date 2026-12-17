@@ -260,6 +260,7 @@ include:
 - model: InboxNoteDoc
   paths:
   - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
+  - desk/inbox/20261217-164101-suggestion-respuesta-a-ad08-specir-usa-una-sola-de-las-cuatro-escrituras-viejas-m.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
