@@ -257,9 +257,6 @@ include:
 - model: FAQDoc
   paths:
   - docs/faq.md
-- model: InboxNoteDoc
-  paths:
-  - desk/inbox/20261217-201930-suggestion-el-aviso-sections-rebuild-nombra-documentos-de-worktrees-ya-borrados-en-cada-comando.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
