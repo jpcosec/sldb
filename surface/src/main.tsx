@@ -26,7 +26,8 @@ const useLegacySurface =
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
-    <Theme theme={stoneTheme}>
+    {/* El papel solo existe en claro; con "system" un equipo en oscuro pinta el texto blanco sobre papel. */}
+    <Theme theme={stoneTheme} mode={useLegacySurface ? "system" : "light"}>
     <SldbProvider client={client} subirImagen={subirImagen}>
       {useLegacySurface ? (
         <Suspense fallback={null}>

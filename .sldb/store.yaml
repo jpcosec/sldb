@@ -260,7 +260,6 @@ include:
 - model: InboxNoteDoc
   paths:
   - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
-  - desk/inbox/20261217-164101-suggestion-respuesta-a-ad08-specir-usa-una-sola-de-las-cuatro-escrituras-viejas-m.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2435,6 +2434,11 @@ include:
   - desk/tasks/task-verificar-que-apply-batch-sella-la-autoridad-por-lote-y-que-specir-no-hace-undo.md
   - desk/tasks/task-sldb-serve-describe-sus-rutas-con-hydra-apidocumentation-generada-desde-las-rutas.md
   - desk/tasks/task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror.md
+  - desk/tasks/task-superficie-editor-de-texto-sobre-codemirror-con-segmentos-y-anclas-como-decoraciones.md
+  - desk/tasks/task-superficie-conversacion-con-el-agente-dentro-del-editor-de-texto.md
+  - desk/tasks/task-superficie-compositor-que-asigna-componentes-a-operaciones.md
+  - desk/tasks/task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy.md
+  - desk/tasks/task-un-comando-de-sldb-reescribe-los-source-id-y-target-id-viejos-de-los-relationdoc-a-la-direccion-cano.md
 - model: TaskDebugDoc
   paths:
   - desk/tasks/task-kimunworkspacebridge-pierde-la-respuesta-de-kimun-models-check.md
@@ -2443,6 +2447,9 @@ include:
   paths:
   - desk/tasks/task-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaracion.md
   - desk/tasks/task-triar-las-seis-capacidades-que-deskops-necesita-de-sldb-como-capa-de-workflow.md
+- model: TaskExternalDoc
+  paths:
+  - desk/tasks/task-ad08-los-consumidores-migran-a-la-direccion-canonica.md
 graph_backend: networkx
 policy: {}
 seeds:
