@@ -263,6 +263,7 @@ include:
   - desk/inbox/20261216-222243-suggestion-seis-capacidades-que-deskops-necesita-de-sldb-como-capa-de-workflow.md
   - desk/inbox/20261217-020310-alert-kimunworkspacebridge-pierde-la-respuesta-de-kimun.md
   - desk/inbox/20261217-023502-suggestion-autoridad-por-cambio-dentro-de-un-apply-batch.md
+  - desk/inbox/20261217-030314-suggestion-corrige-la-nota-anterior-sobre-autoridad-por-cambio.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
