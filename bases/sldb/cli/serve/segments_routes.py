@@ -19,6 +19,7 @@ from typing import Any
 
 from sldb.anchors.segments import build_document_segments, extract_markdown_segments
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBModelError, SLDBStoreError, SLDBValidationError
+from sldb.store.edge_index.node_ids import doc_node_id
 
 JsonDict = dict[str, Any]
 
@@ -35,7 +36,8 @@ def segments_response(store_path: Path, pythonpath: str, name: str) -> tuple[Jso
         The serialized ``DocumentSegments`` and 200, or an error body and 422.
     """
     try:
-        return build_document_segments(store_path, pythonpath, name).model_dump(mode="json"), 200
+        body = build_document_segments(store_path, pythonpath, name).model_dump(mode="json")
+        return {**body, "address": doc_node_id(body["id"])}, 200
     except Exception as exc:
         return _error_body(exc), 422
 

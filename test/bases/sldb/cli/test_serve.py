@@ -1460,7 +1460,7 @@ def test_docs_select_answers_as_the_cli_does(tmp_path: Path, capsys) -> None:
         printed = json.loads(capsys.readouterr().out)
         status, body = _request_json(f"{base_url}/docs/select?prefix=b&path_glob={quote('*.md')}&one=1")
         assert (status, body) == (200, printed)
-        assert body["documents"] == [{"export_id": "SimpleBook:book", "model": "SimpleBook", "name": "book", "path": "book.md"}]
+        assert body["documents"] == [{"export_id": "SimpleBook:book", "model": "SimpleBook", "name": "book", "path": "book.md", "address": "st/SimpleBook/book"}]
 
         status, body = _request_json(f"{base_url}/docs/select?model=SimpleBook")
         assert status == 200 and [row["export_id"] for row in body["documents"]] == ["SimpleBook:book", "BookWithSetup:guide"]

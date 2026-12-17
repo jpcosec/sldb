@@ -43,7 +43,7 @@ def resolve_document_view(store_path: Path, view: str, row: dict[str, Any]) -> d
         return {**base, "kind": "spec", "result": api.resolve_view(store, f"SpecDoc:{row['name']}")}
     if row["model"] == "ViewDoc":
         return {**base, "kind": "projection", "result": api.evaluate_projection_view(store, f"ViewDoc:{row['name']}")}
-    return {"found": False, "view": view, "export_id": row["export_id"], "explanation": f"{row['export_id']} is a {row['model']}, not a ViewDoc or a SpecDoc"}
+    return {"found": False, "view": view, "address": document_address(row["export_id"]), "export_id": row["export_id"], "explanation": f"{row['export_id']} is a {row['model']}, not a ViewDoc or a SpecDoc"}
 
 
 def resolve_view(store_path: Path, view: str, params: dict[str, str] | None = None) -> dict[str, Any]:

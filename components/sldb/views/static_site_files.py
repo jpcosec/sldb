@@ -16,6 +16,7 @@ from sldb.views.static_site_item_document import ItemDocument, ItemRenderer
 from sldb.views.static_site_page import StaticSitePage
 from sldb.views.static_site_pages import runtime_ref
 from sldb.views.static_site_rows import cover_sections
+from sldb.store.edge_index.node_ids import doc_node_id
 
 
 def _indexes(pages: list[StaticSitePage]) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
@@ -53,7 +54,7 @@ def _document_file(store_path: Path, pythonpath: str | None, page: StaticSitePag
 
 def _search_entry(page: StaticSitePage, payload: dict[str, Any]) -> dict[str, Any]:
     text = " ".join([page.title, page.name, page.model, page.export_id] + [str(v) for v in payload.values() if isinstance(v, (str, int, float, bool))])
-    return {"export_id": page.export_id, "model": page.model, "name": page.name, "title": page.title, "url": page.url, "text": text}
+    return {"export_id": page.export_id, "address": doc_node_id(page.export_id), "model": page.model, "name": page.name, "title": page.title, "url": page.url, "text": text}
 
 
 def search_index(pages: list[StaticSitePage], store_path: Path, pythonpath: str | None) -> str:

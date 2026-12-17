@@ -68,7 +68,7 @@ def _diagnosed(diagnosis: Any) -> tuple[list[dict[str, Any]], dict[str, str]]:
             export_id = f"{model.name}:{doc.name}"
             paths[export_id] = doc.path
             if doc.note is DiagnosisNote.DATA_MUTATION:
-                mutations.append({"model": model.name, "name": doc.name, "export_id": export_id, "path": doc.path, "changed_fields": list(doc.changed_fields)})
+                mutations.append({"model": model.name, "name": doc.name, "export_id": export_id, "address": doc_node_id(export_id), "path": doc.path, "changed_fields": list(doc.changed_fields)})
     return mutations, paths
 
 

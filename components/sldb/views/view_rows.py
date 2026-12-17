@@ -12,13 +12,14 @@ from sldb.views.view_computed import add_declared
 from sldb.views.view_payloads import missing_payloads
 from sldb.store.io.index_documents import document_rows
 from sldb.core.exceptions import SLDBValidationError
+from sldb.store.edge_index.node_ids import doc_node_id
 
 PLACEHOLDER = re.compile(r"\{([A-Za-z_]\w*)\}")
 ROW_KEYS = ("export_id", "model", "name", "path")
 
 
 def section_rows(store_path: Path, index: Any, section: Any, values: dict[str, str], payloads_for: Callable[[list[dict[str, str]]], dict[str, dict[str, Any]]] | None = None) -> list[dict[str, Any]]:
-    """`{export_id, model, name, path, version, fields}` per selected document, in selection order.
+    """`{export_id, model, name, path, address, version, fields}` per selected document, in selection order.
 
     `version` is the document's `content_hash`, the token `apply_batch` contrasts
     `expected_version` against: a client edits a row with it, while the view's `revision`
@@ -97,7 +98,7 @@ def row_of(found: dict[str, str], fields: list[str], payload: dict[str, Any], co
             for name in fields:
                 if name not in payload:
                     chosen[name] = deepcopy(complete.get(name))
-    return {**{key: found[key] for key in ROW_KEYS}, "version": version, "fields": chosen}
+    return {**{key: found[key] for key in ROW_KEYS}, "address": doc_node_id(found["export_id"]), "version": version, "fields": chosen}
 
 
 def projected(index: Any, export_id: str) -> dict[str, Any]:

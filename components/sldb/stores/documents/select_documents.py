@@ -16,6 +16,7 @@ from sldb.stores.doc_ref import split_doc_ref
 from sldb.stores.open_store import open_store
 from sldb.core.exceptions import AmbiguousSelectionError, SLDBDocumentTargetError
 from sldb.store.query_engine.document_selection import select_rows
+from sldb.store.edge_index.node_ids import doc_node_id
 
 EXPECTATIONS = ("many", "one")
 
@@ -50,7 +51,7 @@ def select_documents(store: str | Path | None, selector: dict[str, Any] | Select
     store_path = open_store(store, mode="readonly").store_path
     ref = None if chosen.ref is None else split_doc_ref(store_path, chosen.ref)
     keys = chosen.model_dump(exclude={"ref"})
-    rows = select_rows(store_path, ref=ref, expect=expect, model_type_of=model_type_of, **keys)
+    rows = [{**row, "address": doc_node_id(row["export_id"])} for row in select_rows(store_path, ref=ref, expect=expect, model_type_of=model_type_of, **keys)]
     return rows if expect == "many" else _the_one(rows, chosen.describe())
 
 

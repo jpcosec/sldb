@@ -144,7 +144,7 @@ def test_the_tablero_groups_the_columns_in_the_declared_order_and_a_column_witho
 def test_a_row_has_its_fields_and_the_keys_its_section_declares(world: World) -> None:
     row = _cards(api.run_view(world.store, "tablero"))["i3"]
     assert {k: row[k] for k in ("export_id", "model", "name", "path", "fields")} == {"export_id": "Item:i3", "model": "Item", "name": "i3", "path": "item/i3.md", "fields": {"title": "I3", "status": "review", "owner": "bo"}}
-    assert sorted(row) == ["blocked", "blocked_by", "depends_on", "export_id", "fields", "findings", "holding", "model", "name", "path", "receipts", "version", "waiting"]
+    assert sorted(row) == ["address", "blocked", "blocked_by", "depends_on", "export_id", "fields", "findings", "holding", "model", "name", "path", "receipts", "version", "waiting"]
 
 
 def test_edges_add_the_incoming_and_outgoing_depends_on_ids(world: World) -> None:
@@ -408,15 +408,15 @@ def test_edges_with_fields_bring_each_neighbour_as_export_id_version_and_fields(
     result = _view_with_edges(world, "rich", edges)
     cards = _plain_rows(result)
     assert cards["i3"]["depends_on"] == [
-        {"export_id": "Item:i1", "version": cards["i1"]["version"], "fields": {"title": "I1", "status": "open", "owner": "ana"}},
-        {"export_id": "Item:i2", "version": cards["i2"]["version"], "fields": {"title": "I2", "status": "open", "owner": ""}},
+        {"export_id": "Item:i1", "address": "st/Item/i1", "version": cards["i1"]["version"], "fields": {"title": "I1", "status": "open", "owner": "ana"}},
+        {"export_id": "Item:i2", "address": "st/Item/i2", "version": cards["i2"]["version"], "fields": {"title": "I2", "status": "open", "owner": ""}},
     ]
     assert cards["i1"]["blocked_by"] == [
-        {"export_id": "Item:i2", "version": cards["i2"]["version"], "fields": {"title": "I2"}},
-        {"export_id": "Item:i3", "version": cards["i3"]["version"], "fields": {"title": "I3"}},
+        {"export_id": "Item:i2", "address": "st/Item/i2", "version": cards["i2"]["version"], "fields": {"title": "I2"}},
+        {"export_id": "Item:i3", "address": "st/Item/i3", "version": cards["i3"]["version"], "fields": {"title": "I3"}},
     ]
     [receipt] = cards["i1"]["receipts"]
-    assert set(receipt) == {"export_id", "version", "fields"}
+    assert set(receipt) == {"export_id", "address", "version", "fields"}
     assert receipt["export_id"] == "Receipt:r1" and receipt["fields"] == {"title": "merged upstream", "kind": "evidence"}
     assert isinstance(receipt["version"], str) and receipt["version"]
 

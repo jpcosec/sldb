@@ -202,7 +202,7 @@ def test_store_changes_reports_a_hand_edits_data_mutation_without_absorbing_it(a
     path.write_text(path.read_text(encoding="utf-8").replace("Broken login", "Still broken"), encoding="utf-8")
     before = store_fingerprint(api_store.store).store_hash
     changes = store_changes(api_store.store, pythonpath=api_store.pythonpath)
-    assert changes["data_mutation"] == [{"model": "TicketDoc", "name": "login", "export_id": "TicketDoc:login", "path": "login.md", "changed_fields": ["title"]}]
+    assert changes["data_mutation"] == [{"model": "TicketDoc", "name": "login", "export_id": "TicketDoc:login", "address": "st/TicketDoc/login", "path": "login.md", "changed_fields": ["title"]}]
     assert "TicketDoc:login" in changes["stale"]
     assert store_fingerprint(api_store.store).store_hash == before, "the read must not re-index the edit"
     open_store(api_store.store)  # absorbs the hand edit, as every open does

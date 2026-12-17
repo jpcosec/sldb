@@ -29,7 +29,7 @@ sldb
 ├── anchors
 │   └── check / record
 ├── edges
-│   └── init / rebuild / check / show / referrers / rewrite / unresolved / take / states-check
+│   └── init / rebuild / check / show / referrers / rewrite / canonicalize / unresolved / take / states-check
 ├── graph
 │   ├── list / get / query / similar / central / components / cycles / neighborhood / order / path / ingest-sldb / sparql / export-rdf
 │   ├── project edges / nodes / missing

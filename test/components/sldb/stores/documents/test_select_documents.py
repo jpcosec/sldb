@@ -74,7 +74,7 @@ def _ids(rows: list[dict]) -> list[str]:
 
 
 def test_a_unique_prefix_resolves_to_one_document(store):
-    assert select_documents(store, {"prefix": "task-b"}, expect="one") == [{"export_id": "ChildDoc:task-b", "model": "ChildDoc", "name": "task-b", "path": "sub/task-b.md"}]
+    assert select_documents(store, {"prefix": "task-b"}, expect="one") == [{"export_id": "ChildDoc:task-b", "model": "ChildDoc", "name": "task-b", "path": "sub/task-b.md", "address": "st/ChildDoc/task-b"}]
     assert _ids(select_documents(store, {"prefix": "no"}, expect="one")) == ["ChildDoc:note"]
 
 
@@ -129,7 +129,7 @@ def test_ref_accepts_what_doc_status_accepts_and_stays_in_the_local_store(store)
 def test_include_linked_adds_the_direct_links_after_the_local_rows_and_is_not_transitive(store):
     rows = select_documents(store, {"include_linked": True})
     assert _ids(rows) == ["ChildDoc:note", "ChildDoc:task-b", "BaseDoc:task-a", "BaseDoc:task-ab", "other:BaseDoc:remote", "other:BaseDoc:task-a"]
-    assert rows[-1] == {"export_id": "other:BaseDoc:task-a", "model": "BaseDoc", "name": "task-a", "path": "task-a.md"}
+    assert rows[-1] == {"export_id": "other:BaseDoc:task-a", "model": "BaseDoc", "name": "task-a", "path": "task-a.md", "address": "other:st/BaseDoc/task-a"}
     assert _ids(select_documents(store, {"include_linked": True, "prefix": "task-a"})) == ["BaseDoc:task-a", "BaseDoc:task-ab", "other:BaseDoc:task-a"]
     assert _ids(select_documents(store, {"include_linked": True, "where": 'status = "closed"', "model": "BaseDoc"})) == ["ChildDoc:note", "BaseDoc:task-ab", "other:BaseDoc:remote"]
 
@@ -200,7 +200,7 @@ def test_find_where_still_reads_each_document_payload_not_only_the_projection(tm
 
 def test_the_cli_selects_with_flags_and_reports_the_errors_in_the_envelope(store, capsys):
     assert cli_main(["docs", "select", "--prefix", "task-b", "--one", "--format", "json", "--store", str(store)]) == 0
-    assert json.loads(capsys.readouterr().out) == {"selector": {"prefix": "task-b"}, "expect": "one", "documents": [{"export_id": "ChildDoc:task-b", "model": "ChildDoc", "name": "task-b", "path": "sub/task-b.md"}]}
+    assert json.loads(capsys.readouterr().out) == {"selector": {"prefix": "task-b"}, "expect": "one", "documents": [{"export_id": "ChildDoc:task-b", "model": "ChildDoc", "name": "task-b", "path": "sub/task-b.md", "address": "st/ChildDoc/task-b"}]}
     assert cli_main(["docs", "select", "--model", "BaseDoc", "--path-glob", "sub/**/*.md", "--store", str(store)]) == 0
     assert capsys.readouterr().out == "ChildDoc:note -> sub/deep/note.md\nChildDoc:task-b -> sub/task-b.md\n"
     with pytest.raises(SystemExit, match="Ambiguous selection prefix='task-': ChildDoc:task-b, BaseDoc:task-a, BaseDoc:task-ab"):

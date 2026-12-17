@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from sldb.store.edge_index.node_ids import bare, kind
+from sldb.store.edge_index.node_ids import bare, doc_node_id, kind
 from sldb.views.view_payloads import missing_payloads
 from sldb.views.view_rows import projected, row_of
 
@@ -37,7 +37,7 @@ def neighbour_rows(index: Any, export_ids: list[str], fields: list[str], payload
     payloads = [projected(index, export_id) for export_id in export_ids]
     complete = missing_payloads(found, payloads, fields, payloads_for)
     rows = [row_of(one, fields, payload, complete.get(one["export_id"]), versions.get(one["export_id"])) for one, payload in zip(found, payloads)]
-    return [{key: full[key] for key in ("export_id", "version", "fields")} for full in rows]
+    return [{key: full[key] for key in ("export_id", "address", "version", "fields")} for full in rows]
 
 
 def _found(index: Any, export_id: str) -> dict[str, Any]:
@@ -46,7 +46,7 @@ def _found(index: Any, export_id: str) -> dict[str, Any]:
     node = index.node(export_id)
     semantics = node.semantics if node is not None else {}
     parts = export_id.split(":")
-    return {"export_id": export_id, "model": semantics.get("model") or (parts[-2] if len(parts) > 1 else ""), "name": semantics.get("name") or parts[-1], "path": semantics.get("path") or "", "_tracked": node is not None}
+    return {"export_id": export_id, "address": doc_node_id(export_id), "model": semantics.get("model") or (parts[-2] if len(parts) > 1 else ""), "name": semantics.get("name") or parts[-1], "path": semantics.get("path") or "", "_tracked": node is not None}
 
 
 def index_neighbours(index: Any, export_id: str, relation: str, direction: str) -> list[str]:

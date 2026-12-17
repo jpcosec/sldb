@@ -61,6 +61,9 @@ from sldb.edges.project_graph import ProjectGraph, ProjectGraphConfig, project_g
 from sldb.edges.referrer import Referrer
 from sldb.edges.referrers import referrers
 from sldb.edges.rewrite_references import rewrite_references
+from sldb.edges.canonical_end_change import EndChange
+from sldb.edges.canonical_ends_report import CanonicalEndsReport
+from sldb.edges.canonical_ends import canonicalize_relation_ends
 from sldb.edges.rewrite_report import RewriteReport
 from sldb.stores.schema.model_registry.remove_model import remove_model
 from sldb.stores.schema.model_registry.inherit_model import inherit_model
@@ -326,7 +329,7 @@ __all__ = [
     "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store", "prune_missing_includes",
     "install_package", "PackageDeclaration", "PackageModel", "PackageInstallReport",
     "ProjectGraph", "ProjectGraphConfig", "project_graph",
-    "Referrer", "RewriteReport", "referrers", "rewrite_references",
+    "Referrer", "RewriteReport", "referrers", "rewrite_references", "CanonicalEndsReport", "EndChange", "canonicalize_relation_ends",
     "GlyphDoc", "LinkDoc", "NotationDoc", "PaletteDoc", "SpecDoc", "SpecNodeDoc", "ViewDoc",
     "resolve_view", "resolve_documents", "evaluate_projection_view", "list_projection_views", "save_projection_view", "sync_notation", "sync_palette",
     "list_views", "run_view", "export_static_site", "StaticSitePage", "StaticSiteReport",

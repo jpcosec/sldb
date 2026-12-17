@@ -28,6 +28,7 @@ def _reference_commands(sub: argparse._SubParsersAction) -> None:
     _store_args(referrers)
     add_format(referrers)
     _rewrite_args(sub.add_parser("rewrite", help="Rewrite (--to) or remove (--remove) every reference to a document or project node, all or nothing."))
+    _canonicalize_args(sub.add_parser("canonicalize", help="Rewrite the RelationDoc ends written in an old spelling to their canonical address; reports only unless --apply."))
     _take_args(sub.add_parser("take", help="Take the first transition out of a document's state whose condition holds (its model declares __state_machine__)."))
     _states_check_args(sub.add_parser("states-check", help="Every state a git range moved was a transition taken (models with __state_machine__); exit 1 on a break."))
 
@@ -35,6 +36,12 @@ def _reference_commands(sub: argparse._SubParsersAction) -> None:
 def _states_check_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--since", required=True, help="Git revision the range starts at (exclusive), e.g. origin/main or HEAD~10")
     p.add_argument("--until", default="HEAD", help="Git revision the range ends at (default HEAD)")
+    _store_args(p)
+    add_format(p)
+
+
+def _canonicalize_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--apply", action="store_true", help="Write the changes, all or nothing (without it: report what would change)")
     _store_args(p)
     add_format(p)
 

@@ -20,6 +20,7 @@ from sldb.cli.serve.segments_routes import segments_response
 from sldb.cli.serve.tracked_docs import is_tracked
 from sldb.store.source_read import read_source_text
 from sldb.store.doc_ref_input import doc_ref_of
+from sldb.store.edge_index.node_ids import doc_node_id
 
 JsonDict = dict[str, Any]
 DOCUMENT_ROUTES = ("/document", "/document/ir", "/document/segments")
@@ -71,6 +72,7 @@ def _ir_json(runtime_doc: dict[str, Any]) -> JsonDict | str:
 def _flat(runtime_doc: dict[str, Any]) -> JsonDict:
     return {
         "id": runtime_doc["name"],
+        "address": doc_node_id(f"{runtime_doc['model']}:{runtime_doc['name']}"),
         "model_name": runtime_doc["model"],
         "path": runtime_doc["path"],
         "payload": runtime_doc["payload"],

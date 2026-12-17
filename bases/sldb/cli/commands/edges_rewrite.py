@@ -34,6 +34,17 @@ def edges_rewrite(args: Any) -> int:
     return 0
 
 
+def edges_canonicalize(args: Any) -> int:
+    """Rewrite (with `--apply`) or report the old-spelled RelationDoc ends; 0 always."""
+    from sldb.edges.canonical_ends import canonicalize_relation_ends
+
+    report = canonicalize_relation_ends(args.store, apply=args.apply, pythonpath=args.pythonpath).model_dump()
+    lines = [f"{item['document']} .{item['field']}: {item['before']!r} -> {item['after']!r}" for item in report["changed"]]
+    summary = f"{'changed' if report['applied'] else 'would change'} {len(report['changed'])} end(s)"
+    emit(report, args.format, "\n".join([*lines, summary]))
+    return 0
+
+
 def _referrer_line(item: dict[str, Any]) -> str:
     where = f"{item['location']}" if item["origin"] == "mention" else f"{item['source']} .{item['field']}" + ("" if item["index"] is None else f"[{item['index']}]")
     return f"{item['origin']}: {where}"
