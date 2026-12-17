@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:35:22Z'
+  at: '2026-12-17T19:51:56Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-superficie-conversacion-con-el-agente-dentro-del-editor-de-texto
 status: draft
 summary: ''
@@ -11,7 +11,8 @@ tags: []
 current_node: ritual-execution
 history: []
 references: []
-depends_on: []
+depends_on:
+- task-superficie-editor-de-texto-sobre-codemirror-con-segmentos-y-anclas-como-decoraciones
 pills: []
 files: []
 pointers: []

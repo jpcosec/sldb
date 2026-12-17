@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:29:37Z'
+  at: '2026-12-17T19:51:19Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-sldb-serve-describe-sus-rutas-con-hydra-apidocumentation-generada-desde-las-rutas
 status: draft
 summary: ''
@@ -11,8 +11,7 @@ tags: []
 current_node: ritual-execution
 history: []
 references: []
-depends_on:
-- vocabulario Hydra compilado por kimun (nota en su inbox)
+depends_on: []
 pills: []
 files: []
 pointers: []

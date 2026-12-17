@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:35:35Z'
+  at: '2026-12-17T19:52:08Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-superficie-compositor-que-asigna-componentes-a-operaciones
 status: draft
 summary: ''
@@ -11,7 +11,8 @@ tags: []
 current_node: ritual-execution
 history: []
 references: []
-depends_on: []
+depends_on:
+- task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror
 pills: []
 files: []
 pointers: []

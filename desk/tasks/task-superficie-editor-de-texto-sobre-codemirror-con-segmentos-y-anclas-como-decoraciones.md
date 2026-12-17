@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:35:08Z'
+  at: '2026-12-17T19:51:45Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-superficie-editor-de-texto-sobre-codemirror-con-segmentos-y-anclas-como-decoraciones
 status: draft
 summary: ''
@@ -11,7 +11,8 @@ tags: []
 current_node: ritual-execution
 history: []
 references: []
-depends_on: []
+depends_on:
+- task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror
 pills: []
 files: []
 pointers: []
