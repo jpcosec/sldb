@@ -386,3 +386,4 @@
 {"task_id": "task-stores-add-replace-persiste-la-ruta-en-store-yaml-el-error-de-alias-no-confunde-modelo-nombre", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-kimunworkspacebridge-pierde-la-respuesta-de-kimun-models-check", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-rollback-tapa-el-error-original-y-restaura-el-log-del-residente", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-verificar-que-apply-batch-sella-la-autoridad-por-lote-y-que-specir-no-hace-undo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
