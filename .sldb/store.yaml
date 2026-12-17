@@ -260,14 +260,6 @@ include:
 - model: InboxNoteDoc
   paths:
   - desk/inbox/inbox-note-sldb-polylith-stores-build-pierde-los-modelos-del-proyecto-antonia-lab-68-de-547-documentos.md
-  - desk/inbox/20261216-222243-suggestion-seis-capacidades-que-deskops-necesita-de-sldb-como-capa-de-workflow.md
-  - desk/inbox/20261217-020310-alert-kimunworkspacebridge-pierde-la-respuesta-de-kimun.md
-  - desk/inbox/20261217-023502-suggestion-autoridad-por-cambio-dentro-de-un-apply-batch.md
-  - desk/inbox/20261217-030314-suggestion-corrige-la-nota-anterior-sobre-autoridad-por-cambio.md
-  - desk/inbox/20261217-111318-suggestion-hydra-como-est-ndar-para-describir-apis-en-todos-nuestros-sistemas.md
-  - desk/inbox/20261217-115520-alert-el-rollback-tapa-el-error-original-y-trata-de-restaurar-el-log-del-residente.md
-  - desk/inbox/20261217-121236-suggestion-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaraci-n.md
-  - desk/inbox/20261217-142320-suggestion-hydra-como-formato-de-salida-de-operations-plugins-sobre-http.md
 - model: MoveDoc
   glob: ledger/*.md
 - model: PackagingDoc
@@ -2439,6 +2431,16 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-las-salidas-traen-address-junto-a-export-id-ad07-salidas-transicion.md
+  - desk/tasks/task-verificar-que-apply-batch-sella-la-autoridad-por-lote-y-que-specir-no-hace-undo.md
+  - desk/tasks/task-sldb-serve-describe-sus-rutas-con-hydra-apidocumentation-generada-desde-las-rutas.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-kimunworkspacebridge-pierde-la-respuesta-de-kimun-models-check.md
+  - desk/tasks/task-el-rollback-tapa-el-error-original-y-restaura-el-log-del-residente.md
+- model: TaskDecisionDoc
+  paths:
+  - desk/tasks/task-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaracion.md
+  - desk/tasks/task-triar-las-seis-capacidades-que-deskops-necesita-de-sldb-como-capa-de-workflow.md
 graph_backend: networkx
 policy: {}
 seeds:
