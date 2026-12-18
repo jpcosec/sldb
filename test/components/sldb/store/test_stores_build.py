@@ -831,3 +831,33 @@ def test_a_build_repoints_a_model_whose_declared_model_ref_changed_and_keeps_its
     assert load_registered_model(store, "TaskDoc", str(root)).model_type.__module__ == "tmpdocs.moved"
     assert doc_exists(store, "task") and build_store(store, root)["models"] == []
     assert cli_main(["stores", "check", "--store", str(store), "--quiet"]) == 0
+
+
+def test_an_inherited_model_that_no_longer_imports_is_skipped_and_the_rest_build(tmp_path, capsys, caplog):
+    """A linked store's model whose class no longer imports (an archived store's package) is
+    skipped with `build/model-missing`; the build applies the rest instead of dying."""
+    import logging
+
+    from sldb.stores.apply_declared_models import apply_models
+
+    here = tmp_path / "here"
+    here.mkdir()
+    store, root = _declared(here, capsys)
+    archived = tmp_path / "archived"
+    (archived / "archived_pkg").mkdir(parents=True)
+    (archived / "archived_pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (archived / "archived_pkg" / "models.py").write_text(
+        "from pydantic import Field\nfrom sldb.models.structured_doc import StructuredNLDoc\n\n\n"
+        "class MoveDoc(StructuredNLDoc):\n    __template__ = '# \u2e22rev\u2022title\u2e23'\n    title: str = Field(description='Title.')\n",
+        encoding="utf-8")
+    assert cli_main(["stores", "init", "--path", str(archived)]) == 0
+    assert cli_main(["models", "add", "archived_pkg.models:MoveDoc", "--store", str(archived / ".sldb"), "--pythonpath", str(archived)]) == 0
+    (archived / "archived_pkg" / "__init__.py").write_text("raise ImportError('archived')\n", encoding="utf-8")
+    for name in [n for n in sys.modules if n.startswith("archived_pkg")]:
+        del sys.modules[name]
+    assert cli_main(["stores", "add", str(archived / ".sldb"), "--name", "archived", "--store", str(store)]) == 0
+    declaration = load_declaration(store)
+    declaration.models.append({"name": "MoveDoc", "model_ref": "archived_pkg.models:MoveDoc", "origin": "archived"})
+    with caplog.at_level(logging.WARNING):
+        assert apply_models(store, root, declaration) == []
+    assert "skipping inherited model 'MoveDoc' from 'archived'" in caplog.text

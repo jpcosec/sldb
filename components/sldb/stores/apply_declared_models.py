@@ -43,11 +43,16 @@ def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration, py
 
 
 def _inherit(store_path: Path, model: dict[str, Any]) -> bool:
-    """Inherit a model from its origin store; False (and a warning) when that store is not linked here."""
+    """Inherit a model from its origin store; False (and a warning) when that store is not linked
+    here or its class no longer imports (an archived store's package)."""
     if linked_store(store_path, model["origin"]) is None:
         logger.warning("build/link-missing: skipping inherited model '%s': no store is linked as '%s' on this machine (see `sldb stores add`)", model["name"], model["origin"])
         return False
-    inherit_model(store_path, f"{model['origin']}:{model['name']}")
+    try:
+        inherit_model(store_path, f"{model['origin']}:{model['name']}")
+    except SLDBModelError as exc:
+        logger.warning("build/model-missing: skipping inherited model '%s' from '%s': it does not import (%s)", model["name"], model["origin"], exc)
+        return False
     return True
 
 
