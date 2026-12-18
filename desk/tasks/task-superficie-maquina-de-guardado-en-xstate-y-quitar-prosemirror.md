@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T00:52:46Z'
+  at: '2026-12-18T01:12:10Z'
   authority: generated
   via: save_document_payload
 id: task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror
@@ -14,9 +14,6 @@ references: []
 depends_on:
 - task-ad08-los-consumidores-migran-a-la-direccion-canonica
 - task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy
-- task-el-lenguaje-de-reglas-tiene-predicados-sobre-el-actor
-- task-un-ancla-se-reubica-cuando-el-texto-se-mueve-y-su-cambio-de-estado-es-un-evento
-- task-un-modelo-declara-sus-hooks-de-crear-cambiar-de-estado-y-borrar
 pills: []
 files: []
 pointers: []
