@@ -36,13 +36,13 @@ def _source(sp: Path | None, declaration: ModelDeclaration, pythonpath: str) -> 
     base_ref, head, inherited_fields = resolve_base(sp, d.base, pythonpath)
     source = ModelSource.of(d.name, d.fields, d.template, base_ref, inherited_fields=inherited_fields, **d.attributes())
     module_text = source.module(head)
-    _require_working(module_text, d.name)
+    _require_working(module_text, d.name, d.example)
     return module_text, source
 
 
-def _require_working(module_text: str, name: str) -> None:
+def _require_working(module_text: str, name: str, example: dict | None = None) -> None:
     """Refuse a generated module that does not import and roundtrip."""
-    check = ModelCheck(module_text, name)()
+    check = ModelCheck(module_text, name, example)()
     if not check["ok"]:
         raise SLDBModelError(f"The generated model {name} does not work: {'; '.join(check['errors'])}")
 

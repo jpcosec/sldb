@@ -982,6 +982,7 @@ paths = [
   "stores/schema/model_create/field_decl.py",
   "stores/schema/model_create/field_type_parsing.py",
   "stores/schema/model_create/model_check.py",
+  "stores/schema/model_create/model_example.py",
   "stores/schema/model_create/model_declaration.py",
   "stores/schema/model_create/model_generation.py",
   "stores/schema/model_create/model_module_lines.py",

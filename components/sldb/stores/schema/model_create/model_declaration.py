@@ -25,6 +25,7 @@ class ModelDeclaration(BaseModel):
     semantics: dict[str, list[str]] | None = Field(default=None, description="The model's semantic mapping.")
     authority: str | None = Field(default=None, description='Model authority ("generated", "authored", ...).')
     family: str | None = Field(default=None, description="The model's family (`__family__`).")
+    example: dict[str, Any] | None = Field(default=None, description="Values the generated model is checked with, over the made-up ones: what a base's validators require (a lifecycle status, say).")
 
     def attributes(self) -> dict[str, Any]:
         """The class attributes the generated module declares beyond fields and template."""

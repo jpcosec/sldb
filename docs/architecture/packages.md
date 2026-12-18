@@ -47,6 +47,12 @@ del paquete; un `base` que el mismo paquete registra se lee de su referencia, as
 agrega un tipo de tarea que extiende `TaskDoc` declarándolo, y sus semillas se siembran en la
 misma instalación. Reinstalar regenera el mismo módulo y lo reporta presente.
 
+Antes de registrarlo, el módulo generado pasa una ida y vuelta con un payload de ejemplo: un
+valor inventado por campo, el default de un campo opcional que el modelo rechaza con ese valor
+(un campo heredado que su base valida) y, cuando el modelo entero lo rechaza (un validador entre
+campos), la instancia mínima. Lo que una base exige y no se puede inventar (un `status` de su
+ciclo de vida) lo da la declaración en `example`: `{status: draft}`.
+
 ## La composición de una pantalla, como documento
 
 La pantalla que un paquete quiere que surface abra viaja como un documento más del store (del
