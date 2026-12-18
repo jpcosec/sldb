@@ -99,7 +99,7 @@ kimun_export = ["kimun_compiler", "kimun_class_forms", "kimun_clojure_text", "ki
 [self_application]
 packages = []
 models = []
-directories = [".sldb", "knowledge", "desk", "ledger", "runs", "contracts", "views", "kimun"]  # views: las ViewDoc del desk que siembra deskops; kimun: los modelos de este repo compilados como paquete Kimun (salida del compilador, como knowledge/ lo es de selfdoc)
+directories = [".sldb", "knowledge", "desk", "ledger", "runs", "contracts", "views", "kimun", "sldb_generated"]  # sldb_generated: los tipos de tarea que el paquete deskops declara como dato, generados en este proyecto; views: las ViewDoc del desk que siembra deskops; kimun: los modelos de este repo compilados como paquete Kimun (salida del compilador, como knowledge/ lo es de selfdoc)
 name_collision = """
 `knowledge/` acá es la salida de `selfdoc` sobre este repositorio: 1.368
 documentos con `system: sldb` en su frontmatter. No tiene relación con el
