@@ -684,6 +684,7 @@ tabla con las rutas del código, en las dos direcciones.
 | `GET /edges/node` | `id` | `{node}`; 404 si el nodo no existe |
 | `GET /edges/nodes` | `type` | `{nodes}` de ese tipo |
 | `GET /edges/referrers` | `target` | la lista de `sldb edges referrers --format json` |
+| `GET /annotations` | `target` | `{target, annotations}`: las anotaciones (`AnnotationDoc`) del documento, de la más vieja a la más nueva; 404 si el destino no existe |
 | `GET /graph/neighborhood` | `node`, `depth` (1) | `{nodes}` a esa distancia |
 | `GET /graph/path` | `source`, `target`, `explain` | el camino entre los dos nodos; 404 si no hay |
 | `GET /graph/cycles` | `limit` (10) | `{cycles}` |
@@ -725,6 +726,7 @@ tabla con las rutas del código, en las dos direcciones.
 | `GET /extract` | `doc`, `format` (`json`\|`yaml`) | `{doc, payload}` |
 | `GET /render` | `doc`, `format` (`md`\|`html`); o `model` | `{doc, format, markdown}`, o `{model, template}` |
 | `POST /edges/rewrite` | body `{target, replacement, dry_run}` | el reporte de `sldb edges rewrite --format json` |
+| `POST /annotations` | body `{target, body, creator, motivation, status, selector_field, selector_exact, title, name}`; `target`, `body` y `creator` obligatorios | `{ok, id, version}`; 404 si el destino no existe, 422 si la anotación es inválida |
 | `POST /models/create` | body `{name, fields, template, base, target_package, ...metadata}` | `{ok, ...}` con el registro del borrador |
 | `POST /models/fields-add` | body `{model, field_name, field_type, description, default}` | el borrador con el campo nuevo |
 | `POST /models/fields-remove` | body `{model, field_name}` | el borrador sin ese campo |

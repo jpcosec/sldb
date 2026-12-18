@@ -1,5 +1,5 @@
 (ns sldb.models
-  "Compiled Ring 1 declarations from Pydantic StructuredNLDoc models: AnchorDoc, CliCommandDoc, CodeAnchorDoc, EvidenceDoc, GlyphDoc, LinkDoc, NotationDoc, PaletteDoc, PythonSymbolDoc, RelationDoc, RelationTypeDoc, RuleDoc, SpecDoc, SpecNodeDoc, SubscriptionDoc, SurfaceDoc, ViewDoc."
+  "Compiled Ring 1 declarations from Pydantic StructuredNLDoc models: AnchorDoc, AnnotationDoc, CliCommandDoc, CodeAnchorDoc, EvidenceDoc, GlyphDoc, LinkDoc, NotationDoc, PaletteDoc, PythonSymbolDoc, RelationDoc, RelationTypeDoc, RuleDoc, SpecDoc, SpecNodeDoc, SubscriptionDoc, SurfaceDoc, ViewDoc."
   {:iri "urn:kimun:pkg:sldb:models:" :vocab vocab.rdf :how :declared :by "sldb-compiler"}
   (:require [vocab.rdf :as rdf]
             [vocab.rdfs :as rdfs]
@@ -16,6 +16,7 @@
 (relation attributes "Free attributes of this edge (a multiplicity, a role, a transition's action); copied to the index edge's metadata as `attributes`. A transition's `sets` (field -> scalar or list of scalars written on the subject) and `terminal` (boolean) follow the convention of docs/architecture/edges.md." {:kind :property})
 (relation axis "Predicate axis this relation answers (WHAT, WHY, HOW, WHERE, WHEN, PROVENANCE, ...); registered as an sldb predicate so prose links share the vocabulary." {:kind :property})
 (relation backgrounds "Fondo de cada tema: `{light, dark}` en `#rrggbb`." {:kind :property})
+(relation body "The annotation text, Markdown." {:kind :property})
 (relation cardinality "How many targets one source may have and how many sources one target may have; validated at ingest." {:kind :property})
 (relation category "Categoria del catalogo (`category` de vistas.yml); graph_ui agrupa los specs por ella." {:kind :property})
 (relation claim "What is being said because of this symbol: the statement the anchor grounds." {:kind :property})
@@ -27,6 +28,8 @@
 (relation compartments "Campos del payload que se muestran como compartimentos, en orden (`data.attributes`)." {:kind :property})
 (relation condition "sldb --where predicate for this edge only; empty inherits the type's condition." {:kind :property})
 (relation contains "Ids `SpecNodeDoc:<spec>.<elemento>` de los elementos anidados (`contains:` del spec)." {:kind :object})
+(relation created "ISO 8601 moment of creation." {:kind :property})
+(relation creator "Who wrote the annotation." {:kind :property})
 (relation data "Claves de `data:` del spec que no son elementos ni aristas (p. ej. `data.entity` de un spec de estados); se conservan tal como las declara el spec." {:kind :property})
 (relation description "Texto libre." {:kind :property})
 (relation diagram-type "Tipo de diagrama al que aplica (class, state, component...)." {:kind :property})
@@ -66,6 +69,7 @@
 (relation model "Modelo del store cuyos documentos dibuja (SpecNodeDoc, ClassDoc...)." {:kind :property})
 (relation module "Importable module containing the symbol." {:kind :property})
 (relation moment "When the rule is evaluated; `sldb rules check` without --subject runs only the on_check rules, and an on_delete rule runs before a document stops being tracked." {:kind :property})
+(relation motivation "Why the annotation was made (a W3C Web Annotation motivation)." {:kind :property})
 (relation motive "Natural-language meaning of the symbol: what it refers to and why, legible to humans." {:kind :property})
 (relation name "Nombre de la notacion, igual al id." {:kind :property})
 (relation nav "Rotulo corto de navegacion del catalogo (`nav` de vistas.yml)." {:kind :property})
@@ -89,6 +93,8 @@
 (relation sections "Secciones ordenadas de vista compuesta (GD25); vacio = vista de proyeccion de grafo (SV02)." {:kind :property})
 (relation seen "One fingerprint per node as recorded: signature, shape, docstring (null when none) and body." {:kind :property})
 (relation selection "The selection this anchor was recorded from, with the exact quote of the span; null when recorded by ref." {:kind :property})
+(relation selector-exact "Quoted text of the target the annotation is about (Web Annotation TextQuoteSelector `exact`); empty when none." {:kind :property})
+(relation selector-field "Name of the target's field the annotation is about; empty when it is about the whole document." {:kind :property})
 (relation severity "Level of the finding a false condition produces; an error fails `sldb rules check`." {:kind :property})
 (relation sha256 "SHA-256 del YAML en el momento de la sincronizacion." {:kind :property})
 (relation shape "Forma primitiva de la superficie (class-box, rounded-box, rounded-container, bullseye...)." {:kind :property})
@@ -104,6 +110,7 @@
 (relation spec-path "Ruta del YAML relativa a la raiz del proyecto del store." {:kind :property})
 (relation standard "Estandar que implementa: `name` y `version` opcional; ausente si la notacion no declara ninguno." {:kind :property})
 (relation started-at "When the recorded run started, as written by whoever recorded it (empty while unknown)." {:kind :property})
+(relation status "`open` until someone resolves it." {:kind :property})
 (relation stroke "Trazo: token de la paleta, `#rrggbb` o `{light, dark}`." {:kind :property})
 (relation stroke-style "Estilo del trazo: `solid` (defecto), `dashed` u `open`." {:kind :property})
 (relation style "`style.kinds` neutral del spec (kind -> fill, stroke, icon): segundo nivel de la precedencia de estilo (glifo > spec > paleta); ausente si el spec no lo declara." {:kind :property})
@@ -114,11 +121,12 @@
 (relation synopsis "One-line help string; the argparse `help=` for this command." {:kind :property})
 (relation system "System/tool that owns this command (e.g. sldb, deskops)." {:kind :property})
 (relation tags "Namespaced semantic tags for retrieval and grouping." {:kind :property})
+(relation target "Export id `Model:name` of the annotated document." {:kind :object})
 (relation target-end "Terminal en el destino." {:kind :property})
 (relation target-id "The target end: an export id Model:name (store:Model:name for a linked store), any structural address inside a document (st/Model/name/field, st/Model/name#section: the edge ends at the document and keeps the path), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document." {:kind :object})
 (relation target-label "Plantilla del rotulo junto al destino (`{to_multiplicity}`)." {:kind :property})
 (relation target-types "Node classes allowed as target: model names (with inheritance) or index node types; empty means any." {:kind :property})
-(relation title "Evidence title shown as the H1 heading." {:kind :property})
+(relation title "Short heading of the annotation, shown as the H1." {:kind :property})
 (relation usage "Concrete example invocation(s) of the command." {:kind :property})
 (relation version "Version declarada en el spec." {:kind :property})
 (relation where "Predicado sobre el payload, en la gramatica de `sldb find --where`; vacio casa con todo." {:kind :property})
@@ -130,6 +138,9 @@
 (semantic-facet sldb.models/AnchorDoc "type:knowledge")
 (semantic-facet sldb.models/AnchorDoc "workspace:anchors")
 (semantic-facet sldb.models/AnchorDoc "workspace:knowledge")
+(rdf/type sldb.models/AnnotationDoc rdfs/Class)
+(has-template sldb.models/AnnotationDoc "---\ntarget: ⸢rev•target⸥\nselector_field: ⸢rev•selector_field⸥\nselector_exact: ⸢rev•selector_exact⸥\ncreator: ⸢rev•creator⸥\ncreated: ⸢rev•created⸥\nmotivation: ⸢rev•motivation⸥\nstatus: ⸢rev•status⸥\n---\n\n# ⸢rev•title⸥\n\n## Body\n\n⸢rev,markdown•body⸥")
+(semantic-facet sldb.models/AnnotationDoc "type:annotation")
 (rdf/type sldb.models/CliCommandDoc rdfs/Class)
 (has-template sldb.models/CliCommandDoc "---\nid: ⸢rev•id⸥\nsystem: ⸢rev•system⸥\ncommand_path: ⸢rev•command_path⸥\nsynopsis: ⸢rev•synopsis⸥\ntags: ⸢rev•tags⸥\nprovenance: ⸢optrev•provenance⸥\n---\n\n# ⸢render•command_path⸥\n\n## Synopsis\n\n⸢render•synopsis⸥\n\n## Purpose\n\n⸢rev•purpose⸥\n\n## How It Works\n\n⸢rev•how_it_works⸥\n\n## Arguments\n\n⸢rev•arguments⸥\n\n## Usage\n\n⸢rev•usage⸥")
 (semantic-facet sldb.models/CliCommandDoc "type:cli_command")
@@ -230,6 +241,17 @@
                 {sh/path sldb.models/ref sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/symbol sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/tags}]})
+(sh/NodeShape sldb.models/AnnotationDocShape
+  {sh/targetClass sldb.models/AnnotationDoc
+   sh/property [{sh/path sldb.models/body sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/created sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/creator sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/motivation sh/maxCount 1 sh/in ["assessing" "bookmarking" "classifying" "commenting" "describing" "editing" "highlighting" "identifying" "linking" "moderating" "questioning" "replying" "tagging"]}
+                {sh/path sldb.models/selector-exact sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/selector-field sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/status sh/maxCount 1 sh/in ["open" "resolved"]}
+                {sh/path sldb.models/target sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path sldb.models/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/CliCommandDocShape
   {sh/targetClass sldb.models/CliCommandDoc
    sh/property [{sh/path sldb.models/arguments sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}

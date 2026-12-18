@@ -1,3 +1,4 @@
+from sldb.models.annotation_doc import AnnotationDoc
 from sldb.models.anchor_state import AnchorState
 from sldb.models.code_anchor_doc import CodeAnchorDoc
 from sldb.models.evidence_doc import EvidenceDoc
@@ -12,5 +13,6 @@ __all__ = [
     "AnchorState",
     "RuleDoc",
     "EvidenceDoc",
+    "AnnotationDoc",
     "SubscriptionDoc",
 ]

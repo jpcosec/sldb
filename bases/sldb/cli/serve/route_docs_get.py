@@ -45,5 +45,6 @@ GET_ROUTE_DOCS = {
     ("GET", "/anchors/coverage"): "Coverage of the code by anchors.",
     ("GET", "/anchors/resolve-selection"): "The anchor a text selection resolves to, from query parameters.",
     ("GET", "/anchors/{name}"): "The anchored fragment and its state, for the anchor `name`.",
+    ("GET", "/annotations"): "The annotations of the document `?target=`, oldest first.",
     ("GET", "/edges/referrers"): "The documents that reference `?target=`.",
 }

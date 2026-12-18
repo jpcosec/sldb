@@ -75,6 +75,7 @@ vocabulary = ["knowledge_tag", "anchor_doc", "knowledge_surface", "code_anchor_d
 rules = ["rule_doc"]  # GO06: RuleDoc, el predicado que una familia de documentos debe cumplir (docs/architecture/rules.md)
 notation = ["notation_models"]  # SV01: SpecDoc, SpecNodeDoc, NotationDoc, GlyphDoc, LinkDoc, PaletteDoc, ViewDoc (un módulo por modelo en models/notation/)
 evidence = ["evidence_doc"]  # EvidenceDoc: raíz genérica de la familia de evidencias (algo que pasó, sobre qué, cuándo)
+annotation = ["annotation_doc"]  # AnnotationDoc: nota sobre cualquier documento del store según W3C Web Annotation (docs/architecture/anchoring.md, sección 7)
 events = ["subscription_doc"]  # SubscriptionDoc: interés declarado en el flujo de eventos de escritura (docs/architecture/write-event-stream.md)
 kimun_export = ["kimun_compiler", "kimun_class_forms", "kimun_clojure_text", "kimun_compiled_package", "kimun_package_assembly", "kimun_relations", "kimun_shapes", "kimun_type_mapping"]  # compilador genérico de modelos StructuredNLDoc a un paquete Kimun (Ring 1 + SHACL); no nombra este repositorio
 

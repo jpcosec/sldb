@@ -7,6 +7,7 @@ from typing import Any
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.health import health_payload
 from sldb.cli.serve.hydra_doc import api_documentation
+from sldb.cli.serve.annotations_routes import dispatch_annotations
 from sldb.cli.serve.docs_create_route import dispatch_docs_or_create
 from sldb.cli.serve.docs_select_routes import dispatch_docs_select
 from sldb.cli.serve.edges_documents_routes import dispatch_edges
@@ -97,12 +98,12 @@ def _dispatch_reader(route: str, handler: BaseHTTPRequestHandler, store_path: Pa
     if route == "/find": return dispatch_find(handler, store_path, project_root, pythonpath)
     if route == "/extract" or route == "/render": return dispatch_render(handler, route, store_path, project_root, pythonpath)
     if route.startswith("/anchors"): return _anchors_get(handler, route, store_path, project_root, pythonpath)
-    return _events_get(handler, route, store_path) or _unknown_route(route)
+    return _events_get(handler, route, store_path, pythonpath) or _unknown_route(route)
 
 
-def _events_get(handler: BaseHTTPRequestHandler, route: str, store_path: Path) -> tuple[dict[str, Any], int] | None:
+def _events_get(handler: BaseHTTPRequestHandler, route: str, store_path: Path, pythonpath: str) -> tuple[dict[str, Any], int] | None:
     if route == "/events": return dispatch_events(handler, store_path)
-    return None
+    return dispatch_annotations(handler, "GET", store_path, pythonpath) if route == "/annotations" else None
 
 
 def _unknown_route(route: str) -> tuple[dict[str, Any], int]:
@@ -122,6 +123,7 @@ def _pre_save_post(handler: BaseHTTPRequestHandler, route: str, store_path: Path
     if route in CHANGE_ROUTES: return dispatch_changes(handler, route, store_path)
     if route == "/anchors/resolve-selection": return dispatch_anchor_resolve(handler, project_root)
     if route == "/anchors": return dispatch_anchor_write(handler, store_path, project_root, pythonpath)
+    if route == "/annotations": return dispatch_annotations(handler, "POST", store_path, pythonpath)
     return None
 
 

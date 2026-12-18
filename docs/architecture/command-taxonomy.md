@@ -152,6 +152,8 @@ del store. Ver `primitive-catalog-retiro.md`.
 | relation_types_read | 0b | lee | — | — | — | `describe_relation_type` | hueco: api, cli |
 | edges_read | 0b | lee | `edges_from`, `edges_to` | `edges show` | `GET /edges` | `neighbors` | renombre (show, neighbors) |
 | edges_referrers | 0b | lee | `referrers` | `edges referrers` | `GET /edges/referrers` | — | |
+| annotation_create | 0b | escribe | `create_annotation` | — | `POST /annotations` | — | hueco: cli, mcp |
+| annotation_list | 0b | lee | `list_annotations` | — | `GET /annotations` | — | hueco: cli, mcp |
 | edges_unresolved | 1 | lee | `unresolved_references` | `edges unresolved` | — | — | |
 | edges_rewrite | 0b | escribe | `rewrite_references` | `edges rewrite` | `POST /edges/rewrite` | — | |
 | edges_canonicalize | 0b | escribe | `canonicalize_relation_ends` | `edges canonicalize` | — | — | AD08: extremos de RelationDoc a la dirección canónica |

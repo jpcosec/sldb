@@ -23,6 +23,7 @@ POST_ROUTE_DOCS = {
     ("POST", "/notations/resolve"): "Resolve the documents a notation draws.",
     ("POST", "/views/projection/evaluate"): "Evaluate a projection view given in the body.",
     ("POST", "/views/projection/save"): "Save a projection view.",
+    ("POST", "/annotations"): "Create an annotation `{target, body, creator, ...}` on a document; the target must exist.",
     ("POST", "/anchors"): "Write an anchor.",
     ("POST", "/anchors/resolve-selection"): "The anchor a text selection resolves to, from the body.",
 }

@@ -63,6 +63,7 @@ from sldb.edges.edges_holding import edges_holding
 from sldb.edges.project_graph import ProjectGraph, ProjectGraphConfig, project_graph
 from sldb.edges.referrer import Referrer
 from sldb.edges.referrers import referrers
+from sldb.edges.annotations import create_annotation, list_annotations
 from sldb.edges.rewrite_references import rewrite_references
 from sldb.edges.canonical_end_change import EndChange
 from sldb.edges.canonical_ends_report import CanonicalEndsReport
@@ -332,7 +333,7 @@ __all__ = [
     "ScaffoldReport", "Seed", "StoreDeclaration", "build_store", "scaffold_store", "prune_missing_includes",
     "install_package", "PackageDeclaration", "PackageModel", "PackageInstallReport",
     "ProjectGraph", "ProjectGraphConfig", "project_graph",
-    "Referrer", "RewriteReport", "referrers", "rewrite_references", "CanonicalEndsReport", "EndChange", "canonicalize_relation_ends",
+    "Referrer", "create_annotation", "list_annotations", "RewriteReport", "referrers", "rewrite_references", "CanonicalEndsReport", "EndChange", "canonicalize_relation_ends",
     "GlyphDoc", "LinkDoc", "NotationDoc", "PaletteDoc", "SpecDoc", "SpecNodeDoc", "ViewDoc",
     "resolve_view", "resolve_documents", "evaluate_projection_view", "list_projection_views", "save_projection_view", "sync_notation", "sync_palette",
     "list_views", "run_view", "export_static_site", "StaticSitePage", "StaticSiteReport",

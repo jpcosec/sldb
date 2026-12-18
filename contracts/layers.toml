@@ -714,6 +714,7 @@ paths = [
   "models/__init__.py",
   "models/anchor_doc.py",
   "models/evidence_doc.py",
+  "models/annotation_doc.py",
   "models/subscription_doc.py",
   "models/field_schema",
   "models/provenance.py",
@@ -736,6 +737,7 @@ paths = [
   "stores/corpus/document_context.py",
   "stores/documents/__init__.py",
   "stores/documents/content_hash.py",
+  "edges/annotations.py",
   "stores/documents/create_document.py",
   "stores/documents/create_admission.py",
   "stores/documents/data_values.py",
@@ -1888,7 +1890,7 @@ why = "render y escritura; todavía depende de los modelos (etapa 3)"
 id = "sosten"
 axes = ["sosten"]
 needs = 5
-needed_by = 2
+needed_by = 3
 extractable_today = false
 why = "un solo archivo (api/edges/referrers.py), con duda en contracts/modulos_por_revisar.toml: el módulo casi no existe"
 
@@ -1911,7 +1913,7 @@ why = "el centro equivocado de hoy: 14 módulos dependen de él, kernel incluido
 [[unit]]
 id = "documentos"
 axes = ["documentos"]
-needs = 18
+needs = 19
 needed_by = 19
 extractable_today = false
 why = "el más usado de las librerías y el que más usa"

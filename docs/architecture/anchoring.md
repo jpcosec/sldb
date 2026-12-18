@@ -195,3 +195,25 @@ multiplica las anclas por 4 (80 → 320, con `claim` de 30 KB): pico `tracemallo
 38,8 → 40,1 MB, RSS 103,6 → 103,6 MB, tiempo 3,7 → 4,6 s. El pico no crece con el número
 de anclas; el único crecimiento residual al escalar el corpus es el de la fuente individual
 más grande, parseada una vez.
+
+## 7. Anotaciones (AnnotationDoc)
+
+Una anotación no fundamenta una afirmación (no es un anclaje): es una nota de alguien sobre un
+documento. `AnnotationDoc` (`sldb.models.annotation_doc`) sigue W3C Web Annotation: `target`
+(export id `Model:name` de cualquier documento, un campo declarado en `__references__`, así que
+el grafo ve la arista `AnnotationDoc → target`), un selector opcional (`selector_field`, el
+nombre de un campo, o `selector_exact`, un `TextQuoteSelector.exact`; nunca los dos), `body`
+(Markdown), `creator`, `created`, `motivation` (las motivaciones del estándar) y `status`
+(`open` o `resolved`).
+
+- Invariantes de un documento (un solo selector, `created` ISO 8601, motivación del estándar)
+  son validadores del modelo. Que el destino exista es una invariante entre documentos: la
+  comprueba `sldb.api.create_annotation` con `resolve_target`, la misma resolución de
+  `referrers`; un destino inexistente es `SLDBDocumentTargetError` y no se escribe nada.
+- `sldb.api.create_annotation(store, target, fields)` y `list_annotations(store, target)`
+  (las anotaciones de un destino son sus `referrers` por el campo `target`).
+- `sldb serve`: `POST /annotations` `{target, body, creator, [title, selector_field,
+  selector_exact, motivation, status, created, name]}` responde `{ok, id, version}` (404 si el
+  destino no existe, 422 si la anotación es inválida); `GET /annotations?target=<Model:name>`
+  responde `{target, annotations: [{id, name, ...campos}]}`, de la más vieja a la más nueva.
+  Las dos rutas están en `GET /api-doc`.
