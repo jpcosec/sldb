@@ -78,10 +78,15 @@ def _stamped_after(stamp: dict[str, Any] | None, journaled: str) -> bool:
     return bool(stamp and stamp.get("at") and stamp["at"] not in (0, "0") and stamp["at"] > journaled)
 
 
+# The write a provenance stamp's `via` names: `create_document` created the document, a payload
+# save updated it. Only the last stamp survives, so a create followed by an update reads as the update.
+_STAMPED_ACTIONS = {"create_document": "create", "save_document_payload": "update"}
+
+
 def _provenance_event(model: str, name: str, doc: Any, stamp: dict[str, Any], seq: int) -> dict[str, Any]:
     """A write known only by the document's provenance stamp, as a write event."""
     return {
-        "model": model, "name": name, "path": doc.path, "action": None,
+        "model": model, "name": name, "path": doc.path, "action": _STAMPED_ACTIONS.get(stamp.get("via")),
         "at": stamp["at"], "by": stamp.get("by"), "via": stamp.get("via"),
         "authority": stamp.get("authority"), "batch_id": None,
         "source": "provenance", "after_hash": doc.content_hash,
