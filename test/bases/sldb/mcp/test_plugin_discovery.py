@@ -45,7 +45,7 @@ def _fake_distribution(root: Path) -> Path:
 def test_a_discovered_package_registers_its_tools_without_the_flag(built_world: Path, tmp_path: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
     copy_root = copy_of(built_world, tmp_path_factory, "mcp-plugin-discovery")
     site = _fake_distribution(tmp_path)
-    with served(copy_root, extra_path=(site,)) as session:
+    with served(copy_root, extra_path=(site,), discover=True) as session:
         names = [t.name for t in session.list_tools()]
         assert names.count("discovered_tool") == 1
         assert session.call("discovered_tool") == {"discovered": True}

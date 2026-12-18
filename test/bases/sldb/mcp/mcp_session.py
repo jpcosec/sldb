@@ -70,8 +70,14 @@ def server_env(extra_path: tuple[Path, ...] = ()) -> dict[str, str]:
 
 
 @contextmanager
-def served(root: Path, *options: str, extra_path: tuple[Path, ...] = ()) -> Iterator[McpSession]:
-    """A session with `python -m sldb mcp --store <root>/.sldb <options>`, launched by stdio."""
+def served(root: Path, *options: str, extra_path: tuple[Path, ...] = (), discover: bool = False) -> Iterator[McpSession]:
+    """A session with `python -m sldb mcp --store <root>/.sldb <options>`, launched by stdio.
+
+    Without `discover`, the server leaves the installed `sldb.plugins` packages out
+    (`--no-plugin-discovery`): a test's tools are the built-ins and its own extensions, not
+    whatever plugin the environment it runs in happens to have installed (specIR, deskops)."""
+    if not discover and "--no-plugin-discovery" not in options:
+        options = (*options, "--no-plugin-discovery")
     from anyio.from_thread import start_blocking_portal
     from mcp import Client, StdioServerParameters
 
