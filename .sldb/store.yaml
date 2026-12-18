@@ -1740,6 +1740,9 @@ include:
   glob: desk/steps/*.md
 - model: DeskFAQDoc
   glob: desk/faq/*.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-sldb-serve-documenta-todas-sus-rutas-en-api-doc-y-el-cliente-de-surface-core-las-descubre-ahi.md
 graph_backend: networkx
 policy: {}
 seeds:
