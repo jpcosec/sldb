@@ -78,3 +78,24 @@ def test_opening_many_stores_keeps_descriptors_bounded(tmp_path):
         read_store(init_store(root).store_path)
     # Without the bound this grows by ~3 per store; with it, at most the cap's descriptors.
     assert total_fds() - baseline <= MAX_CONNECTIONS * 3
+
+
+def test_opening_an_existing_index_does_not_wait_for_its_writer(tmp_path, monkeypatch):
+    """The schema's `INSERT OR IGNORE` took the write lock on every open: a reader of a linked
+    store waited the whole busy timeout behind that store's writer ("database is locked")."""
+    import sqlite3
+    from sldb.ports import sqlite_connection as sc
+
+    schema = "CREATE TABLE IF NOT EXISTS meta(k PRIMARY KEY, v); INSERT OR IGNORE INTO meta VALUES ('schema', '1');"
+    path = tmp_path / "index.sqlite"
+    sc.open_index_connection(path, schema).close()
+    writer = sqlite3.connect(str(path), isolation_level=None)
+    writer.execute("BEGIN IMMEDIATE")
+    monkeypatch.setattr(sc, "BUSY_TIMEOUT_MS", 200)
+    try:
+        reader = sc.open_index_connection(path, schema)
+        assert reader.execute("SELECT v FROM meta").fetchall() == [("1",)]
+    finally:
+        writer.execute("ROLLBACK")
+    changed = schema + " CREATE TABLE IF NOT EXISTS extra(x);"
+    assert sc.open_index_connection(path, changed).execute("SELECT name FROM sqlite_master WHERE name='extra'").fetchall() == [("extra",)]

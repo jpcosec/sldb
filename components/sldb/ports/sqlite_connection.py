@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 import time
+import zlib
 from pathlib import Path
 
 BUSY_TIMEOUT_MS = 30_000
@@ -38,5 +39,16 @@ def open_index_connection(path: Path, schema: str) -> sqlite3.Connection:
     conn.execute(f"PRAGMA busy_timeout={BUSY_TIMEOUT_MS}")
     ensure_wal(conn)
     conn.execute("PRAGMA synchronous=NORMAL")
-    conn.executescript(schema)
+    apply_schema(conn, schema)
     return conn
+
+
+def apply_schema(conn: sqlite3.Connection, schema: str) -> None:
+    """Run `schema` only when the file was not built from this exact text (its checksum kept in
+    `user_version`): a schema with an `INSERT OR IGNORE` takes the write lock, so opening a
+    store only to read it (a linked store) waited on that store's writer and timed out."""
+    tag = zlib.crc32(schema.encode("utf-8")) & 0x7FFFFFFF
+    if conn.execute("PRAGMA user_version").fetchone()[0] == tag:
+        return
+    conn.executescript(schema)
+    conn.execute(f"PRAGMA user_version={tag}")
