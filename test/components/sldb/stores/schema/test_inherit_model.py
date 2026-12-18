@@ -93,6 +93,22 @@ def test_the_first_use_of_alias_model_registers_it_inherited(stores):
     assert _entry(sp).origin == "deskops" and _entry(sp).path == ""
 
 
+def test_a_declared_model_under_the_owners_name_is_a_specialization_not_a_shadow(stores):
+    """A model the store generates from its own declaration (`sldb_generated`) may keep the
+    owner's name: deskops' task types are declared per consumer (C4b)."""
+    owner, local, sp = stores
+    package = local / "sldb_generated"
+    package.mkdir()
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (package / "note_doc.py").write_text(_OWNER, encoding="utf-8")
+    try:
+        add_model(sp, "sldb_generated.note_doc:NoteDoc", str(local))
+        assert shadowed_models(sp) == []
+    finally:
+        for name in [n for n in sys.modules if n == "sldb_generated" or n.startswith("sldb_generated.")]:
+            sys.modules.pop(name)
+
+
 def test_another_class_under_the_owners_name_is_an_override_not_a_copy(stores, tmp_path):
     owner, local, sp = stores
     (local / "mine.py").write_text(_OWNER, encoding="utf-8")

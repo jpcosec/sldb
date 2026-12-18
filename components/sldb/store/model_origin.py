@@ -95,7 +95,14 @@ def _shadowed_by(store_path: Path, idx: Any, alias: str, same_class) -> list[dic
     if other is None:
         return []
     theirs = {m.name: m for m in load_store_index(other).models if not m.origin}
-    return [{"model": m.name, "store": alias, "copy": same_class(m.model_ref, theirs[m.name].model_ref)} for m in idx.models if not m.origin and m.name in theirs and not _builtin(m)]
+    return [{"model": m.name, "store": alias, "copy": same_class(m.model_ref, theirs[m.name].model_ref)} for m in idx.models if not m.origin and m.name in theirs and not _builtin(m) and not _declared(m)]
+
+
+def _declared(entry: Any) -> bool:
+    """A model generated from this store's own declaration (`sldb_generated`) specializes the
+    owner's on purpose (deskops C4b: a consumer's task types add fields and hooks): not a copy
+    to inherit, and not an override to rename."""
+    return entry.model_ref.startswith("sldb_generated.")  # GENERATED_PACKAGE, in sldb.stores (a layer above)
 
 
 def _builtin(entry: Any) -> bool:
