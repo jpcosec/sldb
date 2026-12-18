@@ -1737,9 +1737,6 @@ include:
   glob: desk/steps/*.md
 - model: DeskFAQDoc
   glob: desk/faq/*.md
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-annotationdoc-anotar-cualquier-documento-del-store-segun-w3c-web-annotation.md
 graph_backend: networkx
 policy: {}
 seeds:
