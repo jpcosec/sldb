@@ -391,3 +391,4 @@
 {"task_id": "task-tres-expresiones-que-faltan-en-viewdoc-para-que-las-vistas-de-deskops-sean-solo-declaracion", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-las-salidas-traen-address-junto-a-export-id-ad07-salidas-transicion", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-un-comando-de-sldb-reescribe-los-source-id-y-target-id-viejos-de-los-relationdoc-a-la-direccion-cano", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-viewdoc-transitions-gates-une-holding-blocked-y-waiting-en-una-lista", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
