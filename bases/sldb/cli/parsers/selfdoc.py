@@ -48,7 +48,7 @@ def _prune_option(parser: argparse.ArgumentParser) -> None:
 
 
 def _python_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--source-root", default="src", help="Python root relative to selected store")
+    parser.add_argument("--source-root", action="append", help="Python root relative to selected store; repeat it for several roots (a Polylith repo: components, bases); default src")
     parser.add_argument("--package", help="Optional package prefix for stable IDs")
     parser.add_argument("--store", help="Store used to anchor source root")
     parser.add_argument("--architecture-spec", help="Explicit spec2viz YAML relative to store root")

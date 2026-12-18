@@ -39,12 +39,10 @@ class SelfdocCLI:
 
     def _python_operate(self, args) -> int:
         store, root = documentation_store(args.store)
-        source = (root / args.source_root).resolve()
-        if not source.is_relative_to(root):
-            raise ValueError("Python source root must stay within the store project")
+        sources = selfdoc_python.source_roots(args, root)
         if args.selfdoc_command == "python-scan":
-            return selfdoc_python.scan_and_maybe_write_graph(args, store, root, source)
-        records = PythonScanner().scan(source, args.package)
+            return selfdoc_python.scan_and_maybe_write_graph(args, store, root, sources[0])
+        records = [r for source in sources for r in PythonScanner().scan(source, args.package)]
         report = self._sync_python_documents(args, root, records)
         return 0 if report.ok else 1
 

@@ -60,10 +60,10 @@ def python_graph(args, store, root, validate: bool = True):
     is tracked and the store's registered relation types are not required, so a fresh store
     can still emit its graph. sync/check keep the validated default."""
     output = _graph_output_path(args, root)
-    source = (root / args.source_root).resolve()
-    files = scan_source_facts(source, args.package)
+    sources = source_roots(args, root)
+    files = [fact for source in sources for fact in scan_source_facts(source, args.package)]
     graph = source_snapshot(files, getattr(args, "system", None) or "sldb")
-    _fill_graph_metadata(graph, source, files)
+    _fill_graph_metadata(graph, sources, files)
     if validate:
         validate_source_snapshot(graph, registered_source_relations(store, root))
     return graph, output
@@ -76,9 +76,19 @@ def _graph_output_path(args, root):
     return output
 
 
-def _fill_graph_metadata(graph, source, files) -> None:
-    graph["metadata"]["diagnostics"] = metadata_diagnostics(source, files)
-    graph["metadata"]["survey"] = docstring_survey(source)
+def _fill_graph_metadata(graph, sources, files) -> None:
+    graph["metadata"]["diagnostics"] = [d for source in sources for d in metadata_diagnostics(source, files)]
+    surveys = [docstring_survey(source) for source in sources]
+    graph["metadata"]["survey"] = {kind: [x for s in surveys for x in s[kind]] for kind in ("undeclared", "unexplained")}
+
+
+def source_roots(args, root) -> list:
+    """Every `--source-root` under `root` (repeatable; `src` when none is given)."""
+    names = [args.source_root] if isinstance(args.source_root, str) else (args.source_root or ["src"])
+    roots = [(root / name).resolve() for name in names]
+    if any(not source.is_relative_to(root) for source in roots):
+        raise ValueError("Python source root must stay within the store project")
+    return roots
 
 
 def write_python_graph(graph, output) -> None:
