@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 import sldb.api as api
+from sldb.store.address_retired import refuse_retired
 from sldb.store.edge_index.node_id_legacy import as_node_id
 
 
@@ -29,7 +30,9 @@ def relation_type_address(name: str) -> str:
 
 
 def node_or_document(ref: str) -> str:
-    """A node id as given (`st/...`, `se/...`; an old `sldb://` one rewritten), or the address of a document export id."""
+    """A node id as given (`st/...`, `se/...`), or the address of a document export id; an old
+    spelling (`sldb://`...) is refused naming the canonical address (AD09)."""
+    refuse_retired(ref)
     return as_node_id(ref)
 
 

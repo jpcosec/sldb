@@ -9,6 +9,7 @@ from sldb.stores.open_store import open_store
 from sldb.store.edge_index.compose import compose_edge_index
 from sldb.store.edge_index.edge_index import EdgeIndex
 from sldb.store.models import EdgeNodeRecord, EdgeRecord
+from sldb.store.address_retired import refuse_retired
 
 
 def load_edge_index(store: str | Path | None, include_linked: bool = True, exclude_tags: Iterable[str] = ()) -> EdgeIndex:
@@ -55,16 +56,19 @@ def edges_from(store: str | Path | None, export_id: str, relation: str | None = 
     Returns:
         `{source, target, relation, metadata}` records, in a stable order.
     """
+    refuse_retired(export_id)
     return load_edge_index(store, include_linked, exclude_tags).edges_from(export_id, relation)
 
 
 def edges_to(store: str | Path | None, export_id: str, relation: str | None = None, include_linked: bool = True, exclude_tags: Iterable[str] = ()) -> list[EdgeRecord]:
     """Edges pointing at a document or node; arguments and result as in `edges_from`."""
+    refuse_retired(export_id)
     return load_edge_index(store, include_linked, exclude_tags).edges_to(export_id, relation)
 
 
 def edge_node(store: str | Path | None, node_id: str, include_linked: bool = True, exclude_tags: Iterable[str] = ()) -> EdgeNodeRecord | None:
     """The node with that node id (or document export id); None when the index has none."""
+    refuse_retired(node_id)
     return load_edge_index(store, include_linked, exclude_tags).node(node_id)
 
 

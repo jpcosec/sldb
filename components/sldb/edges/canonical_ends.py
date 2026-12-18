@@ -19,6 +19,7 @@ from sldb.edges.canonical_ends_report import CanonicalEndsReport
 from sldb.store.address_error import AddressError
 from sldb.store.address_format import format_address
 from sldb.store.address_legacy import normalize_legacy
+from sldb.store.address_retired import migrated
 from sldb.store.edge_index.node_ids import RELATION_MODEL, doc_node_id, file_path
 from sldb.stores.documents.document_payload import runtime_document
 from sldb.stores.documents.select_documents import select_documents
@@ -33,7 +34,8 @@ def canonical_end(value: str) -> str:
     if file_path(value) is not None:
         return value
     try:
-        return format_address(normalize_legacy(value))
+        old = migrated(value)
+        return format_address(old if old is not None else normalize_legacy(value))
     except AddressError:
         return doc_node_id(value) if value.count(":") == 2 and "/" not in value else value
 

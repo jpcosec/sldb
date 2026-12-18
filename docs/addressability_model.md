@@ -133,12 +133,14 @@ These are the simplest readings that satisfy the ADR; they are part of this cont
 
 ## Equivalence with the old spellings
 
-Four spellings wrote the same addresses before this grammar. They are input aliases:
-each one normalises to the canonical form on the way in, and every output prints only
-the canonical form. They are named nowhere in this document outside this table, and they
-will be removed once the consumers have migrated. Addresses written with the old dotted
-semantic prefixes normalise in the same step, as the last rows show; the global semantic
-spelling drops its prefix and becomes a semantic address of the local store, because the
+Four spellings wrote the same addresses before this grammar. They were input aliases until
+the consumers migrated (AD08); since AD09 they are retired. As input, `sldb://...`,
+`st.{...}`, `se.`/`gse.` and `docs/<Model>/...` are an `AddressError` that names the
+canonical form of the table (`sldb.store.address_retired`); only the migration command
+`sldb edges canonicalize` still reads them, to rewrite RelationDoc ends. The export id
+`Book:my-book` is not retired: it is a document's id across the API and in reference
+fields, and it reads as `st/Book/my-book`. Every output prints only the canonical form. The
+global semantic spelling `gse.` maps to a semantic address of the local store, because the
 canonical grammar names a store explicitly instead.
 
 | Old spelling | Canonical |

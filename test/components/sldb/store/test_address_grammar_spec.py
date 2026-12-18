@@ -6,12 +6,15 @@ parsing the printed form gives the same address.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from sldb.store.address_error import AddressError
 from sldb.store.address_format import format_address
 from sldb.store.address_legacy import normalize_legacy
 from sldb.store.address_parse import parse_address
+from sldb.store.address_retired import migrated
 
 CANONICAL = [
     "st", "b:st", "st/Book", "b:st/Book", "st/Book/@title", "st/Book/my-book",
@@ -31,7 +34,6 @@ LEGACY = [
     ("b:st.{Book}.my-book.title", "b:st/Book/my-book/title"),
     ("docs/Book/my-book/title", "st/Book/my-book/title"),
     ("docs/Book/my-book/rows/2/status", "st/Book/my-book/rows/2/status"),
-    ("Book:my-book", "st/Book/my-book"),
     ("sldb://model/Book", "st/Book"),
     ("sldb://document/Book:my-book", "st/Book/my-book"),
     ("sldb://document/b:Book:my-book", "b:st/Book/my-book"),
@@ -58,9 +60,14 @@ def test_a_canonical_example_parses_prints_and_reparses_the_same(example: str) -
 
 
 @pytest.mark.parametrize(("old", "canonical"), LEGACY)
-def test_an_old_spelling_normalises_to_its_canonical_form(old: str, canonical: str) -> None:
-    assert format_address(normalize_legacy(old)) == canonical
-    assert normalize_legacy(old) == _parse(canonical)
+def test_an_old_spelling_is_refused_naming_its_canonical_form_and_still_migrates(old: str, canonical: str) -> None:
+    with pytest.raises(AddressError, match=f"retired \\(AD09\\); write {re.escape(canonical)}"):
+        normalize_legacy(old)
+    assert migrated(old) == _parse(canonical)
+
+
+def test_an_export_id_is_still_a_document_address() -> None:
+    assert format_address(normalize_legacy("Book:my-book")) == "st/Book/my-book"
 
 
 @pytest.mark.parametrize("example", MALFORMED)

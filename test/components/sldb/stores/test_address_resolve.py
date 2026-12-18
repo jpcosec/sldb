@@ -114,9 +114,11 @@ def test_a_linked_store_by_its_prefix(world):
     assert api.resolve_address(world, "b:st/Book/*") == ["b:st/Book/theirs"]
 
 
-def test_an_old_spelling_resolves_through_the_normalisation(world):
-    assert api.resolve_address(world, "st.{Book}.my-book.title")["value"] == "Mine"
-    assert api.resolve_address(world, "sldb://document/Book:my-book")["address"] == "st/Book/my-book"
+def test_an_old_spelling_is_refused_naming_the_canonical_address_and_an_export_id_resolves(world):
+    with pytest.raises(api.AddressError, match="write st/Book/my-book/title"):
+        api.resolve_address(world, "st.{Book}.my-book.title")
+    with pytest.raises(api.AddressError, match="write st/Book/my-book"):
+        api.edges_from(world, "sldb://document/Book:my-book")
     assert api.resolve_address(world, "Book:my-book")["path"] == "my-book.md"
 
 
