@@ -252,7 +252,7 @@ def test_an_owner_with_a_src_layout_imports_from_its_package_root(tmp_path):
     assert import_root(owner, "x.y:Z", "") == owner
 
 
-def test_an_own_model_under_a_subfolder_imports_without_pythonpath(tmp_path):
+def test_an_own_model_under_a_subfolder_imports_without_pythonpath(tmp_path, monkeypatch):
     """`desk/models/own.py` registered as `models.own:OwnDoc` imports from `desk/` on a fresh read.
 
     sldb put the import roots of inherited models on sys.path but not those of the store's own
@@ -270,8 +270,8 @@ def test_an_own_model_under_a_subfolder_imports_without_pythonpath(tmp_path):
     add_model(sp, "models.sldb_own_sub_models:NoteDoc", str(repo / "desk"))
     for name in [m for m in sys.modules if m == "models" or m.startswith("models.")]:
         sys.modules.pop(name)
-    while str((repo / "desk").resolve()) in sys.path:
-        sys.path.remove(str((repo / "desk").resolve()))
+    # Another test's tmp dir left on sys.path with its own `models` would shadow this one.
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if not any((Path(p) / n).exists() for n in ("models", "models.py"))])
 
     assert owner_import_roots(sp) == [(repo / "desk").resolve()]
     add_owner_import_roots(sp)
