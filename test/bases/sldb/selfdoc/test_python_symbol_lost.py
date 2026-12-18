@@ -103,3 +103,22 @@ def test_prune_lost_deletes_only_the_lost_documents_of_the_system(tmp_path, monk
     checked = _stores_check_alerts(tmp_path, capsys)
     assert doc.stem not in [d["name"] for m in checked["models"] for d in m["documents"]]
     assert _sync_with(tmp_path, capsys, "--prune-lost")["pruned"] == []
+
+
+def test_prune_lost_also_drops_tracked_symbols_whose_file_and_symbol_are_gone(tmp_path, monkeypatch, capsys):
+    """An interrupted prune deleted the files and rolled the index back: those documents had no
+    file to read as lost, so `--prune-lost` never saw them and `stores check` kept reporting them."""
+    _project(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    _sync_with(tmp_path, capsys)
+    _sync_with(tmp_path, capsys, system="other")
+    doc = next((tmp_path / "knowledge" / "symbols").glob("python-demo-*gone*.md"))
+    other = next((tmp_path / "knowledge" / "symbols").glob("python-other-*gone*.md"))
+    (tmp_path / "src" / "demo" / "m.py").write_text(KEPT_ONLY, encoding="utf-8")
+    doc.unlink()
+    other.unlink()
+    from sldb.store import documents_hash
+
+    assert doc.stem in _sync_with(tmp_path, capsys, "--prune-lost")["pruned"]
+    names = [e.name for e in documents_hash.entries_of(tmp_path / ".sldb", "PythonSymbolDoc")]
+    assert doc.stem not in names and other.stem in names, "another system's documents are left alone"

@@ -6,7 +6,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 from sldb.cli.commands import selfdoc_python
-from sldb.cli.selfdoc_prune import prune_plans, split_lost
+from sldb.cli.selfdoc_prune import prune_orphans, prune_plans, split_lost
 from sldb.cli.selfdoc_context import documentation_store, load_parser
 from sldb.cli.selfdoc_inspect import inspect_documents
 from sldb.cli.selfdoc_write import write_documents
@@ -63,7 +63,7 @@ class SelfdocCLI:
         store, root, output = where
         plans, lost = split_lost(plans, report, root) if args.prune_lost else (plans, [])
         written = selfdoc_python.write_python_plans(plans, store, root)
-        pruned = prune_plans(lost, store)
+        pruned = prune_plans(lost, store) + (prune_orphans(store, root, args.system, plans + lost) if args.prune_lost else [])
         selfdoc_python.write_python_graph(graph, graph_output)
         on_disk = [plan.model_copy(update={"previous": plan.markdown, "changed": False}) for plan in plans]
         report = selfdoc_python.python_report(on_disk, graph, graph_output, store, root, output, args.system)

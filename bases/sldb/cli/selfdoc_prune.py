@@ -19,3 +19,20 @@ def prune_plans(lost, store) -> list[str]:
     if changes:
         apply_batch(store, changes)
     return [p.payload.id for p in lost]
+
+
+ORPHAN_REASON = "python-sync --prune-lost: tracked, its file gone and its symbol not in the source"
+
+
+def prune_orphans(store, root, system: str, plans) -> list[str]:
+    """Untrack this system's symbol documents still in the index with neither a file nor a symbol
+    (an interrupted prune deleted the files and rolled the index back); `split_lost` cannot see
+    them, it reads the files."""
+    from sldb.store import documents_hash
+
+    planned, prefix = {p.payload.id for p in plans}, f"python-{system}-"
+    orphans = [e.name for e in documents_hash.entries_of(store, "PythonSymbolDoc")
+               if e.name.startswith(prefix) and e.name not in planned and not (root / e.path).exists()]
+    if orphans:
+        apply_batch(store, [{"id": n, "action": "untrack", "model": "PythonSymbolDoc", "reason": ORPHAN_REASON} for n in orphans])
+    return orphans
