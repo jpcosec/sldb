@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from sldb.store.edge_index.inherited_fields import inherits_of
 from sldb.store.edge_index.state_machine import machine_of
+from sldb.stores.schema.model_registry.generated_package import fresh_generated_package
 from sldb.stores.schema.model_registry.model_import import import_module_attr, setup_sys_path, translate_legacy
 from sldb.core.exceptions import SLDBModelError
 from sldb.models.structured_doc import StructuredNLDoc
@@ -35,6 +36,7 @@ def resolve_model_ref(model_ref: str, pythonpath: str | None = None) -> type[Str
         raise SLDBModelError("Model reference must use the form 'module:ClassName'.")
     setup_sys_path(pythonpath)
     module_name, attr_path = model_ref.split(":", 1)
+    fresh_generated_package(module_name, pythonpath)
     obj = import_module_attr(translate_legacy(module_name), attr_path)
     if not isinstance(obj, type) or not issubclass(obj, StructuredNLDoc):
         raise SLDBModelError(f"'{model_ref}' is not a StructuredNLDoc subclass.")

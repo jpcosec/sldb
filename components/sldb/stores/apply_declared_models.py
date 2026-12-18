@@ -1,6 +1,7 @@
 """Registering the models a store declares (`stores build`): local ones first, then the inherited;
 a model whose origin is not linked here, or whose `model_ref` no longer imports, is skipped with
-a warning so the store still opens with the rest."""
+a warning so the store still opens with the rest. A registered local model whose declared
+`model_ref` changed is re-pointed to it, with its documents."""
 
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from typing import Any
 from sldb.stores.schema.model_registry.add_model import add_model
 from sldb.stores.schema.model_registry.inherit_model import inherit_model
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
+from sldb.stores.schema.model_registry.reindex_model import reindex_model
 from sldb.stores.store_declaration import StoreDeclaration
 from sldb.core.exceptions import SLDBModelError
 from sldb.store.io import load_store_index
@@ -33,9 +35,11 @@ def apply_models(store_path: Path, root: Path, declaration: StoreDeclaration, py
     `build/model-missing` warning, so the store still opens with the rest and
     `models remove` can drop it from the declaration. Returns only the models applied.
     """
-    registered = {m.name for m in load_store_index(store_path).models}
+    registered = {m.name: m.model_ref for m in load_store_index(store_path).models}
     missing = sorted((m for m in declaration.models if m["name"] not in registered), key=lambda m: bool(m.get("origin")))
-    return [model["name"] for model in missing if (_inherit(store_path, model) if model.get("origin") else _add_local(store_path, root, model, pythonpath))]
+    applied = [model["name"] for model in missing if (_inherit(store_path, model) if model.get("origin") else _add_local(store_path, root, model, pythonpath))]
+    moved = [m for m in declaration.models if not m.get("origin") and m["name"] in registered and registered[m["name"]] != m["model_ref"]]
+    return applied + [model["name"] for model in moved if _repoint_local(store_path, root, model, pythonpath)]
 
 
 def _inherit(store_path: Path, model: dict[str, Any]) -> bool:
@@ -54,6 +58,18 @@ def _add_local(store_path: Path, root: Path, model: dict[str, Any], pythonpath: 
         add_model(store_path, model["model_ref"], pythonpath, canonical=bool(model.get("canonical")))
     except SLDBModelError as exc:
         logger.warning("build/model-missing: skipping model '%s': declared model_ref '%s' cannot be imported (%s); remove it from the declaration or restore the model class", model["name"], model["model_ref"], exc)
+        return False
+    return True
+
+
+def _repoint_local(store_path: Path, root: Path, model: dict[str, Any], pythonpath: str | None = None) -> bool:
+    """Re-point a registered local model to the `model_ref` its declaration now names, keeping
+    its documents; False (and a warning) when that reference does not import."""
+    pythonpath = pythonpath or str(import_root(root, model["model_ref"], model.get("path", "")))
+    try:
+        reindex_model(store_path, model["name"], pythonpath, model_ref=model["model_ref"])
+    except SLDBModelError as exc:
+        logger.warning("build/model-missing: keeping model '%s' on its registered reference: declared model_ref '%s' cannot be imported (%s)", model["name"], model["model_ref"], exc)
         return False
     return True
 

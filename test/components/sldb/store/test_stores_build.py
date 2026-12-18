@@ -811,3 +811,23 @@ def test_build_carga_un_modelo_propio_pasado_por_pythonpath(tmp_path, capsys):
         assert sorted(api_report["tracked"]) == ["docs/dos.md", "docs/uno.md"]
     finally:
         sys.modules.pop("t259modelos", None)
+
+
+def test_a_build_repoints_a_model_whose_declared_model_ref_changed_and_keeps_its_documents(tmp_path, capsys):
+    """The declaration moves a registered model to another class of the same name (a package
+    turned it into data): `stores build` registers the new reference, with its documents."""
+    from sldb.api import doc_exists, load_registered_model
+
+    store, root = _declared(tmp_path, capsys)
+    moved = root / "tmpdocs" / "moved.py"
+    moved.write_text((root / "tmpdocs" / "models.py").read_text(encoding="utf-8"), encoding="utf-8")
+    declaration = load_declaration(store)
+    declaration.models[0] = {**declaration.models[0], "model_ref": "tmpdocs.moved:TaskDoc", "path": "tmpdocs/moved.py"}
+    save_declaration(store, declaration)
+    report = build_store(store, root)
+    assert report["models"] == ["TaskDoc"]
+    entry = next(m for m in load_store_index(store).models if m.name == "TaskDoc")
+    assert (entry.model_ref, entry.path) == ("tmpdocs.moved:TaskDoc", "tmpdocs/moved.py")
+    assert load_registered_model(store, "TaskDoc", str(root)).model_type.__module__ == "tmpdocs.moved"
+    assert doc_exists(store, "task") and build_store(store, root)["models"] == []
+    assert cli_main(["stores", "check", "--store", str(store), "--quiet"]) == 0

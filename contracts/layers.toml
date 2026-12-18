@@ -952,6 +952,7 @@ paths = [
   "stores/schema/model_registry/model_lineage.py",
   "stores/schema/model_registry/model_reference.py",
   "stores/schema/model_registry/model_import.py",
+  "stores/schema/model_registry/generated_package.py",
   "stores/schema/model_registry/model_registration.py",
   "stores/schema/model_registry/registered_model.py",
   "stores/schema/model_registry/registration_query.py",

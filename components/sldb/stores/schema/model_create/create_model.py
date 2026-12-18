@@ -13,10 +13,11 @@ from typing import Any
 from sldb.stores.schema.model_create.model_declaration import ModelDeclaration
 from sldb.stores.schema.model_create.model_generation import generate_model
 from sldb.stores.schema.model_registry.add_model import add_model
+from sldb.stores.schema.model_registry.generated_package import GENERATED_PACKAGE
 from sldb.stores.schema.model_registry.model_registration import ModelRegistration
 from sldb.stores.open_store import open_store
 
-DEFAULT_PACKAGE = "sldb_generated"
+DEFAULT_PACKAGE = GENERATED_PACKAGE
 
 
 def create_model(
