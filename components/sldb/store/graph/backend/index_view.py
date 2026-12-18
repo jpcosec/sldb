@@ -31,7 +31,9 @@ def index_view(index: Any, projection: dict[str, dict[str, Any] | None] | None =
     """The view of `index` (None reads as an empty index)."""
     docs, semantics, own, relations, rel_out, rel_in = _of_index(index)
     payloads = projection if projection is not None else own
-    read = lambda i: _node(index, docs, payloads, relations, i)  # noqa: E731
+    families: dict[str, list[str]] = {}  # per model, not per node: a desk has thousands of nodes and dozens of models
+    of = lambda m: families[m] if m in families else families.setdefault(m, family(index, m))  # noqa: E731
+    read = lambda i: _node(docs, payloads, relations, i, of)  # noqa: E731
     out = lambda i: _edges(index, i, "edges_from", rel_out.get(i, ()) if i in relations else ())  # noqa: E731
     into = lambda i: _edges(index, i, "edges_to", rel_in.get(i, ()))  # noqa: E731
     return {"node": read, "out": out, "in": into, "ids": lambda: sorted(set(payloads) | set(relations)), **semantics}
@@ -57,11 +59,11 @@ def _of_index(index: Any) -> tuple[dict, dict, dict, dict, dict, dict]:
     return _LAST[1]
 
 
-def _node(index: Any, docs: dict, payloads: dict, relations: dict, export_id: str) -> dict[str, Any] | None:
+def _node(docs: dict, payloads: dict, relations: dict, export_id: str, family_of: Any) -> dict[str, Any] | None:
     if export_id not in docs and export_id not in payloads and export_id not in relations:
         return None
     model, payload = _model_payload(docs, payloads, relations, export_id)
-    return node(export_id, model, dict(payload or {}), family(index, model))
+    return node(export_id, model, dict(payload or {}), list(family_of(model)))
 
 
 def _model_payload(docs: dict, payloads: dict, relations: dict, export_id: str) -> tuple[str, Any]:
