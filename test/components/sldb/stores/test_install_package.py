@@ -292,3 +292,16 @@ def test_a_seed_whose_document_is_tracked_at_another_path_conflicts_and_writes_n
     api.track_document_file(root / ".sldb", "NoteDoc", moved, "welcome", pythonpath=str(root))
     report = api.install_package(root, declaration())
     assert "notes/welcome.md" in report.seeds_conflicts and not (root / "notes" / "welcome.md").exists()
+
+
+def test_untracking_a_seeded_document_drops_its_seed_from_the_declaration(project):
+    """`docs untrack` of a seeded document drops its seed too: kept, the next build would plant
+    and track it again under a name the file may already hold."""
+    from sldb.stores.store_declaration import load_declaration
+
+    root, _notation = project
+    api.install_package(root, declaration())
+    api.untrack_document(root / ".sldb", "welcome")
+    seeds = [seed.path for seed in load_declaration(root / ".sldb").seeds]
+    assert "notes/welcome.md" not in seeds and "screens/catalog.md" in seeds
+    assert api.build_store(root / ".sldb")["tracked"] == [] and not api.doc_exists(root / ".sldb", "welcome")

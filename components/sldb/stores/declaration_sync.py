@@ -82,7 +82,8 @@ def project_relative(root: Path, doc_path: Path) -> str | None:
 
 
 def forget_tracked(store_path: Path, path: str) -> None:
-    """Drop `path` from every path list of the declaration; a rule left empty goes too."""
+    """Drop `path` from every path list of the declaration (a rule left empty goes too) and the
+    seed that plants a tracked document there: an untracked seed would be planted again."""
     if not declaration_path(store_path).is_file():
         return
     declaration = load_declaration(store_path)
@@ -90,5 +91,6 @@ def forget_tracked(store_path: Path, path: str) -> None:
         if "paths" in rule:
             rule["paths"] = [e for e in rule["paths"] if (e if isinstance(e, str) else e["path"]) != path]
     declaration.include = [r for r in declaration.include if "paths" not in r or r["paths"]]
+    declaration.seeds = [seed for seed in declaration.seeds if not (seed.tracked and seed.path == path)]
     save_declaration(store_path, declaration)
 
