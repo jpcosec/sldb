@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { AssistantClient, AssistantContext, AssistantEvent, AssistantStatus } from "@sldb/surface-core/assistant";
+import type { AssistantClient, AssistantContext } from "@sldb/surface-core/assistant";
+import { useConversation } from "../react/useConversation";
 
 export interface AssistantDockProps {
   client: AssistantClient;
@@ -14,38 +15,7 @@ export interface AssistantDockProps {
   onClose(): void;
 }
 
-interface ToolCall {
-  id: string;
-  name: string;
-  writes: boolean;
-  ok: boolean | null;
-}
-
-export interface ChatTurn {
-  role: "user" | "assistant";
-  text: string;
-  tools: ToolCall[];
-  error: string | null;
-}
-
-const emptyAssistantTurn = (): ChatTurn => ({ role: "assistant", text: "", tools: [], error: null });
-
-/** Aplica un evento de la respuesta al turno del asistente que se está escribiendo. */
-export function applyEvent(turn: ChatTurn, event: AssistantEvent): ChatTurn {
-  switch (event.type) {
-    case "delta":
-      return { ...turn, text: turn.text + event.text };
-    case "tool":
-      // Lo que el asistente dice después de una operación es otro párrafo.
-      return { ...turn, text: turn.text && !turn.text.endsWith("\n") ? `${turn.text}\n\n` : turn.text, tools: [...turn.tools, { id: event.id, name: event.name, writes: event.writes, ok: null }] };
-    case "tool_result":
-      return { ...turn, tools: turn.tools.map((t) => (t.id === event.id ? { ...t, ok: event.ok } : t)) };
-    case "error":
-      return { ...turn, error: event.message };
-    default:
-      return turn;
-  }
-}
+export { applyEvent, type ChatTurn } from "@sldb/surface-core/assistant-turns";
 
 export const AssistantDock: React.FC<AssistantDockProps> = ({
   client,
@@ -54,26 +24,13 @@ export const AssistantDock: React.FC<AssistantDockProps> = ({
   onStoreChanged,
   onClose,
 }) => {
-  const [status, setStatus] = useState<AssistantStatus | null>(null);
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const { status, turns, busy, send: sendMessage, stop } = useConversation(client, context, onStoreChanged);
   const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const sessionRef = useRef<string | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
-    let alive = true;
-    client.status().then((s) => alive && setStatus(s));
-    return () => {
-      alive = false;
-    };
-  }, [client]);
-
-  useEffect(() => {
     inputRef.current?.focus();
-    return () => abortRef.current?.abort();
   }, []);
 
   useEffect(() => {
@@ -82,37 +39,11 @@ export const AssistantDock: React.FC<AssistantDockProps> = ({
   }, [turns]);
 
   const send = useCallback(async () => {
-    const message = draft.trim();
-    if (!message || busy) return;
+    if (!draft.trim() || busy) return;
+    const message = draft;
     setDraft("");
-    setBusy(true);
-    setTurns((prev) => [...prev, { role: "user", text: message, tools: [], error: null }, emptyAssistantTurn()]);
-    const controller = new AbortController();
-    abortRef.current = controller;
-    const patchLast = (fn: (turn: ChatTurn) => ChatTurn) =>
-      setTurns((prev) => prev.map((turn, i) => (i === prev.length - 1 ? fn(turn) : turn)));
-    try {
-      await client.send(
-        { message, context, sessionId: sessionRef.current, signal: controller.signal },
-        (event) => {
-          if (event.type === "session") sessionRef.current = event.id;
-          else if (event.type === "done") {
-            if (event.wrote) onStoreChanged();
-          } else patchLast((turn) => applyEvent(turn, event));
-        },
-      );
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        patchLast((turn) => ({
-          ...turn,
-          error: error instanceof Error ? error.message : "Se cortó la conexión con el asistente",
-        }));
-      }
-    } finally {
-      setBusy(false);
-      abortRef.current = null;
-    }
-  }, [busy, client, context, draft, onStoreChanged]);
+    await sendMessage(message);
+  }, [busy, draft, sendMessage]);
 
   const unavailable = status !== null && !status.available;
 
@@ -211,7 +142,7 @@ export const AssistantDock: React.FC<AssistantDockProps> = ({
           <button
             type="button"
             className="wb-btn"
-            onClick={() => abortRef.current?.abort()}
+            onClick={stop}
             data-testid="assistant-stop"
           >
             Detener
