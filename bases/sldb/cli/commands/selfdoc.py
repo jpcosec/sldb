@@ -52,19 +52,21 @@ class SelfdocCLI:
         graph, graph_output = selfdoc_python.python_graph(args, store, root); plans = plan_python_documents(records, args.system, output, spec)
         report = selfdoc_python.python_report(plans, graph, graph_output, store, root, output, args.system)
         if args.selfdoc_command == "python-sync" and not report.metadata_errors:
-            report = self._write_python(args, records, (store, root, output, spec), plans, graph, graph_output)
+            report = self._write_python(args, report, (store, root, output), plans, graph, graph_output)
         _print_report(report); return report
 
-    def _write_python(self, args, records, where, plans, graph, graph_output):
+    def _write_python(self, args, report, where, plans, graph, graph_output):
         """Write the documents and the graph, then report on what is on disk now (the plans made
-        before writing still said `missing`, so a first sync always returned 1)."""
-        store, root, output, spec = where
-        report = selfdoc_python.python_report(plans, graph, graph_output, store, root, output, args.system)
+        before writing still said `missing`, so a first sync always returned 1). What is on disk
+        is each plan's own text, so the plans are brought forward, not made again (planning
+        every symbol twice was a third of a sync)."""
+        store, root, output = where
         plans, lost = split_lost(plans, report, root) if args.prune_lost else (plans, [])
         written = selfdoc_python.write_python_plans(plans, store, root)
         pruned = prune_plans(lost, store)
         selfdoc_python.write_python_graph(graph, graph_output)
-        report = selfdoc_python.python_report(plan_python_documents(records, args.system, output, spec), graph, graph_output, store, root, output, args.system)
+        on_disk = [plan.model_copy(update={"previous": plan.markdown, "changed": False}) for plan in plans]
+        report = selfdoc_python.python_report(on_disk, graph, graph_output, store, root, output, args.system)
         report.written, report.pruned = written, pruned
         return report
 

@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from sldb.models.knowledge_surface import PythonSymbolDoc
+from sldb.runtime.roundtrip_attest import attest
 from sldb.runtime.validation import extract_model_data, render_model_markdown
 from sldb.store.source_guard import refuse_unread
 from sldb.store.source_read import read_source_text
@@ -92,6 +93,7 @@ def _planned(path, previous, existing, fields, payload) -> PlannedDocument:
     markdown = render_model_markdown(PythonSymbolDoc, payload.model_dump(mode="json")) + "\n"
     if extract_model_data(PythonSymbolDoc, markdown) != payload.model_dump(mode="json"):
         raise ValueError(f"Documentation roundtrip failed: {path}")
+    attest(PythonSymbolDoc, markdown)
     return PlannedDocument(path=path, payload=payload, markdown=markdown, previous=previous,
                            changed=previous is None or any(existing.get(key) != value for key, value in fields.items()))
 

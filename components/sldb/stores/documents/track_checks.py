@@ -40,7 +40,12 @@ def refuse_unfit(model_type: type, text: str, doc_name: str, store_path: Path) -
 
 
 def _check_roundtrip(model_type: type, text: str, doc_name: str = "") -> None:
-    """Refuse a file that does not extract and re-render identically under the model."""
+    """Refuse a file that does not extract and re-render identically under the model (free for a
+    text this process already proved, `roundtrip_attest`)."""
+    from sldb.runtime.roundtrip_attest import proven
+
+    if proven(model_type, text):
+        return
     try:
         valid, details = validate_model_input_roundtrip(model_type, text)
     except Exception as exc:  # noqa: BLE001 - a model rejection (pydantic) leaves as the one validation error
