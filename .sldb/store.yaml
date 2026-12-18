@@ -1696,6 +1696,9 @@ include:
   paths:
   - desk/tasks/task-un-paquete-declara-modelos-como-dato-declared-models.md
   - desk/tasks/task-un-proceso-largo-ve-lo-que-escribio-otro-proceso.md
+- model: InboxNoteDoc
+  paths:
+  - desk/inbox/20261218-001758-suggestion-runtime-cache-sees-other-processes-se-puede-integrar-specir-pasa-entero-incluido-el-test-que-fallaba.md
 graph_backend: networkx
 policy: {}
 seeds:
