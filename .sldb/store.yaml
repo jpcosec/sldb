@@ -1691,7 +1691,6 @@ include:
   - views/task.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-superficie-editor-de-texto-sobre-codemirror-con-segmentos-y-anclas-como-decoraciones.md
   - desk/tasks/task-superficie-conversacion-con-el-agente-dentro-del-editor-de-texto.md
   - desk/tasks/task-superficie-compositor-que-asigna-componentes-a-operaciones.md
   - desk/tasks/task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy.md
