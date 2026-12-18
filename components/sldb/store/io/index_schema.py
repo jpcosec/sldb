@@ -7,6 +7,7 @@ from pathlib import Path
 
 from sldb.ports.sqlite import Database, database
 from sldb.store.io.index_heal import checked, retire, unreadable
+from sldb.store.io.foreign_writes import note_own
 
 SCHEMA_VERSION = "1"
 DB_NAME = "index.sqlite"
@@ -71,7 +72,9 @@ def open_index(db_path: Path, create: bool = False) -> Database:
 def next_rev(db: Database) -> int:
     """The generation this write stamps; called inside the write's transaction."""
     db.write("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key = 'generation'")
-    return int(db.one("SELECT value FROM meta WHERE key = 'generation'")[0])
+    stamped = int(db.one("SELECT value FROM meta WHERE key = 'generation'")[0])
+    note_own(str(db.path), stamped)
+    return stamped
 
 
 def generation(store_path: Path) -> int:

@@ -1,4 +1,6 @@
-"""A store's signature (PLAN 15 capa 6): store_hash and every model's model_hash (a write through
+"""A store's signature (PLAN 15 capa 6): the index's generation (it moves on every committed
+write, whoever made it, so a long process sees what another process wrote — the MCP, a CLI
+command), store_hash and every model's model_hash (a write through
 sldb always moves these — cheap, a handful of file stats, not one per document) plus the
 current operation's document leaf sweep. One concession to Markdown edited by hand: the
 leaves are also stat-ed (mtime and size) so an edit made behind sldb's back is seen — once
@@ -25,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from sldb.store.io import load_documents_index, load_models_index, load_store_index
+from sldb.store.runtime_cache_foreign import generation_seen
 from sldb.store.layout import project_root
 from sldb.ports.process_caches import register_process_cache
 from sldb.ports.bounded_cache import BoundedCache
@@ -98,8 +101,9 @@ def _sweep_leaves(root: Path, idx) -> tuple:
 
 def signature(s_path: Path) -> tuple:
     root = project_root(s_path)
+    generation = generation_seen(s_path, new_operation)
     idx = load_store_index(s_path)
-    parts: list = [idx.hash_a]
+    parts: list = [generation, idx.hash_a]
     parts.extend((m.name, load_models_index(root / m.models_index).model_hash) for m in idx.models)
     parts.append(_leaves(s_path, root, idx))
     return tuple(parts)
