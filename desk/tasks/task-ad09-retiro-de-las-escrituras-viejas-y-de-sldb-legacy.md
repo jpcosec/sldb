@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T02:17:12Z'
+  at: '2026-12-18T02:36:31Z'
   authority: generated
   via: save_document_payload
 id: task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy
@@ -11,9 +11,7 @@ tags: []
 current_node: ritual-execution
 history: []
 references: []
-depends_on:
-- task-ad08-los-consumidores-migran-a-la-direccion-canonica
-- task-un-comando-de-sldb-reescribe-los-source-id-y-target-id-viejos-de-los-relationdoc-a-la-direccion-cano
+depends_on: []
 pills: []
 files: []
 pointers: []
