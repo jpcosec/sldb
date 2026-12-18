@@ -15,6 +15,7 @@ from sldb.views.notations.view_links import REFERENCES_RELATION, collect_links
 from sldb.notations.notation import ANY_RELATION
 from sldb.stores.edge_reading import load_edge_index
 from sldb.store.edge_index.node_id_parts import export_of, is_document
+from sldb.store.doc_export_id import export_id_of
 
 def _plain(ref: str) -> str:
     """The `Model:name` of an edge-index document id; anything else stays as it is."""
@@ -103,7 +104,7 @@ def resolve_documents(
     A document no glyph matches is a gap (`{id, model}`) unless `strict`, which raises ViewError."""
     docs = docs if docs is not None else load_docs(Path(store), pythonpath)
     ref, np_, palette, glyphs, links = notation_context(docs, notation_ref)
-    node_refs = [r for r in doc_refs if r in docs]
+    node_refs = [r for r in map(export_id_of, doc_refs) if r in docs]
     gaps: list[dict[str, str]] = []
     if not strict:
         node_refs, gaps = _split_gaps(docs, node_refs, glyphs)

@@ -8,6 +8,7 @@ from typing import Any
 from sldb.views.notations.resolve_documents import resolve_documents
 from sldb.views.notations.store_docs import load_docs
 from sldb.views.notations.view_error import ViewError
+from sldb.store.doc_export_id import export_id_of
 
 _DIRECTIONS = ("TB", "LR", "BT", "RL")
 
@@ -21,7 +22,7 @@ def _same_type(notation_ref: str, notation: dict, sp: dict, spec_ref: str) -> No
 
 def _notation_ref(docs: dict, sp: dict, spec_ref: str) -> str:
     """The notation ref of the spec, checked to exist and to match its diagram type."""
-    notation_ref = sp.get("notation") or ""
+    notation_ref = export_id_of(sp.get("notation") or "")
     if not notation_ref:
         raise ViewError(f"{spec_ref} has no notation; sync it with `sldb notations sync --notation <name>`")
     notation = docs.get(notation_ref)
@@ -48,6 +49,7 @@ def resolve_view(store: Path | str, spec_ref: str, pythonpath: str | None = None
 
 def _spec_ref(spec_ref: str) -> str:
     """La ref `SpecDoc:` del spec, con el prefijo si el llamante lo omitió."""
+    spec_ref = export_id_of(spec_ref)
     return spec_ref if spec_ref.startswith("SpecDoc:") else f"SpecDoc:{spec_ref}"
 
 

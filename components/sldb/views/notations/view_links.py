@@ -6,12 +6,13 @@ from typing import Any
 
 from sldb.views.notations.link_view import link_view
 from sldb.notations.notation import ANY_RELATION
+from sldb.store.doc_export_id import export_id_of
 
 
 def _contained(docs: dict, node_refs: list[str]) -> list[tuple[str, str]]:
     """`(parent, child)` pairs of `contains` where both are in the view."""
     in_view = set(node_refs)
-    return [(ref, c) for ref in node_refs for c in docs[ref]["payload"].get("contains") or [] if c in in_view]
+    return [(ref, c) for ref in node_refs for c in map(export_id_of, docs[ref]["payload"].get("contains") or []) if c in in_view]
 
 
 def _contains_links(docs: dict, node_refs: list[str], link: dict | None, palette: dict | None, skipped: list[str]) -> list:
@@ -31,7 +32,7 @@ def _relation_docs(docs: dict, in_view: set[str], wanted: set[str] | None):
         if doc["model"] != "RelationDoc" or (wanted is not None and ref not in wanted):
             continue
         rp = doc["payload"]
-        if rp.get("source_id") in in_view and rp.get("target_id") in in_view:
+        if export_id_of(rp.get("source_id")) in in_view and export_id_of(rp.get("target_id")) in in_view:
             yield ref, rp
 
 
@@ -44,7 +45,7 @@ def _relation_links(docs: dict, node_refs: list[str], links: tuple, wanted: set[
         if link is None:
             skipped.append(f"{ref}: relation '{rp.get('relation_type')}' has no link in {notation_ref}")
         else:
-            out.append(link_view(rp.get("source_id"), rp.get("target_id"), link, rp, ref, palette))
+            out.append(link_view(export_id_of(rp.get("source_id")), export_id_of(rp.get("target_id")), link, rp, ref, palette))
     return sorted(out, key=lambda l: (l["order"], l["doc"] or ""))
 
 

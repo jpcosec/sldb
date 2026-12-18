@@ -481,6 +481,7 @@ paths = [
   "store/address_format.py",
   "store/address_legacy.py",
   "store/address_retired.py",
+  "store/doc_export_id.py",
   "store/address_legacy_url.py",
   "store/address_parse.py",
   "store/doc_ref_input.py",

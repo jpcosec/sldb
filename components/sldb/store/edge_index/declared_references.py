@@ -26,6 +26,7 @@ from typing import Any
 from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.edge_index.records import edge
 from sldb.store.models import EdgeRecord
+from sldb.store.doc_export_id import export_id_of
 
 Payload = dict[str, Any]
 
@@ -73,6 +74,7 @@ def _field_edges(source: str, payload: Payload, field: str, relation: str, allow
 
 def _target(value: str) -> str:
     """An export id points at its document now; anything else waits for the composed index."""
+    value = export_id_of(value)
     return doc_node_id(value) if is_export_id(value) else PENDING_TARGET + value
 
 

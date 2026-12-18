@@ -16,12 +16,13 @@ from sldb.views.notations.ring_layout import resolved_layout
 from sldb.views.notations.view_error import ViewError
 
 from sldb.stores.documents.runtime_documents import load_runtime_documents
+from sldb.store.doc_export_id import export_id_of
 
 def _view_of(view_or_ref: dict[str, Any] | str, documents: list[Any]) -> dict[str, Any]:
     """The view dict: given directly, or read from the `ViewDoc` it names."""
     if not isinstance(view_or_ref, str):
         return dict(view_or_ref)
-    target_name = view_or_ref.split(":", 1)[-1]
+    target_name = export_id_of(view_or_ref).split(":", 1)[-1]
     found = next((d for d in documents if d.model_name == VIEW_MODEL and d.name == target_name), None)
     if found is None:
         raise ViewError(f"ViewDoc '{view_or_ref}' is not in the store")

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from sldb.store.doc_export_id import export_id_of
 from sldb.views.notations.view_error import ViewError
 
 
 def _notation(docs: dict[str, dict[str, Any]], notation_ref: str) -> tuple[str, dict[str, Any]]:
     """The normalized `NotationDoc:` ref and its payload, or ViewError."""
+    notation_ref = export_id_of(notation_ref)
     ref = notation_ref if notation_ref.startswith("NotationDoc:") else f"NotationDoc:{notation_ref}"
     notation = docs.get(ref)
     if notation is None:
@@ -18,13 +20,14 @@ def _notation(docs: dict[str, dict[str, Any]], notation_ref: str) -> tuple[str, 
 
 def _palette(docs: dict[str, dict[str, Any]], np_: dict[str, Any]) -> dict | None:
     """The payload of the notation's palette, if it is in the store."""
-    palette_doc = docs.get(np_.get("palette") or "")
+    palette_doc = docs.get(export_id_of(np_.get("palette") or ""))
     return palette_doc["payload"] if palette_doc else None
 
 
 def _members(docs: dict[str, dict[str, Any]], np_: dict[str, Any], key: str) -> list[dict]:
     """`{ref, payload}` of the notation's `glyphs` or `links` that are in the store."""
-    return [{"ref": r, "payload": docs[r]["payload"]} for r in np_.get(key) or [] if r in docs]
+    refs = [export_id_of(r) for r in np_.get(key) or []]
+    return [{"ref": r, "payload": docs[r]["payload"]} for r in refs if r in docs]
 
 
 def notation_context(docs: dict[str, dict[str, Any]], notation_ref: str) -> tuple[str, dict, dict | None, list, list]:
