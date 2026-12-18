@@ -129,9 +129,9 @@ function rankQuery(p: RankParams): string {
 }
 
 /** 200 → ok; 409 `not_indexed` → not_indexed; cualquier otra cosa (404, red, cuerpo raro) → unavailable. */
-async function similarity<T>(fetchImpl: FetchLike, url: string, pick: (body: unknown) => T[] | null): Promise<SimilarityResult<T>> {
+async function similarity<T>(fetchImpl: FetchLike, url: () => Promise<string>, pick: (body: unknown) => T[] | null): Promise<SimilarityResult<T>> {
   try {
-    const response = await fetchImpl(url);
+    const response = await fetchImpl(await url());
     const body: unknown = await response.json().catch(() => null);
     if (response.status === 409 && (body as { kind?: string } | null)?.kind === "not_indexed") return { status: "not_indexed" };
     const hits = response.ok ? pick(body) : null;
@@ -142,19 +142,57 @@ async function similarity<T>(fetchImpl: FetchLike, url: string, pick: (body: unk
   }
 }
 
+/** Lo que el cliente lee de `GET /api-doc` (W3C Hydra `ApiDocumentation`): sus links y la operación de cada uno. */
+interface HydraLink {
+  "hydra:title": string;
+  "hydra:template"?: string;
+  "hydra:supportedOperation": { "hydra:method": string }[];
+}
+interface HydraDoc {
+  "hydra:supportedClass": { "hydra:supportedProperty": { "hydra:property": HydraLink }[] }[];
+}
+
+const API_DOC = "/api-doc";
+
 export function createHttpClient(baseUrl: string, fetchImpl: FetchLike = (i, init) => fetch(i, init)): SldbClient {
   const root = baseUrl.replace(/\/$/, "");
 
-  async function request<T>(path: string, init?: RequestInit): Promise<T> {
-    const response = await fetchImpl(`${root}${path}`, init);
+  /** Se pide una sola vez; si falla se vuelve a intentar en el siguiente uso. */
+  let documented: Promise<HydraLink[]> | undefined;
+  const links = (): Promise<HydraLink[]> => {
+    documented ??= fetchImpl(`${root}${API_DOC}`)
+      .then(async (response) => {
+        const body: unknown = await response.json().catch(() => null);
+        if (!response.ok) throw new SldbHttpError(errorMessage(body, response.status), response.status, body);
+        return (body as HydraDoc)["hydra:supportedClass"].flatMap((c) => c["hydra:supportedProperty"].map((p) => p["hydra:property"]));
+      })
+      .catch((error) => {
+        documented = undefined;
+        throw error;
+      });
+    return documented;
+  };
+
+  /** La URL de la operación `method name`: el link con ese `hydra:title` (o `hydra:template`) y ese método. */
+  async function href(method: string, name: string): Promise<string> {
+    const link = (await links()).find(
+      (l) => (l["hydra:title"] === name || l["hydra:template"] === name) && l["hydra:supportedOperation"].some((o) => o["hydra:method"] === method),
+    );
+    if (!link) throw new Error(`sldb serve no documenta la operación ${method} ${name} en ${API_DOC}`);
+    return `${root}${link["hydra:template"] ?? link["hydra:title"]}`;
+  }
+
+  async function request<T>(method: string, name: string, query = "", init?: RequestInit): Promise<T> {
+    const response = await fetchImpl(`${await href(method, name)}${query}`, init);
     const body: unknown = await response.json().catch(() => null);
     if (response.status === 409) throw new SaveConflictError(errorMessage(body, 409), body);
     if (!response.ok) throw new SldbHttpError(errorMessage(body, response.status), response.status, body);
     return body as T;
   }
 
-  const post = <T>(path: string, body: unknown) =>
-    request<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const get = <T>(name: string, query = "") => request<T>("GET", name, query);
+  const post = <T>(name: string, body: unknown) =>
+    request<T>("POST", name, "", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
   /** Un rechazo/conflicto de `/changes/*` también es un veredicto: se devuelve, no se lanza. */
   const verdict = async (call: Promise<ChangeVerdict>): Promise<ChangeVerdict> => {
@@ -168,10 +206,10 @@ export function createHttpClient(baseUrl: string, fetchImpl: FetchLike = (i, ini
   };
 
   return {
-    schema: () => request<SchemaResponse>("/schema"),
-    documents: async () => (await request<{ documents: GraphDocument[] }>("/graph")).documents,
-    document: (id) => request<StoredDocument>(`/document?id=${encodeURIComponent(id)}`),
-    segments: (id) => request<DocumentSegments>(`/document/segments?id=${encodeURIComponent(id)}`),
+    schema: () => get<SchemaResponse>("/schema"),
+    documents: async () => (await get<{ documents: GraphDocument[] }>("/graph")).documents,
+    document: (id) => get<StoredDocument>("/document", `?id=${encodeURIComponent(id)}`),
+    segments: (id) => get<DocumentSegments>("/document/segments", `?id=${encodeURIComponent(id)}`),
     extract: (model, markdown) => post<ExtractionSegments>("/extract/segments", { model, markdown }),
     save: (changes) => post<SaveResult>("/save", { changes }),
     propose: (changes) => verdict(post<ChangeVerdict>("/changes/propose", { changes })),
@@ -183,28 +221,28 @@ export function createHttpClient(baseUrl: string, fetchImpl: FetchLike = (i, ini
         }),
       ),
     undo: (opts = {}) => verdict(post<ChangeVerdict>("/changes/undo", opts)),
-    getEdges: async (id) => (await request<{ edges: Edge[] }>(id ? `/edges?id=${encodeURIComponent(id)}` : "/edges")).edges,
-    render: async (id) => (await request<{ markdown: string }>(`/render?doc=${encodeURIComponent(id)}`)).markdown,
+    getEdges: async (id) => (await get<{ edges: Edge[] }>("/edges", id ? `?id=${encodeURIComponent(id)}` : "")).edges,
+    render: async (id) => (await get<{ markdown: string }>("/render", `?doc=${encodeURIComponent(id)}`)).markdown,
     createDocument: (model, name, payload) => post<CreateDocumentResult>("/docs", { model, name, payload }),
     rank: ((p: RankParams) =>
-      similarity(fetchImpl, `${root}/corpus/rank?${rankQuery(p)}`, (b) => ((b as { hits?: unknown[] })?.hits ?? null) as never)) as SldbClient["rank"],
+      similarity(fetchImpl, async () => `${await href("GET", "/corpus/rank")}?${rankQuery(p)}`, (b) => ((b as { hits?: unknown[] })?.hits ?? null) as never)) as SldbClient["rank"],
     similar: (id, opts = {}) => {
       const q = new URLSearchParams({ id });
       if (opts.relations?.length) q.set("relations", opts.relations.join(","));
       if (opts.limit !== undefined) q.set("limit", String(opts.limit));
       if (opts.types?.length) q.set("types", opts.types.join(","));
-      return similarity<SimilarNode>(fetchImpl, `${root}/similar?${q}`, (b) => ((b as { similar?: SimilarNode[] })?.similar ?? null));
+      return similarity<SimilarNode>(fetchImpl, async () => `${await href("GET", "/similar")}?${q}`, (b) => ((b as { similar?: SimilarNode[] })?.similar ?? null));
     },
-    storeInfo: () => request<{ store: string; root?: string }>("/stores"),
-    storesCheck: () => request<StoresCheck>("/stores/check"),
-    lint: () => request<LintReport>("/lint"),
-    isolated: async () => (await request<{ isolated: string[] }>("/graph/isolated")).isolated,
-    cycles: async (limit = 20) => (await request<{ cycles: string[][] }>(`/graph/cycles?limit=${limit}`)).cycles,
-    notationView: (spec) => request<ResolvedNotationView>(`/notations/view?spec=${encodeURIComponent(spec.replace(/^SpecDoc:/, ""))}`),
-    evaluateView: (view) => request<EvaluatedView>(`/views/projection/evaluate?view=${encodeURIComponent(view)}`),
-    modelsCatalog: async () => (await request<{ models: ModelCatalogEntry[] }>("/models")).models,
+    storeInfo: () => get<{ store: string; root?: string }>("/stores"),
+    storesCheck: () => get<StoresCheck>("/stores/check"),
+    lint: () => get<LintReport>("/lint"),
+    isolated: async () => (await get<{ isolated: string[] }>("/graph/isolated")).isolated,
+    cycles: async (limit = 20) => (await get<{ cycles: string[][] }>("/graph/cycles", `?limit=${limit}`)).cycles,
+    notationView: (spec) => get<ResolvedNotationView>("/notations/view", `?spec=${encodeURIComponent(spec.replace(/^SpecDoc:/, ""))}`),
+    evaluateView: (view) => get<EvaluatedView>("/views/projection/evaluate", `?view=${encodeURIComponent(view)}`),
+    modelsCatalog: async () => (await get<{ models: ModelCatalogEntry[] }>("/models")).models,
     describeModel: async (model) => {
-      const res = await request<{ ok: boolean; model?: ModelDescription; error?: string }>(`/models/detail?model=${encodeURIComponent(model)}`);
+      const res = await get<{ ok: boolean; model?: ModelDescription; error?: string }>("/models/detail", `?model=${encodeURIComponent(model)}`);
       if (!res.ok || !res.model) throw new SldbHttpError(res.error ?? `No se pudo describir ${model}`, 400, res);
       return res.model;
     },

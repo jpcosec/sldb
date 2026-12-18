@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { DocumentSegments } from "./contract";
-import { createHttpClient, SaveConflictError, SldbHttpError } from "./client";
+import { createHttpClient as createClient, SaveConflictError, SldbHttpError } from "./client";
+import { withApiDoc } from "./__fixtures__/api-doc";
+
+/** Cliente sobre un servidor falso que también documenta sus rutas en `/api-doc`. */
+const createHttpClient = (base: string, fetchImpl: Parameters<typeof createClient>[1]) => createClient(base, withApiDoc(fetchImpl!));
 import { FieldColors } from "./colors";
 import { fieldRoots, layoutSegments } from "./layout";
 import { getAt, insertAt, listItemOf, moveAt, removeAt, setAt } from "./paths";
@@ -189,5 +193,44 @@ describe("cliente", () => {
         },
       ]),
     ).rejects.toBeInstanceOf(SaveConflictError);
+  });
+});
+
+describe("cliente HTTP · descubre las rutas en /api-doc", () => {
+  it("pide /api-doc una sola vez y arma cada URL con el link que encuentra", async () => {
+    const inner = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    const seen: string[] = [];
+    const fetchImpl = (url: string, init?: RequestInit) => {
+      seen.push(url);
+      return withApiDoc(inner)(url, init);
+    };
+    const client = createClient("/sldb", fetchImpl);
+    await client.storesCheck();
+    await client.lint();
+    expect(seen).toEqual(["/sldb/api-doc", "/sldb/stores/check", "/sldb/lint"]);
+  });
+
+  it("una operación que el servidor no documenta falla con un Error que la nombra", async () => {
+    const inner = vi.fn(async () => new Response("{}", { status: 200 }));
+    const client = createClient("/sldb", withApiDoc(inner, [["GET", "/lint"]]));
+    await expect(client.schema()).rejects.toThrow(/GET \/schema/);
+    await expect(client.propose([])).rejects.toThrow(/POST \/changes\/propose/);
+    expect(inner).not.toHaveBeenCalled();
+  });
+
+  it("el método cuenta: una ruta documentada solo con GET no sirve a un POST", async () => {
+    const client = createClient("/sldb", withApiDoc(vi.fn(), [["GET", "/save"]]));
+    await expect(client.save([])).rejects.toThrow(/POST \/save/);
+  });
+
+  it("un link con plantilla se halla por su `hydra:template`, y un /api-doc caído se reintenta", async () => {
+    let calls = 0;
+    const fetchImpl = vi.fn(async (url: string) => {
+      if (!url.endsWith("/api-doc")) return new Response(JSON.stringify({ ok: true, models: [] }), { status: 200 });
+      return ++calls === 1 ? new Response("{}", { status: 503 }) : withApiDoc(vi.fn(), [["GET", "/models"]])(url);
+    });
+    const client = createClient("/sldb", fetchImpl);
+    await expect(client.modelsCatalog()).rejects.toMatchObject({ status: 503 });
+    await expect(client.modelsCatalog()).resolves.toEqual([]);
   });
 });

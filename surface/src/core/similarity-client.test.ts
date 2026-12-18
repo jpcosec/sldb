@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { createHttpClient } from "./client";
+import { createHttpClient as createClient } from "./client";
+import { withApiDoc } from "./__fixtures__/api-doc";
+
+const createHttpClient = (base: string, fetchImpl: Parameters<typeof createClient>[1]) => createClient(base, withApiDoc(fetchImpl!));
 
 const reply = (status: number, body: unknown) => vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify(body), { status }));
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createHttpClient, graphAnchorRef, type EvaluatedView } from "@sldb/surface-core";
 import { parseGraphAnchorRef } from "@sldb/surface-core/anchors";
+import { withApiDoc } from "./core/__fixtures__/api-doc";
 
 /** surface consume el paquete @sldb/surface-core (fuente `src/core`), sin React. */
 describe("@sldb/surface-core", () => {
@@ -16,6 +17,6 @@ describe("@sldb/surface-core", () => {
       gaps: [],
     };
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify(evaluated), { status: 200 }));
-    await expect(createHttpClient("http://x", fetchImpl).evaluateView("ViewDoc:v")).resolves.toEqual(evaluated);
+    await expect(createHttpClient("http://x", withApiDoc(fetchImpl)).evaluateView("ViewDoc:v")).resolves.toEqual(evaluated);
   });
 });

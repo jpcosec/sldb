@@ -3,7 +3,8 @@
  * `Tipo/nombre` cuando otra página de otro tipo se llama igual (la forma que SLDB pide entonces).
  */
 import { describe, expect, it, vi } from "vitest";
-import { createHttpClient } from "./client";
+import { createHttpClient as createClient } from "./client";
+import { withApiDoc } from "./__fixtures__/api-doc";
 import { canonicalRef, docRef, findDocument, parseRef, qualifiedRef, refFor } from "./doc-ref";
 
 const docs = [
@@ -50,7 +51,7 @@ describe("doc-ref", () => {
 describe("cliente HTTP · la referencia calificada viaja entera", () => {
   it("en lecturas va en la query (con la barra escapada) y en /save como `id`", async () => {
     const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ ok: true, markdown: "" }), { status: 200 }));
-    const client = createHttpClient("/api/wiki", fetchImpl);
+    const client = createClient("/api/wiki", withApiDoc(fetchImpl));
     await client.segments("ProfesionalDoc/corte");
     await client.document("ProfesionalDoc/corte");
     await client.render("ProfesionalDoc/corte");
