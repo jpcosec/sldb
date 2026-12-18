@@ -1689,9 +1689,6 @@ include:
   - views/inbox.md
   - views/task.md
   - views/agents.md
-- model: TaskExternalDoc
-  paths:
-  - desk/tasks/task-ad08-los-consumidores-migran-a-la-direccion-canonica.md
 - model: InboxNoteDoc
   glob: desk/inbox/*.md
 - model: RelationTypeDoc
@@ -1742,7 +1739,6 @@ include:
   glob: desk/faq/*.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-sldb-serve-documenta-todas-sus-rutas-en-api-doc-y-el-cliente-de-surface-core-las-descubre-ahi.md
   - desk/tasks/task-annotationdoc-anotar-cualquier-documento-del-store-segun-w3c-web-annotation.md
 graph_backend: networkx
 policy: {}
