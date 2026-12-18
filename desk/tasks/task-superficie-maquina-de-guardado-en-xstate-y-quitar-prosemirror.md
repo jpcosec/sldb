@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T22:25:57Z'
+  at: '2026-12-18T00:04:47Z'
   authority: generated
   via: save_document_payload
 id: task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror
@@ -14,14 +14,10 @@ references: []
 depends_on:
 - task-ad08-los-consumidores-migran-a-la-direccion-canonica
 - task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy
-- task-borrar-un-documento-lleva-razon-y-revisa-sus-referencias
 - task-el-lenguaje-de-reglas-tiene-predicados-sobre-el-actor
 - task-sldb-serve-describe-sus-rutas-con-hydra-apidocumentation-generada-desde-las-rutas
 - task-un-ancla-se-reubica-cuando-el-texto-se-mueve-y-su-cambio-de-estado-es-un-evento
 - task-un-modelo-declara-sus-hooks-de-crear-cambiar-de-estado-y-borrar
-- task-viewdoc-joins-resuelve-una-lista-de-ids-de-la-fila-contra-otra-seccion
-- task-viewdoc-joins-sobre-la-fila-misma-resuelve-pills-y-atomos-heredados
-- task-viewdoc-transitions-gates-une-holding-blocked-y-waiting-en-una-lista
 pills: []
 files: []
 pointers: []
