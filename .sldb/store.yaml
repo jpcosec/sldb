@@ -1743,6 +1743,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-sldb-serve-documenta-todas-sus-rutas-en-api-doc-y-el-cliente-de-surface-core-las-descubre-ahi.md
+  - desk/tasks/task-annotationdoc-anotar-cualquier-documento-del-store-segun-w3c-web-annotation.md
 graph_backend: networkx
 policy: {}
 seeds:
