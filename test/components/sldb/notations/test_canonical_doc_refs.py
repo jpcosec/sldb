@@ -56,3 +56,12 @@ def test_a_projection_view_is_found_by_its_canonical_address(test_store: Path) -
         "layout": {}, "params": {}, "sections": [], "description": "",
     })
     assert api.evaluate_projection_view(test_store, "st/ViewDoc/entities_view")["nodes"]
+
+
+def test_doc_node_id_reads_a_canonical_address_as_it_is():
+    from sldb.api import doc_node_id, format_address, normalize_address
+
+    for ref in ("ViewDoc:x", "st/ViewDoc/x", "b:st/ViewDoc/x"):
+        assert doc_node_id(ref) == format_address(normalize_address(ref)) == doc_node_id(doc_node_id(ref))
+    assert doc_node_id("b:ViewDoc:x") == "b:st/ViewDoc/x"
+    assert doc_node_id("x") == "unresolved:doc/x"

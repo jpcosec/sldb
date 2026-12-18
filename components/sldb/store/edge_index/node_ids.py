@@ -6,6 +6,8 @@ old `sldb://<kind>/...` ids are still read (`kind`, `bare`, `as_node_id`), never
 
 from __future__ import annotations
 
+from sldb.store.doc_export_id import export_id_of
+
 # 2: a model's declared reference fields (`__references__`, `__containment__`) contribute
 # `references` / `contains` edges, so shards built under version 1 are missing them.
 # 3: a model's `__compositions__` contribute `composes` edges, so shards built under 2 are
@@ -34,9 +36,10 @@ FILE_NODE_TYPE = "file"
 
 
 def doc_node_id(export_id: str) -> str:
-    """Node id of a document, from its export id `Model:name` (`store:Model:name` if linked).
-    A name with no model names no document: it gets an id no node has (`unresolved:doc/<name>`),
-    so a lookup misses instead of failing."""
+    """Node id of a document, from its export id `Model:name` (`store:Model:name` if linked) or
+    its canonical address, which comes back as it is. A name with no model names no document: it
+    gets an id no node has (`unresolved:doc/<name>`), so a lookup misses instead of failing."""
+    export_id = export_id_of(export_id)
     if ":" not in export_id:
         return f"unresolved:doc/{export_id}"
     store, model, name = export_parts(export_id)
