@@ -1699,6 +1699,7 @@ include:
 - model: InboxNoteDoc
   paths:
   - desk/inbox/20261217-231704-unclear-un-paquete-quiere-declarar-modelos-como-dato-modeldeclaration-no-solo-como-model-ref-python.md
+  - desk/inbox/20261217-232104-suggestion-specir-ya-lee-la-direcci-n-can-nica-pero-no-puede-escribirla-doc-ref-pattern-y-la-b-squeda-de-vistas-exigen-modelo-nombre.md
 graph_backend: networkx
 policy: {}
 seeds:
