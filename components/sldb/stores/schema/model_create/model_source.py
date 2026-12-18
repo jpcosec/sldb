@@ -58,9 +58,10 @@ class ModelSource:
         return re.sub(r"(?<!^)(?=[A-Z])", "_", self.name).lower()
 
     def default_template(self, head: str | None = None) -> str:
-        """One section per field under `head` (the model's name, or its base's template)."""
+        """One section per field under `head` (the model's name, or its base's template); a field
+        the base's template already places (redeclared to narrow it) keeps the base's marker."""
         sections = [head or f"# {self.name}"]
-        sections += [field_section(f) for f in self.fields]
+        sections += [field_section(f) for f in self.fields if not re.search(rf"•{re.escape(f.name)}⸥", sections[0])]
         sections += [composition_section(c) for c in self.compositions or {}]
         return "\n\n".join(sections) + "\n"
 

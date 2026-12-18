@@ -88,3 +88,22 @@ def test_a_declared_example_gives_the_values_a_base_requires(project):
         api.install_package(root, declaration(models=["sldb_lifecycle_base:StrictTaskDoc"], declared_models=[declared], seeds=[]))
     report = api.install_package(root, declaration(models=["sldb_lifecycle_base:StrictTaskDoc"], declared_models=[{**declared, "example": {"status": "open"}}], seeds=[]))
     assert "StrictCodeDoc" in report.models_added
+
+
+def test_a_declared_model_extends_another_declared_one_declared_after_it(project):
+    root, _notation = project
+    refactor = {"name": "UiRefactorDoc", "base": "UiTaskDoc", "fields": [{"name": "goldens", "type": "str", "description": "Goldens."}]}
+    report = api.install_package(root, declaration(models=[f"{MODULE}:NoteDoc", f"{MODULE}:ScreenDoc", f"{MODULE}:TaskDoc"], declared_models=[refactor, UI_TASK], seeds=[]))
+    assert {"UiTaskDoc", "UiRefactorDoc"} <= set(report.models_added)
+    store = root / ".sldb"
+    from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
+    refactor_type = load_registered_model(store, "UiRefactorDoc", str(root)).model_type
+    assert {"screen", "goldens", "status"} <= set(refactor_type.model_fields)
+
+
+def test_a_declared_model_narrows_a_field_its_declared_base_already_places(project):
+    root, _notation = project
+    code = {"name": "KindCodeDoc", "base": "TaskDoc", "fields": [{"name": "kind", "type": "str", "enum": ["code", "refactor"], "default": "code", "description": "Kind."}]}
+    refactor = {"name": "KindRefactorDoc", "base": "KindCodeDoc", "fields": [{"name": "kind", "type": "str", "enum": ["refactor"], "default": "refactor", "description": "Kind."}]}
+    report = api.install_package(root, declaration(models=[f"{MODULE}:TaskDoc"], declared_models=[code, refactor], seeds=[]))
+    assert {"KindCodeDoc", "KindRefactorDoc"} <= set(report.models_added)

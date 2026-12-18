@@ -16,9 +16,22 @@ from sldb.stores.schema.model_create.model_generation import generate_model
 
 def generate_declared_models(store_path: Path, root: Path, declaration: PackageDeclaration) -> list[PackageModel]:
     """Generate each declared model's module under the project root; their package models. A
-    `base` the package itself registers is read from its reference, before the store has it."""
+    `base` the package itself registers, or declares (generated first), is read from its reference."""
     own = {m.name: m.ref for m in declaration.models}
-    return [
-        PackageModel(ref=generate_model(store_path, model.model_copy(update={"base": own.get(model.base or "", model.base)}), DEFAULT_PACKAGE, str(root))[1])
-        for model in declaration.declared_models
-    ]
+    generated: list[PackageModel] = []
+    for model in _base_first(declaration.declared_models):
+        ref = generate_model(store_path, model.model_copy(update={"base": own.get(model.base or "", model.base)}), DEFAULT_PACKAGE, str(root))[1]
+        own[model.name] = ref
+        generated.append(PackageModel(ref=ref))
+    return generated
+
+
+def _base_first(models: list) -> list:
+    """The declared models, each after the declared model it extends (a cycle keeps its order)."""
+    ordered, pending = [], list(models)
+    while pending:
+        waiting = {m.name for m in pending}
+        ready = [m for m in pending if m.base not in waiting] or pending[:1]
+        ordered += ready
+        pending = [m for m in pending if all(m is not r for r in ready)]
+    return ordered
