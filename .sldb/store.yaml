@@ -1693,9 +1693,6 @@ include:
   paths:
   - desk/tasks/task-ad08-los-consumidores-migran-a-la-direccion-canonica.md
 - model: InboxNoteDoc
-  paths:
-  - desk/inbox/20261218-012436-suggestion-doc-node-id-rompe-una-direcci-n-que-ya-es-can-nica-st-unresolved-doc-st.md
-- model: InboxNoteDoc
   glob: desk/inbox/*.md
 - model: RelationTypeDoc
   glob: desk/lifecycle/type-*.md
