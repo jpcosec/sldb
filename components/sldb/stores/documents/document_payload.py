@@ -15,7 +15,7 @@ from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.doc_ref import matches_doc_ref, split_doc_ref
 from sldb.stores.store_links import find_link
 from sldb.core.exceptions import SLDBDocumentTargetError
-from sldb.store.query import load_runtime_documents
+from sldb.store.query import load_matching_documents
 from sldb.stores.documents.missing_target import refuse_missing
 
 
@@ -31,7 +31,7 @@ def runtime_document(store_path: Path, pythonpath: str | None, doc_ref: str) -> 
     import failure instead of an unknown target.
     """
     alias, ref = split_doc_ref(store_path, doc_ref)
-    docs, invalid, unresolved, scoped = _scoped_documents(store_path, alias, pythonpath)
+    docs, invalid, unresolved, scoped = _scoped_documents(store_path, alias, pythonpath, lambda n, p, m: matches_doc_ref(ref, n, p, m))
     candidates = [doc for doc in docs if matches_doc_ref(ref, doc.name, doc.path, doc.model_name)]
     if not candidates:
         refuse_missing(store_path, alias, ref, doc_ref, invalid, unresolved, scoped)
@@ -51,14 +51,14 @@ def _scope(store_path: Path, alias: str | None) -> tuple[Path, str]:
     return Path(link["resolved"]), alias
 
 
-def _scoped_documents(store_path: Path, alias: str | None, pythonpath: str | None) -> tuple[list[Any], list[tuple[str, str, str, str]], list, Path]:
-    """The sound documents of the scoped store, each rejected one as (path, model, message,
+def _scoped_documents(store_path: Path, alias: str | None, pythonpath: str | None, keep) -> tuple[list[Any], list[tuple[str, str, str, str]], list, Path]:
+    """The sound documents of the scoped store that `keep` (index name, path, model) accepts, each rejected one as (path, model, message,
     store), each model that did not resolve as `load_runtime_documents` reports it, and the
     scoped store path itself."""
     scoped, store_name = _scope(store_path, alias)
     rejected: list[tuple[str, str, str, str]] = []
     unresolved: list = []
-    docs = load_runtime_documents(scoped, resolve_model_ref, pythonpath, accepted_only=True, rejected=rejected, unresolved=unresolved, store_name=store_name)
+    docs = load_matching_documents(scoped, resolve_model_ref, pythonpath, keep, store_name=store_name, rejected=rejected, unresolved=unresolved)
     return docs, rejected, unresolved, scoped
 
 

@@ -94,6 +94,11 @@ def entries_of(s_path: Path, model_name: str) -> list[DocumentEntry]:
     return [e.model_copy() for e in _get(s_path, model_name)[1].values()]
 
 
+def entries_kept(s_path: Path, model_name: str, keep) -> list[DocumentEntry]:
+    """`entries_of` for the entries `keep(name, path)` accepts, copying only those."""
+    return [e.model_copy() for e in _get(s_path, model_name)[1].values() if keep(e.name, e.path)]
+
+
 def dirty_names(s_path: Path, model_name: str, namespace: str) -> set[str] | None:
     """Names noted/forgotten in `namespace` ("semantic", "sections", ...) since its last
     `clear_dirty` — or None with no baseline to trust: the caller's cue to compare every

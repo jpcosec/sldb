@@ -48,7 +48,7 @@ def _note_unresolved(unresolved, m, s_name: str, s_path: Path, errors: list) -> 
         unresolved.append((m.name, m.model_ref, s_name, str(s_path), reason))
 
 
-def _load_one(s_path: Path, s_name: str, resolver, p_path, codec: StoreCodec = default_codec, accepted_only: bool = False, rejected: list[tuple[str, str, str, str]] | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
+def _load_one(s_path: Path, s_name: str, resolver, p_path, codec: StoreCodec = default_codec, accepted_only: bool = False, rejected: list[tuple[str, str, str, str]] | None = None, unresolved: list | None = None, keep=None) -> list[RuntimeDocument]:
     root, docs = project_root(s_path), []
     load = partial(load_accepted, _load_doc, rejected=rejected) if accepted_only else _load_doc
     for m in load_store_index(s_path).models:
@@ -56,9 +56,17 @@ def _load_one(s_path: Path, s_name: str, resolver, p_path, codec: StoreCodec = d
         if m_type is None:
             _note_unresolved(unresolved, m, s_name, s_path, errors)
             continue
-        d_idx = load_documents_index(root / load_models_index(root / m.models_index).documents_index)
-        docs.extend([d for doc in d_idx.documents if (d := load(doc, root, m_type, m, s_name, s_path, codec))])
+        entries = _entries(root / load_models_index(root / m.models_index).documents_index, m.name, keep)
+        docs.extend([d for doc in entries if (d := load(doc, root, m_type, m, s_name, s_path, codec))])
     return docs
+
+
+def _entries(docs_path: Path, model_name: str, keep) -> list:
+    """The model's index entries, or only those `keep(name, path, model)` accepts (copied alone)."""
+    if keep is None:
+        return load_documents_index(docs_path).documents
+    from sldb.store.io.documents_index import DocumentsIndexIO
+    return DocumentsIndexIO.load_kept(docs_path, lambda name, path: keep(name, path, model_name)).documents
 
 
 def _load_store_docs(s_path: Path, s_name: str, resolver, p_path, codec, accepted_only, rejected, unresolved) -> list[RuntimeDocument]:
@@ -84,6 +92,12 @@ def load_runtime_documents(store_path: Path, resolve_model_ref, pythonpath: str 
 
     return _load_federated_documents(store_path, one) if include_linked else list(one(store_path, store_name))
 
+
+
+def load_matching_documents(store_path: Path, resolver, pythonpath: str | None, keep, *, store_name: str = "local", rejected: list | None = None, unresolved: list | None = None) -> list[RuntimeDocument]:
+    """The accepted documents whose index entry `keep(name, path, model)` accepts, extracting only
+    those: resolving one document must not extract the whole store (a walk over it is quadratic)."""
+    return _load_one(store_path, store_name, resolver, pythonpath, accepted_only=True, rejected=rejected, unresolved=unresolved, keep=keep)
 
 from sldb.store.query_engine.structural import (  # noqa: E402
     list_structural as list_structural,

@@ -19,6 +19,7 @@ from sldb.anchors.segments import build_document_segments
 from sldb.core.segments.instrumented_render import render_with_spans
 from sldb.runtime.validation import render_model_markdown
 from sldb.store.layout import store_exists
+from sldb.stores.stale_refresh import stale_checked_once
 
 ROOT = Path(__file__).resolve().parents[2]
 STORE = ROOT / ".sldb"
@@ -51,7 +52,8 @@ def _renders_identically(doc: Any) -> bool:
 @pytest.mark.skipif(not DOCUMENTS, reason="the repo's own store is not built (sldb stores build)")
 def test_segments_concatenate_back_into_the_document_text() -> None:
     """Top-level segments tile the text with no gap and no overlap, store-wide."""
-    broken = [doc.name for doc in DOCUMENTS if not _segments_tile(doc.name)]
+    with stale_checked_once(STORE):  # one stale scan for the walk, not one per document
+        broken = [doc.name for doc in DOCUMENTS if not _segments_tile(doc.name)]
     assert broken == []
 
 
@@ -64,7 +66,8 @@ def _segments_tile(name: str) -> bool:
 @pytest.mark.skipif(not DOCUMENTS, reason="the repo's own store is not built (sldb stores build)")
 def test_every_segment_text_matches_its_own_offsets() -> None:
     """Each segment's ``text`` is exactly the slice its offsets address, nested included."""
-    offenders = [doc.name for doc in DOCUMENTS if _offset_mismatch(doc.name)]
+    with stale_checked_once(STORE):
+        offenders = [doc.name for doc in DOCUMENTS if _offset_mismatch(doc.name)]
     assert offenders == []
 
 

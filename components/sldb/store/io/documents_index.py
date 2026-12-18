@@ -17,6 +17,13 @@ class DocumentsIndexIO:
         return DocumentsIndex(documents=documents_hash.entries_of(store_path, model_name))
 
     @staticmethod
+    def load_kept(path: Path, keep) -> DocumentsIndex:
+        """`load` with only the entries `keep(name, path)` accepts: one document's lookup does not copy the roster."""
+        from sldb.store import documents_hash
+        from sldb.store.layout import model_name_of_documents_path
+        return DocumentsIndex(documents=documents_hash.entries_kept(path.parent.parent.parent, model_name_of_documents_path(path), keep))
+
+    @staticmethod
     def save(path: Path, index: DocumentsIndex) -> None:
         from sldb.store.io.shards import save_document_shard
         from sldb.store.layout import documents_shard_path, model_name_of_documents_path
