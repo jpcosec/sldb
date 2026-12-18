@@ -1744,6 +1744,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-selfdoc-python-sync-prune-lost-borra-los-documentos-de-simbolos-que-dejaron-el-codigo.md
+  - desk/tasks/task-python-sync-escribe-miles-de-simbolos-sin-replanificar-ni-reextraer-cada-uno.md
 graph_backend: networkx
 policy: {}
 seeds:
