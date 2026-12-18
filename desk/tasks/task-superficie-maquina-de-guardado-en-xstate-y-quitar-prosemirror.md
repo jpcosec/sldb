@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T01:12:10Z'
+  at: '2026-12-18T01:51:49Z'
   authority: generated
   via: save_document_payload
 id: task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror
@@ -11,9 +11,7 @@ tags: []
 current_node: ritual-execution
 history: []
 references: []
-depends_on:
-- task-ad08-los-consumidores-migran-a-la-direccion-canonica
-- task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy
+depends_on: []
 pills: []
 files: []
 pointers: []
