@@ -1744,6 +1744,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-python-sync-escribe-miles-de-simbolos-sin-replanificar-ni-reextraer-cada-uno.md
+  - desk/tasks/task-las-reglas-on-write-de-un-store-no-recomponen-el-grafo-entero-de-sus-stores-vinculados-en-cada-escri.md
 graph_backend: networkx
 policy: {}
 seeds:
