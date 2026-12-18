@@ -31,6 +31,8 @@ from sldb.stores.documents.undo_report import UndoReport
 from sldb.stores.documents.batch_report import BatchReport
 from sldb.stores.documents.create_document import create_document
 from sldb.stores.documents.delete_document import delete_document
+from sldb.edges.retire_document import retire_document
+from sldb.edges.retire_report import RetireReport
 from sldb.stores.documents.move_path import move_path
 from sldb.stores.documents.move_path_report import MovePathReport
 from sldb.stores.documents.transaction import RollbackError, Transaction, transaction
@@ -310,7 +312,7 @@ __all__ = [
     "StoreLocation", "DeclaredStore", "has_rules", "install_merge_driver", "federated_stores", "StoreUpdateReport", "add_model", "add_model_field",
     "create_model", "render_model_module", "get_store_context", "models_catalog", "parse_data_value", "registered_model", "anchor_node_id", "as_node_id", "bare", "anchors_covering", "anchor_status", "anchors_resolve", "check_doc_anchors", "check_edges", "check_store", "parse_anchor_ref", "parse_code_ref", "payload_tags", "record_anchor_from_selection", "resolve_selection", "tag_reach",
     "store_fingerprint", "require_store_hash", "recent_writes", "events", "SubscriptionDoc", "create_document", "deep_delete", "deep_get", "deep_set",
-    "delete_document", "describe_field", "describe_model", "describe_model_fields",
+    "delete_document", "retire_document", "RetireReport", "describe_field", "describe_model", "describe_model_fields",
     "doc_node_id", "document_ast", "edge_node", "edge_nodes_of_type", "edges_from", "store_changes",
     "edges_to", "edit_model_metadata", "edit_model_template", "template_anchors", "ensure_list", "extract_document_payload",
     "field_node_id", "file_node_id", "init_relations", "init_store", "kind", "link_store", "unlink_store",

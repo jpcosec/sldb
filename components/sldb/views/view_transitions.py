@@ -10,11 +10,21 @@ from __future__ import annotations
 from typing import Any
 
 from sldb.edges.edge_effects import effects_of
+from sldb.views.view_gates import row_gates
 from sldb.views.view_rules import row_findings
 from sldb.store.graph.language.predicate_documents import payload_holds
 
 
-def row_transitions(index: Any, rules: Any, export_id: str, payload: dict[str, Any], spec: dict[str, Any]) -> dict[str, list]:
+def row_transitions(index: Any, rules: Any, export_id: str, payload: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
+    """The row's transition keys; with `gates: <key>` also the merged gates (`view_gates`)."""
+    result = _row_edges(index, rules, export_id, payload, spec)
+    if not spec.get("gates"):
+        return result
+    relations = spec["relation"] if isinstance(spec["relation"], list) else [spec["relation"]]
+    return {**result, **row_gates(result, relations, spec["gates"])}
+
+
+def _row_edges(index: Any, rules: Any, export_id: str, payload: dict[str, Any], spec: dict[str, Any]) -> dict[str, list]:
     """`{holding, blocked, waiting}` as `edges_holding`/`edges_blocked` dump them; all empty when the
     row has no `from_field` value (nothing to leave from). `rules` is `(shared, on_transition
     rules)`, or None in a store without RuleDoc (then no rule runs and `findings` is absent)."""

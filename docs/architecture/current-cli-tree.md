@@ -16,7 +16,7 @@ sldb
 │   ├── template show / edit
 │   └── fields add / remove
 ├── docs
-│   └── create / track / update / untrack / delete / show / recover / list / compose / explore / exists / history / replace / select
+│   └── create / track / update / untrack / delete / retire / show / recover / list / compose / explore / exists / history / replace / select
 ├── fields
 │   └── show / query / create / update / remove / append / clean
 ├── sections

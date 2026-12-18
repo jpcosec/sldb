@@ -20,7 +20,7 @@ from sldb.core.exceptions import SLDBASTError, SLDBError
 class DocCLI:
 
     def run(self, args: Any) -> int:
-        cmd_map = {"add": self.add, "track": self.track, "update": self.update, "untrack": self.untrack, "delete": self.delete}
+        cmd_map = {"add": self.add, "track": self.track, "update": self.update, "untrack": self.untrack, "delete": self.delete, "retire": self.retire}
         if args.doc_command not in cmd_map: raise SLDBError(f"Unknown doc command: {args.doc_command}")
         return cmd_map[args.doc_command](args)
 
@@ -76,6 +76,15 @@ class DocCLI:
             return 1
         deleted = delete_document(args.store, args.doc, args.pythonpath)
         print(f"Deleted '{deleted.name}' ({deleted.model}) and its file {deleted.path}")
+        return 0
+
+    def retire(self, args: Any) -> int:
+        """Delete a document with a reason when nothing declares a reference to it (`sldb.api.retire_document`)."""
+        from sldb.edges.retire_document import retire_document
+
+        report = retire_document(args.store, args.doc, args.reason, args.pythonpath).model_dump()
+        lines = [f"Retired {report['document']} ({report['path']}): {report['reason']}"] + [f"  still mentioned in {m}" for m in report["mentions"]]
+        emit(report, args.format, "\n".join(lines))
         return 0
 
     def _confirm(self, doc: str) -> bool:

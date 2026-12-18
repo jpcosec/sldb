@@ -7,7 +7,6 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer
 
 DIRECTIONS = ("out", "in")
-TRANSITION_KEYS = ("from_field", "relation")
 
 
 class ViewEdge(BaseModel):
@@ -52,48 +51,6 @@ class ViewEdge(BaseModel):
     def row_key(self) -> str:
         """`as`, else `<direction>:<relation>`."""
         return self.key or f"{self.direction}:{self.relation}"
-
-
-def normalize_transitions(value: Any) -> dict[str, Any] | None:
-    """`{from_field, relation}` (and optionally `from_model`), or None when absent. `relation` is
-    one relation type or a list of them; `from_model` qualifies a bare `from_field` value
-    (`open` reads as `<from_model>:open`)."""
-    if value is None:
-        return None
-    _check_transitions_shape(value)
-    cleaned = _cleaned_transitions(value)
-    _require_transition_names(cleaned)
-    return _with_from_model(cleaned, value)
-
-
-def _check_transitions_shape(value: Any) -> None:
-    """Que `value` sea el mapping exacto de una transición: `TRANSITION_KEYS` y, a lo sumo, `from_model`."""
-    if not isinstance(value, dict) or not set(TRANSITION_KEYS) <= set(value) or set(value) - {*TRANSITION_KEYS, "from_model"}:
-        raise ValueError(f"transitions must be a mapping with exactly {list(TRANSITION_KEYS)} and optionally from_model, got {value!r}")
-
-
-def _cleaned_transitions(value: dict) -> dict[str, Any]:
-    """`from_field` y `relation` limpios: strings sin espacios, y `relation` lista salvo que ya viniera como tal."""
-    relations = value["relation"] if isinstance(value["relation"], list) else [value["relation"]]
-    cleaned: dict[str, Any] = {"from_field": str(value["from_field"] or "").strip(), "relation": [str(r or "").strip() for r in relations]}
-    if not isinstance(value["relation"], list):
-        cleaned["relation"] = cleaned["relation"][0]
-    return cleaned
-
-
-def _require_transition_names(cleaned: dict[str, Any]) -> None:
-    """Que `from_field` y cada `relation` limpia queden no vacíos."""
-    if not cleaned["from_field"] or not cleaned["relation"] or not all(cleaned["relation"]):
-        raise ValueError("transitions.from_field and transitions.relation cannot be blank")
-
-
-def _with_from_model(cleaned: dict[str, Any], value: dict) -> dict[str, Any]:
-    """El `from_model` limpio sobre la transición, si venía; en blanco es un error."""
-    if "from_model" not in value:
-        return cleaned
-    if not str(value["from_model"] or "").strip():
-        raise ValueError("transitions.from_model cannot be blank")
-    return {**cleaned, "from_model": str(value["from_model"]).strip()}
 
 
 def normalize_names(value: Any, what: str) -> list[str]:

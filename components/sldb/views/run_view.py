@@ -23,6 +23,7 @@ from sldb.views.view_groups import grouped
 from sldb.views.view_revision import revision
 from sldb.views.view_rows import document_versions, projected, resolve_params, section_rows
 from sldb.views.view_transitions import row_transitions
+from sldb.views.view_joins import apply_joins
 from sldb.views.view_within import nest_sections
 
 
@@ -45,6 +46,7 @@ def run_view(store: str | Path | None, name: str | ViewDoc | dict[str, Any], par
     if view_needs_linked(reading.store_path, view, values, reading.index):
         reading.widen()
     sections = {section.key: run_section(reading, view, section, values) for section in view.sections}
+    apply_joins(view, sections)
     nest_sections(reading, view, sections)
     stamp = revision(reading.store_path, reading.index, reading.rows, node, reading.rule_ids)
     return {"view": view.name, "params": values, "revision": stamp, "sections": sections}

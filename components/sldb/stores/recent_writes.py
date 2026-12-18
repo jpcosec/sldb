@@ -61,6 +61,7 @@ def _journal_event(entry: dict[str, Any], doc: dict[str, Any], held: Any, seq: i
         "via": "apply_batch", "authority": None, "batch_id": entry["batch_id"],
         "source": "write_journal", "after_hash": doc["after_hash"],
         "reverted_at": entry.get("reverted_at"), "_seq": seq,
+        **({"reason": doc["reason"]} if doc.get("reason") else {}),
     }
 
 

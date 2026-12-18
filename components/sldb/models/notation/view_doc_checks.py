@@ -30,12 +30,24 @@ def check_params(params: list[Any]) -> None:
 def check_sections(sections: list[Any], params: list[Any]) -> None:
     _check_unique_keys(sections)
     check_within(sections)
+    check_joins(sections)
     declared = {param.name for param in params}
     for section in sections:
         check_select(section.key, section.select)
         unknown = sorted(placeholders(section.select) - declared)
         if unknown:
             raise ValueError(f"section {section.key!r} references undeclared params: {unknown}")
+
+
+def check_joins(sections: list[Any]) -> None:
+    """Every join (and its `also`) names a declared section."""
+    keys = {section.key for section in sections}
+    for section in sections:
+        for join in section.joins:
+            named = [join.section] + ([join.also.section] if join.also is not None else [])
+            missing = [key for key in named if key not in keys]
+            if missing:
+                raise ValueError(f"section {section.key!r}: a join names {missing}, not sections of the view")
 
 
 def _check_unique_keys(sections: list[Any]) -> None:

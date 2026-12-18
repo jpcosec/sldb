@@ -7,9 +7,11 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer, model_validator
 
 from sldb.models.notation.view_section_computed import ViewComputed
+from sldb.models.notation.view_section_join import ViewJoin
 from sldb.models.notation.view_section_order import ViewOrder
 from sldb.models.notation.view_section_within import ViewWithin
-from sldb.models.notation.view_section_parts import ViewEdge, normalize_names, normalize_transitions
+from sldb.models.notation.view_section_parts import ViewEdge, normalize_names
+from sldb.models.notation.view_section_transitions import normalize_transitions
 
 
 class ViewSection(BaseModel):
@@ -33,7 +35,8 @@ class ViewSection(BaseModel):
     computed: list[ViewComputed] = Field(default_factory=list, description="Fields computed per row: `{name, tag_prefix}` (a tag's value) or `{name, expr}` (whether a rules-language predicate holds).")
     order: list[ViewOrder] = Field(default_factory=list, description="`{field, order}`: a list field of each row sorted by the declared order of its values.")
     within: ViewWithin | None = Field(default=None, description="`{section, by | relation}`: the rows go inside each row of that section, under this section's key; a row without a parent stays in `orphans`.")
-    transitions: dict[str, Any] | None = Field(default=None, description="`{from_field, relation, from_model?}`: the edges leaving the node `from_field` names (qualified by `from_model` when bare), along one relation or a list: holding, blocked and waiting.")
+    joins: list[ViewJoin] = Field(default_factory=list, description="Lists of references a row holds, resolved against another section's rows (`sldb.views.view_joins`).")
+    transitions: dict[str, Any] | None = Field(default=None, description="`{from_field, relation, from_model?, gates?}`: the edges leaving the node `from_field` names (qualified by `from_model` when bare), along one relation or a list: holding, blocked and waiting; `gates: <key>` also merges them into one list of gates, one per relation in the declared order (`sldb.views.view_gates`).")
 
     @field_validator("key", "group_by")
     @classmethod
@@ -56,7 +59,7 @@ class ViewSection(BaseModel):
             return ["*"]
         return normalize_names(value, info.field_name)
 
-    @field_validator("edges", "computed", "order", mode="before")
+    @field_validator("edges", "computed", "order", "joins", mode="before")
     @classmethod
     def _edges(cls, value: Any) -> list:
         return [] if value is None else value
@@ -68,9 +71,9 @@ class ViewSection(BaseModel):
 
     @model_serializer(mode="wrap")
     def _as_declared(self, handler) -> dict[str, Any]:
-        """`computed`, `order` and `within` only when declared: a section without them dumps as before."""
+        """`computed`, `order`, `within` and `joins` only when declared: a section without them dumps as before."""
         dumped = handler(self)
-        return {key: value for key, value in dumped.items() if key not in ("computed", "order", "within") or value}
+        return {key: value for key, value in dumped.items() if key not in ("computed", "order", "within", "joins") or value}
 
     @model_validator(mode="after")
     def _within_ungrouped(self) -> "ViewSection":

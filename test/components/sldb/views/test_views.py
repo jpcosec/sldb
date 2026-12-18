@@ -579,3 +579,42 @@ def test_a_view_handed_in_is_run_without_being_stored(world: World) -> None:
     assert list(mine["sections"]) == ["mine"] and [r["name"] for r in mine["sections"]["mine"]["rows"]] == ["i3"]
     assert api.run_view(world.store, "tablero")["sections"].keys() == stored["sections"].keys()
     assert mine["revision"] != stored["revision"]
+
+
+def test_transitions_gates_merge_holding_blocked_and_waiting_in_the_declared_order(world: World) -> None:
+    """`gates: gates` gives one gate per relation, in the order of `relation`: the holding edge,
+    else the blocked one, else the waiting one; plus `gates_holding` and `gates_total`."""
+    world.doc("RelationTypeDoc", "rt-skips", {"title": "skips", "name": "skips_to", "source_types": ["Stage"], "target_types": ["Stage"], "description": "A shortcut."})
+    world.doc("RelationDoc", "e-skip", {"title": "skip", "source_id": "Stage:open", "target_id": "Stage:done", "relation_type": "skips_to", "condition": 'owner = "nobody"'})
+    section = {"key": "cards", "select": {"model": "Item", "where": 'status = "open"'}, "fields": ["title"], "rules": ["owned"],
+               "transitions": {"from_field": "stage", "relation": ["skips_to", "moves_to"], "gates": "gates"}}
+    world.doc("ViewDoc", "gated", {"id": "gated", "name": "gated", "title": "Gated", "sections": [section]})
+    cards = _cards_of(api.run_view(world.store, "gated"), "cards")
+    assert [(g["relation_type"], g["target"], g["holds"], g["condition"]) for g in cards["i1"]["gates"]] == [
+        ("skips_to", "done", False, 'owner = "nobody"'), ("moves_to", "review", True, 'status = "open"')]
+    assert (cards["i1"]["gates_holding"], cards["i1"]["gates_total"]) == (1, 2)
+    skip, move = cards["i2"]["gates"]
+    assert (move["holds"], move["summary"], [f["code"] for f in move["findings"]]) == (False, "needs an owner", ["rules/owned"])
+    assert (skip["holds"], skip["summary"]) == (False, "")
+    assert (cards["i2"]["gates_holding"], cards["i2"]["gates_total"]) == (0, 2)
+    assert "gates" not in _cards(api.run_view(world.store, "tablero"))["i1"]
+
+
+def test_transitions_gates_must_name_a_row_key() -> None:
+    from sldb.models.notation.view_section_transitions import normalize_transitions
+
+    assert normalize_transitions({"from_field": "stage", "relation": "moves_to", "gates": "gates"})["gates"] == "gates"
+    with pytest.raises(ValueError, match="transitions.gates"):
+        normalize_transitions({"from_field": "stage", "relation": "moves_to", "gates": "two words"})
+
+
+def _cards_of(result: dict, key: str) -> dict[str, dict]:
+    return {row["name"]: row for row in result["sections"][key]["rows"]}
+
+
+def test_a_gate_summary_skips_findings_without_text():
+    from sldb.views.view_gates import row_gates
+
+    edge = {"relation": "moves_to", "target": "st/Stage/review", "metadata": {}, "findings": [{"what": ""}, {"what": "needs an owner | detail"}]}
+    [gate] = row_gates({"blocked": [edge]}, ["moves_to"], "gates")["gates"]
+    assert gate["summary"] == "needs an owner"

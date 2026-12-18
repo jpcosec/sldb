@@ -6,7 +6,7 @@ from .docs2 import _add_docs_part2
 def add_docs_group(s: argparse._SubParsersAction) -> None:
     p = s.add_parser("docs", help="Tracked document workflows.", epilog="Note: `recover` and `compose` work on explicit Markdown links and transclusions.")
     sub = p.add_subparsers(dest="docs_command", required=True)
-    _create(sub); _track(sub); _update(sub); _untrack(sub); _delete(sub); _show(sub); _exists(sub)
+    _create(sub); _track(sub); _update(sub); _untrack(sub); _delete(sub); _retire(sub); _show(sub); _exists(sub)
     _add_docs_part2(sub)
 
 def _create(s):
@@ -51,6 +51,14 @@ def _delete(s):
     d.add_argument("--store", help="Store path")
     d.add_argument("--pythonpath", help="Project path")
     d.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
+
+def _retire(s):
+    r = s.add_parser("retire", help="Delete a doc on purpose, with a reason, only when no field of another doc still names it; journaled and undoable.")
+    r.add_argument("doc", help="Doc name, Model/DocName, Model:name or tracked path")
+    r.add_argument("--reason", required=True, help="Why it is deleted; kept in the write journal and in the sldb.document.delete event")
+    r.add_argument("--store", help="Store path")
+    r.add_argument("--pythonpath", help="Project path")
+    r.add_argument("--format", choices=("text", "json"), default="text")
 
 def _show(s):
     sh = s.add_parser("show", help="Show document AST and payload.")
