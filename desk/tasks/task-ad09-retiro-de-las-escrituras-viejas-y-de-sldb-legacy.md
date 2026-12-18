@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:46:33Z'
+  at: '2026-12-18T00:45:14Z'
   authority: generated
   via: save_document_payload
 id: task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy
@@ -47,7 +47,7 @@ components/sldb/store, bases/sldb/cli, test/
 
 _Outline the expected implementation route or affected surface._
 
-
+Incluye las anclas a documento: desde la rama doc-anchor-canonical un ancla se escribe doc:[store:]st/Modelo/nombre y doc:Modelo:nombre se sigue leyendo; AD09 la vuelve un error que nombra la forma canónica (components/sldb/models/doc_anchor_value.py, _FORM). deskops escribe doc:Modelo:nombre en los recibos y en el needle de la vista task, y lo migra en su tarea de AD08.
 
 ## Validation
 
