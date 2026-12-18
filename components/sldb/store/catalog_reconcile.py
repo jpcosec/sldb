@@ -9,13 +9,16 @@ from sldb.store.models import StoreEntry
 
 
 def reconcile_catalog(catalog: Path, search_root: Path, apply: bool) -> dict:
-    """Compare an explicit subtree with a catalog; mutate only with apply."""
+    """Compare an explicit subtree with a catalog; mutate only with apply, and only the entries
+    under that subtree and the stale ones: a live store registered elsewhere stays."""
     index = load_store_index(catalog)
     found = _found_stores(search_root, catalog)
     registered = _registered_stores(catalog, index.stores)
     report = _report(found, registered)
     if apply:
-        index.stores = _entries(found)
+        root = search_root.resolve()
+        kept = [e for e in index.stores if not _entry_path(catalog, e).is_relative_to(root) and store_exists(_entry_path(catalog, e))]
+        index.stores = kept + _entries(found)
         save_store_index(catalog, index)
     return report
 
@@ -25,7 +28,11 @@ def _found_stores(root: Path, catalog: Path) -> list[Path]:
 
 
 def _registered_stores(catalog: Path, entries: list[StoreEntry]) -> set[Path]:
-    return {(Path(entry.path) if Path(entry.path).is_absolute() else project_root(catalog) / entry.path).resolve() for entry in entries}
+    return {_entry_path(catalog, entry) for entry in entries}
+
+
+def _entry_path(catalog: Path, entry: StoreEntry) -> Path:
+    return (Path(entry.path) if Path(entry.path).is_absolute() else project_root(catalog) / entry.path).resolve()
 
 
 def _report(found: list[Path], registered: set[Path]) -> dict:
