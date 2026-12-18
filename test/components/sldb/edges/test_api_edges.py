@@ -222,6 +222,22 @@ def test_check_edges_tells_own_stale_from_linked_by_owner_not_by_colons(world: E
     assert api.check_edges(world.store, include_linked=False).stale == ["Table:p:q"]
 
 
+def test_reading_a_linked_store_never_writes_its_index(world: EdgeWorld, tmp_path: Path, monkeypatch):
+    """Composing with links marked the linked store's stale documents dirty, persisting into its
+    index: a write transaction on a store only read, which made its own writers wait."""
+    from sldb.store import documents_dirty
+    other = EdgeWorld(tmp_path, "other")
+    other.create("Table", "x", {"title": "Theirs", "capacity": 2, "notes": ""})
+    api.link_store(world.store, other.store, "annex")
+    world.create("Table", "p", {"title": "Mine", "capacity": 2, "notes": ""})
+    delete_shard(edges_shard_path(other.store, "Table", "x"))
+    delete_shard(edges_shard_path(world.store, "Table", "p"))
+    marked: list[Path] = []
+    monkeypatch.setattr(documents_dirty, "mark", lambda s_path, model, name: marked.append(Path(s_path).resolve()))
+    assert api.check_edges(world.store, include_linked=True).linked_stale == ["annex:Table:x"]
+    assert Path(other.store).resolve() not in marked and Path(world.store).resolve() in marked
+
+
 def test_init_relations_is_idempotent(world: EdgeWorld):
     report = api.init_relations(world.store, world.py)
     assert (report.models_added, report.types_written, report.predicates_added) == ([], [], [])

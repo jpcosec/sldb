@@ -83,16 +83,17 @@ def documents_state(store_path: Path) -> DocumentsState:
 DocShards = dict[str, list[DocEdges]]
 
 
-def stale_of(store_path: Path, models: list[str], docs: DocShards, state: DocumentsState) -> list[str]:
+def stale_of(store_path: Path, models: list[str], docs: DocShards, state: DocumentsState, mark: bool = True) -> list[str]:
     """`shard_reading._stale_documents` for every model of `models`, in that order: documents
     whose shard is missing, built from other hashes or under another EDGE_INDEX_VERSION; each
-    enters the dirty set."""
+    enters the dirty set when `mark` (the calling store's layer). A linked store is only read:
+    marking persists into its index, a write transaction that blocked its own writers."""
     root, version, stale = project_root(store_path), edge_shard_version(), []
     for model in models:
         shards = {s.doc_name: (s.source_hash, s.content_hash, s.edges_version) for s in docs.get(model, [])}
         moved = [(name, path) for name, path, source, content, *_ in state.get(model, []) if shards.get(name) != (source, content, version)]
         names = [name for name, path in moved if name in shards or (root / path).exists()]
-        for name in names:
+        for name in names if mark else []:
             documents_dirty.mark(store_path, model, name)
         stale += [f"{model}:{name}" for name in names]
     return stale

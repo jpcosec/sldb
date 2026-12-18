@@ -95,7 +95,7 @@ class StoreLayer:
                 docs.setdefault(p.key[1], []).append(p.shard)
         state = documents_state(self.path)
         prefix = f"{self.name}:" if self.name else ""
-        self.stale = [prefix + e for e in stale_of(self.path, [m for m, _ in sorted(self.models)], docs, state)]
+        self.stale = [prefix + e for e in stale_of(self.path, [m for m, _ in sorted(self.models)], docs, state, mark=self.name is None)]
         self.fields = [(p.shard.model_name, p.shard.projected_fields) for p in self.parts if isinstance(p.shard, ModelEdges)]
         self.facts = live_facts_of(self.models, docs, state)
 
