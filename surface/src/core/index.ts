@@ -9,3 +9,4 @@ export { createHttpClient, SldbHttpError, SaveConflictError, type SldbClient } f
 export { graphAnchorRef, parseGraphAnchorRef, type GraphAnchorRef, type GraphElementKind } from "./anchors";
 export { saveMachine, type SaveContext, type SaveEvent } from "./save-machine";
 export { editableSpans, fieldChange, type EditableSpan, type TextAnchor } from "./segment-edits";
+export { bindingFor, parseOperationComposition, type OperationBinding, type OperationComposition } from "./operation-composition";
