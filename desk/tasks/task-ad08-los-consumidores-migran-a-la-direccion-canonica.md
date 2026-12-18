@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:46:47Z'
+  at: '2026-12-18T00:22:25Z'
   authority: generated
   via: save_document_payload
 id: task-ad08-los-consumidores-migran-a-la-direccion-canonica
@@ -45,7 +45,7 @@ inbox de specir, deskops, graph_ui y marcado
 
 _Outline the expected implementation route or affected surface._
 
-
+Medido el 2026-12-17 con git grep de sldb://, st.{ y docs/<Modelo>/ fuera de desk/: marcado no usa ninguna forma vieja (0 archivos), no tiene nada que migrar. graph_ui las usa en 52 archivos (sldb://document/ en apps/review-workbench y frontends/mindmap); es trabajo de UI y va con las tareas de UI al final. specIR y deskops migran en su propia tarea.
 
 ## Validation
 
