@@ -304,3 +304,25 @@ def test_doc_anchors_added_to_a_model_with_indexed_documents_is_stale_and_the_re
     finally:
         sys.path.remove(py)
         sys.modules.pop(LATE, None)
+
+
+def test_an_anchor_written_with_the_canonical_address_is_the_same_anchor(world: World) -> None:
+    world.create("Review", "c", {"title": "c", "subject": "doc:st/TaskDoc/b", "verdict": "accepted"})
+    assert world.payload("Review:c")["subject"] == f"doc:st/TaskDoc/b@sha256:{world.b_hash()}"
+    assert world.payload("Review:c")["subject__anchor_state"] == "intact"
+    assert [e.target for e in api.edges_from(world.store, "st/Review/c", "references")] == ["st/TaskDoc/b"]
+    world.save("TaskDoc", "b", {**TASK, "status": "closed"})
+    assert world.payload("Review:c")["subject__anchor_state"] == "changed"
+
+
+@pytest.mark.parametrize("value", ["doc:st/TaskDoc", "doc:st/TaskDoc/b/extra", "doc:st/TaskDoc/b@sha256:abc"])
+def test_a_malformed_canonical_anchor_is_rejected(world: World, value: str) -> None:
+    with pytest.raises(ValidationError, match="subject"):
+        sys.modules[MODULE].Review(title="x", subject=value)
+
+
+@pytest.mark.parametrize(("value", "linked"), [("doc:st/TaskDoc/b", False), ("doc:alias:st/TaskDoc/b", True), ("doc:alias:TaskDoc:b", True), ("doc:TaskDoc:b", False)])
+def test_a_rule_tells_a_linked_anchor_in_both_forms(value: str, linked: bool) -> None:
+    from sldb.stores.rules.rule_reach import qualified
+
+    assert qualified(value) is linked

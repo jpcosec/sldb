@@ -81,7 +81,8 @@ auditoría ([code-anchoring.md, sección 10](code-anchoring.md)) queda aprobada.
 
 ## 6. Anclas a documentos (GO07)
 
-Un ancla a un documento es el **valor de un campo**: `doc:Model:name`, o pinneada,
+Un ancla a un documento es el **valor de un campo**: `doc:` y la dirección del destino,
+`doc:st/Model/name` (la forma vieja `doc:Model:name` se lee igual hasta AD09), o pinneada,
 `doc:Model:name@sha256:<hash>`, donde `<hash>` son 64 caracteres hexadecimales: el hash de
 contrato del destino que el ancla vio ([rules-language.md §5](rules-language.md)). Se
 persiste en el propio documento, en el texto del campo; nada aparte.

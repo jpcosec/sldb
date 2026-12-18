@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 from sldb.stores.edge_reading import load_edge_index
 from sldb.edges.referrer import Referrer
 from sldb.models.doc_anchor_value import parse_doc_anchor
+from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.edge_index.node_id_parts import export_of
 
 if TYPE_CHECKING:
@@ -69,6 +70,12 @@ def reshaped(before: str, target: Target, replacement: Target) -> str:
         return replacement.given
     anchor = parse_doc_anchor(before)
     if anchor is not None and anchor[0] == target.export_id:
-        return f"doc:{replacement.export_id}"
+        return f"doc:{doc_node_id(replacement.export_id) if _canonical(before) else replacement.export_id}"
     forms = {target.name: replacement.name, target.export_id: replacement.export_id, f"{target.model}/{target.name}": f"{replacement.model}/{replacement.name}", target.path: replacement.path, f"./{target.path}": f"./{replacement.path}"}
     return str(forms.get(before.strip().strip("`").strip(), replacement.given))
+
+
+def _canonical(anchor: str) -> bool:
+    """Whether a document anchor names its target by the canonical address (`doc:[store:]st/...`)."""
+    body = anchor.strip().removeprefix("doc:")
+    return body.startswith("st/") or "st/" in body.split("/", 1)[0] + "/"

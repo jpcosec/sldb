@@ -1110,6 +1110,7 @@ paths = [
   "stores/rules/rule_graph.py",
   "stores/rules/rule_graph_type.py",
   "stores/rules/rule_reach.py",
+  "stores/rules/linked_id.py",
   "stores/rules/rule_subjects.py",
   "stores/rules/rule_view.py",
   "stores/rules/rule_writes.py",

@@ -1,5 +1,6 @@
-"""The form of a document anchor (docs/architecture/anchoring.md §6): `doc:Model:name`, or pinned
-`doc:Model:name@sha256:<64 hex>` with the contract hash it saw (rules-language.md §5).
+"""The form of a document anchor (docs/architecture/anchoring.md §6): `doc:` and the target's address,
+`doc:st/Model/name` (or the export id, `doc:Model:name`), or pinned with `@sha256:<64 hex>`, the
+contract hash it saw (rules-language.md §5).
 
 The form is a property of one value, so it is checked by the model's own validators: the fields
 a model names in `__doc_anchors__` (`StructuredNLDoc`) and the `doc:` items of `Provenance.from_`.
@@ -17,10 +18,18 @@ from typing import Any, Union, get_args, get_origin
 PREFIX = "doc:"
 STATE_SUFFIX = "__anchor_state"
 _FORM = re.compile(r"doc:([^:@\s]+):([^@\s]+)(?:@sha256:([0-9a-fA-F]{64}))?")
+_CANONICAL = re.compile(r"doc:(?:([^:/@\s]+):)?st/([^/@\s]+)/([^/@#\s]+)(?:@sha256:([0-9a-fA-F]{64}))?")
 
 
 def parse_doc_anchor(value: str) -> tuple[str, str | None] | None:
-    """(target export id `Model:name`, seen hash or None) of a well-formed anchor; else None."""
+    """(target export id `Model:name`, seen hash or None) of a well-formed anchor; else None.
+
+    The target is written as the canonical address (`doc:[store:]st/Model/name`) or as the
+    export id (`doc:[store:]Model:name`); both name the same document."""
+    canonical = _CANONICAL.fullmatch(value.strip())
+    if canonical is not None:
+        store, model, name, seen = canonical.groups()
+        return f"{store + ':' if store else ''}{model}:{name}", seen.lower() if seen else None
     found = _FORM.fullmatch(value.strip())
     if found is None:
         return None
@@ -30,7 +39,7 @@ def parse_doc_anchor(value: str) -> tuple[str, str | None] | None:
 def check_doc_anchor(value: str, where: str) -> str:
     """`value` when it has the anchor form; ValueError naming `where` and the reason otherwise."""
     if parse_doc_anchor(value) is None:
-        raise ValueError(f"{where}: {value!r} is not a document anchor: expected `doc:Model:name` or `doc:Model:name@sha256:<64 hex>`")
+        raise ValueError(f"{where}: {value!r} is not a document anchor: expected `doc:st/Model/name` (or `doc:Model:name`), optionally with `@sha256:<64 hex>`")
     return value
 
 

@@ -26,6 +26,7 @@ from sldb.store.io import load_store_index
 from sldb.store.model_contract import doc_anchor
 from sldb.store.edge_index.node_ids import doc_node_id
 from sldb.store.edge_index.model_lookup import model_record
+from sldb.stores.rules.linked_id import qualified
 
 _ANCHOR_STATE = "__anchor_state"
 
@@ -78,11 +79,6 @@ def rule_steps(rules: Iterable[dict[str, Any]]) -> set[tuple] | None:
         return None
     return {step for root in roots for node in walk(root) for step in _path(node)}
 
-
-def qualified(export_id: Any) -> bool:
-    """Whether an id names a linked store's document (`alias:Model:name`, also as an anchor
-    `doc:alias:Model:name@...`)."""
-    return isinstance(export_id, str) and export_id.removeprefix("doc:").split("@", 1)[0].split("#", 1)[0].count(":") >= 2
 
 
 def _texts(rule: dict[str, Any]) -> list[str]:
