@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Schema } from "prosemirror-model";
-import { EditorState, Plugin } from "prosemirror-state";
-import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
+import { EditorState } from "@codemirror/state";
+import { Decoration, EditorView, WidgetType } from "@codemirror/view";
 import type { SldbClient } from "@sldb/surface-core/client";
 import type {
   Edge,
@@ -25,12 +24,35 @@ import { similarityNotice } from "@sldb/surface-core/similarity";
 import { computeCoverage } from "./anchoring-coverage";
 import "./anchoring.css";
 
-const sourceViewerSchema = new Schema({
-  nodes: {
-    doc: { content: "text*" },
-    text: {},
-  },
-});
+/** La marca `[id · start:end]` al final de un tramo anclado. */
+class AnchorSup extends WidgetType {
+  constructor(readonly label: string) {
+    super();
+  }
+  eq(other: AnchorSup) {
+    return other.label === this.label;
+  }
+  toDOM() {
+    const sup = document.createElement("sup");
+    sup.className = "wb-src-anchor-sup";
+    sup.textContent = this.label;
+    return sup;
+  }
+}
+
+/** Las decoraciones de los átomos anclados: el tramo `body[start:end]` y su marca al final. */
+function anchorDecorations(anchoredAtoms: AnchoredAtomInfo[], size: number) {
+  const ranges = anchoredAtoms.flatMap((a) => {
+    const to = Math.min(size, a.endOffset);
+    if (a.startOffset < 0 || to <= a.startOffset) return [];
+    const title = `Anclado en AtomDoc:${a.id}: ${a.title}`;
+    return [
+      Decoration.mark({ class: "wb-src-anchored-span", attributes: { title } }).range(a.startOffset, to),
+      Decoration.widget({ widget: new AnchorSup(`[${a.id} · ${a.startOffset}:${a.endOffset}]`), side: 1 }).range(to),
+    ];
+  });
+  return Decoration.set(ranges, true);
+}
 
 export interface AnchoredAtomInfo {
   id: string;
@@ -312,77 +334,42 @@ export const SourceAnchoringView: React.FC<SourceAnchoringViewProps> = ({
     };
   }, [client, effectiveActiveId, selectedSourceId]);
 
-  // Lector ProseMirror de solo lectura con decoraciones inline + widget por átomo anclado.
+  // Lector CodeMirror de solo lectura: un tramo marcado y una marca por átomo anclado.
   useEffect(() => {
     const container = pmContainerRef.current;
     if (!container) return;
-
-    const docNode = sourceViewerSchema.node(
-      "doc",
-      null,
-      sourceText ? [sourceViewerSchema.text(sourceText)] : [],
-    );
-
-    const highlightPlugin = new Plugin({
-      props: {
-        decorations(state) {
-          const decos: Decoration[] = [];
-          for (const a of anchoredAtoms) {
-            if (a.startOffset < 0 || a.endOffset <= a.startOffset) continue;
-            // doc > text*: la posición de ProseMirror es el offset 0-based del body.
-            const from = a.startOffset;
-            const to = Math.min(state.doc.content.size, a.endOffset);
-            if (to <= from) continue;
-            decos.push(
-              Decoration.inline(from, to, {
-                class: "wb-pm-anchored-span",
-                title: `Anclado en AtomDoc:${a.id}: ${a.title}`,
-              }),
-            );
-            decos.push(
-              Decoration.widget(
-                to,
-                () => {
-                  const sup = document.createElement("sup");
-                  sup.className = "wb-pm-anchor-sup";
-                  sup.textContent = `[${a.id} · ${a.startOffset}:${a.endOffset}]`;
-                  return sup;
-                },
-                { side: 1, key: `anchor-${a.id}` },
-              ),
-            );
-          }
-          return DecorationSet.create(state.doc, decos);
-        },
-      },
-    });
-
-    const view = new EditorView(container, {
-      state: EditorState.create({ doc: docNode, plugins: [highlightPlugin] }),
-      editable: () => false,
-      dispatchTransaction(tr) {
-        const next = view.state.apply(tr);
-        view.updateState(next);
-        if (!tr.selectionSet) return;
-        const { from, to } = next.selection;
-        const selection = to > from ? selectionAt(sourceText, from, to) : null;
-        if (!selection || selection.quote.trim().length < 3) return;
-        let top = 0;
-        let left = 0;
-        try {
-          const c = view.coordsAtPos(to);
-          const box = sheetRef.current?.getBoundingClientRect();
-          if (box) {
-            top = c.bottom - box.top + 8;
-            left = Math.max(0, Math.min(c.left - box.left, box.width - 420));
-          }
-        } catch {
-          /* jsdom no mide */
+    const onSelection = EditorView.updateListener.of((update) => {
+      if (!update.selectionSet) return;
+      const { from, to } = update.state.selection.main;
+      const selection = to > from ? selectionAt(sourceText, from, to) : null;
+      if (!selection || selection.quote.trim().length < 3) return;
+      let top = 0;
+      let left = 0;
+      try {
+        const c = update.view.coordsAtPos(to);
+        const box = sheetRef.current?.getBoundingClientRect();
+        if (c && box) {
+          top = c.bottom - box.top + 8;
+          left = Math.max(0, Math.min(c.left - box.left, box.width - 420));
         }
-        setPopover({ selection, top, left });
-        setSymbol(suggestSymbol(selection.quote));
-        setMessage(null);
-      },
+      } catch {
+        /* jsdom no mide */
+      }
+      setPopover({ selection, top, left });
+      setSymbol(suggestSymbol(selection.quote));
+      setMessage(null);
+    });
+    const view = new EditorView({
+      parent: container,
+      state: EditorState.create({
+        doc: sourceText,
+        extensions: [
+          EditorState.readOnly.of(true),
+          EditorView.lineWrapping,
+          EditorView.decorations.of(anchorDecorations(anchoredAtoms, sourceText.length)),
+          onSelection,
+        ],
+      }),
     });
 
     return () => view.destroy();
@@ -633,7 +620,7 @@ export const SourceAnchoringView: React.FC<SourceAnchoringViewProps> = ({
           )}
 
           <div className="wb-anc-reader">
-            <div ref={pmContainerRef} data-testid="prosemirror-source-viewer" />
+            <div ref={pmContainerRef} data-testid="source-viewer" />
           </div>
 
           {message && (

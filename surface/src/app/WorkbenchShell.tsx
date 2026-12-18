@@ -613,7 +613,7 @@ export const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
                     setPaletteOpen(false);
                   }}
                 >
-                  <span>03. Extracción y Anclaje a Fuentes (ProseMirror)</span>
+                  <span>03. Extracción y Anclaje a Fuentes</span>
                   <span className="wb-mono" style={{ marginLeft: "auto", fontSize: 10 }}>
                     #/source
                   </span>

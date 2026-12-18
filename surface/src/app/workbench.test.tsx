@@ -275,7 +275,7 @@ describe("WorkbenchShell", () => {
     fireEvent.click(lens("Fuente ↗"));
     await waitFor(() => {
       expect(screen.getByTestId("source-anchoring-view")).toBeTruthy();
-      expect(screen.getByTestId("prosemirror-source-viewer")).toBeTruthy();
+      expect(screen.getByTestId("source-viewer")).toBeTruthy();
     });
     expect(screen.getByTestId("breadcrumb-doc-switch").textContent).toContain("src-01");
 

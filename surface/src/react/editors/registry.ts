@@ -1,7 +1,7 @@
 /**
  * Registro de editores por field. La superficie no sabe cómo se edita un tipo:
  * le pregunta al registro. Otra superficie puede anteponer sus propios editores
- * (por ejemplo, un editor ProseMirror para los bloques Markdown) con `createRegistry`.
+ * (por ejemplo, un editor CodeMirror para los bloques Markdown) con `createRegistry`.
  */
 import type { ComponentType } from "react";
 import type { FieldSegment, SchemaField } from "@sldb/surface-core/contract";

@@ -455,14 +455,14 @@
   color: var(--wb-ink-body);
 }
 
-/* Anclaje en ProseMirror (Vista 03): negro 2px + lavado #EFECE6 */
-.wb-pm-anchored-span {
+/* Anclaje en el visor de fuente (Vista 03): negro 2px + lavado #EFECE6 */
+.wb-src-anchored-span {
   background-color: rgba(239, 236, 230, 0.55);
   border-bottom: 2px solid #1A1A1A;
   padding: 1px 2px;
 }
 
-.wb-pm-anchor-sup {
+.wb-src-anchor-sup {
   font-family: var(--wb-font-mono);
   font-size: 9px;
   color: var(--wb-ink-muted);

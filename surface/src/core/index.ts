@@ -7,3 +7,4 @@
 export * from "./contract";
 export { createHttpClient, SldbHttpError, SaveConflictError, type SldbClient } from "./client";
 export { graphAnchorRef, parseGraphAnchorRef, type GraphAnchorRef, type GraphElementKind } from "./anchors";
+export { saveMachine, type SaveContext, type SaveEvent } from "./save-machine";

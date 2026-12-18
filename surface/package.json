@@ -30,13 +30,11 @@
     "@sldb/surface-core": "*",
     "@stylexjs/stylex": "^0.19.2",
     "@xyflow/react": "^12.12.0",
-    "prosemirror-model": "^1.25.12",
-    "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.42.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "xstate": "^5.33.5"
   },
   "devDependencies": {
     "@astryxdesign/build": "^0.7.23",

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { EditorView } from "@codemirror/view";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { SldbClient } from "@sldb/surface-core/client";
 import type { GraphDocument } from "@sldb/surface-core/contract";
@@ -33,17 +34,10 @@ function fakeClient(rank: unknown): SldbClient {
 }
 
 /** Punto DOM del carácter `offset` del body, ignorando los widgets `<sup>` de las decoraciones. */
-function domPoint(pm: Element, offset: number): { node: Text; offset: number } {
-  const walker = document.createTreeWalker(pm, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) =>
-      n.parentElement?.closest(".wb-pm-anchor-sup") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
-  });
-  let rest = offset;
-  for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
-    if (rest <= n.data.length) return { node: n, offset: rest };
-    rest -= n.data.length;
-  }
-  throw new Error(`offset ${offset} fuera del body`);
+/** Selecciona `body[from:to]` en el visor por la API de CodeMirror (jsdom no tiene selección del DOM que CodeMirror lea). */
+function select(viewer: Element, from: number, to: number) {
+  const view = EditorView.findFromDOM(viewer.querySelector(".cm-editor") as HTMLElement)!;
+  view.dispatch({ selection: { anchor: from, head: to } });
 }
 
 function mount(client: SldbClient) {
@@ -80,19 +74,10 @@ describe("SourceAnchoringView", () => {
       const client = fakeClient(result);
       mount(client);
       await waitFor(() => expect(screen.getByTestId("anchor-atom-a-1")).toBeTruthy());
-      const viewer = screen.getByTestId("prosemirror-source-viewer");
+      const viewer = screen.getByTestId("source-viewer");
       // El editor se recrea cuando llega el body de la fuente: esperar a ese editor.
-      await waitFor(() => expect(viewer.querySelector(".ProseMirror")?.textContent).toContain("epsilon"));
-      const pm = viewer.querySelector(".ProseMirror")!;
-      const range = document.createRange();
-      range.setStart(pm, 0);
-      range.setEnd(pm, pm.childNodes.length);
-      const sel = document.getSelection()!;
-      await act(async () => {
-        sel.removeAllRanges();
-        sel.addRange(range);
-        document.dispatchEvent(new Event("selectionchange"));
-      });
+      await waitFor(() => expect(viewer.querySelector(".cm-content")?.textContent).toContain("epsilon"));
+      await act(async () => select(viewer, 0, BODY.length));
       await waitFor(() => expect(screen.getByTestId("anchor-popover")).toBeTruthy());
       await waitFor(() => expect(client.rank).toHaveBeenCalled(), { timeout: 2000 });
       await waitFor(() => expect(screen.getByTestId("anchor-rank-status").textContent).toMatch(/indexado|no disponible/));
@@ -103,32 +88,21 @@ describe("SourceAnchoringView", () => {
   }
   it("decora exactamente body[start:end], sin correrse un carácter", async () => {
     mount(fakeClient({ status: "ok", hits: [] }));
-    const viewer = screen.getByTestId("prosemirror-source-viewer");
-    await waitFor(() => expect(viewer.querySelector(".ProseMirror")?.textContent).toContain("epsilon"));
-    const spans = [...viewer.querySelectorAll(".wb-pm-anchored-span")].map((n) => n.textContent);
+    const viewer = screen.getByTestId("source-viewer");
+    await waitFor(() => expect(viewer.querySelector(".cm-content")?.textContent).toContain("epsilon"));
+    const spans = [...viewer.querySelectorAll(".wb-src-anchored-span")].map((n) => n.textContent);
     expect(spans).toEqual(["Alfa", "beta gamma"]);
-    const sups = [...viewer.querySelectorAll(".wb-pm-anchor-sup")].map((n) => n.textContent);
+    const sups = [...viewer.querySelectorAll(".wb-src-anchor-sup")].map((n) => n.textContent);
     expect(sups).toEqual(["[a-0 · 0:4]", "[a-1 · 5:15]"]);
   });
 
-  it("la selección de ProseMirror es exactamente sourceText.slice(start, end)", async () => {
+  it("la selección del visor es exactamente sourceText.slice(start, end)", async () => {
     mount(fakeClient({ status: "ok", hits: [] }));
-    const viewer = screen.getByTestId("prosemirror-source-viewer");
-    await waitFor(() => expect(viewer.querySelector(".ProseMirror")?.textContent).toContain("epsilon"));
-    const pm = viewer.querySelector(".ProseMirror")!;
+    const viewer = screen.getByTestId("source-viewer");
+    await waitFor(() => expect(viewer.querySelector(".cm-content")?.textContent).toContain("epsilon"));
     const start = BODY.indexOf("epsilon");
     const end = start + "epsilon zeta".length;
-    const a = domPoint(pm, start);
-    const b = domPoint(pm, end);
-    const range = document.createRange();
-    range.setStart(a.node, a.offset);
-    range.setEnd(b.node, b.offset);
-    await act(async () => {
-      const sel = document.getSelection()!;
-      sel.removeAllRanges();
-      sel.addRange(range);
-      document.dispatchEvent(new Event("selectionchange"));
-    });
+    await act(async () => select(viewer, start, end));
     const popover = await screen.findByTestId("anchor-popover");
     expect(popover.textContent).toContain(`body[${start}:${end}]`);
     expect(BODY.slice(start, end)).toBe("epsilon zeta");
@@ -153,7 +127,7 @@ describe("SourceAnchoringView", () => {
 
   it("no muestra un chip de tipo si la FuenteDoc no declara kind ni type", async () => {
     mount(fakeClient({ status: "ok", hits: [] }));
-    await waitFor(() => expect(screen.getByTestId("prosemirror-source-viewer").textContent).toContain("epsilon"));
+    await waitFor(() => expect(screen.getByTestId("source-viewer").textContent).toContain("epsilon"));
     expect(screen.queryByText("Protocolo Vinculante")).toBeNull();
   });
 });

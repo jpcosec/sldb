@@ -1,7 +1,7 @@
 {
   "name": "@sldb/surface-core",
   "version": "0.1.0",
-  "description": "Núcleo sin React de surface: contrato con SLDB, cliente HTTP, refs de ancla y de elementos de grafo. Lo consumen @sldb/surface (React 18) y cualquier superficie en otro React.",
+  "description": "Núcleo sin React de surface: contrato con SLDB, cliente HTTP, refs de ancla y de elementos de grafo, y la máquina de guardado (XState). Lo consumen @sldb/surface (React 18) y cualquier superficie en otro React.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -24,5 +24,8 @@
   },
   "devDependencies": {
     "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "xstate": "^5.33.5"
   }
 }

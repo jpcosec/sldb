@@ -173,7 +173,7 @@ describe("ScreenCompositionView", () => {
     // El editor de texto se monta ligado al nodo que el grafo selecciona (src-01).
     await waitFor(() => expect(screen.getByTestId("source-anchoring-view")).toBeTruthy());
     await waitFor(() =>
-      expect(screen.getByTestId("prosemirror-source-viewer").textContent).toContain("epsilon"),
+      expect(screen.getByTestId("source-viewer").textContent).toContain("epsilon"),
     );
   });
 
