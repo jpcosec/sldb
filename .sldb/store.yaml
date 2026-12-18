@@ -1737,6 +1737,9 @@ include:
   glob: desk/steps/*.md
 - model: DeskFAQDoc
   glob: desk/faq/*.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-selfdoc-python-sync-prune-lost-borra-los-documentos-de-simbolos-que-dejaron-el-codigo.md
 graph_backend: networkx
 policy: {}
 seeds:

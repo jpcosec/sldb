@@ -35,3 +35,4 @@ runs/queue/
 runs/hooks/
 
 .polylith_tmp/
+desk/config.local.json
