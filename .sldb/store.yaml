@@ -1695,11 +1695,11 @@ include:
 - model: InboxNoteDoc
   paths:
   - desk/inbox/20261217-233726-suggestion-ad09-se-puede-integrar-specir-pasa-entero-contra-4e0aa1a2d.md
-  - desk/inbox/20261217-234754-alert-sldb-api-en-un-proceso-largo-no-ve-lo-que-escribi-el-mcp-en-otro-proceso.md
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-ad10-la-direccion-canonica-de-un-documento-vale-donde-vale-su-export-id.md
   - desk/tasks/task-un-paquete-declara-modelos-como-dato-declared-models.md
+  - desk/tasks/task-un-proceso-largo-ve-lo-que-escribio-otro-proceso.md
 graph_backend: networkx
 policy: {}
 seeds:
