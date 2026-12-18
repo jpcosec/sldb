@@ -17,6 +17,9 @@ from sldb.views import list_views, run_view
 from sldb.cli.serve.params import query_params
 from sldb.core.exceptions import SLDBDocumentTargetError, SLDBValidationError
 
+VIEW_ROUTES = {"/views": "The composed views of the store, as `sldb views list`.",
+               "/views/{name}": "One view run with its query params, as `sldb views run <name>`; `ETag` is its revision."}
+
 
 def dispatch_views(handler: BaseHTTPRequestHandler, route: str, store_path: Path) -> tuple:
     """`(payload, status)` or `(payload, status, headers)` for a `/views*` GET."""

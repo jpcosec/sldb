@@ -22,6 +22,8 @@ from sldb.store.documents_hash import new_operation as new_documents_hash_operat
 from sldb.store.runtime_cache_signature import new_operation as new_runtime_operation
 
 _POLL_SECONDS = 0.5
+EVENT_ROUTES = {"/events": "Events since `?desde=<cursor>`, oldest first, as `{events, cursor}`; `?suscripcion=` keeps what a subscription takes.",
+                "/events/stream": "The same events as a server-sent stream; resumes from `?desde=` or `Last-Event-ID`."}
 
 
 def dispatch_events(handler: BaseHTTPRequestHandler, store_path: Path) -> tuple[dict[str, Any], int]:

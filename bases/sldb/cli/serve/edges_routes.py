@@ -30,6 +30,7 @@ def dispatch_edge(
 
 
 def edge_list_payload(handler: BaseHTTPRequestHandler, store_path: Path) -> tuple[dict[str, Any], int]:
+    """The edges `?from=` and/or `?to=` a node, optionally of one `?relation=`."""
     params = query_params(handler)
     include_linked = _FLAGS.get(params.get("include_linked", "true").lower())
     if include_linked is None:
@@ -52,6 +53,7 @@ def edge_list(store_path: Path, reader: Any, export_id: str, relation: str | Non
 
 
 def node_payload(handler: BaseHTTPRequestHandler, store_path: Path) -> tuple[dict[str, Any], int]:
+    """One node of the edge graph, `?id=<address>`."""
     node_id, error = require_param(query_params(handler), "id")
     if error is not None:
         return error, 400
@@ -62,6 +64,7 @@ def node_payload(handler: BaseHTTPRequestHandler, store_path: Path) -> tuple[dic
 
 
 def nodes_of_type_payload(handler: BaseHTTPRequestHandler, store_path: Path) -> tuple[dict[str, Any], int]:
+    """Every node of `?type=<model>`."""
     node_type, error = require_param(query_params(handler), "type")
     if error is not None:
         return error, 400

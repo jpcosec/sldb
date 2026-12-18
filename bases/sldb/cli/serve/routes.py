@@ -6,6 +6,7 @@ from typing import Any
 
 from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.cli.serve.health import health_payload
+from sldb.cli.serve.hydra_doc import api_documentation
 from sldb.cli.serve.docs_create_route import dispatch_docs_or_create
 from sldb.cli.serve.docs_select_routes import dispatch_docs_select
 from sldb.cli.serve.edges_documents_routes import dispatch_edges
@@ -49,7 +50,7 @@ def dispatch_get(
     project_root: Path,
     pythonpath: str,
 ) -> tuple[dict[str, Any], int]:
-    handlers = {"/health": lambda *_: health_payload(store_path, project_root, pythonpath), "/schema": lambda *_: store_schema(store_path, pythonpath).model_dump(mode="json"), "/graph": lambda *_: graph_payload(store_path, pythonpath), "/semantic-export": lambda *_: export_semantic_payload(store_path, project_root, resolve_model_ref, pythonpath)}
+    handlers = {"/api-doc": lambda *_: api_documentation(), "/health": lambda *_: health_payload(store_path, project_root, pythonpath), "/schema": lambda *_: store_schema(store_path, pythonpath).model_dump(mode="json"), "/graph": lambda *_: graph_payload(store_path, pythonpath), "/semantic-export": lambda *_: export_semantic_payload(store_path, project_root, resolve_model_ref, pythonpath)}
     if route in handlers:
         return handlers[route](route), 200
     return _nested_get(handler, route, store_path, project_root, pythonpath)

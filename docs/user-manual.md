@@ -676,6 +676,7 @@ tabla con las rutas del código, en las dos direcciones.
 | Ruta | Parámetros | Devuelve |
 |---|---|---|
 | `GET /health` | — | `{status: ok\|degraded, findings, action}`: el veredicto del store y la acción que implica |
+| `GET /api-doc` | — | las rutas de edges, views, changes y events como `hydra:ApiDocumentation` (W3C Hydra Core, JSON-LD), generado desde las tablas de rutas que lee el despacho |
 | `GET /schema` | — | un modelo por modelo registrado (campos, dunders, defaults); los que no cargan, declarados |
 | `GET /graph` | — | todos los documentos trackeados, más los modelos cuyos documentos faltan |
 | `GET /semantic-export` | — | el payload `sldb_kgdb_semantic_export` desde los índices persistidos |

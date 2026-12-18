@@ -22,6 +22,9 @@ from sldb.cli.serve.responses import read_json_body
 from sldb.core.exceptions import ConflictError
 
 CHANGE_ROUTES = ("/changes/propose", "/changes/apply", "/changes/undo")
+CHANGE_DOCS = {"/changes/propose": "Propose a batch of changes; answers the plan and its verdict without writing.",
+               "/changes/apply": "Apply a proposed plan when the store is still at its version.",
+               "/changes/undo": "Undo the last applied batch."}
 _LOCK = threading.Lock()
 
 
