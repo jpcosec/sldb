@@ -89,11 +89,11 @@ BUILD_MISSING_INDEX: list = []
 
 
 def _missing_store_index(store_path: Path) -> StoreIndex:
-    if any(build(store_path) for build in BUILD_MISSING_INDEX):
-        found = index_db.read(index_db.key_of(_store_index_path(store_path)))
-        if found is not None:
-            return StoreIndex(**found[1])
-    return StoreIndexIO.load(store_path)
+    # Read again even when no builder built it here: another process may have just built it.
+    any(build(store_path) for build in BUILD_MISSING_INDEX)
+    key = index_db.key_of(_store_index_path(store_path))
+    found = index_db.read(key) if key is not None else None
+    return StoreIndex(**found[1]) if found is not None else StoreIndexIO.load(store_path)
 
 
 def load_store_index(store_path: Path, copy: bool = True) -> StoreIndex:
