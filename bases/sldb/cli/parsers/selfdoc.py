@@ -27,15 +27,24 @@ class _RemovedKgdbFlag(argparse.Action):
 
 def _options(parser: argparse.ArgumentParser, command: str) -> None:
     if command.startswith("python-"):
-        _python_options(parser)
-        if command != "python-scan":
-            _output_options(parser)
-        else:  # scan tracks nothing, but its graph still names a system
-            parser.add_argument("--system", default="sldb", help="Stable lowercase tool identifier")
-        return
+        return _python_command_options(parser, command)
     _parser_options(parser)
     if command != "scan":
         _output_options(parser)
+
+
+def _python_command_options(parser: argparse.ArgumentParser, command: str) -> None:
+    _python_options(parser)
+    if command != "python-scan":
+        _output_options(parser)
+    else:  # scan tracks nothing, but its graph still names a system
+        parser.add_argument("--system", default="sldb", help="Stable lowercase tool identifier")
+    if command == "python-sync":
+        _prune_option(parser)
+
+
+def _prune_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--prune-lost", action="store_true", help="Delete the symbol documents of this system whose symbol left the source (default: keep them marked lost)")
 
 
 def _python_options(parser: argparse.ArgumentParser) -> None:

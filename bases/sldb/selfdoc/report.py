@@ -52,6 +52,7 @@ class DocumentationReport(BaseModel):
     metadata_errors: list[str] = Field(default_factory=list, description="Malformed docstring metadata and duplicate declared ids, as path:line: problem; python-sync writes nothing while any remain.")
     cli_tree_missing: list[str] = Field(default_factory=list, description="Parser command paths the CLI tree document does not list.")
     cli_tree_stale: list[str] = Field(default_factory=list, description="Command paths the CLI tree document lists and the parser no longer defines.")
+    pruned: list[str] = Field(default_factory=list, description="Lost symbol documents deleted by python-sync --prune-lost.")
     written: int = Field(default=0, description="Markdown documents written by sync.")
 
     @property

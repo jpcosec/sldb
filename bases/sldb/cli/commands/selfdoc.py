@@ -6,6 +6,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 from sldb.cli.commands import selfdoc_python
+from sldb.cli.selfdoc_prune import prune_plans, split_lost
 from sldb.cli.selfdoc_context import documentation_store, load_parser
 from sldb.cli.selfdoc_inspect import inspect_documents
 from sldb.cli.selfdoc_write import write_documents
@@ -60,10 +61,13 @@ class SelfdocCLI:
         """Write the documents and the graph, then report on what is on disk now (the plans made
         before writing still said `missing`, so a first sync always returned 1)."""
         store, root, output, spec = where
+        report = selfdoc_python.python_report(plans, graph, graph_output, store, root, output, args.system)
+        plans, lost = split_lost(plans, report, root) if args.prune_lost else (plans, [])
         written = selfdoc_python.write_python_plans(plans, store, root)
+        pruned = prune_plans(lost, store)
         selfdoc_python.write_python_graph(graph, graph_output)
         report = selfdoc_python.python_report(plan_python_documents(records, args.system, output, spec), graph, graph_output, store, root, output, args.system)
-        report.written = written
+        report.written, report.pruned = written, pruned
         return report
 
     def _records(self, args, root):

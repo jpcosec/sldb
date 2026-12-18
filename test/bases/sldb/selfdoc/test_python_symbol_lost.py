@@ -80,3 +80,26 @@ def test_a_disappeared_symbol_is_marked_lost_alerted_and_unmarked_on_return(tmp_
     capsys.readouterr()
     assert "lost: true" in doc.read_text(encoding="utf-8")
     assert "store/symbol-lost" in [a["code"] for a in _stores_check_alerts(tmp_path, capsys)["alerts"]]
+
+
+def _sync_with(tmp_path, capsys, *extra, system="demo"):
+    capsys.readouterr()
+    assert main(["selfdoc", "python-sync", "--source-root", "src", "--system", system, *extra]) == 0
+    return json.loads(capsys.readouterr().out)
+
+
+def test_prune_lost_deletes_only_the_lost_documents_of_the_system(tmp_path, monkeypatch, capsys):
+    _project(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    _sync_with(tmp_path, capsys)
+    _sync_with(tmp_path, capsys, system="other")
+    doc = next((tmp_path / "knowledge" / "symbols").glob("python-demo-*gone*.md"))
+    other = next((tmp_path / "knowledge" / "symbols").glob("python-other-*gone*.md"))
+    (tmp_path / "src" / "demo" / "m.py").write_text(KEPT_ONLY, encoding="utf-8")
+    assert _sync_with(tmp_path, capsys)["pruned"] == [] and doc.exists()  # without the flag: only marked lost
+    report = _sync_with(tmp_path, capsys, "--prune-lost")
+    assert report["pruned"] == [doc.stem] and not doc.exists()
+    assert other.exists(), "a document of another system is left alone"
+    checked = _stores_check_alerts(tmp_path, capsys)
+    assert doc.stem not in [d["name"] for m in checked["models"] for d in m["documents"]]
+    assert _sync_with(tmp_path, capsys, "--prune-lost")["pruned"] == []

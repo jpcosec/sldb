@@ -62,7 +62,7 @@ def _symbol_lost_findings(store_path: Path, pythonpath: str | None) -> list:
         docs = load_runtime_documents(store_path, resolve_model_ref, pythonpath, accepted_only=True)
     except Exception:
         return []
-    return [alert("store/symbol-lost", f"{d.model_name}:{d.name}", "its symbol is gone from the source; the document is kept and marked lost", "restore the symbol (python-sync unmarks it) or delete the document", d.name)
+    return [alert("store/symbol-lost", f"{d.model_name}:{d.name}", "its symbol is gone from the source; the document is kept and marked lost", "restore the symbol (sldb selfdoc python-sync unmarks it) or run sldb selfdoc python-sync --prune-lost to delete the lost documents", d.name)
             for d in docs if d.model_name == "PythonSymbolDoc" and isinstance(d.payload, dict) and d.payload.get("lost")]
 
 

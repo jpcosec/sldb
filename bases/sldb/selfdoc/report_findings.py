@@ -12,6 +12,7 @@ _SYNC = "sldb selfdoc sync (python-sync for the Python variants)"
 CLI_TREE = "docs/architecture/current-cli-tree.md"
 _TREE_FIX = f"edit the tree block in {CLI_TREE} by hand"
 _REMOVED = "sldb docs delete <document> --yes, once nothing written by hand in it is needed (sync keeps it)"
+_PRUNE = "sldb selfdoc python-sync --prune-lost deletes the lost symbol documents of the system (a plain python-sync keeps them)"
 _ALERTS = (
     ("missing", "selfdoc/missing", "not generated yet"),
     ("changed", "selfdoc/changed", "its generated fields are stale"),
@@ -22,6 +23,8 @@ _ALERTS = (
     ("graph_stale", "selfdoc/graph-stale", "the source graph is stale against the scanned AST"),
 )
 
+_FIXES = {"removed": _REMOVED, "lost": _PRUNE}
+
 
 def report_findings(report) -> list[Finding]:
     """Every finding of `report`, errors first."""
@@ -29,7 +32,7 @@ def report_findings(report) -> list[Finding]:
     errors += [error("selfdoc/graph", g, "the source graph is missing or unreadable", _SYNC) for g in report.graph_errors]
     errors += [error("selfdoc/cli-tree-missing", p, f"the parser defines it and {CLI_TREE} does not list it", _TREE_FIX) for p in report.cli_tree_missing]
     errors += [error("selfdoc/cli-tree-stale", p, f"{CLI_TREE} lists it and the parser no longer defines it", _TREE_FIX) for p in report.cli_tree_stale]
-    alerts = [alert(code, subject, what, _REMOVED if field == "removed" else _SYNC) for field, code, what in _ALERTS for subject in getattr(report, field)]
+    alerts = [alert(code, subject, what, _FIXES.get(field, _SYNC)) for field, code, what in _ALERTS for subject in getattr(report, field)]
     return errors + alerts + [alert("selfdoc/renamed", r.get("from", "?"), f"maybe renamed to {r.get('to', '?')} (an unverified hint)") for r in report.renamed]
 
 
