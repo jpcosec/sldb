@@ -107,3 +107,26 @@ def test_a_declared_model_narrows_a_field_its_declared_base_already_places(proje
     refactor = {"name": "KindRefactorDoc", "base": "KindCodeDoc", "fields": [{"name": "kind", "type": "str", "enum": ["refactor"], "default": "refactor", "description": "Kind."}]}
     report = api.install_package(root, declaration(models=[f"{MODULE}:TaskDoc"], declared_models=[code, refactor], seeds=[]))
     assert {"KindCodeDoc", "KindRefactorDoc"} <= set(report.models_added)
+
+
+SCREEN_AS_DATA = {
+    "name": "ScreenDoc", "template": "# ⸢rev•title⸥\n\n⸢rev•composition⸥",
+    "fields": [{"name": "title", "type": "str", "description": "Screen title."},
+               {"name": "composition", "type": "str", "description": "The screen composition, as data."}],
+}
+
+
+def test_a_model_the_package_turned_into_data_is_repointed_and_its_documents_kept(project):
+    root, _notation = project
+    api.install_package(root, declaration())
+    store, screen = root / ".sldb", root / "screens" / "catalog.md"
+    before = screen.read_text(encoding="utf-8")
+    as_data = declaration(models=[f"{MODULE}:NoteDoc"], declared_models=[SCREEN_AS_DATA])
+    planned = api.install_package(root, as_data, apply=False)
+    assert planned.models_repointed == ["ScreenDoc"] and "ScreenDoc" not in planned.models_present and planned.changed
+    assert api.install_package(root, as_data).models_repointed == ["ScreenDoc"]
+    ref = next(m["model_ref"] for m in load_declaration(store).models if m["name"] == "ScreenDoc")
+    assert not ref.startswith(MODULE)
+    assert api.doc_exists(store, "catalog") and screen.read_text(encoding="utf-8") == before
+    again = api.install_package(root, as_data)
+    assert again.models_repointed == [] and "ScreenDoc" in again.models_present

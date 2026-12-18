@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from sldb.stores.packages.package_declaration import PackageDeclaration
+from sldb.stores.packages.package_declared_models import repointed
 from sldb.stores.packages.package_install_report import PackageInstallReport
 
 
@@ -17,7 +18,7 @@ def planned_report(declaration: PackageDeclaration, current: Any, added: dict, p
         package=declaration.name, applied=apply, changed=False, seeds_updated=seeds_updated,
         seeds_added=seeds_added, seeds_present=seeds_present,
         models_added=added["models"] + _declared(declaration, current, False), models_present=present["models"] + _declared(declaration, current, True),
-        predicates_added=added["predicates"], predicates_present=present["predicates"],
+        models_repointed=repointed(declaration, current), predicates_added=added["predicates"], predicates_present=present["predicates"],
         includes_added=added["include"], includes_present=present["include"],
         tag_namespaces_added=added["tag_namespaces"], tag_namespaces_present=present["tag_namespaces"],
         tag_models_added=added["tag_models"], tag_models_present=present["tag_models"],
@@ -26,7 +27,7 @@ def planned_report(declaration: PackageDeclaration, current: Any, added: dict, p
 
 def _declared(declaration: PackageDeclaration, current: Any, present: bool) -> list[str]:
     """The models the package declares as data that the store already registers (`present`) or not."""
-    have = {m.get("name") for m in current.models}
+    have = {m.get("name") for m in current.models} - set(repointed(declaration, current))
     return [m.name for m in declaration.declared_models if (m.name in have) == present]
 
 
@@ -45,7 +46,7 @@ def report_changed(report: PackageInstallReport, built: dict[str, Any]) -> bool:
     """Whether the install changed anything: the declaration, the files or the store's index."""
     scaffold = built.get("scaffold") or {}
     return bool(
-        report.models_added or report.predicates_added or report.seeds_added or report.seeds_updated or report.seeds_conflicts
+        report.models_added or report.models_repointed or report.predicates_added or report.seeds_added or report.seeds_updated or report.seeds_conflicts
         or report.includes_added or report.tag_namespaces_added or report.tag_models_added
         or built.get("links") or built.get("tracked") or scaffold.get("created")
         or scaffold.get("rewritten") or report.notations_synced or report.relation_types_seeded

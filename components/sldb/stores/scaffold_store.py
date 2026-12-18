@@ -14,6 +14,8 @@ from sldb.stores.seed import Seed
 from sldb.stores.store_declaration import StoreDeclaration, load_declaration
 from sldb.stores.declared_store import declared_store
 from sldb.core.exceptions import SLDBStoreError
+from sldb.store.io import index_documents
+from sldb.store.layout import store_exists
 
 
 def scaffold_store(store: str | Path | None, *, declaration: StoreDeclaration | None = None, apply: bool = False, template_root: str | Path | None = None) -> ScaffoldReport:
@@ -47,13 +49,20 @@ def scaffold_store(store: str | Path | None, *, declaration: StoreDeclaration | 
 def _plan(wanted: StoreDeclaration, store_path: Path, root: Path, templates: Path) -> list[tuple[str, Path, Seed | None, str]]:
     """Folders first, then seeds, each with its outcome and resolved target."""
     folders = [(_folder_outcome(root, folder), root / folder, None, folder) for folder in wanted.folders]
-    return folders + [_seed_plan(seed, store_path, root, templates) for seed in wanted.seeds]
+    tracked = _tracked_paths(store_path)
+    return folders + [_seed_plan(seed, store_path, root, templates, tracked) for seed in wanted.seeds]
 
 
-def _seed_plan(seed: Seed, store_path: Path, root: Path, templates: Path) -> tuple[str, Path, Seed, str]:
+def _seed_plan(seed: Seed, store_path: Path, root: Path, templates: Path, tracked: dict[str, str]) -> tuple[str, Path, Seed, str]:
     target = _inside(root, seed.path)
-    data = seed_bytes(seed, store_path, root, templates)
-    return _seed_outcome(seed, target, data, root), target, seed, seed.path
+    outcome = _seed_outcome(seed, target, seed_bytes(seed, store_path, root, templates), root)
+    elsewhere = seed.tracked and tracked.get(seed.document["name"], seed.path) != seed.path
+    return ("conflicts" if outcome == "created" and elsewhere else outcome), target, seed, seed.path
+
+
+def _tracked_paths(store_path: Path) -> dict[str, str]:
+    """Name -> path of each tracked document: a seed whose name is tracked at another path conflicts."""
+    return {name: path for _model, name, path in index_documents.tracked_rows(store_path)} if store_exists(store_path) else {}
 
 
 def _folder_outcome(root: Path, folder: str) -> str:

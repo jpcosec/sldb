@@ -46,6 +46,13 @@ La instalación genera su módulo en el proyecto del store (`sldb_generated/`, c
 del paquete; un `base` que el mismo paquete registra se lee de su referencia, así que un desk
 agrega un tipo de tarea que extiende `TaskDoc` declarándolo, y sus semillas se siembran en la
 misma instalación. Reinstalar regenera el mismo módulo y lo reporta presente.
+`sldb_generated/` es código del proyecto y va en git: `stores build` no lo regenera (solo la
+instalación y `models create` lo escriben), y `store.yaml` apunta a sus módulos.
+
+Un modelo que el paquete pasa de clase a `declared_models` se migra al reinstalar: si el store lo
+registra con un `model_ref` de los módulos del propio paquete, la instalación lo genera y cambia
+su `model_ref` sin tocar sus documentos, y lo reporta en `models_repointed`. Una semilla cuyo
+documento el store ya sigue en otra ruta queda en `seeds_conflicts` y no se escribe.
 
 Antes de registrarlo, el módulo generado pasa una ida y vuelta con un payload de ejemplo: un
 valor inventado por campo, el default de un campo opcional que el modelo rechaza con ese valor

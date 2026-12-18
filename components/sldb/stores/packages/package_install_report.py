@@ -16,6 +16,7 @@ class PackageInstallReport(BaseModel):
     changed: bool = Field(description="Whether anything was added, updated or synced.")
     models_added: list[str] = Field(default_factory=list, description="Models this install registered.")
     models_present: list[str] = Field(default_factory=list, description="Declared models the store already had.")
+    models_repointed: list[str] = Field(default_factory=list, description="Declared models the store registered under a class of the package itself, re-pointed to the generated one (documents untouched).")
     predicates_added: list[str] = Field(default_factory=list, description="Predicates this install declared.")
     predicates_present: list[str] = Field(default_factory=list, description="Declared predicates the store already had.")
     includes_added: list[str] = Field(default_factory=list, description="Include rules (`model:glob`) this install declared in the store.")

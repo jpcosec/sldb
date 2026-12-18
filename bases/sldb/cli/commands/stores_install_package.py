@@ -32,6 +32,7 @@ def install_package_command(args: Any) -> int:
 _COUNT_FIELDS = (
     ("models added", "models_added"),
     ("models present", "models_present"),
+    ("models repointed", "models_repointed"),
     ("predicates added", "predicates_added"),
     ("predicates present", "predicates_present"),
     ("includes added", "includes_added"),

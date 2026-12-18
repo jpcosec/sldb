@@ -26,7 +26,7 @@ from sldb.stores.init_relations import init_relations
 from sldb.stores.packages.install_report import absorb_scaffold, planned_report, report_changed
 from sldb.stores.packages.package_merge import merge_package
 from sldb.stores.packages.package_declaration import PackageDeclaration
-from sldb.stores.packages.package_declared_models import generate_declared_models
+from sldb.stores.packages.package_declared_models import generate_declared_models, repointed, without_models
 from sldb.stores.packages.package_install_report import PackageInstallReport
 from sldb.stores.build_store import build_store
 from sldb.stores.declare_store import declare_store
@@ -46,7 +46,7 @@ def install_package(store: str | Path, declaration: PackageDeclaration, *, apply
     merged, added, present, seeds_updated = merge_package(current, declaration)
     report = planned_report(declaration, current, added, present, seeds_updated, apply)
     if not apply:
-        report.changed = any(added.values()) or bool(report.seeds_added or seeds_updated)
+        report.changed = any(added.values()) or bool(report.seeds_added or seeds_updated or report.models_repointed)
         return report
     _ensure_store(root, store_path)
     save_declaration(store_path, _with_declared(merged, store_path, root, declaration))
@@ -70,7 +70,7 @@ def _with_declared(merged: StoreDeclaration, store_path: Path, root: Path, decla
     if not declaration.declared_models:
         return merged
     generated = PackageDeclaration(name=declaration.name, models=generate_declared_models(store_path, root, declaration))
-    return merge_package(merged, generated)[0]
+    return merge_package(without_models(merged, repointed(declaration, merged)), generated)[0]
 
 
 def _sync_notations(store_path: Path, root: Path, declaration: PackageDeclaration, sync_notation_fn=None) -> list[str]:

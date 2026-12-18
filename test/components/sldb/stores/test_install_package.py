@@ -281,3 +281,14 @@ def test_a_tag_namespace_redeclared_differently_refuses_and_writes_nothing(proje
     with pytest.raises(ValueError, match="tag namespace 'kind'.*already declared differently"):
         api.install_package(root, clash)
     assert (root / ".sldb" / "store.yaml").read_bytes() == before
+
+
+def test_a_seed_whose_document_is_tracked_at_another_path_conflicts_and_writes_nothing(project):
+    root, _notation = project
+    api.install_package(root, declaration())
+    moved = root / "notes" / "moved.md"
+    (root / "notes" / "welcome.md").rename(moved)
+    api.untrack_document(root / ".sldb", "welcome")
+    api.track_document_file(root / ".sldb", "NoteDoc", moved, "welcome", pythonpath=str(root))
+    report = api.install_package(root, declaration())
+    assert "notes/welcome.md" in report.seeds_conflicts and not (root / "notes" / "welcome.md").exists()

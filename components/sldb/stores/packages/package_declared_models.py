@@ -2,7 +2,9 @@
 `ModelDeclaration` (fields, template, `base`), generated into the store's project as
 `create_model` does and registered by its `module:Class` like any other package model. A
 `base` names a model the store registers by then, the package's own included, so a desk can
-add a task type that extends `TaskDoc` without writing Python."""
+add a task type that extends `TaskDoc` without writing Python. A store that registers a declared
+model under a class of the package itself (the package turned that class into data) is
+re-pointed to the generated one; its documents are not touched."""
 
 from __future__ import annotations
 
@@ -35,3 +37,19 @@ def _base_first(models: list) -> list:
         ordered += ready
         pending = [m for m in pending if all(m is not r for r in ready)]
     return ordered
+
+
+def repointed(declaration: PackageDeclaration, current) -> list[str]:
+    """The declared models `current` registers under a reference into the package's own modules."""
+    modules = {declaration.name} | {_module(m.ref) for m in declaration.models}
+    refs = {m.get("name"): str(m.get("model_ref") or "") for m in current.models}
+    return [m.name for m in declaration.declared_models if m.name in refs and _module(refs[m.name]) in modules - {DEFAULT_PACKAGE}]
+
+
+def without_models(declaration, names: list[str]):
+    """`declaration` (a store's) without the models named `names`."""
+    return declaration.model_copy(update={"models": [m for m in declaration.models if m.get("name") not in names]})
+
+
+def _module(ref: str) -> str:
+    return ref.split(":", 1)[0].split(".", 1)[0]
