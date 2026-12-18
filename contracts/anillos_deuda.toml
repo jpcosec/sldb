@@ -336,7 +336,7 @@ module = "stores.stale_refresh"
 # actual para que la puerta impida que crezcan: payload_save sumo 2 lineas desde c24.
 [[size]]
 key = "stores/documents/payload_save.py::save_document_payload"
-lines = 45
+lines = 42
 
 [[size]]
 key = "stores/documents/track_document_file.py::track_document_file"

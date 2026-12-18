@@ -27,10 +27,10 @@ def _decode(desde: str | None) -> dict[str, Any]:
     """The cursor `desde` names; no cursor is the beginning of every source, and a
     malformed one is refused instead of silently replaying or skipping history."""
     if desde is None:
-        return {"v": 1, "journal": 0, "git": "", "provenance": []}
+        return {"v": 1, "journal": 0, "git": "", "provenance": [], "anchors": 0}
     try:
         cursor = json.loads(base64.urlsafe_b64decode(desde.encode()))
         return {"v": 1, "journal": int(cursor["journal"]), "git": str(cursor["git"]),
-                "provenance": [str(p) for p in cursor["provenance"]]}
+                "provenance": [str(p) for p in cursor["provenance"]], "anchors": int(cursor.get("anchors", 0))}
     except Exception as exc:
         raise SLDBValidationError(f"invalid events cursor: {desde!r}") from exc

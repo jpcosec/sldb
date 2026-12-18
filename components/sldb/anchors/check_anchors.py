@@ -18,10 +18,15 @@ from sldb.code.runtime import TreeSitterUnavailable
 
 def check_anchors(store: str | Path | None, pythonpath: str | None = None, record: bool = False) -> list[AnchorReport]:
     """One report per tracked `CodeAnchorDoc`, in store order, grouped by source file so each
-    file is parsed once and freed with its group (anchor_group_check)."""
+    file is parsed once and freed with its group (anchor_group_check). A state that changed
+    since the previous check is noted for `sldb.api.events` (`anchor_state_log`)."""
     from sldb.anchors.anchor_group_check import check_grouped
+    from sldb.store.anchor_state_log import note_states
+    from sldb.stores.open_store import open_store
 
-    return check_grouped(store, pythonpath, record)
+    reports = check_grouped(store, pythonpath, record)
+    note_states(open_store(store, mode="readonly").store_path, reports)
+    return reports
 
 
 def anchor_coverage(store: str | Path | None, pythonpath: str | None = None) -> list[dict[str, Any]]:

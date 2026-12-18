@@ -18,6 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from sldb.stores.events_anchors import _anchor_events
 from sldb.stores.events_cursor import _decode, _encode, _next
 from sldb.stores.events_git import _git_events, _resolve
 from sldb.stores.events_subscription import _subscribed
@@ -26,7 +27,7 @@ from sldb.stores.open_store import open_store
 from sldb.stores.recent_writes import recent_writes
 from sldb.store import write_journal
 
-_PRIORITY = {"write_journal": 0, "provenance": 1, "git": 2}
+_PRIORITY = {"write_journal": 0, "provenance": 1, "git": 2, "anchors": 3}
 
 
 def events(store: str | Path | None, desde: str | None = None, hasta: str | None = None,
@@ -42,9 +43,9 @@ def events(store: str | Path | None, desde: str | None = None, hasta: str | None
     location = open_store(store, mode="readonly")
     writes = recent_writes(store)
     orders = {e["batch_id"]: e["order"] for e in write_journal.entries(location.store_path)}
-    found = _write_events(list(reversed(writes)), orders, cursor)
     head = _resolve(location.project_root, hasta or "HEAD")
-    found += _git_events(location, cursor["git"], head, writes) if cursor["git"] and head else []
+    anchored, last_anchor = _anchor_events(location.store_path, cursor["anchors"])
+    found = _write_events(list(reversed(writes)), orders, cursor) + (_git_events(location, cursor["git"], head, writes) if cursor["git"] and head else []) + anchored
     found.sort(key=lambda e: (e["time"] or "", _PRIORITY[e["source"]]))  # stable: keeps each source's order
     found = _subscribed(found, suscripcion, location.store_path)
-    return {"events": found, "cursor": _encode(_next(cursor, writes, orders, head))}
+    return {"events": found, "cursor": _encode({**_next(cursor, writes, orders, head), "anchors": last_anchor})}

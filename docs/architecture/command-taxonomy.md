@@ -68,6 +68,7 @@ sin extensiones, así que esos verbos ni faltan ni sobran aquí.
 | documents_untrack | 0b | escribe | `untrack_document` | `docs untrack` | `POST /docs/untrack` | — | |
 | documents_delete | 0b | escribe | `delete_document` | `docs delete` | — | — | |
 | documents_retire | 0b | escribe | `retire_document` | `docs retire` | — | — | borrar con razón; se niega si un campo de otro documento lo nombra |
+| hooks_due | 0b | lee | `hooks_due` | — | — | — | los hooks (`__hooks__` del modelo) que disparan los eventos desde un cursor; sldb no los corre |
 | documents_read | 0b | lee | `runtime_document`, `extract_document_payload`, `render_document_markdown`, `render_model_with_roundtrip` | `docs show` | `GET /document` | `read_document` | dup (api: formatos de la misma lectura/render) |
 | documents_list | 0b | lee | `load_runtime_documents` | `docs list` | — | — | reemplazo → documents_select sin selector |
 | documents_select | 0b | lee | `select_documents` | `docs select` | `GET /docs/select` | `select_documents` | |

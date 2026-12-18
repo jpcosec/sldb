@@ -237,3 +237,16 @@ Delegada por JP. **Opción C, por fases**, tal como §5:
 3. `sldb serve`: `GET /events` y `GET /events/stream` (SSE con reanudación por `Last-Event-ID`).
 
 Un solo sobre y un solo transporte para journal, señales y notas, con fuentes separadas por `source` (§4). sldb emite eventos; no ejecuta agentes.
+
+## 7. Cambios de estado de las anclas (2026-12-17)
+
+Pedido de deskops: el anclaje sirve para detectar mutaciones, así que el paso de un ancla entre
+`intact`, `changed`, `reconnected` y `lost` es un evento. Cada `check_anchors` compara el estado
+de cada ancla con el que dejó la verificación anterior (`<cache>/anchor_states.json`) y anota
+cada cambio en `<cache>/anchor_events.jsonl` (`components/sldb/store/anchor_state_log.py`). Un ancla vista por
+primera vez cuenta solo si no está `intact`. `events` lee ese registro como una cuarta fuente,
+`anchors`, con tipo `sldb.anchor.<estado>`, sujeto el nombre del ancla y `data` `{seq, time,
+anchor, ref, from, to}`; el cursor suma el campo `anchors` (un cursor anterior sin él empieza
+desde 0). Vive en la caché como el log de señales del MCP: mirar las anclas no escribe ningún
+documento seguido. Reubicar un ancla que se movió ya existía: queda `reconnected` y
+`sldb anchors check --record` escribe la nueva ubicación.

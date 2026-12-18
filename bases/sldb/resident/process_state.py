@@ -4,7 +4,7 @@ A one-shot CLI process starts each command from the same state; the resident put
 each command, what it took after warming up: the warning filters (and the "already shown"
 registries, so a warning prints again as it would in a new process), the listeners findings are
 routed to (`sldb.core.finding_route`), the alerts the sldb CLI keeps for its envelope, the
-`--actor` of the process (`sldb.stores.documents.actor`), the `sldb` logger's handlers and level, and sldb's
+`--actor` of the process and the actors in force (`sldb.stores.documents.actor`), the `sldb` logger's handlers and level, and sldb's
 per-operation stat memo (`runtime_cache_signature.forget`).
 """
 
@@ -22,7 +22,7 @@ class ProcessState:
 
         self.filters = list(warnings.filters)
         self.listeners = list(finding_route._LISTENERS)
-        self.actor = list(actor._SET)
+        self.actor = (list(actor._SET), list(actor._ACTING))
         logger = logging.getLogger("sldb")
         self.logger = (list(logger.handlers), logger.level)
 
@@ -34,7 +34,7 @@ class ProcessState:
         warnings.filters[:] = self.filters
         _forget_shown_warnings()
         finding_route._LISTENERS[:] = self.listeners
-        actor._SET[:] = self.actor
+        actor._SET[:], actor._ACTING[:] = self.actor[0], self.actor[1]
         self._restore_logger()
         forget(None)
 

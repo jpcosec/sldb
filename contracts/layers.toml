@@ -347,6 +347,7 @@ does = "excepciones y hallazgos compartidos"
 id = "grafo"
 ring = "k1"
 paths = [
+  "store/actor.py",
   "stores/documents/actor.py",
   "stores/documents/doc_hashes.py",
   "edges/edge_evidence.py",
@@ -390,6 +391,7 @@ paths = [
   "store/edge_index/shard_merging.py",
   "store/edge_index/shared_layers.py",
   "store/edge_index/inherited_fields.py",
+  "store/edge_index/model_hooks.py",
   "store/edge_index/state_machine.py",
   "store/edge_index/compose_lock.py",
   "store/edge_index/composed_reading.py",
@@ -612,6 +614,7 @@ does = "leer una fuente como árbol y escribirla de vuelta; segmentos; direccion
 id = "anclaje"
 ring = "k3"
 paths = [
+  "store/anchor_state_log.py",
   "anchors/__init__.py",
   "anchors/anchor_docs.py",
   "anchors/anchor_ref.py",
@@ -1599,6 +1602,8 @@ paths = [
   "stores/rebuild_index.py",
   "stores/recent_writes.py",
   "stores/events.py",
+  "stores/hooks_due.py",
+  "stores/events_anchors.py",
   "stores/events_cursor.py",
   "stores/events_git.py",
   "stores/events_subscription.py",

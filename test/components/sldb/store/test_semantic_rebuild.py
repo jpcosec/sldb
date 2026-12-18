@@ -122,7 +122,7 @@ def test_missing_documents_log_one_summary_warning(tmp_path, monkeypatch, caplog
         with caplog.at_level(logging.WARNING, logger="sldb.store.section_sync"):
             report = rebuild_sections_indexes(sp, root, None, str(tmp_path))
         warnings = [r.getMessage() for r in caplog.records if r.name == "sldb.store.section_sync" and r.levelno == logging.WARNING]
-        assert warnings == ["Sections rebuild: 5 documents missing on disk (Note: 5); e.g. notes/n0.md, notes/n1.md, notes/n2.md"]
+        assert warnings == ["Sections rebuild: 5 documents missing on disk (Note: 5); e.g. notes/n0.md, notes/n1.md, notes/n2.md; `sldb stores prune-missing --apply` drops them from the store"]
         assert report.docs_skipped_missing == 5 and len(report.verbose) == 5
         assert sorted(report.missing_paths) == [f"notes/n{i}.md" for i in range(5)]
     finally:

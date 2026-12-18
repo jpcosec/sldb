@@ -7,6 +7,7 @@ from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
+from sldb.store.actor import acting_as
 from sldb.stores.documents.doc_anchor_pinning import pin_payload, pin_provenance
 from sldb.stores.documents.document_reference import DocumentReference
 from sldb.stores.documents.provenance_stamp import stamped
@@ -65,7 +66,7 @@ def create_document(store: str | Path | None, model_name: str, path: str | Path,
     """
     state = active_state(store)
     location = state.location if state is not None else open_store(store)
-    with store_lock(location.store_path, wait=True) if expected_store_hash is not None and state is None else nullcontext():
+    with acting_as(actor), store_lock(location.store_path, wait=True) if expected_store_hash is not None and state is None else nullcontext():
         require_store_hash(location.store_path, expected_store_hash)
         return _create(location, model_name, path, payload, name, pythonpath, actor, state, via, authority)
 

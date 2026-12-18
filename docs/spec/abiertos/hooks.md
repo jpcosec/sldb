@@ -83,3 +83,13 @@ decidir, y el hook nunca queda esperando.
 
 **Fuera de esta definición**: en qué lenguaje se escribe lo ejecutable, y cómo se aísla al
 correr. Es del nivel 3.
+
+
+## Declaración por modelo (2026-12-17)
+
+Pedido de deskops, decidido por JP: declarar un tipo de documento declara sus hooks. Un modelo
+declara `__hooks__ = [{name, on, when, run}]` (`components/sldb/store/edge_index/model_hooks.py`): `on` es el
+hecho (`create`, `update`, `delete`, `move`), `when` la condición (un predicado del lenguaje de
+reglas sobre el payload) y `run` el efecto, opaco para sldb. `sldb.api.hooks_due(store,
+desde=cursor)` lee los eventos de escritura y devuelve los disparos; sldb no corre ninguno:
+quien declara el hook decide dónde y cómo corre, como dice esta página.

@@ -21,6 +21,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from sldb.store.actor import acting_as
 from sldb.stores.documents.document_payload import runtime_document
 from sldb.edges.apply_effects import apply_effects
 from sldb.edges.edges_holding import transition
@@ -59,6 +60,12 @@ def take_transition(store: str | Path | None, document: str, relation: str | Non
         SLDBDocumentTargetError: Unknown document, a model without `__state_machine__`, a state
             that names no document, or a document already in `final`.
     """
+    with acting_as(actor):
+        return _taken(store, document, relation, note, pythonpath, actor, dry_run)
+
+
+def _taken(store: str | Path | None, document: str, relation: str | None, note: str | None, pythonpath: str | None, actor: str | None, dry_run: bool) -> TakenTransition:
+    """`take_transition`, with `actor` already the acting actor (`actor()` in the rules sees it)."""
     store_path = open_store(store, mode="readonly").store_path
     doc = runtime_document(store_path, pythonpath, document)
     node, machine = f"{doc.model_name}:{doc.name}", machine_of(doc.model_type)

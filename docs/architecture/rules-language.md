@@ -37,7 +37,7 @@ atom      := quantifier
 quantifier:= ("any" | "all" | "none") "(" camino ":" expr ")"
 count_cmp := "count(" camino ":" expr ")" cmp term
 cmp       := "=" | "!=" | "<" | "<=" | ">" | ">="
-term      := campo | literal | lista
+term      := campo | literal | lista | "actor()"
 lista     := "[" [literal ("," literal)*] "]"
 literal   := cadena | número
 ```
@@ -49,6 +49,11 @@ Reglas de forma:
 - La **conjunción de nivel superior** es la cadena de `and` que queda en la raíz después de
   parsear con esa precedencia. Un `and` dentro de paréntesis, de un `not`, de un `or` o de
   un cuantificador no es de nivel superior.
+- `actor()` vale quien escribe o toma la transición: el `actor=` explícito de la llamada
+  (`save_document_payload`, `create_document`, `take_transition`), si no el `--actor` de la
+  CLI, si no `SLDB_ACTOR`, si no `agent` (`sldb.store.actor.current_actor`). «Solo el dueño
+  acepta» es `status != "accepted" or actor() = owner`; «el tester no es el ejecutor» es
+  `actor() != executor`. En la explicación aparece como `actor()` en `seen`.
 - Las comparaciones son binarias y no encadenan: `a < b < c` no es una expresión válida.
 - `"x" in f` prueba pertenencia si `f` es una lista y subcadena si `f` es un string; para
   cualquier otro tipo es `false`. `f in [ ... ]` prueba pertenencia de un escalar en una

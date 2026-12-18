@@ -96,7 +96,7 @@ def _missing_doc(doc, d_path, root, report) -> None:
 
 def missing_summary(per_model: dict[str, int], paths: list[str]) -> str:
     models = ", ".join(f"{name}: {n}" for name, n in sorted(per_model.items()))
-    return f"Sections rebuild: {len(paths)} documents missing on disk ({models}); e.g. {', '.join(sorted(paths)[:3])}"
+    return f"Sections rebuild: {len(paths)} documents missing on disk ({models}); e.g. {', '.join(sorted(paths)[:3])}; `sldb stores prune-missing --apply` drops them from the store"
 
 
 def _shards_kept(shards_dir: Path, m_idx) -> bool:

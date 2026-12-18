@@ -87,6 +87,7 @@ EXPECTED_ALL = frozenset({
     "load_store_declaration", "save_store_declaration",
     "Address", "AddressError", "AddressNotFound", "format_address", "normalize_address", "parse_address", "resolve_address",
     "retire_document", "RetireReport",
+    "hooks_due",
     "CanonicalEndsReport", "EndChange", "canonicalize_relation_ends",
 })
 
