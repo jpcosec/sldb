@@ -1691,7 +1691,6 @@ include:
   - views/task.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-superficie-maquina-de-guardado-en-xstate-y-quitar-prosemirror.md
   - desk/tasks/task-superficie-editor-de-texto-sobre-codemirror-con-segmentos-y-anclas-como-decoraciones.md
   - desk/tasks/task-superficie-conversacion-con-el-agente-dentro-del-editor-de-texto.md
   - desk/tasks/task-superficie-compositor-que-asigna-componentes-a-operaciones.md
