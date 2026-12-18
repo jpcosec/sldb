@@ -1774,7 +1774,7 @@ does = "el proceso residente por store y el cliente delgado de la CLI: un comand
 [[axis]]
 id = "paquetes"
 ring = "lib"
-libs = ["admin_del_store", "modelos_base", "notacion", "semantica"]  # semantica: install_package fusiona la declaración del store (tags) en una llamada
+libs = ["admin_del_store", "codigo_de_modelo", "modelos_base", "notacion", "semantica"]  # codigo_de_modelo: declared_models; semantica: install_package fusiona la declaración del store (tags) en una llamada
 paths = [
   "api/kimun_bridge.py",
   "api/kimun_lock.py",
@@ -1796,6 +1796,7 @@ paths = [
   "stores/packages/install_report.py",
   "stores/packages/package_declaration.py",
   "stores/packages/package_model.py",
+  "stores/packages/package_declared_models.py",
   "stores/packages/package_install_report.py",
   "stores/packages/plugin_interface_generic_names.py",
   "stores/packages/plugin_interface_exports.py",
@@ -1931,9 +1932,9 @@ why = "registro y esquema; lo usan 13 módulos"
 id = "codigo_de_modelo"
 axes = ["codigo_de_modelo"]
 needs = 5
-needed_by = 1
+needed_by = 2
 extractable_today = false
-why = "punta: solo un módulo lo usa"
+why = "punta: lo usan la API (create_model) y paquetes (declared_models)"
 
 [[unit]]
 id = "relaciones"
@@ -2042,7 +2043,7 @@ why = "cara: toda la carpeta mcp/; ningún otro módulo la importa"
 [[unit]]
 id = "paquetes"
 axes = ["paquetes"]
-needs = 6
+needs = 7
 needed_by = 1
 extractable_today = false
 why = "compone admin_del_store, modelos y notacion para instalar lo que un paquete declara; lo usan la API y el descubrimiento MCP"

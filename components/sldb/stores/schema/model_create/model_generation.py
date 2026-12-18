@@ -9,6 +9,7 @@ from sldb.stores.schema.model_create.model_declaration import ModelDeclaration
 from sldb.stores.schema.model_create.model_source import ModelSource
 from sldb.stores.schema.model_create.module_writing import write_module
 from sldb.stores.schema.model_registry.load_registered_model import load_registered_model
+from sldb.stores.schema.model_registry.model_reference import resolve_model_ref
 from sldb.stores.open_store import open_store
 from sldb.core.exceptions import SLDBModelError
 
@@ -50,6 +51,6 @@ def resolve_base(sp: Path, base: str | None, pythonpath: str) -> tuple[tuple[str
     """The base's (module, class), the head of its template and the field names it brings."""
     if base is None:
         return ("sldb.models.structured_doc", "StructuredNLDoc"), None, set()
-    cls = load_registered_model(sp, base, pythonpath).model_type
+    cls = resolve_model_ref(base, pythonpath) if ":" in base else load_registered_model(sp, base, pythonpath).model_type
     head = str(getattr(cls, "__template__", "")).strip() or None
     return (cls.__module__, cls.__name__), head, set(cls.model_fields.keys())

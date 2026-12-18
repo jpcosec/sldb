@@ -26,6 +26,7 @@ from sldb.stores.init_relations import init_relations
 from sldb.stores.packages.install_report import absorb_scaffold, planned_report, report_changed
 from sldb.stores.packages.package_merge import merge_package
 from sldb.stores.packages.package_declaration import PackageDeclaration
+from sldb.stores.packages.package_declared_models import generate_declared_models
 from sldb.stores.packages.package_install_report import PackageInstallReport
 from sldb.stores.build_store import build_store
 from sldb.stores.declare_store import declare_store
@@ -48,7 +49,7 @@ def install_package(store: str | Path, declaration: PackageDeclaration, *, apply
         report.changed = any(added.values()) or bool(report.seeds_added or seeds_updated)
         return report
     _ensure_store(root, store_path)
-    save_declaration(store_path, merged)
+    save_declaration(store_path, _with_declared(merged, store_path, root, declaration))
     _apply(report, store_path, root, declaration, sync_notation_fn)
     return report
 
@@ -62,6 +63,14 @@ def _apply(report: PackageInstallReport, store_path: Path, root: Path, declarati
     report.relation_types_seeded = sorted({*relations.types_written, *relations.types_updated})
     report.notations_synced = _sync_notations(store_path, root, declaration, sync_notation_fn)
     report.changed = report_changed(report, built)
+
+
+def _with_declared(merged: StoreDeclaration, store_path: Path, root: Path, declaration: PackageDeclaration) -> StoreDeclaration:
+    """`merged` with the package's declared models, generated now and joined as package models."""
+    if not declaration.declared_models:
+        return merged
+    generated = PackageDeclaration(name=declaration.name, models=generate_declared_models(store_path, root, declaration))
+    return merge_package(merged, generated)[0]
 
 
 def _sync_notations(store_path: Path, root: Path, declaration: PackageDeclaration, sync_notation_fn=None) -> list[str]:

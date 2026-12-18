@@ -18,7 +18,7 @@ class ModelDeclaration(BaseModel):
     name: str = Field(description="CamelCase model name; the class and file name derive from it.")
     fields: list[dict[str, Any]] = Field(description="`{name, type, description, required?, default?, enum?}` per field.")
     template: str | None = Field(default=None, description="The Markdown template; None renders one section per field.")
-    base: str | None = Field(default=None, description="A registered model the new one extends; None extends StructuredNLDoc.")
+    base: str | None = Field(default=None, description="A registered model (or a `module:Class` reference) the new one extends; None extends StructuredNLDoc.")
     containment: dict[str, list[str]] | None = Field(default=None, description="Visual containment: field -> allowed target models.")
     references: list[str] | None = Field(default=None, description="Fields holding doc ids that are not containment.")
     compositions: dict[str, dict] | None = Field(default=None, description="Compositions: name -> spec.")

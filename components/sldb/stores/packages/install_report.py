@@ -16,12 +16,18 @@ def planned_report(declaration: PackageDeclaration, current: Any, added: dict, p
     return PackageInstallReport(
         package=declaration.name, applied=apply, changed=False, seeds_updated=seeds_updated,
         seeds_added=seeds_added, seeds_present=seeds_present,
-        models_added=added["models"], models_present=present["models"],
+        models_added=added["models"] + _declared(declaration, current, False), models_present=present["models"] + _declared(declaration, current, True),
         predicates_added=added["predicates"], predicates_present=present["predicates"],
         includes_added=added["include"], includes_present=present["include"],
         tag_namespaces_added=added["tag_namespaces"], tag_namespaces_present=present["tag_namespaces"],
         tag_models_added=added["tag_models"], tag_models_present=present["tag_models"],
     )
+
+
+def _declared(declaration: PackageDeclaration, current: Any, present: bool) -> list[str]:
+    """The models the package declares as data that the store already registers (`present`) or not."""
+    have = {m.get("name") for m in current.models}
+    return [m.name for m in declaration.declared_models if (m.name in have) == present]
 
 
 def _seed_lists(declaration: PackageDeclaration, current: Any, seeds_updated: list[str]) -> tuple[list[str], list[str]]:

@@ -14,6 +14,8 @@ objeto o como archivo YAML/JSON:
 ```yaml
 name: mi_paquete
 models: ["mi_paquete.models:ItemDoc"]        # o {ref, canonical}
+declared_models:                             # modelos como dato (ModelDeclaration)
+  - {name: ItemUiDoc, base: ItemDoc, fields: [{name: screen, type: str, description: "…"}]}
 predicates:                                  # tipos de relación, como los declara store.yaml
   owns: {axis: possessive, description: "…"}
 include: [{model: ItemDoc, glob: "items/*.md"}]   # o `includes:`; reglas include de store.yaml
@@ -36,6 +38,14 @@ en el store, editable como cualquier documento. Cuando una semilla trackeada es 
 `RuleDoc`, la instalación registra ese modelo por sí misma (como siembra los tipos de
 relación builtin), así que las reglas sembradas corren desde la misma llamada, sin un
 registro aparte; si el store ya declara `RuleDoc` con otro `model_ref`, es un conflicto.
+
+Un modelo también se declara como dato, sin Python del paquete: `declared_models` lleva un
+`ModelDeclaration` por modelo (el mismo de `sldb.api.create_model`: campos, plantilla, `base`).
+La instalación genera su módulo en el proyecto del store (`sldb_generated/`, como
+`create_model`) antes de construirlo, y lo registra por su `module:Class` como cualquier modelo
+del paquete; un `base` que el mismo paquete registra se lee de su referencia, así que un desk
+agrega un tipo de tarea que extiende `TaskDoc` declarándolo, y sus semillas se siembran en la
+misma instalación. Reinstalar regenera el mismo módulo y lo reporta presente.
 
 ## La composición de una pantalla, como documento
 

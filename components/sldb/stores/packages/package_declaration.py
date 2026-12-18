@@ -19,7 +19,7 @@ notations: ["pkg:my_package/notation.yml"]
 the store from it; rules and a screen's composition travel as seed documents of their
 models (a `RuleDoc`, a `ViewDoc`, whichever model the package registers for its screen),
 rendered and tracked like any other seed, and sldb never imports the package to read the
-declaration beyond what it names. The model list accepts `module:Class` or `{ref, canonical}`.
+declaration beyond what it names. Models: `module:Class`, `{ref, canonical}`, or as data in `declared_models` (`package_declared_models`).
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ from typing import Annotated, Any
 from pydantic import AfterValidator, AliasChoices, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from sldb.stores.packages.package_model import PackageModel
+from sldb.stores.schema.model_create.model_declaration import ModelDeclaration
 from sldb.stores.seed import Seed
 from sldb.stores.tag_namespace import TagNamespace, unique_namespaces
 
@@ -40,6 +41,7 @@ class PackageDeclaration(BaseModel):
 
     name: str = Field(description="Package name; the install report and conflicts name it.")
     models: list[PackageModel] = Field(default_factory=list, description="Models to register, `module:Class` or `{ref, canonical}`.")
+    declared_models: list[ModelDeclaration] = Field(default_factory=list, description="Models declared as data (`ModelDeclaration`: fields, template, `base`); the install generates and registers them.")
     predicates: dict[str, dict[str, str]] = Field(default_factory=dict, description="Predicate (relation type) name -> `{axis, description}`, as `store.yaml` declares them.")
     include: list[dict[str, Any]] = Field(default_factory=list, validation_alias=AliasChoices("include", "includes"), description="`store.yaml` include rules (`{model, glob}` or `{model, paths}`), applied by the install's build.")
     tag_models: list[str] = Field(default_factory=list, description="Models the store's tag namespaces check, as `store.yaml` declares them.")
@@ -58,7 +60,7 @@ class PackageDeclaration(BaseModel):
 
     @model_validator(mode="after")
     def _unique(self) -> PackageDeclaration:
-        names = [m.name for m in self.models]
+        names = [m.name for m in self.models] + [m.name for m in self.declared_models]
         if len(names) != len(set(names)):
             raise ValueError(f"package {self.name!r} declares a model twice: {sorted(n for n in names if names.count(n) > 1)}")
         paths = [s.path for s in self.seeds]
