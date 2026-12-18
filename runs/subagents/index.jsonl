@@ -394,3 +394,4 @@
 {"task_id": "task-viewdoc-transitions-gates-une-holding-blocked-y-waiting-en-una-lista", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-viewdoc-joins-resuelve-una-lista-de-ids-de-la-fila-contra-otra-seccion", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-viewdoc-joins-sobre-la-fila-misma-resuelve-pills-y-atomos-heredados", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-borrar-un-documento-lleva-razon-y-revisa-sus-referencias", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

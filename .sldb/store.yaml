@@ -2436,7 +2436,6 @@ include:
   - desk/tasks/task-un-modelo-declara-sus-hooks-de-crear-cambiar-de-estado-y-borrar.md
   - desk/tasks/task-el-lenguaje-de-reglas-tiene-predicados-sobre-el-actor.md
   - desk/tasks/task-un-ancla-se-reubica-cuando-el-texto-se-mueve-y-su-cambio-de-estado-es-un-evento.md
-  - desk/tasks/task-borrar-un-documento-lleva-razon-y-revisa-sus-referencias.md
 - model: TaskExternalDoc
   paths:
   - desk/tasks/task-ad08-los-consumidores-migran-a-la-direccion-canonica.md
