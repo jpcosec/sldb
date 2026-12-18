@@ -95,12 +95,25 @@ def test_opening_many_synthetic_stores_stays_bounded(tmp_path):
         )
         return len(runtime_cache._STORES), per_store
 
-    n_stores, per_store_n = fill(4, 3000)
-    assert n_stores == 4 and per_store_n <= 2048
-    four_n_stores, per_store_4n = fill(16, 3000)
+    cap, total = runtime_cache._DOCS.per_store, runtime_cache._DOCS.max_entries
+    n_stores, per_store_n = fill(4, cap + 1000)
+    assert n_stores == 4 and per_store_n <= cap
+    four_n_stores, per_store_4n = fill(16, cap // 2)
     assert four_n_stores <= 8  # the cap, not 16: opening more stores evicted the oldest
-    assert per_store_4n <= 2048
-    assert len(runtime_cache._DOCS) <= 8192
+    assert per_store_4n <= cap
+    assert len(runtime_cache._DOCS) <= total
+
+
+def test_a_store_with_thousands_of_documents_stays_cached_between_passes():
+    """A desk of ~4000 documents: a second pass over it hits the cache. With a per-store bound
+    below the store's size each pass evicted the previous one and re-extracted everything."""
+    api.forget_process_caches()
+    store, docs = "/stores/desk/.sldb", 4000
+    for _ in range(2):
+        for j in range(docs):
+            if runtime_cache._DOCS.get((store, f"d{j}.md")) is None:
+                runtime_cache._DOCS[(store, f"d{j}.md")] = object()
+    assert sum(1 for k in runtime_cache._DOCS if k[0] == store) == docs
 
 
 def test_unbounded_cache_decorator_is_gone():
