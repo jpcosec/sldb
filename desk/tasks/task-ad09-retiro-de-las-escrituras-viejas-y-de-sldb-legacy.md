@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T00:45:14Z'
+  at: '2026-12-18T02:17:12Z'
   authority: generated
   via: save_document_payload
 id: task-ad09-retiro-de-las-escrituras-viejas-y-de-sldb-legacy
@@ -47,7 +47,7 @@ components/sldb/store, bases/sldb/cli, test/
 
 _Outline the expected implementation route or affected surface._
 
-Incluye las anclas a documento: desde la rama doc-anchor-canonical un ancla se escribe doc:[store:]st/Modelo/nombre y doc:Modelo:nombre se sigue leyendo; AD09 la vuelve un error que nombra la forma canónica (components/sldb/models/doc_anchor_value.py, _FORM). deskops escribe doc:Modelo:nombre en los recibos y en el needle de la vista task, y lo migra en su tarea de AD08.
+Lista en la rama ad09-retire-old-spellings (4e0aa1a2d), con su suite en robocop2; entra cuando cierre specIR. Retira como entrada sldb://, st.{}, se./gse. y docs/<Modelo>/ en normalize_address, resolve_address, edges_from/edges_to/edge_node y el MCP: son un AddressError que nombra la forma canónica (components/sldb/store/address_retired.py). Decidido el 2026-12-17: Modelo:nombre se queda, porque es el export id de un documento (API y campos de referencia), no una escritura de dirección; por lo mismo, doc:Modelo:nombre en las anclas también se queda, con doc:st/... como forma preferida. Así no se rompe la lectura de stores con recibos sin migrar (graph_ui tiene 74). sldb edges canonicalize sigue leyendo las formas viejas para migrar las puntas de RelationDoc. El grupo legacy de la CLI y los alias en singular ya no existían.
 
 ## Validation
 
