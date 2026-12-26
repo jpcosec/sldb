@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import shutil
 from pathlib import Path
 from typing import ClassVar
@@ -70,6 +71,43 @@ def test_compile_model_to_kimun_records_embedded_py_marker_in_lost() -> None:
         item["what"] == "template-python-marker" and item["name"] == "render_summary"
         for item in pkg.lost
     )
+
+
+def test_compiled_relation_kind_follows_the_field_shape() -> None:
+    class TargetDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "# ⸢rev•title⸥\n"
+        title: str = Field(description="Title.")
+
+    class LinkingDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "# ⸢rev•title⸥\n"
+        __references__: ClassVar[list[str]] = ["target", "shared"]
+        title: str = Field(description="Title.")
+        target: str = Field(description="Referenced TargetDoc id.")
+        shared: str = Field(description="Shared name.")
+        count: int = Field(description="A number.")
+        notes: list[str] = Field(default_factory=list, description="Free text.")
+        nested: list[TargetDoc] = Field(default_factory=list, description="Nested models.")
+        mixed: str = Field(description="Mixed name.")
+
+    class OtherDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "# ⸢rev•title⸥\n"
+        title: str = Field(description="Title.")
+        shared: str = Field(description="Shared name.")
+        mixed: dict = Field(description="Mixed name.")
+
+    pkg = compile_models_to_package(
+        [TargetDoc, LinkingDoc, OtherDoc],
+        pkg_id="eval/kinds",
+        context="eval.kinds",
+        extra_relations=[("extra", "A has B.", "datatype")],
+    )
+    kinds = dict(re.findall(r'^\(relation (\S+) ".*" \{:kind (:\w+)\}\)$', pkg.clojure_text, re.MULTILINE))
+
+    assert kinds["target"] == ":object"
+    assert kinds["title"] == kinds["count"] == kinds["notes"] == kinds["extra"] == ":datatype"
+    assert kinds["nested"] == ":property"
+    # Tipos distintos entre modelos: referencia/literal y datatype/sin datatype.
+    assert kinds["shared"] == kinds["mixed"] == ":property"
 
 
 @pytest.mark.skipif(_find_kimun_bin() is None, reason="kimun launcher not installed on PATH or ~/.local/bin/kimun")
