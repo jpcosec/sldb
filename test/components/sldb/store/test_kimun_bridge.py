@@ -7,7 +7,7 @@ import os
 import re
 import shutil
 from pathlib import Path
-from typing import ClassVar
+from typing import Annotated, ClassVar, Literal, Optional
 
 import pytest
 from pydantic import Field
@@ -108,6 +108,34 @@ def test_compiled_relation_kind_follows_the_field_shape() -> None:
     assert kinds["nested"] == ":property"
     # Tipos distintos entre modelos: referencia/literal y datatype/sin datatype.
     assert kinds["shared"] == kinds["mixed"] == ":property"
+
+
+def test_optional_annotated_and_literal_fields_get_their_datatype() -> None:
+    class LooseDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "# ⸢rev•title⸥\n"
+        title: str | None = Field(description="Title.")
+        old: Optional[int] = Field(description="Old style optional.")
+        named: Annotated[str, "note"] | None = Field(description="Annotated inside a union.")
+        state: Literal["draft", "done"] = Field(description="Closed text.")
+        level: Literal[1, 2] | None = Field(description="Closed number.")
+        odd: Literal["a", 1] = Field(description="Mixed closed values.")
+        either: str | int = Field(description="Two types.")
+        tags: list[str] | None = Field(description="Optional list.")
+
+    text = compile_models_to_package([LooseDoc], pkg_id="eval/loose", context="eval.loose").clojure_text
+    shapes = dict(re.findall(r"\{sh/path eval\.loose/(\S+) ([^}]*)\}", text))
+
+    expected = {
+        "title": "sh/maxCount 1 sh/datatype xsd/string",
+        "old": "sh/maxCount 1 sh/datatype xsd/integer",
+        "named": "sh/maxCount 1 sh/datatype xsd/string",
+        "state": 'sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string sh/in ["done" "draft"]',
+        "level": 'sh/maxCount 1 sh/in ["1" "2"]',
+        "odd": 'sh/minCount 1 sh/maxCount 1 sh/in ["1" "a"]',
+        "either": "sh/minCount 1 sh/maxCount 1",
+        "tags": "sh/datatype xsd/string",
+    }
+    assert {name: shapes[name] for name in expected} == expected
 
 
 @pytest.mark.skipif(_find_kimun_bin() is None, reason="kimun launcher not installed on PATH or ~/.local/bin/kimun")

@@ -12,10 +12,10 @@ from sldb.models.structured_doc import StructuredNLDoc
 def _cardinality_clauses(finfo: Any) -> list[str]:
     """`sh/minCount 1` si el campo es requerido y no nullable; `sh/maxCount 1` si no es una colección."""
     clauses = []
-    _, nullable = unwrap_optional(finfo.annotation)
+    inner, nullable = unwrap_optional(finfo.annotation)
     if finfo.is_required() and not nullable:
         clauses.append("sh/minCount 1")
-    if get_origin(finfo.annotation) not in (list, set, tuple):
+    if get_origin(inner) not in (list, set, tuple):
         clauses.append("sh/maxCount 1")
     return clauses
 

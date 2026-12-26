@@ -10,14 +10,14 @@
 (relation semantic-facet "Compiled semantic facet token attached to class A." {:kind :property})
 (relation annotation "W3C Web Annotation (TextQuoteSelector and FragmentSelector RFC 5147) of the selection; null when recorded by ref." {:kind :property})
 (relation architecture "Authored architectural role or boundary." {:kind :datatype})
-(relation architecture-spec "Explicit architecture-spec reference and hash." {:kind :property})
+(relation architecture-spec "Explicit architecture-spec reference and hash." {:kind :datatype})
 (relation arguments "Markdown argument reference; selfdoc emits fenced JSON retaining argparse defaults, cardinality, choices, actions, and exclusive groups." {:kind :datatype})
 (relation atom-refs "`atoms:` del elemento, como ids `AtomDoc:<atom id>`." {:kind :object})
 (relation attributes "Free attributes of this edge (a multiplicity, a role, a transition's action); copied to the index edge's metadata as `attributes`. A transition's `sets` (field -> scalar or list of scalars written on the subject) and `terminal` (boolean) follow the convention of docs/architecture/edges.md." {:kind :property})
 (relation axis "Predicate axis this relation answers (WHAT, WHY, HOW, WHERE, WHEN, PROVENANCE, ...); registered as an sldb predicate so prose links share the vocabulary." {:kind :datatype})
 (relation backgrounds "Fondo de cada tema: `{light, dark}` en `#rrggbb`." {:kind :property})
 (relation body "The annotation text, Markdown." {:kind :datatype})
-(relation cardinality "How many targets one source may have and how many sources one target may have; validated at ingest." {:kind :property})
+(relation cardinality "How many targets one source may have and how many sources one target may have; validated at ingest." {:kind :datatype})
 (relation category "Categoria del catalogo (`category` de vistas.yml); graph_ui agrupa los specs por ella." {:kind :datatype})
 (relation claim "What is being said because of this symbol: the statement the anchor grounds." {:kind :datatype})
 (relation collection "Coleccion del spec de la que sale el elemento (nodes, artifacts, states, steps, participants, classes, components, stages)." {:kind :datatype})
@@ -33,7 +33,7 @@
 (relation data "Claves de `data:` del spec que no son elementos ni aristas (p. ej. `data.entity` de un spec de estados); se conservan tal como las declara el spec." {:kind :property})
 (relation description "Texto libre." {:kind :datatype})
 (relation diagram-type "Tipo de diagrama al que aplica (class, state, component...)." {:kind :datatype})
-(relation direction "Directed edges read source->target only; undirected edges are materialized in both directions." {:kind :property})
+(relation direction "Directed edges read source->target only; undirected edges are materialized in both directions." {:kind :datatype})
 (relation docstring "Declared source docstring, when applicable." {:kind :datatype})
 (relation draw "Como se dibuja: `line`, `nest`, `lane`, `cell` o `axis`." {:kind :datatype})
 (relation element "Id del elemento dentro del spec." {:kind :datatype})
@@ -48,13 +48,13 @@
 (relation head-commit "Git commit (7 to 40 lowercase hex) the recorded run ran at; empty when not tied to a commit." {:kind :datatype})
 (relation history "What happened to the reference, never erased: `{event: reconnected, from, to, at}`, `{event: recorded, at}`." {:kind :property})
 (relation how-it-works "What the command does step by step and how it uses the store/graph." {:kind :datatype})
-(relation icon "Icono del set declarado por la paleta (Lucide, kebab-case)." {:kind :property})
+(relation icon "Icono del set declarado por la paleta (Lucide, kebab-case)." {:kind :datatype})
 (relation icon-set "Set de iconos declarado: `{name, version, icons}`; solo esos nombres son validos." {:kind :property})
 (relation id "Stable id, conventionally 'anchor-<symbol>'." {:kind :datatype})
 (relation imports "JSON import facts for the containing module." {:kind :datatype})
 (relation ink "Color del texto en cada tema: `{light, dark}`." {:kind :property})
 (relation keyword "Estereotipo o palabra clave encima del rotulo (`«interface»`)." {:kind :datatype})
-(relation kind "What class of referent the symbol names: model | doc | relation | operation | projection | expr (a derived relation: an s-expression template with _ holes)." {:kind :property})
+(relation kind "What class of referent the symbol names: model | doc | relation | operation | projection | expr (a derived relation: an s-expression template with _ holes)." {:kind :datatype})
 (relation kinds "Estilo por kind: `{shape, icon, fill, stroke}` con colores como tokens." {:kind :property})
 (relation label "Plantilla del rotulo; `{campo}` lee del payload del documento." {:kind :datatype})
 (relation label-style "Estilo del rotulo (italic, bold) o vacio." {:kind :datatype})
@@ -68,8 +68,8 @@
 (relation message "Optional text the finding starts with, before the explanation of the clause that decided it." {:kind :datatype})
 (relation model "Modelo del store cuyos documentos dibuja (SpecNodeDoc, ClassDoc...)." {:kind :datatype})
 (relation module "Importable module containing the symbol." {:kind :datatype})
-(relation moment "When the rule is evaluated; `sldb rules check` without --subject runs only the on_check rules, and an on_delete rule runs before a document stops being tracked." {:kind :property})
-(relation motivation "Why the annotation was made (a W3C Web Annotation motivation)." {:kind :property})
+(relation moment "When the rule is evaluated; `sldb rules check` without --subject runs only the on_check rules, and an on_delete rule runs before a document stops being tracked." {:kind :datatype})
+(relation motivation "Why the annotation was made (a W3C Web Annotation motivation)." {:kind :datatype})
 (relation motive "Natural-language meaning of the symbol: what it refers to and why, legible to humans." {:kind :datatype})
 (relation name "Nombre de la notacion, igual al id." {:kind :datatype})
 (relation nav "Rotulo corto de navegacion del catalogo (`nav` de vistas.yml)." {:kind :datatype})
@@ -81,7 +81,7 @@
 (relation palette "Id `PaletteDoc:<name>` de la paleta que usa; ausente si la notacion no usa estilo." {:kind :object})
 (relation params "Parametros de vista compuesta (GD25): `{name, required, default}`, referenciados como `{name}` en el `select` de las secciones." {:kind :property})
 (relation projection "Proyeccion del store sobre la que se dibuja; `all` sin filtro." {:kind :datatype})
-(relation provenance "Source of this anchor definition (spec section or code path)." {:kind :property})
+(relation provenance "Source of this anchor definition (spec section or code path)." {:kind :datatype})
 (relation purpose "Why the command exists and what problem it solves." {:kind :datatype})
 (relation qualname "Lexical qualified name inside the module." {:kind :datatype})
 (relation recorded-with "The scanner that produced `seen`, e.g. `treesitter-symbols/1 (tree-sitter-python 0.25)` for code or `markdown-sections/1 (...)` for text." {:kind :datatype})
@@ -95,7 +95,7 @@
 (relation selection "The selection this anchor was recorded from, with the exact quote of the span; null when recorded by ref." {:kind :property})
 (relation selector-exact "Quoted text of the target the annotation is about (Web Annotation TextQuoteSelector `exact`); empty when none." {:kind :datatype})
 (relation selector-field "Name of the target's field the annotation is about; empty when it is about the whole document." {:kind :datatype})
-(relation severity "Level of the finding a false condition produces; an error fails `sldb rules check`." {:kind :property})
+(relation severity "Level of the finding a false condition produces; an error fails `sldb rules check`." {:kind :datatype})
 (relation sha256 "SHA-256 del YAML en el momento de la sincronizacion." {:kind :datatype})
 (relation shape "Forma primitiva de la superficie (class-box, rounded-box, rounded-container, bullseye...)." {:kind :datatype})
 (relation signature "Syntactic callable signature, when applicable." {:kind :datatype})
@@ -110,7 +110,7 @@
 (relation spec-path "Ruta del YAML relativa a la raiz del proyecto del store." {:kind :datatype})
 (relation standard "Estandar que implementa: `name` y `version` opcional; ausente si la notacion no declara ninguno." {:kind :property})
 (relation started-at "When the recorded run started, as written by whoever recorded it (empty while unknown)." {:kind :datatype})
-(relation status "`open` until someone resolves it." {:kind :property})
+(relation status "`open` until someone resolves it." {:kind :datatype})
 (relation stroke "Trazo: token de la paleta, `#rrggbb` o `{light, dark}`." {:kind :property})
 (relation stroke-style "Estilo del trazo: `solid` (defecto), `dashed` u `open`." {:kind :datatype})
 (relation style "`style.kinds` neutral del spec (kind -> fill, stroke, icon): segundo nivel de la precedencia de estilo (glifo > spec > paleta); ausente si el spec no lo declara." {:kind :property})
@@ -120,7 +120,7 @@
 (relation symbol "The grammar symbol this anchor defines (e.g. user, check, preferences)." {:kind :datatype})
 (relation synopsis "One-line help string; the argparse `help=` for this command." {:kind :datatype})
 (relation system "System/tool that owns this command (e.g. sldb, deskops)." {:kind :datatype})
-(relation tags "Namespaced semantic tags for retrieval and grouping." {:kind :property})
+(relation tags "Namespaced semantic tags for retrieval and grouping." {:kind :datatype})
 (relation target "Export id `Model:name` of the annotated document." {:kind :object})
 (relation target-end "Terminal en el destino." {:kind :datatype})
 (relation target-id "The target end: an export id Model:name (store:Model:name for a linked store), any structural address inside a document (st/Model/name/field, st/Model/name#section: the edge ends at the document and keeps the path), or file:<path> for a versioned file, which is an endpoint of its own and not a tracked document." {:kind :object})
@@ -237,19 +237,19 @@
    sh/property [{sh/path sldb.models/id sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/kind sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/motive sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/provenance sh/maxCount 1}
+                {sh/path sldb.models/provenance sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/ref sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/symbol sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/tags}]})
+                {sh/path sldb.models/tags sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/AnnotationDocShape
   {sh/targetClass sldb.models/AnnotationDoc
    sh/property [{sh/path sldb.models/body sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/created sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/creator sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/motivation sh/maxCount 1 sh/in ["assessing" "bookmarking" "classifying" "commenting" "describing" "editing" "highlighting" "identifying" "linking" "moderating" "questioning" "replying" "tagging"]}
+                {sh/path sldb.models/motivation sh/maxCount 1 sh/datatype xsd/string sh/in ["assessing" "bookmarking" "classifying" "commenting" "describing" "editing" "highlighting" "identifying" "linking" "moderating" "questioning" "replying" "tagging"]}
                 {sh/path sldb.models/selector-exact sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/selector-field sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/status sh/maxCount 1 sh/in ["open" "resolved"]}
+                {sh/path sldb.models/status sh/maxCount 1 sh/datatype xsd/string sh/in ["open" "resolved"]}
                 {sh/path sldb.models/target sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/CliCommandDocShape
@@ -258,11 +258,11 @@
                 {sh/path sldb.models/command-path sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/how-it-works sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/id sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/provenance sh/maxCount 1}
+                {sh/path sldb.models/provenance sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/purpose sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/synopsis sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/system sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/tags}
+                {sh/path sldb.models/tags sh/datatype xsd/string}
                 {sh/path sldb.models/usage sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/CodeAnchorDocShape
   {sh/targetClass sldb.models/CodeAnchorDoc
@@ -291,10 +291,10 @@
                 {sh/path sldb.models/fill sh/maxCount 1}
                 {sh/path sldb.models/form sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/function sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/icon sh/maxCount 1}
+                {sh/path sldb.models/icon sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/id sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/keyword sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/kind sh/maxCount 1}
+                {sh/path sldb.models/kind sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/label sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/label-style sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/model sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
@@ -335,7 +335,7 @@
                 {sh/path sldb.models/links sh/datatype xsd/string}
                 {sh/path sldb.models/markers}
                 {sh/path sldb.models/name sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/palette sh/maxCount 1}
+                {sh/path sldb.models/palette sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/projection sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/standard sh/maxCount 1}
                 {sh/path sldb.models/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}]})
@@ -353,7 +353,7 @@
 (sh/NodeShape sldb.models/PythonSymbolDocShape
   {sh/targetClass sldb.models/PythonSymbolDoc
    sh/property [{sh/path sldb.models/architecture sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/architecture-spec sh/maxCount 1}
+                {sh/path sldb.models/architecture-spec sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/docstring sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/id sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/imports sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
@@ -368,7 +368,7 @@
                 {sh/path sldb.models/source-sha256 sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/source-span sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/system sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/tags}]})
+                {sh/path sldb.models/tags sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/RelationDocShape
   {sh/targetClass sldb.models/RelationDoc
    sh/property [{sh/path sldb.models/attributes sh/maxCount 1}
@@ -381,10 +381,10 @@
 (sh/NodeShape sldb.models/RelationTypeDocShape
   {sh/targetClass sldb.models/RelationTypeDoc
    sh/property [{sh/path sldb.models/axis sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/cardinality sh/maxCount 1 sh/in ["many_to_many" "many_to_one" "one_to_many" "one_to_one"]}
+                {sh/path sldb.models/cardinality sh/maxCount 1 sh/datatype xsd/string sh/in ["many_to_many" "many_to_one" "one_to_many" "one_to_one"]}
                 {sh/path sldb.models/condition sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/description sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/direction sh/maxCount 1 sh/in ["directed" "undirected"]}
+                {sh/path sldb.models/direction sh/maxCount 1 sh/datatype xsd/string sh/in ["directed" "undirected"]}
                 {sh/path sldb.models/name sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/source-types sh/datatype xsd/string}
                 {sh/path sldb.models/target-types sh/datatype xsd/string}
@@ -393,8 +393,8 @@
   {sh/targetClass sldb.models/RuleDoc
    sh/property [{sh/path sldb.models/condition sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/message sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/moment sh/minCount 1 sh/maxCount 1 sh/in ["on_check" "on_delete" "on_transition" "on_write"]}
-                {sh/path sldb.models/severity sh/minCount 1 sh/maxCount 1 sh/in ["alert" "error"]}
+                {sh/path sldb.models/moment sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string sh/in ["on_check" "on_delete" "on_transition" "on_write"]}
+                {sh/path sldb.models/severity sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string sh/in ["alert" "error"]}
                 {sh/path sldb.models/subject sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/where sh/maxCount 1 sh/datatype xsd/string}]})
@@ -440,11 +440,11 @@
    sh/property [{sh/path sldb.models/commands sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/how-it-works sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/id sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/provenance sh/maxCount 1}
+                {sh/path sldb.models/provenance sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/purpose sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/surface sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path sldb.models/system sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
-                {sh/path sldb.models/tags}]})
+                {sh/path sldb.models/tags sh/datatype xsd/string}]})
 (sh/NodeShape sldb.models/ViewDocShape
   {sh/targetClass sldb.models/ViewDoc
    sh/property [{sh/path sldb.models/description sh/maxCount 1 sh/datatype xsd/string}
