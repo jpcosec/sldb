@@ -3,17 +3,23 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Literal, Union, get_args, get_origin
+from types import UnionType
+from typing import Annotated, Any, Literal, Union, get_args, get_origin
+
+
+def _bare(annotation: Any) -> Any:
+    """`T` de `Annotated[T, …]`; cualquier otra anotación, tal cual."""
+    return get_args(annotation)[0] if get_origin(annotation) is Annotated else annotation
 
 
 def unwrap_optional(annotation: Any) -> tuple[Any, bool]:
-    """Unwrap `Optional[T]` / `T | None` into `(inner, nullable?)`."""
-    origin = get_origin(annotation)
-    if origin is Union or str(origin) == "types.UnionType":
+    """Unwrap `Optional[T]` / `T | None` / `Annotated[T, …]` into `(inner, nullable?)`."""
+    annotation = _bare(annotation)
+    if get_origin(annotation) in (Union, UnionType):
         args = [a for a in get_args(annotation) if a is not type(None)]
         nullable = len(args) < len(get_args(annotation))
         if len(args) == 1:
-            return args[0], nullable
+            return _bare(args[0]), nullable
         return annotation, nullable
     return annotation, False
 
@@ -29,6 +35,8 @@ _SCALARS = {bool: "xsd/boolean", int: "xsd/integer", float: "xsd/double", str: "
 
 def _scalar_datatype(inner: Any) -> str | None:
     """El `xsd/*` de un escalar, o None si la anotación no mapea a ningún datatype."""
+    if get_origin(inner) is Literal:  # `sh/in` lista las opciones como texto
+        return "xsd/string" if all(isinstance(value, str) for value in get_args(inner)) else None
     if isinstance(inner, type) and inner in _SCALARS:
         return _SCALARS[inner]
     return "xsd/string" if isinstance(inner, type) and issubclass(inner, Enum) else None

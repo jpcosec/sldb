@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import shutil
 from pathlib import Path
-from typing import ClassVar
+from typing import Annotated, ClassVar, Literal, Optional
 
 import pytest
 from pydantic import Field
@@ -70,6 +71,71 @@ def test_compile_model_to_kimun_records_embedded_py_marker_in_lost() -> None:
         item["what"] == "template-python-marker" and item["name"] == "render_summary"
         for item in pkg.lost
     )
+
+
+def test_compiled_relation_kind_follows_the_field_shape() -> None:
+    class TargetDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "# ⸢rev•title⸥\n"
+        title: str = Field(description="Title.")
+
+    class LinkingDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "# ⸢rev•title⸥\n"
+        __references__: ClassVar[list[str]] = ["target", "shared"]
+        title: str = Field(description="Title.")
+        target: str = Field(description="Referenced TargetDoc id.")
+        shared: str = Field(description="Shared name.")
+        count: int = Field(description="A number.")
+        notes: list[str] = Field(default_factory=list, description="Free text.")
+        nested: list[TargetDoc] = Field(default_factory=list, description="Nested models.")
+        mixed: str = Field(description="Mixed name.")
+
+    class OtherDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "# ⸢rev•title⸥\n"
+        title: str = Field(description="Title.")
+        shared: str = Field(description="Shared name.")
+        mixed: dict = Field(description="Mixed name.")
+
+    pkg = compile_models_to_package(
+        [TargetDoc, LinkingDoc, OtherDoc],
+        pkg_id="eval/kinds",
+        context="eval.kinds",
+        extra_relations=[("extra", "A has B.", "datatype")],
+    )
+    kinds = dict(re.findall(r'^\(relation (\S+) ".*" \{:kind (:\w+)\}\)$', pkg.clojure_text, re.MULTILINE))
+
+    assert kinds["target"] == ":object"
+    assert kinds["title"] == kinds["count"] == kinds["notes"] == kinds["extra"] == ":datatype"
+    assert kinds["nested"] == ":property"
+    # Tipos distintos entre modelos: referencia/literal y datatype/sin datatype.
+    assert kinds["shared"] == kinds["mixed"] == ":property"
+
+
+def test_optional_annotated_and_literal_fields_get_their_datatype() -> None:
+    class LooseDoc(StructuredNLDoc):
+        __template__: ClassVar[str] = "# ⸢rev•title⸥\n"
+        title: str | None = Field(description="Title.")
+        old: Optional[int] = Field(description="Old style optional.")
+        named: Annotated[str, "note"] | None = Field(description="Annotated inside a union.")
+        state: Literal["draft", "done"] = Field(description="Closed text.")
+        level: Literal[1, 2] | None = Field(description="Closed number.")
+        odd: Literal["a", 1] = Field(description="Mixed closed values.")
+        either: str | int = Field(description="Two types.")
+        tags: list[str] | None = Field(description="Optional list.")
+
+    text = compile_models_to_package([LooseDoc], pkg_id="eval/loose", context="eval.loose").clojure_text
+    shapes = dict(re.findall(r"\{sh/path eval\.loose/(\S+) ([^}]*)\}", text))
+
+    expected = {
+        "title": "sh/maxCount 1 sh/datatype xsd/string",
+        "old": "sh/maxCount 1 sh/datatype xsd/integer",
+        "named": "sh/maxCount 1 sh/datatype xsd/string",
+        "state": 'sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string sh/in ["done" "draft"]',
+        "level": 'sh/maxCount 1 sh/in ["1" "2"]',
+        "odd": 'sh/minCount 1 sh/maxCount 1 sh/in ["1" "a"]',
+        "either": "sh/minCount 1 sh/maxCount 1",
+        "tags": "sh/datatype xsd/string",
+    }
+    assert {name: shapes[name] for name in expected} == expected
 
 
 @pytest.mark.skipif(_find_kimun_bin() is None, reason="kimun launcher not installed on PATH or ~/.local/bin/kimun")
